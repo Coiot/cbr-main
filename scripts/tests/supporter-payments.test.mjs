@@ -80,3 +80,8 @@ test('native Ko-fi CSV stages only active members without treating signup dates 
   assert.throws(()=>parseKofiMembers('Email,IsActive\na@cbr.test,Active'),/IsActive/);
   assert.throws(()=>parseKofiMembers('Email,IsActive\na@cbr.test,False'),/No active/);
 });
+
+test('the verified site owner sees an owner label',()=>{
+  assert.equal(supporterMessage({allowed:true,status:'active',site_owner:true}), 'Site owner.');
+  assert.equal(supporterMessage({allowed:true,status:'active'}), 'Supporter account. Thank you!');
+});

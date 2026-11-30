@@ -136,6 +136,9 @@ export default defineClientConfig({
     StartHere: Layout,
     Support: Layout,
     Supporters: Layout,
+    VotingLatest: Layout,
+    SeasonVoting: Layout,
+    VotingHub: Layout,
     SupporterProfile: Layout,
     SceneCollections: Layout,
     // Standalone local tool: do not mount the account-enabled site navigation.
@@ -155,6 +158,9 @@ export default defineClientConfig({
 
     const defaultScrollBehavior = router.options.scrollBehavior;
     router.options.scrollBehavior = (to, from, savedPosition) => {
+      // The hub's region picker updates the replay in place. Map links use an explicit anchor.
+      if (!savedPosition && !to.hash && to.path === from.path && /^\/voting\/s\d+\/hub\/$/.test(to.path)
+        && to.query.region !== from.query.region) return false;
       if (!savedPosition && to.path === from.path && to.path === '/collections/' && to.query.id === from.query.id) return false;
       if (!savedPosition && to.path === from.path && (to.path === '/community-tile-map/' || to.path === '/spotlight/' || to.path === '/supporters/' || /^\/albums\/(?:(?:s\d+|mk2|pr|others)\/)?$/.test(to.path))) return false;
       return defaultScrollBehavior?.(to, from, savedPosition);

@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createPage } from "vuepress/core";
+import { votingPath, votingSeasons } from "../shared/votingSeasons.mjs";
 import { defineUserConfig } from "vuepress";
 import { viteBundler } from "@vuepress/bundler-vite";
 import { localTheme } from "./theme/index.mjs";
@@ -963,6 +965,26 @@ export default defineUserConfig({
   }),
   plugins: [
     cleanUrls(),
+    {
+      name: "season-voting-pages",
+      async onInitialized(app) {
+        const entries = app.pages.filter(page => page.frontmatter.layout === "VotingLatest");
+        for (const season of votingSeasons) {
+          for (const entry of entries) {
+            const { votingView, title, head } = entry.frontmatter;
+            app.pages.push(await createPage(app, {
+              path: votingPath(season.number, votingView),
+              frontmatter: {
+                title: `Season ${season.number} · ${title}`, votingView, head,
+                layout: votingView === "hub" ? "VotingHub" : "SeasonVoting",
+                results: votingView === "results", election: season.election, seasonNumber: season.number,
+                votingBase: votingPath(season.number), sidebar: false, exclude: true, sitemap: false,
+              },
+            }));
+          }
+        }
+      },
+    },
     socialMetaEnhancer(),
     spotlightPickValidation(),
     albumSceneDataExtractor(),

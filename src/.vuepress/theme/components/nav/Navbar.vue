@@ -353,8 +353,8 @@
             <button type="button" class="user-button" @click="signOut">
               Sign out
             </button>
-            <p class="user-cta" v-if="canEditSupporterFields">n.n <3</p>
-            <p class="user-cta" v-else-if="!supporterChecking && !supporterCheckFailed">
+            <p class="user-cta" v-if="canEditSupporterFields && !authProfile?.site_owner">n.n <3</p>
+            <p class="user-cta" v-else-if="!canEditSupporterFields && !supporterChecking && !supporterCheckFailed">
               {{ authProfile?.supporter_status === 'expired' ? 'You’re always welcome back.' : 'Enjoying CBR? Help keep the show going.' }}
               <span> Your account includes reactions, favourites, and synced reading progress. Supporters can also comment on new episodes and edit the live community map.</span>
               <br />
@@ -570,7 +570,7 @@ export default {
       return names.sort((a, b) => a.localeCompare(b, "en"));
     },
     userStatusBadge() {
-      if (!this.authUser || !this.authProfile) {
+      if (!this.authUser || !this.authProfile || this.authProfile.site_owner) {
         return "";
       }
       if (this.authProfile.can_edit === true) return "supporter";
@@ -1138,7 +1138,9 @@ export default {
       if (this.authUser?.id !== user.id) return;
       this.usernameSaving = false;
       if (error) {
-        this.usernameMessage = "Unable to save username. Please try again.";
+        this.usernameMessage = error.code === "23514" && error.message?.includes("profiles_reserved_coiot")
+          ? "Coiot is reserved for the site owner."
+          : "Unable to save username. Please try again.";
         return;
       }
       this.authProfile = { ...this.authProfile, ...data };

@@ -27,7 +27,7 @@
       <Albums v-if="$page.frontmatter.edition || $page.frontmatter.pr" />
 
       <div v-else-if="$page.frontmatter.layout">
-        <component :is="$page.frontmatter.layout" />
+        <component :is="$page.frontmatter.layout" :key="$page.frontmatter.election" />
       </div>
 
       <Home v-else-if="$page.frontmatter.home" />
@@ -56,6 +56,9 @@ const Albums = defineAsyncComponent(() => import("./layout/Albums.vue"));
 const Home = defineAsyncComponent(() => import("./layout/Home.vue"));
 const StartHere = defineAsyncComponent(() => import("./layout/StartHere.vue"));
 const SceneCollections = defineAsyncComponent(() => import("./layout/SceneCollections.vue"));
+const VotingLatest = defineAsyncComponent(() => import("./layout/VotingLatest.vue"));
+const VotingHub = defineAsyncComponent(() => import("./layout/VotingHub.vue"));
+const SeasonVoting = defineAsyncComponent(() => import("./layout/SeasonVoting.vue"));
 const Supporters = defineAsyncComponent(() => import("./layout/Supporters.vue"));
 const SupporterProfile = defineAsyncComponent(() => import("./layout/SupporterProfile.vue"));
 const Support = defineAsyncComponent(() => import("./layout/Support.vue"));
@@ -76,6 +79,9 @@ export default {
     StartHere,
     Support,
     Supporters,
+    SeasonVoting,
+    VotingHub,
+    VotingLatest,
     SupporterProfile,
     SceneCollections,
     Page,

@@ -4,6 +4,9 @@
       <div class="header">
         <h2 class="page-title">{{ edition.title }}</h2>
         <span v-if="edition.subtitle">{{ edition.subtitle }}</span>
+        <router-link v-if="votingLink" :to="votingLink.to" class="edition-voting-link">
+          {{ votingLink.label }} <span aria-hidden="true">→</span>
+        </router-link>
       </div>
 
       <div class="edition-controls">
@@ -292,6 +295,7 @@
 import LibraryEpisodeState from "./library/LibraryEpisodeState.vue";
 import { readingLibrary, readingTarget, matchesReadingFilter, readingStatus } from "./library/readingLibrary.js";
 import { archiveControls, archiveQuery, rememberArchive, takeArchiveScroll } from "./library/archiveState.mjs";
+import { votingPath, votingSeasons } from "../../../../shared/votingSeasons.mjs";
 import { getEdition } from "../../../data/editions";
 
 const defaultTitleFields = ["edition", "pr"];
@@ -320,6 +324,13 @@ export default {
   computed: {
     edition() {
       return getEdition(this.editionId);
+    },
+    votingLink() {
+      const season = votingSeasons.find(s => 's' + s.number === this.editionId);
+      if (!season || season.showAlbumLink === false) return null;
+      return season.archive
+        ? { to:{path:votingPath(season.number,'hub'),query:{view:'archive'}}, label:`Season ${season.number} Voting Results` }
+        : { to:votingPath(season.number), label:`Season ${season.number} Voting` };
     },
     editionClass() {
       return this.edition ? `edition-${this.edition.id}` : "";
@@ -586,16 +597,53 @@ export default {
 }
 
 .header {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
   align-items: baseline;
 }
 
-.header span {
+.edition-voting-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-block-size: 44px;
+  box-sizing: border-box;
+  margin-inline-start: auto;
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
+  border: 1px solid var(--accent-color);
+  border-radius: 999px;
+  background: var(--panel-bg-color);
+  color: var(--panel-text-color);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.edition-voting-link span {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--accent-color);
+  color: #171717;
+}
+
+.edition-voting-link:hover {
+  background: var(--panel-bg-soft-color);
+}
+
+.edition-voting-link:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+.header > span {
   color: var(--panel-muted-color);
   font-size: 1.5rem;
   font-weight: 300;
   text-shadow: var(--heading-shadow-sm);
-  margin-inline-start: 2rem;
+  margin-inline-start: 1rem;
 }
 
 .edition-controls {
@@ -1134,11 +1182,12 @@ img {
     margin-block-end: 2rem;
   }
 
+  .edition-voting-link { margin-block-start: 0.5rem; }
   .header .page-title {
     margin: 0;
   }
 
-  .header span {
+  .header > span {
     margin-inline-start: 0;
   }
 

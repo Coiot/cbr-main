@@ -25,7 +25,7 @@ export function createSupporterHandler({ createClient, env }) {
       const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
       const { data: access, error: accessError } = await admin.rpc('supporter_status_for', { target_user: user.id });
       if (accessError || !access) return response({ error: 'Donation access is temporarily unavailable. Please retry.' }, 503);
-      if (!access.enabled) return response({ error: 'Payment-based supporter access is not activated.', code: 'configuration' }, 503);
+      if (!access.enabled && !access.site_owner) return response({ error: 'Payment-based supporter access is not activated.', code: 'configuration' }, 503);
       const { error: saveError } = await admin.from('profiles').upsert({
         id: user.id, email: user.email, can_edit: access.allowed, updated_at: new Date().toISOString(),
       }, { onConflict: 'id' });

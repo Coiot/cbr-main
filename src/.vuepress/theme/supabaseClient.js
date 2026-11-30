@@ -17,7 +17,11 @@ export function getSupabaseClient() {
     return null;
   }
   if (!supabaseClient) {
-    supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // A local trial must share the same Auth session as the account menu.
+    const localKey = import.meta.env.DEV && import.meta.env.VITE_LOCAL_SUPABASE_ANON_KEY;
+    supabaseClient = localKey
+      ? createClient("http://127.0.0.1:54321", localKey)
+      : createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   }
   return supabaseClient;
 }

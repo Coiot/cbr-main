@@ -31,6 +31,8 @@ Payment IDs and transaction IDs are unique: retries cannot extend access twice.
 
 1. Apply `supabase/sql/supporter-access.sql` **before** deploying the functions or
    frontend. It installs private tables and functions; payment mode starts **off**.
+   Apply `supabase/sql/coiot-account.sql` afterward to reserve the owner’s username
+   and enable supporter features for the verified site owner.
 2. Deploy `kofi-payment` and `check-kofi-subscriber` with `--no-verify-jwt`.
    The former verifies Ko-fi's token; the latter verifies the signed-in Supabase
    bearer token. Neither trusts a submitted account email.

@@ -92,6 +92,7 @@ export function createAccountSync(client, {
         clearTimeout(entry.expiryTimer);
         const access = result.data || {};
         publishProfile(user, entry, { can_edit: result.allowed === true,
+          site_owner: access.site_owner === true,
           supporter_status: access.status || (result.allowed ? 'active' : 'none'),
           supporter_expires_at: access.expires_at || null });
         // Expire an open page too; hidden tabs also refresh on returning to view.
