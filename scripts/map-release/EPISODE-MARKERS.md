@@ -1,9 +1,9 @@
 # Episode endpoints and shared viewing limits
 
-Episode 39's confirmed end turn is **824**, now published as the public ceiling.
+Episode 40's confirmed end turn is **900**, now published as the public ceiling.
 Earlier markers are **595** (Episode 34), **645** (Episode 35), **710** (Episode 36),
-**799** (Episode 37) and **809** (Episode 38). Until another endpoint is explicitly
-published, readers stop at T824. All turns mean **end of turn**: events on N are
+**799** (Episode 37) **809** (Episode 38) and **824** (Episode 39). Until another endpoint is explicitly
+published, readers stop at T900. All turns mean **end of turn**: events on N are
 included, events on N+1 are excluded. Earlier episode endpoints have not been
 invented; add them as the showrunner supplies them.
 
@@ -51,7 +51,7 @@ published turn checks. Private future turns cannot create public saved views.
 
 ## Deployment state
 
-The shared T943 source and bounded Episode 39 release (T0–824) are installed in
+The shared T943 source and bounded Episode 40 release (T0–900) are installed in
 Supabase. The baseline, episode-marker and recovered-history migrations and
 updated `map-release` API are deployed. The frontend integration is enabled in
 the working tree; deploy the site normally to update the hosted page.
