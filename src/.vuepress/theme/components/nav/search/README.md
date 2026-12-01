@@ -47,3 +47,10 @@ loads suppress premature empty results. Empty states provide shorter-query
 suggestions and actions to search all categories, clear the query, or use the
 live map when applicable. Keyboard navigation handles search-input arrows and
 Enter; filter, retry, recovery, and result buttons retain native activation.
+
+Name matching folds accents and apostrophes. Episode references such as
+`S5E39 scene 6` resolve to the numbered scene. In Scenes, choosing an edition
+loads its hashed narration index in the worker and searches its titles and text.
+The default All search and all-edition title search use only the compact index.
+Map data loads on Map selection or a nonempty All query. The palette reuses
+official city results for the same release ID and public end turn.

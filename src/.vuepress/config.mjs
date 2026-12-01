@@ -915,6 +915,23 @@ export default defineUserConfig({
   },
   bundler: viteBundler({
     viteOptions: {
+      plugins: [{
+        name: "loopback-community-season",
+        apply: "serve",
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const resource = (req.url || "").split("?")[0];
+            if (!/^\/labs\/community-season(?:\/|$)/.test(resource) &&
+                !/\/(?:components\/communitySeason\/|layout\/CommunitySeason\.vue$)/.test(resource)) return next();
+            const host = req.headers.host || "";
+            const peer = req.socket.remoteAddress;
+            if (/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host) &&
+                ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(peer)) return next();
+            res.statusCode = 404;
+            res.end();
+          });
+        },
+      }],
       define: {
         __ASSET_VERSION__: JSON.stringify(ASSET_VERSION),
         __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: true,
@@ -965,6 +982,22 @@ export default defineUserConfig({
   }),
   plugins: [
     cleanUrls(),
+    {
+      name: "local-lab-pages",
+      async onInitialized(app) {
+        if (app.env.isBuild) return;
+        for (const [slug, title, layout] of [
+          ["my-power-rankings", "My Power Rankings", "MyPowerRankings"],
+          ["community-season", "Community Season", "CommunitySeason"],
+          ["prediction-market", "Cylinder Exchange", "PredictionMarket"],
+        ]) {
+          app.pages.push(await createPage(app, {
+            path: `/labs/${slug}/`,
+            frontmatter: { title, layout, sidebar: false, exclude: true, sitemap: false },
+          }));
+        }
+      },
+    },
     {
       name: "season-voting-pages",
       async onInitialized(app) {

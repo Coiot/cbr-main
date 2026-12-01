@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community Season · CBR Design Draft</title>
+<style>
+@font-face{font-family:Futura;src:url("../../src/.vuepress/public/fonts/Futura.woff2")}
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#141414;color:#f5eee1;font:1rem/1.55 Futura,system-ui,sans-serif}main{max-width:64rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 5rem}header{border-block-end:1px solid #685534;padding-bottom:1.25rem}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.4rem,6vw,4rem);line-height:1.1}h2{line-height:1.2;margin-bottom:.5rem}h3{font-size:1rem;margin-top:1.1rem}p+p{margin-top:.65rem}small,.meta{color:#d6cbb8}.eyebrow{color:#ffce70;text-transform:uppercase;font-weight:bold;letter-spacing:.12em;font-size:.8rem}nav{display:flex;gap:.45rem;flex-wrap:wrap;padding:1rem 0}a,button{color:#ffcd73}nav a,button{display:inline-flex;align-items:center;min-height:44px;padding:.35rem .8rem;border:1px solid #725e38;border-radius:.35rem;text-decoration:none;background:#211f1a;font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible{outline:3px solid #ffcd73;outline-offset:3px}section{padding:1.6rem 0;border-top:1px solid #3e3830;scroll-margin:1rem}article{background:#211e18;border-inline-start:3px solid #eeb453;padding:1rem 1.2rem;margin:.85rem 0}.card{max-width:34rem}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin:.75rem 0}.tiles button{font-size:.95rem;padding:.5rem;justify-content:center;text-align:center;min-height:60px}.tiles [aria-pressed=true]{background:#ffcc70;color:#211809}.tiles [aria-pressed=true]::before{content:"✓";margin-right:.3em}svg{display:block;width:100%;height:auto;margin:.75rem 0}li{margin-bottom:.32rem}ul{padding-inline-start:1.35rem}button:hover,nav a:hover{border-color:#ffce70} @media print{body{background:white;color:black}nav,button.download{display:none}article{background:#eee;color:#111}section{break-inside:avoid}.meta,.eyebrow,small{color:#443b26}}
+</style></head>
+<body><main>
+<header><p class="eyebrow">CBR · Design Draft</p><h1>The Community Season</h1>
+<p>Pick before the release. Read the episode. Vote on what mattered. Carry the story into the season finale.</p></header>
+<nav aria-label="Concepts"><a href="#predictions">Predictions</a><a href="#ballot">Weekly Ballot</a><a href="#profile">Profiles</a><a href="#fantasy">Fantasy Draft</a><a href="#pool">Elimination Pool</a><a href="#bingo">Bingo</a><a href="#recap">Recap Cards</a><a href="#awards">Awards</a></nav>
+<p class="meta">The examples below describe an invented episode. Point values and voting windows are proposals for a playtest.</p>
+
+<section id="predictions"><h2>Episode Predictions</h2><p>Four picks, one per question. Keep a ballot editable until the next episode goes public. Show the cutoff in local time and UTC, and let the server enforce it.</p>
+<article><strong>Before the episode</strong><ul><li>Who will be eliminated? Pick a living civ or “Nobody.”</li><li>Which named city will Tlingit capture? Choose from the published candidates or “None of these.”</li><li>Which pair will declare war? Pick one listed pair or “None of these.”</li><li>Who climbs the most places in the official Power Rankings?</li></ul></article>
+<p>A correct pick earns one point. When several listed captures, declarations or eliminations happen, each matching answer scores. “None of these” scores only when every listed outcome misses. If two eligible civs tie for the largest climb, either answer scores. Compare published ranks across consecutive editions for civs ranked in both. Leave the PR pick pending until that issue appears. For an elimination, require confirmed elimination evidence; for a capture, require a hostile capture record or editor confirmation. A gifted city can change hands too. Settle wars from a declaration naming both sides within the episode’s turn range. An existing war continuing into the episode does not qualify.</p>
+<p>Show <b>6/10 correct</b> alongside the percentage. The denominator is answered, settled picks. Season standings sort by total correct, and equal scores share a place. A streak counts consecutive episodes with at least one correct pick; a missed episode breaks it. Void questions with insufficient evidence for everyone and skip fully void episodes in streak calculations.</p></section>
+
+<section id="ballot"><h2>Weekly Community Ballot</h2><article><strong>Episode MVP</strong> · Pick a civilization<br><strong>Biggest Blunder</strong> · Pick a moment, linked to its scene<br><strong>Best Narration</strong> · Pick a passage, with its narrator credited<br><strong>Most Likely to Die</strong> · Pick a surviving civilization</article>
+<p>Open after release for 72 hours. Editors shortlist three to five choices per category. Let readers skip categories and revise their single account ballot until close. Show “Ballot saved” during voting. After close, publish counts, percentages and the number who answered each question; tied leaders share the result.</p><p>“Most Likely to Die” measures the crowd’s opinion. Someone who wants a scored survival pick can enter the elimination pool. Publish aggregate results. Keep individual choices private unless their owner shares a recap.</p></section>
+
+<section id="profile"><h2>Community Profiles and Badges</h2><article><strong>Demo Reader</strong> · Tlingit<br><i>“Until the World Crumbles!”</i><br>6/10 predictions correct · 3 credited map contributions · 1 narrated episode</article>
+<p>Build on the supporter showcase and the account’s existing favorite civ and flair settings. Give members an opt-in public activity summary, with separate visibility for predictions, contributions and episode participation. Credit narration through a verified account-to-byline link, including co-narrators. Count attributed, accepted community contributions; exclude private edits and unattributed legacy records.</p>
+<ul><li><b>At the Mic</b> — Narrated a released episode. The badge opens the credited album.</li><li><b>Cartographer</b> — Contributed accepted information on three distinct map tiles. Link to the public contributions.</li><li><b>Called the Upset</b> — Correctly picked the biggest official PR climber when fewer than 10% of at least 20 submitted picks chose that civ. Show the episode and tally.</li></ul>
+<p>Participation history lists dated milestones such as submitting a weekly ballot or completing a fantasy season. Publish pick details only when the user chooses to share them after settlement.</p></section>
+
+<section id="fantasy"><h2>Fantasy CBR Draft</h2><p>For a first season, use a salary-cap draft. Everyone gets 12 draft credits for three distinct civilizations. Price the opening official PR field by thirds at 6, 4 and 2 credits. Multiple readers may draft the same civ, so joining never depends on a live draft room or who arrived first.</p>
+<article><strong>Example roster</strong> · Contender (6) + challenger (4) + long shot (2)<br>A challenger survives (+1), captures two cities (+4) and rises three PR places (+3): <b>8 points</b>.</article>
+<p>Score each roster civ per episode: +1 for surviving to episode end, +2 per confirmed hostile capture, +1 per official PR place gained or −1 per place lost (cap at ±5), +3 for completing a world wonder, and +4 for a confirmed elimination it caused. Credit wonder construction to the builder and eliminations to an identified attacker. Leave ambiguous credit unawarded.</p>
+<p>Lock rosters at release. Allow one swap before each subsequent episode, within the original budget. An eliminated pick stays on the roster until swapped. Preserve prior rosters so later trades cannot change earlier scores. Show provisional totals while PR points are pending, with a per-civ breakdown.</p></section>
+
+<section id="pool"><h2>Elimination Pool</h2><p>One civilization and one call per episode: <b>Survives</b> or <b>Eliminated</b>. Start from the last confirmed living roster. A survival call earns 1 point; a correct elimination call earns 4. Wrong or skipped picks earn zero. A miss keeps the reader in the season standings.</p>
+<article><strong>My pick</strong> · Tlingit survives<br>Available this week · Locks when the episode releases</article>
+<p>A civ goes on that player’s two-episode cooldown after use, even after a miss. In the endgame, shorten the cooldown only enough to leave an eligible choice. Resolve survival against confirmed game status at the episode boundary, including any revival. Standings rank by total points, then correct elimination calls, then shared place.</p></section>
+
+<section id="bingo"><h2>Episode Bingo</h2><p>Deal one reproducible 3×3 card per account and episode from a common event deck. Reveal it before reading. Tap the example squares to try a line.</p>
+<div class="card"><div class="tiles" id="tiles" role="group" aria-label="Sample bingo card"></div><p id="lines" role="status">0 lines</p></div>
+<p>Use comparable card mixes: three frequent events, three occasional ones and three editorial calls. A player’s marks are personal while reading; official lines count only from the settled event list. A capture followed by recapture of the same city qualifies as a flip. A named war must end for “Peace deal.”</p>
+<p>Have editors define “Surprise war” before release and attach scene evidence for “Border gore” and “Narrator calls it.” Keep confirmed squares behind a reveal action so the card cannot spoil an unread episode.</p></section>
+
+<section id="recap"><h2>Shareable Recap Cards</h2><p>After settlement, preview a card and choose the details to share. Default to display name, favorite civ and prediction score. Ballot choices and reactions are opt-in, and appear only after ballot results and the relevant episode are public.</p>
+<div class="card">
+<label><input id="choices" type="checkbox"> Include my MVP vote and scene reaction</label>
+<svg id="recap-image" xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="caption"><title id="caption">Demo Reader’s sample episode recap</title>
+<rect width="720" height="300" fill="#201e19"/><rect width="720" height="6" fill="#efbe61"/>
+<g font-family="Futura,system-ui,sans-serif" fill="#fff2d4"><text x="34" y="48" fill="#efbe61" font-size="21">CIV BATTLE ROYALE · SAMPLE RECAP</text><text x="34" y="113" font-size="50" font-weight="bold">Demo Reader</text><text x="34" y="159" font-size="29">Favorite civ · Tlingit</text><text x="34" y="210" font-size="34">3 of 4 predictions correct</text><text id="extras" x="34" y="263" font-size="23"></text></g></svg>
+<button class="download" id="download">Download Sample SVG</button></div>
+<p>For a site release, offer a phone-friendly PNG and a copyable text summary. Export in the browser using the existing roster emblem and site typeface. Let the reader initiate sharing.</p></section>
+
+<section id="awards"><h2>Community Awards</h2><p>Open nominations after the finale. Readers submit a candidate and an episode or scene reference. Editors merge duplicates and publish a shortlist with evidence. Use the existing ranked-ballot interaction for a final vote, with one account ballot and a public round-by-round reveal after close.</p>
+<ul><li><b>Best War</b> — Nominate a conflict, with participants and an episode range.</li><li><b>Biggest Upset</b> — Nominate a specific outcome and the scene that establishes it.</li><li><b>Best Narrator</b> — Nominate a credited narrator with a sample passage.</li><li><b>Strongest Comeback</b> — Nominate a civilization with a low point and recovery scene.</li><li><b>Favorite Civilization</b> — Every season competitor is eligible, including eliminated civs.</li></ul>
+<p>Weekly MVP and Blunder winners can seed nominations. Publish the turnout and counting rules before voting. For an unresolved final tie, hold a runoff; declare joint winners if it ties again.</p></section>
+
+<section><h2>What to Pilot First</h2><p><b>One historical episode, one prediction sheet and one weekly ballot.</b> They test the two different deadlines, objective scoring and subjective voting. Use that pilot to measure completion, disputed outcomes and editor time before committing to a full fantasy season.</p>
+<p>Keep a shared episode record with opening and closing turns, actual public release time, eligible civs and official PR issue. Record each settlement with its evidence, editor override if any, and revision. Recalculate dependent scores after corrections without paying or awarding twice. A capture is one event even if it also completes a bingo square and earns fantasy points.</p>
+<p>Suggested access: all signed-in readers can enter scored games and vote once. Supporters could customize recap artwork or feature a draft roster on their showcase. Give every account the same fantasy budget, deadlines and vote weight.</p></section>
+</main>
+<script>
+const squares=['City flips','Peace deal','Capital captured','Surprise war','World wonder built','Border gore','PR podium changes','Narrator calls it','Civilization eliminated'];
+const tiles=document.getElementById('tiles');
+for (const label of squares) {
+  const button=document.createElement('button');
+  button.textContent=label;button.setAttribute('aria-pressed','false');tiles.append(button);
+  button.onclick=()=>{
+    button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+    const won=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].filter(line=>line.every(i=>tiles.children[i].getAttribute('aria-pressed')==='true')).length;
+    document.getElementById('lines').textContent=won+' '+(won===1?'line':'lines');
+  };
+}
+document.getElementById('choices').onchange=e=>{document.getElementById('extras').textContent=e.target.checked?'My MVP: Tlingit   ·   Scene 12: Mind blown':''};
+document.getElementById('download').onclick=()=>{
+  const file=new Blob([new XMLSerializer().serializeToString(document.getElementById('recap-image'))],{type:'image/svg+xml'});
+  const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='cbr-sample-recap.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+</script></body></html>

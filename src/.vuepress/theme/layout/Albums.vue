@@ -284,11 +284,9 @@
               :scene-counts="sceneReactionCounts(sceneNumber(index))"
               :user-reaction="userReaction(sceneNumber(index))"
               :auth-user="authUser"
-              :is-menu-open="isReactionMenuOpen(sceneNumber(index))"
               :reaction-version="reactionSceneVersion(sceneNumber(index))"
               @toggle-bookmark="bookmarkScene(index)"
               @toggle-reaction="toggleReaction"
-              @toggle-menu="toggleReactionMenu"
             />
           </template>
         </SceneCarousel>
@@ -311,14 +309,12 @@
           sceneReactionCounts(sceneNumber(activeSceneIndex))
         "
         :active-user-reaction="userReaction(sceneNumber(activeSceneIndex))"
-        :active-menu-open="isReactionMenuOpen(sceneNumber(activeSceneIndex))"
         :auth-user="authUser"
         :scene-key="sceneKey"
         :reaction-version="reactionSceneVersion(sceneNumber(activeSceneIndex))"
         @set-layout="setCinematicNarrationLayout"
         @toggle-bookmark="bookmarkScene(activeSceneIndex)"
         @toggle-reaction="toggleReaction"
-        @toggle-menu="toggleReactionMenu"
         @slide-change="handlePrimarySlide"
         @fullscreen-change="handleCinematicFullscreenChange"
       />
@@ -338,11 +334,9 @@
             :scene-counts="sceneReactionCounts(sceneNumber(index))"
             :user-reaction="userReaction(sceneNumber(index))"
             :auth-user="authUser"
-            :is-menu-open="isReactionMenuOpen(sceneNumber(index))"
             :reaction-version="reactionSceneVersion(sceneNumber(index))"
             @toggle-bookmark="bookmarkScene(index)"
             @toggle-reaction="toggleReaction"
-            @toggle-menu="toggleReactionMenu"
           />
         </section>
       </div>
@@ -458,7 +452,6 @@ export default {
       userReactions: {},
       reactionLoading: false,
       reactionUpdating: false,
-      reactionMenuOpen: {},
       comments: [],
       commentsLoading: false,
       commentDraft: "",

@@ -66,9 +66,7 @@
         :scene-counts="sceneCounts"
         :user-reaction="userReaction"
         :auth-user="authUser"
-        :is-menu-open="isMenuOpen"
         @toggle-reaction="onToggleReaction"
-        @toggle-menu="onToggleMenu"
       />
     </div>
   </article>
@@ -127,10 +125,6 @@ export default {
       type: Object,
       default: null,
     },
-    isMenuOpen: {
-      type: Boolean,
-      default: false,
-    },
     reactionVersion: {
       type: [String, Number],
       default: 0,
@@ -166,9 +160,6 @@ export default {
     },
     onToggleReaction(sceneNumber, reactionKey) {
       this.$emit("toggle-reaction", sceneNumber, reactionKey);
-    },
-    onToggleMenu(sceneNumber) {
-      this.$emit("toggle-menu", sceneNumber);
     },
   },
 };

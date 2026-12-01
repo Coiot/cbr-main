@@ -1,3 +1,5 @@
+import './community-season.test.mjs';
+import './prediction-market.test.mjs';
 import './season-voting.test.mjs';
 import './supporter-showcases.test.mjs';
 import './map-official-timeline.test.mjs';

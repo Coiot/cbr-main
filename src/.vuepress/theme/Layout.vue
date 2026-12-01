@@ -74,6 +74,14 @@ const CommunitySpotlight = defineAsyncComponent(() =>
 
 export default {
   components: {
+    ...(import.meta.env.DEV && typeof location !== "undefined" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+      ? {
+          MyPowerRankings: defineAsyncComponent(() => import("./layout/MyPowerRankings.vue")),
+          CommunitySeason: defineAsyncComponent(() => import("./layout/CommunitySeason.vue")),
+          PredictionMarket: defineAsyncComponent(() => import("./layout/PredictionMarket.vue")),
+        }
+      : {}),
     Albums,
     Home,
     StartHere,

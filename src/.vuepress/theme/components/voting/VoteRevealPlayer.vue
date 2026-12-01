@@ -1,9 +1,12 @@
 <template>
   <section class="reveal-player" :aria-label="replay.name + ' results replay'">
-    <header><span class="supporter-eyebrow">Regional Result</span><h2>{{ replay.name }}</h2></header>
+    <header class="result-header">
+      <h2>{{ replay.name }}</h2>
+      <span class="supporter-eyebrow">Regional Result</span>
+    </header>
     <small v-if="replay.historical && rows.some(row => row.unreported)">Placements cover the candidates listed in the workbook.</small>
     <p v-if="stage" class="stage">{{ stage }}</p>
-    <TransitionGroup name="standing" tag="ol" class="standings" aria-label="Candidate standings">
+    <TransitionGroup name="standing" tag="ol" class="standings" :class="{ final: finished }" aria-label="Candidate standings">
       <li v-for="row in rows" :key="row.id" :class="{ elected:frame.elected.includes(row.id), out:row.score == null && !frame.elected.includes(row.id) }">
         <span class="bar" aria-hidden="true" :style="{ width:(row.score || 0) / maxScore * 100 + '%' }"></span>
         <span class="place">{{ row.place }}</span>
@@ -86,8 +89,29 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
 </script>
 <style scoped>
 .reveal-player { min-width:0; }
-.playback { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.65rem; }
-.reveal-player h2,.stage { margin:.2rem 0; }
+.result-header, .playback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem;
+  padding: .75rem 1rem;
+  margin-inline: calc(-1 * var(--replay-panel-padding, 0px));
+}
+.result-header {
+  margin-block-start: calc(-1 * var(--replay-panel-padding, 0px));
+  background: color-mix(in srgb, var(--accent-color) 4%, var(--panel-bg-color));
+  border-block-end: 1px solid var(--panel-border-color);
+}
+.result-header h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
+.result-header .supporter-eyebrow { margin-inline-start: auto; letter-spacing: .12em; }
+.playback {
+  margin-block-end: calc(-1 * var(--replay-panel-padding, 0px));
+  border-block-start: 1px solid var(--panel-border-color);
+  background: var(--panel-bg-soft-color);
+}
+.playback button { border-radius: 4px; border-color: color-mix(in srgb, var(--field-label-color) 50%, var(--panel-border-color)); }
+.stage { margin:.2rem 0; }
 .stage,.outcome { font-weight:800; }
 .reveal-player small { color:var(--color-text-muted); }
 .standings { list-style:none; margin:.7rem 0 1rem; padding:0; display:grid; gap:.25rem; }
@@ -95,6 +119,12 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
   gap:.65rem; padding:.45rem .7rem; background:var(--panel-bg-soft-color); border-radius:.3rem; overflow:hidden; }
 .bar { position:absolute; inset:0 auto 0 0; z-index:-1; background:color-mix(in srgb,var(--accent-color) 18%,transparent); transition:width .45s ease; }
 .elected .bar { background:color-mix(in srgb,var(--accent-color) 34%,transparent); }
+.standings.final li.elected {
+  background: color-mix(in srgb, var(--accent-color) 13%, var(--panel-bg-color));
+  box-shadow: inset 3px 0 var(--field-label-color), inset 0 0 0 1px color-mix(in srgb, var(--field-label-color) 48%, var(--panel-border-color));
+}
+.final .elected .bar { background: transparent; }
+.final .winner-label { color: var(--page-text-color); }
 .place,.playback span { font-variant-numeric:tabular-nums; }
 .candidate { display:flex; align-items:center; gap:.6rem; font-weight:700; }
 .emblem { width:1.8rem; height:1.8rem; flex:none; border-radius:50%; background-repeat:no-repeat; }
@@ -102,7 +132,7 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
 .winner-label { margin-inline-end:.6rem; }
 .candidate small { font-weight:400; }
 .out { color:var(--color-text-muted); }
-.playback input { flex:1 1 8rem; accent-color:var(--accent-color); }
+.playback input { flex:1 1 8rem; min-block-size:44px; margin:0; padding:0; accent-color:var(--accent-color); }
 .standing-move { transition:transform .45s ease; }
 @media(max-width:600px) { .candidate small { display:block; } .playback input { order:1; flex-basis:100%; } }
 @media(prefers-reduced-motion:reduce) { .standing-move,.bar { transition:none; } }

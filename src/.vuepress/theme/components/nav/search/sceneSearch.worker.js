@@ -7,10 +7,12 @@ async function json(url, options = {}) {
 }
 
 const search = createSceneSearchHandler({
-  async fetchIndex(manifestUrl) {
+  async fetchIndex(manifestUrl, edition) {
     const manifest = await json(manifestUrl, { cache: 'no-cache' });
     if (manifest.version !== 1 || typeof manifest.url !== 'string') throw new Error('Invalid search manifest');
-    return json(new URL(manifest.url, manifestUrl).href);
+    const url = edition ? manifest.narration?.[edition] : manifest.url;
+    if (!url) throw new Error('Missing narration index');
+    return json(new URL(url, manifestUrl).href);
   },
   respond: result => self.postMessage(result),
 });

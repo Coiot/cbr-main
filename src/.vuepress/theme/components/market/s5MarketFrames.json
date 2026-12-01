@@ -1,0 +1,123 @@
+{
+  "sourceSha256": "13961cad0687b5ac253aebffcb3a0290c06af4f78e629b1809bd21177cfe5163",
+  "frames": [
+    {
+      "episode": 34,
+      "turn": 595,
+      "seychellesCities": 54,
+      "pakistanRank": 4,
+      "tangProduction": 9580,
+      "nswProduction": 8685,
+      "yanomamiScience": 9076,
+      "tlingitScience": 5700,
+      "tangTreasury": 313567,
+      "yanomamiArmy": 1179608,
+      "tlingitCulture": 2921,
+      "officialRanks": {
+        "Pakistan": 3,
+        "Tang": 2,
+        "New South Wales": 1,
+        "Seychelles": 5,
+        "Yanomami": 4,
+        "Tlingit": 6
+      }
+    },
+    {
+      "episode": 35,
+      "turn": 645,
+      "seychellesCities": 67,
+      "pakistanRank": 4,
+      "tangProduction": 13054,
+      "nswProduction": 11033,
+      "yanomamiScience": 12911,
+      "tlingitScience": 6804,
+      "tangTreasury": 625933,
+      "yanomamiArmy": 1418538,
+      "tlingitCulture": 3425,
+      "officialRanks": {
+        "Pakistan": 4,
+        "Tang": 2,
+        "New South Wales": 1,
+        "Seychelles": 5,
+        "Yanomami": 3,
+        "Tlingit": 6
+      }
+    },
+    {
+      "episode": 36,
+      "turn": 710,
+      "seychellesCities": 75,
+      "pakistanRank": 4,
+      "tangProduction": 14636,
+      "nswProduction": 15640,
+      "yanomamiScience": 14654,
+      "tlingitScience": 1185,
+      "tangTreasury": 1280312,
+      "yanomamiArmy": 1687342,
+      "tlingitCulture": 3984,
+      "officialRanks": {
+        "Pakistan": 4,
+        "Tang": 3,
+        "New South Wales": 1,
+        "Seychelles": 5,
+        "Yanomami": 2,
+        "Tlingit": 6
+      }
+    },
+    {
+      "episode": 37,
+      "turn": 799,
+      "seychellesCities": 76,
+      "pakistanRank": 3,
+      "tangProduction": 14066,
+      "nswProduction": 22804,
+      "yanomamiScience": 20904,
+      "tlingitScience": 13118,
+      "tangTreasury": 2216645,
+      "yanomamiArmy": 2037006,
+      "tlingitCulture": 5796,
+      "officialRanks": {
+        "Pakistan": 1,
+        "Tang": 5,
+        "New South Wales": 2,
+        "Seychelles": 10,
+        "Yanomami": 3,
+        "Tlingit": 8
+      }
+    },
+    {
+      "episode": 38,
+      "turn": 809,
+      "seychellesCities": 63,
+      "pakistanRank": 2,
+      "tangProduction": 12754,
+      "nswProduction": 22604,
+      "yanomamiScience": 11671,
+      "tlingitScience": 9658,
+      "tangTreasury": 2381672,
+      "yanomamiArmy": 1317896,
+      "tlingitCulture": 3963,
+      "officialRanks": {
+        "Pakistan": 2,
+        "Tang": 6,
+        "New South Wales": 1,
+        "Seychelles": 9,
+        "Yanomami": 4,
+        "Tlingit": 8
+      }
+    },
+    {
+      "episode": 39,
+      "turn": 824,
+      "seychellesCities": 56,
+      "pakistanRank": 5,
+      "tangProduction": 9455,
+      "nswProduction": 22685,
+      "yanomamiScience": 10795,
+      "tlingitScience": 5294,
+      "tangTreasury": 2589482,
+      "yanomamiArmy": 1338226,
+      "tlingitCulture": 1685
+    }
+  ]
+}

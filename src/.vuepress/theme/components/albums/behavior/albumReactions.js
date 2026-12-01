@@ -52,7 +52,6 @@ export const albumReactionsMethods = {
     this._reactionUserScope = null;
     this.reactionCounts = {};
     this.userReactions = {};
-    this.reactionMenuOpen = {};
     this.emitReactionSnapshot({}, {});
   },
   startReactionPolling() {
@@ -195,24 +194,6 @@ export const albumReactionsMethods = {
       return trimmed.replace(/\.html?$/i, "/");
     }
     return `${trimmed}/`;
-  },
-  isReactionMenuOpen(sceneNumber) {
-    return Boolean(this.reactionMenuOpen[sceneNumber]);
-  },
-  toggleReactionMenu(sceneNumber) {
-    const key = Number(sceneNumber);
-    if (!Number.isFinite(key)) {
-      return;
-    }
-    const nextValue = !Boolean(this.reactionMenuOpen[key]);
-    if (typeof this.$set === "function") {
-      this.reactionMenuOpen[key] = nextValue;
-      return;
-    }
-    this.reactionMenuOpen = {
-      ...this.reactionMenuOpen,
-      [key]: nextValue,
-    };
   },
   async loadReactionCounts({ refreshUser = true } = {}) {
     if (typeof window === "undefined" || document.hidden || this._reactionsStopped) {

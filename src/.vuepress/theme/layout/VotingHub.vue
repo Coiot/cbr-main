@@ -14,7 +14,7 @@
           <option v-for="entry in entries" :key="entry.id" :value="entry.id">{{ entry.number }} · {{ entry.name }}</option>
         </select>
       </label>
-      <div class="supporter-panel">
+      <div class="supporter-panel" :class="{ 'replay-panel': selected && replay && !replayError }">
         <p v-if="!selected">This region has no released replay.</p>
         <p v-else-if="replayError" role="alert">Couldn’t load this replay. <button @click="loadReplay">Retry</button></p>
         <template v-else-if="replay">
@@ -155,4 +155,11 @@ onBeforeUnmount(() => { active = false; clearInterval(poll); window.removeEventL
 <style scoped>
 .voting-hub > label { max-width:25rem; margin-bottom:1rem; }
 .voting-hub h1 { margin-top:0; }
+.voting-hub .replay-panel {
+  --replay-panel-padding: 1rem;
+  padding: var(--replay-panel-padding);
+  border-block-start: 1px solid var(--panel-border-color);
+  border-radius: 3px;
+}
+.replay-panel > button { margin-block-start: calc(var(--replay-panel-padding) + .75rem); }
 </style>

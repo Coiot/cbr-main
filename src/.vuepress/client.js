@@ -142,6 +142,7 @@ export default defineClientConfig({
     SupporterProfile: Layout,
     SceneCollections: Layout,
     // Standalone local tool: do not mount the account-enabled site navigation.
+    ...(import.meta.env.DEV ? { MyPowerRankings: Layout, PredictionMarket: Layout, CommunitySeason: Layout } : {}),
     ReplayLab: defineAsyncComponent(() => import('./theme/layout/ReplayLab.vue')),
   },
 

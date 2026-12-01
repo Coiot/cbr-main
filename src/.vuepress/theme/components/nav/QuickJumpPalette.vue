@@ -3,7 +3,8 @@
     <button
       type="button"
       class="quick-jump-trigger"
-      aria-label="Open quick jump"
+      ref="trigger"
+      aria-label="Open search"
       @click="openPalette"
     >
       <svg
@@ -25,13 +26,14 @@
         v-if="isOpen"
         class="quick-jump-overlay"
         role="presentation"
-        @click.self="closePalette"
+        @click.self="closePalette()"
       >
         <div
           class="quick-jump-dialog"
+          ref="dialog"
           role="dialog"
           aria-modal="true"
-          aria-label="Quick jump"
+          aria-label="Search"
         >
           <div class="quick-jump-input-wrap">
             <input
@@ -42,8 +44,13 @@
               aria-label="Search the archive"
               :placeholder="searchPlaceholder"
               autocomplete="off"
-              @input="handleInput"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="quick-jump-options"
+              aria-expanded="true"
+              :aria-activedescendant="results[activeIndex] ? 'quick-jump-option-' + activeIndex : undefined"
             />
+            <button type="button" class="quick-jump-close" @click="closePalette()">Close</button>
           </div>
           <div class="quick-jump-filters" role="group" aria-label="Search category">
             <button v-for="category in searchCategories" :key="category.id" type="button"
@@ -52,7 +59,14 @@
               {{ category.label }}
             </button>
           </div>
-          <div class="quick-jump-hint">
+          <label v-if="activeCategory === 'scenes'" class="narration-filter">
+            Search in
+            <select v-model="narrationEdition">
+              <option value="">All scene titles</option>
+              <option v-for="edition in editions" :key="edition.id" :value="edition.id">{{ edition.navLabel }} · titles and narration</option>
+            </select>
+          </label>
+          <div class="quick-jump-hint keyboard-hint">
             Press <kbd>Enter</kbd> to jump, <kbd>Esc</kbd> to close.
           </div>
           <div
@@ -82,15 +96,19 @@
             Searching this map snapshot…
           </p>
           <div id="quick-jump-results" :aria-busy="searchPending">
-            <ul v-if="results.length" class="quick-jump-results">
+            <ul id="quick-jump-options" role="listbox" aria-label="Search results" class="quick-jump-results">
               <li
                 v-for="(item, index) in results"
-                :key="item.id"
+                :key="item.id" role="presentation"
                 class="quick-jump-item"
               >
                 <button
                   type="button"
                   class="quick-jump-item-button"
+                  role="option" tabindex="-1"
+                  :id="'quick-jump-option-' + index"
+                  :aria-selected="index === activeIndex"
+                  @mousedown.prevent
                   :class="{ 'is-active': index === activeIndex }"
                   @focus="setActiveIndex(index)"
                   @mouseenter="setActiveIndex(index)"
@@ -101,10 +119,11 @@
                   <span v-if="item.subtitle" class="quick-jump-item-subtitle">
                     {{ item.subtitle }}
                   </span>
+                  <span v-if="item.snippet" class="quick-jump-item-subtitle">{{ item.snippet }}</span>
                 </button>
               </li>
             </ul>
-            <div v-else-if="!searchPending" class="quick-jump-empty">
+            <div v-if="!results.length && !searchPending" class="quick-jump-empty">
               <p class="quick-jump-empty-title" role="status">{{ emptySearchState.title }}</p>
               <p>{{ emptySearchState.hint }}</p>
               <div class="quick-jump-empty-actions">
@@ -121,7 +140,7 @@
 </template>
 
 <script>
-import { normalizeText, compareSearchResults } from "./search/sceneSearch.mjs";
+import { normalizeText, compareSearchResults, matchesEpisode, parseEpisodeReference } from "./search/sceneSearch.mjs";
 import { SEARCH_CATEGORIES, filterPaletteResults, usesSceneSearch, paletteFilterComputed, paletteFilterMethods } from "./search/paletteFilters.mjs";
 import publicConfig from "../../../../shared/publicConfig.json";
 import officialMapConfig from "../../../../shared/officialMapConfig.json";
@@ -139,6 +158,20 @@ const SUPABASE_URL = publicConfig.SUPABASE_URL;
 const SUPABASE_ANON_KEY = publicConfig.SUPABASE_ANON_KEY;
 const SNAPSHOT_TABLE = publicConfig.SNAPSHOT_TABLE;
 const SNAPSHOT_MAP_ID = publicConfig.MAP_ID;
+
+// Keep one public city index per tab. A fresh manifest selects the cache key.
+async function releasedCityIndex(release, key) {
+  const storageKey = 'cbr.search.publicCities.v1';
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(storageKey));
+    if (cached?.key === key && Array.isArray(cached.index?.payload)) return cached.index;
+  } catch { /* Storage can be unavailable in private browsing. */ }
+  const index = await mapReleaseRequest({ action: 'search', id: release.id, turn: release.last_turn });
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify({ key, index }));
+  } catch { /* The in-memory index still works if storage is full. */ }
+  return index;
+}
 
 function normalizePathPrefix(value) {
   const prefix = String(value || "").trim();
@@ -238,6 +271,9 @@ export default {
       query: "",
       activeCategory: "all",
       searchCategories: SEARCH_CATEGORIES,
+      narrationEdition: "",
+      editions: editionNavItems,
+      mapLoading: false,
       activeIndex: 0,
       allItems: [],
       defaultItems: [],
@@ -262,6 +298,9 @@ export default {
 
   computed: {
     ...paletteFilterComputed,
+    wantsMap() {
+      return this.isOpen && (this.activeCategory === 'map' || (this.activeCategory === 'all' && Boolean(this.query.trim())));
+    },
     results() {
       const normalizedQuery = normalizeText(this.query);
       if (!normalizedQuery) {
@@ -362,7 +401,12 @@ export default {
         matches.push({ ...item, score });
       });
       const candidateItems = this.activeSearchItems();
+      const reference = parseEpisodeReference(normalizedQuery);
       candidateItems.forEach((item) => {
+        if (reference && !reference.scene && item.type === 'episode' && matchesEpisode(item.path, reference)) {
+          matches.push({ ...item, score: 1100 });
+          return;
+        }
         let score = 0;
         if (item.searchText.startsWith(normalizedQuery)) {
           score += 120;
@@ -422,9 +466,16 @@ export default {
   },
 
   watch: {
+    wantsMap(needed) {
+      if (!needed) return;
+      this.loadMapCities();
+      this.loadSnapshotList();
+      if (this.snapshotScope.id) this.ensureSnapshotScope(this.snapshotScope.id);
+    },
+    narrationEdition() { this.searchScenes(true); },
     activeCategory() {
       this.activeIndex = 0;
-      this.searchScenes();
+      this.searchScenes(true);
     },
     query() {
       this.activeIndex = 0;
@@ -440,7 +491,7 @@ export default {
       }
     },
     $route() {
-      this.closePalette();
+      this.closePalette(false);
       this.syncScopeFromRoute();
     },
   },
@@ -643,7 +694,6 @@ export default {
           id: "",
           label: "",
         };
-        this.snapshotSearchItems = [];
         return;
       }
       this.snapshotScope = {
@@ -722,7 +772,7 @@ export default {
     async loadSnapshotList(force = false) {
       if (
         this.snapshotListLoading ||
-        (!force && this.snapshotListLoaded && this.snapshotList.length)
+        (!force && this.snapshotListLoaded)
       ) {
         return;
       }
@@ -930,18 +980,22 @@ export default {
     },
 
     async loadMapCities() {
-      if (this.mapCitiesLoaded || typeof window === "undefined") {
+      if (this.mapLoading || (this.mapCitiesLoaded && !officialMapConfig.enabled) || typeof window === "undefined") {
         return;
       }
-      this.mapCitiesLoaded = true;
+      this.mapLoading = true;
       try {
-        if(officialMapConfig.enabled) {
-          const {active}=await mapReleaseRequest({action:'manifest'});
-          if(active) {
-            const result=await mapReleaseRequest({action:'search',id:active.id,turn:active.last_turn});
-            const cityItems=this.buildSnapshotScopedItems(result).filter(item=>item.type==='mapCity');
-            this.allItems=[...this.allItems,...cityItems];return;
-          }
+        if (officialMapConfig.enabled) {
+          const { active } = await mapReleaseRequest({ action: 'manifest' });
+          const releaseKey = active && `${active.id}:${active.last_turn}`;
+          if (releaseKey && releaseKey === this._cityReleaseKey) return;
+          this.allItems = this.allItems.filter(item => item.type !== 'mapCity');
+          this._cityReleaseKey = null;
+          if (!active) return;
+          const result = await releasedCityIndex(active, releaseKey);
+          this.allItems.push(...this.buildSnapshotScopedItems(result).filter(item => item.type === 'mapCity'));
+          this._cityReleaseKey = releaseKey;
+          return;
         }
         const sourceUrl =
           this.$withBase && mapConfig && mapConfig.stateCacheUrl
@@ -960,8 +1014,11 @@ export default {
           return;
         }
         this.allItems = [...this.allItems, ...cityItems];
+        this.mapCitiesLoaded = true;
       } catch (error) {
         this.mapCitiesLoaded = false;
+      } finally {
+        this.mapLoading = false;
       }
     },
 
@@ -1107,17 +1164,12 @@ export default {
       this.activeCategory = 'all';
       this.query = typeof event.detail?.query === 'string' ? event.detail.query : '';
       this.openPalette();
-      this.handleInput();
     },
 
     openPalette() {
+      if (!this.isOpen) this._opener = document.activeElement;
       this.isOpen = true;
       this.activeIndex = 0;
-      this.loadMapCities();
-      this.loadSnapshotList();
-      if (this.snapshotScope.mode === "snapshot" && this.snapshotScope.id) {
-        this.ensureSnapshotScope(this.snapshotScope.id);
-      }
       this.$nextTick(() => {
         if (this.$refs.searchInput) {
           this.$refs.searchInput.focus();
@@ -1126,7 +1178,14 @@ export default {
       });
     },
 
-    closePalette() {
+    closePalette(restoreFocus = true) {
+      if (!this.isOpen) return;
+      const opener = this._opener;
+      if (restoreFocus) this.$nextTick(() => {
+        const target = opener?.isConnected && opener !== document.body ? opener : this.$refs.trigger;
+        target?.focus();
+      });
+      this.narrationEdition = '';
       this._sceneSearchClient?.cancel();
       this.sceneResults = [];
       this.sceneResultsQuery = "";
@@ -1134,19 +1193,6 @@ export default {
       this.query = "";
       this.activeCategory = "all";
       this.activeIndex = 0;
-    },
-
-    handleInput() {
-      if (
-        this.query &&
-        !this.snapshotList.length &&
-        !this.snapshotListLoading
-      ) {
-        this.loadSnapshotList();
-      }
-      if (this.results.length && this.activeIndex < 0) {
-        this.activeIndex = 0;
-      }
     },
 
     handleWindowKeydown(event) {
@@ -1169,6 +1215,14 @@ export default {
         this.closePalette();
         return;
       }
+      if (event.key === 'Tab') {
+        const controls = [...this.$refs.dialog.querySelectorAll('button:not([tabindex="-1"]), input, select')];
+        const first = controls[0], last = controls.at(-1);
+        if (event.shiftKey && event.target === first || !event.shiftKey && event.target === last) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
       this.handleSearchKey(event);
     },
 
@@ -1180,6 +1234,7 @@ export default {
       }
       const current = this.activeIndex < 0 ? 0 : this.activeIndex;
       this.activeIndex = (current + delta + total) % total;
+      this.$nextTick(() => document.getElementById('quick-jump-option-' + this.activeIndex)?.scrollIntoView({ block: 'nearest' }));
     },
 
     setActiveIndex(index) {
@@ -1217,7 +1272,7 @@ export default {
           })
         );
       }
-      this.closePalette();
+      this.closePalette(false);
       this.$router.push(target).catch((error) => {
         if (!isDuplicateNavigationError(error)) {
           console.warn("Quick jump navigation failed.", error);
@@ -1382,11 +1437,17 @@ export default {
   padding: 0.8rem;
 }
 
+.quick-jump-close, .narration-filter select { font: inherit; color: var(--back-color); background: var(--surface-muted-color); border: 1px solid var(--surface-border-color); border-radius: 8px; min-height: 44px; padding-inline: .7rem; }
+.narration-filter { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin-block:.5rem; }
+.narration-filter select {max-width:100%;}
+@media (pointer:coarse) { .keyboard-hint {display:none;} }
 .quick-jump-input-wrap {
+  gap:.45rem;
   display: flex;
 }
 
 .quick-jump-input {
+  min-width:0;
   inline-size: 100%;
   color: var(--back-color);
   background: var(--surface-muted-color);

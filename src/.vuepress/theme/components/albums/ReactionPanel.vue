@@ -2,35 +2,7 @@
   <div class="scene-reactions">
     <div class="reaction-list">
       <button
-        v-for="reaction in topReactions"
-        :key="reaction.key"
-        type="button"
-        class="reaction-pill"
-        :class="{ active: isActiveReaction(reaction.key) }"
-        :aria-pressed="isActiveReaction(reaction.key)"
-        :aria-label="reaction.label"
-        :title="reaction.label"
-        :aria-haspopup="!authUser ? 'dialog' : null"
-        :aria-expanded="!authUser ? accountOpen && accountAnchorKey === reaction.key : null"
-        :aria-controls="accountOpen && accountAnchorKey === reaction.key ? accountPopoverId : null"
-        @click.stop="onToggleReaction(reaction.key, $event)"
-      >
-        <span class="reaction-emoji">{{ reaction.emoji }}</span>
-        <span class="reaction-count">{{ countFor(reaction) }}</span>
-      </button>
-      <button
-        v-if="restReactions.length"
-        type="button"
-        class="reaction-more"
-        :aria-expanded="menuOpen"
-        @click.stop="onToggleMenu"
-      >
-        {{ menuOpen ? "Less" : `+${restReactions.length}` }}
-      </button>
-    </div>
-    <div v-if="menuOpen && restReactions.length" class="reaction-more-panel">
-      <button
-        v-for="reaction in restReactions"
+        v-for="reaction in orderedReactions"
         :key="reaction.key"
         type="button"
         class="reaction-pill"
@@ -69,7 +41,6 @@ export default {
   setup() { return { accountPopoverId: `reaction-signin-${useId()}` }; },
   data() {
     return {
-      menuOpenInternal: false,
       accountOpen: false,
       accountAnchor: null,
       accountAnchorKey: null,
@@ -94,10 +65,6 @@ export default {
       type: Object,
       default: null,
     },
-    isMenuOpen: {
-      type: Boolean,
-      default: false,
-    },
     sceneNumber: {
       type: Number,
       required: true,
@@ -106,9 +73,6 @@ export default {
   computed: {
     showSignupPrompt() {
       return !this.authUser && this.sceneNumber === 1;
-    },
-    menuOpen() {
-      return this.menuOpenInternal || this.isMenuOpen;
     },
     effectiveUserReaction() {
       if (this.userReactionInternal !== undefined) {
@@ -154,20 +118,9 @@ export default {
         })
         .map(({ _order, ...reaction }) => reaction);
     },
-    topReactions() {
-      return this.orderedReactions.slice(0, 8);
-    },
-    restReactions() {
-      return this.orderedReactions.slice(8);
-    },
   },
   watch: {
     authUser(next) { if (next) this.accountOpen = false; },
-    isMenuOpen(next) {
-      if (next) {
-        this.menuOpenInternal = true;
-      }
-    },
     userReaction: {
       immediate: true,
       handler(next) {
@@ -264,10 +217,6 @@ export default {
       }
       this.$emit("toggle-reaction", this.sceneNumber, reactionKey);
     },
-    onToggleMenu() {
-      this.menuOpenInternal = !this.menuOpenInternal;
-      this.$emit("toggle-menu", this.sceneNumber);
-    },
   },
 };
 </script>
@@ -285,36 +234,15 @@ export default {
 .reaction-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.reaction-more {
-  padding-block: 0.15rem;
-  padding-inline: 0.6rem;
-  border: 1px dashed rgba(255, 191, 70, 0.5);
-  border-radius: 999px;
-  background: transparent;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--panel-muted-color);
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-}
-.reaction-more:hover {
-  border-color: rgba(255, 191, 70, 0.8);
-  color: var(--panel-text-color);
-}
-.reaction-more-panel {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   inline-size: 100%;
+  gap: 0.25rem;
 }
 .reaction-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   padding-block: 0.35rem;
-  padding-inline: 0.6rem;
+  padding-inline: 0.375rem;
   border: 1px solid rgba(255, 191, 70, 0.35);
   border-radius: 999px;
   background: var(--panel-bg-elevated-color);

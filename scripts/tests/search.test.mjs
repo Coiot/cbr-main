@@ -155,3 +155,18 @@ test('worker errors retain local search and a later query starts a fresh worker'
   next.onmessage({ data: { ...message, results: [] } });
   assert.equal(h.states.at(-1).error, false);
 });
+
+test('accent and apostrophe variants match, and episode references target the exact scene', () => {
+  assert.equal(normalizeText("Dál Riata · Chang’an"), normalizeText("Dal Riata · Chang'an"));
+  const items = createSceneSearchItems(payload());
+  assert.deepEqual(searchSceneItems(items, 'S5E34 scene 2').map(item => item.path), ['/albums/s5/Episode34/#scene-2']);
+});
+
+test('season narration results show the matching sentence without returning the full narration', () => {
+  const data = payload();
+  data.albums[0].scenes[1].narration = 'Earlier in the war. Dál Riata marched on Kyoto.';
+  const [hit] = searchSceneItems(createSceneSearchItems(data), 'Dal Riata');
+  assert.equal(hit.snippet, 'Dál Riata marched on Kyoto.');
+  assert.equal(hit.narration, undefined);
+  assert.equal(hit.narrationText, undefined);
+});

@@ -24,7 +24,7 @@ export function createSceneSearchClient({ createWorker, onResults, onState,
     if (!disposed) onState({ loading: false, error: true });
   }
   return {
-    search(query, manifestUrl) {
+    search(query, manifestUrl, edition = '') {
       if (disposed) return;
       cancel();
       if (!query.trim()) return;
@@ -43,7 +43,7 @@ export function createSceneSearchClient({ createWorker, onResults, onState,
             };
             worker.onerror = worker.onmessageerror = fail;
           }
-          worker.postMessage({ id, query, manifestUrl });
+          worker.postMessage({ id, query, manifestUrl, edition });
         } catch (error) {
           fail();
         }

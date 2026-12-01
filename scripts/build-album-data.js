@@ -86,6 +86,7 @@ function run() {
   const files = listMarkdownFiles(ALBUMS_DIR);
   const catalog = [];
   const sceneAlbums = [];
+  const narrationAlbums = new Map();
   const expectedFiles = new Set();
   let sceneTotal = 0;
 
@@ -133,6 +134,17 @@ function run() {
         previewUrl: String(scene.slide_url || scene.slide_svg || "").trim(),
       })),
     });
+    const edition = relativeFile.split(path.sep)[0];
+    if (!narrationAlbums.has(edition)) narrationAlbums.set(edition, []);
+    narrationAlbums.get(edition).push({
+      path: route, title, subtitle, sortDate,
+      scenes: scenes.map((scene, i) => ({
+        number: sceneNumber(scene, i + 1),
+        title: stripHtml(scene.scene_title || scene.scene_title_html),
+        narration: stripHtml(scene.narration),
+      })),
+    });
+
   });
 
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -158,7 +170,16 @@ function run() {
   const searchManifest = path.join(OUTPUT_DIR, "search-manifest.json");
   fs.mkdirSync(path.dirname(searchFile), { recursive: true });
   fs.writeFileSync(searchFile, searchData, "utf8");
-  fs.writeFileSync(searchManifest, `${JSON.stringify({ version: 1, url: `search/${searchHash}.json` })}\n`, "utf8");
+  const narration = {};
+  for (const [edition, albums] of narrationAlbums) {
+    const data = JSON.stringify({ version: 1, albums });
+    const hash = createHash("sha256").update(data).digest("hex").slice(0, 20);
+    narration[edition] = `search/${hash}.json`;
+    const file = path.join(OUTPUT_DIR, narration[edition]);
+    fs.writeFileSync(file, data);
+    expectedFiles.add(file);
+  }
+  fs.writeFileSync(searchManifest, `${JSON.stringify({ version: 1, narration, url: `search/${searchHash}.json` })}\n`, "utf8");
   expectedFiles.add(searchFile);
   expectedFiles.add(searchManifest);
   removeStaleJsonFiles(OUTPUT_DIR, expectedFiles);

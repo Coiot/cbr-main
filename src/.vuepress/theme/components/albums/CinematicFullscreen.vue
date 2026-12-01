@@ -121,11 +121,9 @@
               :scene-counts="activeSceneCounts"
               :user-reaction="activeUserReaction"
               :auth-user="authUser"
-              :is-menu-open="activeMenuOpen"
               :reaction-version="reactionVersion"
               @toggle-bookmark="$emit('toggle-bookmark')"
               @toggle-reaction="onToggleReaction"
-              @toggle-menu="onToggleMenu"
             />
           </slot>
         </div>
@@ -204,10 +202,6 @@ export default {
     activeUserReaction: {
       type: String,
       default: null,
-    },
-    activeMenuOpen: {
-      type: Boolean,
-      default: false,
     },
     authUser: {
       type: Object,
@@ -514,9 +508,6 @@ export default {
     },
     onToggleReaction(sceneNumber, reactionKey) {
       this.$emit("toggle-reaction", sceneNumber, reactionKey);
-    },
-    onToggleMenu(sceneNumber) {
-      this.$emit("toggle-menu", sceneNumber);
     },
     getFullscreenElement() {
       if (typeof document === "undefined") {
