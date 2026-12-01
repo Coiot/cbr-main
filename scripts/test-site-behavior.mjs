@@ -18,7 +18,7 @@ try {
   const entry = bundle.output.find((item) => item.type === 'chunk' && item.isEntry);
   const filename = join(temporary, 'site-behavior.test.mjs');
   writeFileSync(filename, entry.code);
-  const result = spawnSync(process.execPath, ['--test', filename], { cwd: root, stdio: 'inherit' });
+  const result = spawnSync(process.execPath, ['--test', filename, join(root, 'scripts/tests/social-card.test.cjs')], { cwd: root, stdio: 'inherit' });
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;
 } finally {

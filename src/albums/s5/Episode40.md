@@ -10,7 +10,7 @@ scenes:
 - scene_number: 01
   scene_title: "Greetings!"
   slide_url: https://cdn.civbattleroyale.tv/cbrx-season5-episode40-scene01.jpeg
-  narration: "<p>Hello hello, and welcome to another episode of CBRX Season 2! Your narrator for today is Boki, working under the time constraints of starting just 3 days before the episode is due, having to study for a college exam, and wanting to read Medieval Welsh history to my dad, a fellow history nerd, plus some other stuff. As a result, apologies for any mistakes or other indications of this episode’s rushed nature, but, yeah, this is gonna be one of those. </p>"
+  narration: "<p>Hello hello, and welcome to another episode of CBRX Season 5! Your narrator for today is Boki, working under the time constraints of starting just 3 days before the episode is due, having to study for a college exam, and wanting to read Medieval Welsh history to my dad, a fellow history nerd, plus some other stuff. As a result, apologies for any mistakes or other indications of this episode’s rushed nature, but, yeah, this is gonna be one of those. </p>"
 - scene_number: 02
   scene_title: "Map"
   slide_url: https://cdn.civbattleroyale.tv/cbrx-season5-episode40-scene02.jpg

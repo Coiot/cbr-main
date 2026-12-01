@@ -375,13 +375,9 @@ const socialMetaEnhancer = () => ({
       : [];
     const socialImage = toAbsoluteUrl(DEFAULT_SOCIAL_IMAGE);
     const episodeSlug = episodeSlugFromPath($page.path);
-    const episodeSocialImage = episodeSlug
-      ? toAbsoluteUrl(`${EPISODE_SOCIAL_DIR}/${episodeSlug}.png`)
-      : "";
-    const preferredSocialImage =
-      episodeSocialImage && $page.path && $page.path.startsWith("/albums/")
-        ? episodeSocialImage
-        : socialImage;
+    const episodeCard = `${EPISODE_SOCIAL_DIR}/${episodeSlug}.png`;
+    const isAlbum = pagePath.startsWith("/albums/");
+    const hasEpisodeCard = isAlbum && fs.existsSync(path.join(__dirname, "public", episodeCard));
     const socialAlt =
       frontmatter.image_alt ||
       frontmatter.imageAlt ||
@@ -399,6 +395,9 @@ const socialMetaEnhancer = () => ({
         frontmatter.image = socialImage;
       }
     }
+
+    const preferredSocialImage = hasEpisodeCard ? toAbsoluteUrl(episodeCard)
+      : isAlbum ? toAbsoluteUrl(frontmatter.image) : socialImage;
 
     if (!frontmatter.description || !String(frontmatter.description).trim()) {
       const fallbackDescription = buildFallbackDescription(frontmatter);
@@ -462,16 +461,10 @@ const socialMetaEnhancer = () => ({
       },
       "property"
     );
-    addMetaOnce(
-      meta,
-      { property: "og:image:width", content: "1200" },
-      "property"
-    );
-    addMetaOnce(
-      meta,
-      { property: "og:image:height", content: "630" },
-      "property"
-    );
+    if (hasEpisodeCard || preferredSocialImage === socialImage) {
+      addMetaOnce(meta, { property: "og:image:width", content: "1200" }, "property");
+      addMetaOnce(meta, { property: "og:image:height", content: "630" }, "property");
+    }
     addMetaOnce(
       meta,
       { name: "twitter:card", content: "summary_large_image" },
@@ -607,34 +600,6 @@ const socialMetaEnhancer = () => ({
           href: `${SITE_URL}/`,
         },
         (attrs) => attrs.rel === "alternate" && attrs.hreflang === "x-default"
-      );
-    }
-
-    if (episodeSocialImage && $page.path && $page.path.startsWith("/albums/")) {
-      addMetaOnce(
-        meta,
-        { property: "og:image", content: episodeSocialImage },
-        "property"
-      );
-      addMetaOnce(
-        meta,
-        { property: "og:image:secure_url", content: episodeSocialImage },
-        "property"
-      );
-      addMetaOnce(
-        meta,
-        { property: "og:image:width", content: "1200" },
-        "property"
-      );
-      addMetaOnce(
-        meta,
-        { property: "og:image:height", content: "630" },
-        "property"
-      );
-      addMetaOnce(
-        meta,
-        { name: "twitter:image", content: episodeSocialImage },
-        "name"
       );
     }
 
