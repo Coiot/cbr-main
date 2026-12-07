@@ -4,8 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const publicDir = path.join(__dirname, "../src/.vuepress/public");
-const font = fontkit.openSync(process.env.SOCIAL_CARD_FONT_FILE || process.env.SUPPORTERS_FONT_FILE ||
-  path.join(publicDir, "fonts/Futura.woff2"));
+const font = fontkit.openSync(
+  process.env.SOCIAL_CARD_FONT_FILE || path.join(publicDir, "fonts/Futura.woff2")
+);
 const logo = fs.readFileSync(path.join(publicDir, "cbr_logo_color.svg")).toString("base64");
 
 function xml(text) {
