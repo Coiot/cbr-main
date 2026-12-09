@@ -144,9 +144,9 @@ test('Episode 34 display ends at 595 without extending shorter releases or chang
   assert.equal(createTimeline(release).frame(596).owners[19],0);
   assert.equal(JSON.stringify(release),original);
 });
-test('current public defaults preserve earlier markers and end Episode 40 at 900',()=>{
-  assert.deepEqual(defaultEpisodeMarkers,[{episode:'34',turn:595},{episode:'35',turn:645},{episode:'36',turn:710},{episode:'37',turn:799},{episode:'38',turn:809},{episode:'39',turn:824},{episode:'40',turn:900}]);
-  assert.equal(timelineLastTurn(943),900);
+test('current public defaults preserve earlier markers and end Episode 41 at 914',()=>{
+  assert.deepEqual(defaultEpisodeMarkers,[{episode:'34',turn:595},{episode:'35',turn:645},{episode:'36',turn:710},{episode:'37',turn:799},{episode:'38',turn:809},{episode:'39',turn:824},{episode:'40',turn:900},{episode:'41',turn:914}]);
+  assert.equal(timelineLastTurn(943),914);
   assert.equal(timelineLastTurn(751),751);
   assert.equal(timelineLastTurn(600),600);
 });
