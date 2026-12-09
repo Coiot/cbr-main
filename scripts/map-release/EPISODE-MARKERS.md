@@ -1,11 +1,8 @@
 # Episode endpoints and shared viewing limits
 
 Episode 41's confirmed end turn is **914**, now published as the public ceiling.
-Earlier markers are **595** (Episode 34), **645** (Episode 35), **710** (Episode 36),
-**799** (Episode 37), **809** (Episode 38), **824** (Episode 39) and **900** (Episode 40). Until another endpoint is explicitly
-published, readers stop at T914. All turns mean **end of turn**: events on N are
-included, events on N+1 are excluded. Earlier episode endpoints have not been
-invented; add them as the showrunner supplies them.
+The [episode marker list](../../src/shared/officialMapConfig.json) records the confirmed
+end turns for Episodes 1–41. Each marker includes every recorded event on its turn.
 
 ## Toolbar
 
