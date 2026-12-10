@@ -1,5 +1,7 @@
 ---
 title: Regional Voting
+description: "Explore the regional ballots and candidates for the Civ Battle Royale."
+image: /social/voting/ballot.png
 layout: VotingLatest
 permalink: /voting/
 votingView: ballot

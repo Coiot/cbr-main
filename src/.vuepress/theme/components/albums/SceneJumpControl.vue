@@ -118,9 +118,13 @@ export default {
   background-size: 6px 6px, 6px 6px;
   background-repeat: no-repeat;
 }
-.jump-controls select:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(255, 191, 70, 0.3);
+.jump-controls select:hover {
+  border-color: var(--panel-text-color);
+  cursor: pointer;
+}
+.jump-controls select:focus-visible {
+  outline: 2px solid var(--page-text-color);
+  outline-offset: 2px;
 }
 .scene-jump.compact {
   min-inline-size: 0;

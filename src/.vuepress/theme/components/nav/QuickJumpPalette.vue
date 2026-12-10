@@ -5,6 +5,8 @@
       class="quick-jump-trigger"
       ref="trigger"
       aria-label="Open search"
+      aria-haspopup="dialog"
+      :aria-expanded="isOpen"
       @click="openPalette"
     >
       <svg
@@ -1437,7 +1439,18 @@ export default {
   padding: 0.8rem;
 }
 
-.quick-jump-close, .narration-filter select { font: inherit; color: var(--back-color); background: var(--surface-muted-color); border: 1px solid var(--surface-border-color); border-radius: 8px; min-height: 44px; padding-inline: .7rem; }
+.quick-jump-close,
+.quick-jump-hint button,
+.narration-filter select {
+  font: inherit;
+  color: var(--back-color);
+  background: var(--surface-muted-color);
+  border: 1px solid var(--surface-border-color);
+  border-radius: 8px;
+  min-height: 44px;
+  padding-inline: .7rem;
+  cursor: pointer;
+}
 .narration-filter { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin-block:.5rem; }
 .narration-filter select {max-width:100%;}
 @media (pointer:coarse) { .keyboard-hint {display:none;} }
@@ -1486,7 +1499,8 @@ export default {
   border-color: var(--accent-color);
 }
 .quick-jump-filter:hover { border-color: var(--back-color); }
-.quick-jump-dialog :is(button, input):focus-visible {
+.quick-jump-trigger:focus-visible,
+.quick-jump-dialog :is(button, input, select):focus-visible {
   outline: 2px solid var(--back-color);
   outline-offset: 2px;
 }
@@ -1504,7 +1518,19 @@ export default {
   font-weight: 700;
   cursor: pointer;
 }
-.quick-jump-empty-actions button:hover { border-color: var(--back-color); }
+.quick-jump-close:hover,
+.quick-jump-hint button:hover,
+.quick-jump-empty-actions button:hover,
+.quick-jump-scope-clear:hover,
+.narration-filter select:hover {
+  border-color: var(--back-color);
+  background-color: var(--accent-color);
+  color: var(--back-color);
+}
+
+.quick-jump button:active {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
 .quick-jump-hint {
   color: color-mix(in srgb, var(--back-color), white 28%);
   font-size: 0.76rem;
@@ -1531,8 +1557,8 @@ export default {
 }
 
 .quick-jump-scope-clear {
-  inline-size: 1.2rem;
-  block-size: 1.2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--accent-color), transparent 35%);
   color: inherit;

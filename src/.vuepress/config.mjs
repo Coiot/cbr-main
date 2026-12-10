@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPage } from "vuepress/core";
@@ -361,6 +362,15 @@ const addHeadOnce = (head, tagName, attrs, matcher) => {
   }
 };
 
+const cardVersions = new Map();
+const socialCardUrl = (asset) => {
+  if (!cardVersions.has(asset)) {
+    const bytes = fs.readFileSync(path.join(__dirname, "public", asset));
+    cardVersions.set(asset, createHash("sha256").update(bytes).digest("hex").slice(0, 12));
+  }
+  return toAbsoluteUrl(asset) + "?v=" + cardVersions.get(asset);
+};
+
 const socialMetaEnhancer = () => ({
   name: "social-meta-enhancer",
   extendsPage($page) {
@@ -373,7 +383,8 @@ const socialMetaEnhancer = () => ({
     let structuredData = Array.isArray(frontmatter.structuredData)
       ? [...frontmatter.structuredData]
       : [];
-    const socialImage = toAbsoluteUrl(DEFAULT_SOCIAL_IMAGE);
+    const defaultCard = isHome ? DEFAULT_SOCIAL_IMAGE : "/social/site.png";
+    const socialImage = socialCardUrl(frontmatter.image?.startsWith("/social/") ? frontmatter.image : defaultCard);
     const episodeSlug = episodeSlugFromPath($page.path);
     const episodeCard = `${EPISODE_SOCIAL_DIR}/${episodeSlug}.png`;
     const isAlbum = pagePath.startsWith("/albums/");
@@ -396,8 +407,10 @@ const socialMetaEnhancer = () => ({
       }
     }
 
-    const preferredSocialImage = hasEpisodeCard ? toAbsoluteUrl(episodeCard)
-      : isAlbum ? toAbsoluteUrl(frontmatter.image) : socialImage;
+    const albumCard = hasEpisodeCard ? episodeCard : frontmatter.image;
+    const preferredSocialImage = isAlbum && albumCard.startsWith("/social/")
+      ? socialCardUrl(albumCard)
+      : isAlbum ? toAbsoluteUrl(albumCard) : socialImage;
 
     if (!frontmatter.description || !String(frontmatter.description).trim()) {
       const fallbackDescription = buildFallbackDescription(frontmatter);
@@ -461,7 +474,7 @@ const socialMetaEnhancer = () => ({
       },
       "property"
     );
-    if (hasEpisodeCard || preferredSocialImage === socialImage) {
+    if (hasEpisodeCard || albumCard === "/social/archive.png" || preferredSocialImage === socialImage) {
       addMetaOnce(meta, { property: "og:image:width", content: "1200" }, "property");
       addMetaOnce(meta, { property: "og:image:height", content: "630" }, "property");
     }
@@ -969,11 +982,12 @@ export default defineUserConfig({
         const entries = app.pages.filter(page => page.frontmatter.layout === "VotingLatest");
         for (const season of votingSeasons) {
           for (const entry of entries) {
-            const { votingView, title, head } = entry.frontmatter;
+            const { votingView, title, description, image } = entry.frontmatter;
             app.pages.push(await createPage(app, {
               path: votingPath(season.number, votingView),
               frontmatter: {
-                title: `Season ${season.number} · ${title}`, votingView, head,
+                title: `Season ${season.number} · ${title}`, votingView, description, image,
+                head: [["meta", { name: "robots", content: "noindex,nofollow" }]],
                 layout: votingView === "hub" ? "VotingHub" : "SeasonVoting",
                 results: votingView === "results", election: season.election, seasonNumber: season.number,
                 votingBase: votingPath(season.number), sidebar: false, exclude: true, sitemap: false,

@@ -5,7 +5,7 @@ description: "The Civ Battle Royale (CBR) is a weekly online show of a massive 6
 footer: "© 2026 Blue Cassette"
 date: 2021-06-28T00:00:00.000Z
 layout: Page
-image: https://cdn.discordapp.com/attachments/367369543376568322/590607288377802782/CBR_Logo.png
+image: /social/site.png
 heroImage: https://cdn.civbattleroyale.tv/cbrx-season2-episode1-scene01.jpg
 ---
 

@@ -290,7 +290,11 @@ export default {
 .scene-carousel {
   inline-size: 100%;
   min-inline-size: 0;
-  outline: none;
+}
+
+.scene-carousel:focus-visible {
+  outline: 2px solid var(--page-text-color);
+  outline-offset: -2px;
 }
 
 .scene-carousel--fill {
