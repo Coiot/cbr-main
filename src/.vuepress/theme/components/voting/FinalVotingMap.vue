@@ -27,7 +27,7 @@
           </optgroup>
         </select>
       </label>
-      <router-link v-if="current" :to="{path:$page.frontmatter.votingBase + 'hub/',query:{...$route.query,region:current.regionId},hash:'#released-region'}">Watch {{ current.region }} result →</router-link>
+      <router-link v-if="current" :to="{path:$page.frontmatter.votingBase + 'hub/',query:{...$route.query,week:undefined,region:current.regionId},hash:'#released-region'}">Watch {{ current.region }} result →</router-link>
     </div>
   </section>
 </template>

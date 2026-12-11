@@ -17,10 +17,11 @@
               <table>
                 <thead><tr>
                   <th scope="col">Candidate</th>
-                  <th v-for="(round, i) in rounds" :key="i" scope="col">{{ round.winner ? 'Final' : 'R' + (i + 1) }}</th>
+                  <th v-if="slot === 0 && count.recorded" scope="col">Recorded first choices</th>
+                  <th v-for="(round, i) in rounds" :key="i" scope="col">{{ round.winner ? 'Final' : (i === 0 && slot === 0 && count.recorded ? 'Published R1' : 'R' + (i + 1)) }}</th>
                 </tr></thead>
                 <tbody>
-                  <tr v-for="id in Object.keys(rounds[0].counts).map(Number)" :key="id"
+                  <tr v-for="id in Object.keys((slot === 0 && count.recorded) ? count.recorded.counts : rounds[0].counts).map(Number)" :key="id"
                     :class="{ winner: rounds.at(-1).winner === id, runner: rounds.at(-1).runnerUp === id }">
                     <th scope="row">
                       {{ candidates[id-1].name }}
@@ -28,6 +29,7 @@
                       <span v-else-if="rounds.at(-1).runnerUp === id" class="placing">Runner-up</span>
                       <small>{{ candidates[id-1].leader }}</small>
                     </th>
+                    <td v-if="slot === 0 && count.recorded">{{ count.recorded.counts[id] }}</td>
                     <td v-for="(round, i) in rounds" :key="i" :class="{ leading: round.winner === id }">{{ round.counts[id] ?? '—' }}</td>
                   </tr>
                 </tbody>

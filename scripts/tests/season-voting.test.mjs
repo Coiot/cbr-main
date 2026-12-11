@@ -228,25 +228,81 @@ test('older published replays fit one minute and retain their final frame', asyn
 
 test('Season 5 archive replays the published regional columns and all 61 winning slots', async () => {
   const { regions, historicalCount, historicalReplay } = await import('../../src/.vuepress/theme/components/voting/s5TrialSamples.js');
+  const { finishingPlaces, playbackReplay } = await import('../../src/shared/seasonVoteReveal.mjs');
+  const { lineupProgress } = await import('../../src/shared/seasonVoteFinalMap.mjs');
+  const { default:sequences } = await import('../../src/.vuepress/theme/components/voting/s5HistoricalArrivals.json');
   assert.equal(regions.length,55);
-  let slots = 0;
+  let covered = 0, ballots = 0;
+  const lineup = [];
   for (const region of regions) {
     const count = historicalCount(region), replay = historicalReplay(region);
+    const official = replay.frames.filter(frame => frame.phase !== 'recorded');
     assert.equal(count.seats.length, region.seats);
     assert.equal(new Set(count.winners).size, region.seats);
     assert.deepEqual(replay.frames.at(-1).elected,count.winners);
-    assert.deepEqual(replay.frames.map(f => f.counts),count.seats.flat().map(r => r.counts));
+    assert.deepEqual(official.filter(f => !['head-to-head','winner-reveal'].includes(f.phase)).map(f => f.counts),
+      count.seats.flat().map(r => r.counts));
+    official.forEach((frame, i) => {
+      if (frame.headToHeadMs) {
+        assert.equal(Object.keys(frame.counts).length,2);
+        const reveal = official[i + 1], settled = official[i + 2];
+        assert.equal(reveal.at - frame.at,frame.headToHeadMs);
+        assert.equal(reveal.phase,'winner-reveal');
+        assert.equal(reveal.counts,frame.counts);
+        assert.equal(reveal.scale,frame.scale);
+        assert.equal(settled.at - reveal.at,1400);
+      }
+      for (const [id, gain] of Object.entries(frame.gains ?? {})) {
+        assert.equal(gain,frame.counts[id] - official[i-1].counts[id]);
+        assert.ok(gain > 0);
+      }
+    });
+    assert.deepEqual(finishingPlaces(replay),finishingPlaces({ ...replay, frames:official }));
     assert.equal(replay.frames[0].at,0);
     assert.equal(replay.frames.at(-1).at,replay.duration);
-    assert.ok(replay.duration <= 60000);
+    assert.equal(playbackReplay(replay),replay);
+    assert.equal(official[0].label,'Published round 1');
+    if (sequences[region.number]) {
+      covered++;
+      const ids = sequences[region.number];
+      ballots += ids.length;
+      const frames = replay.frames.filter(frame => frame.phase === 'recorded');
+      assert.equal(frames.length,ids.length + 1);
+      const scores = Object.fromEntries(region.candidates.map((_,i) => [i+1,0]));
+      assert.deepEqual(frames[0].counts,scores);
+      ids.forEach((id,i) => {
+        scores[id]++;
+        const frame = frames[i+1];
+        assert.deepEqual(frame.counts,scores);
+        assert.equal(frame.votes,i+1);
+        assert.equal(frame.arrival,id);
+        assert.equal(frame.scale,official[0].scale);
+        assert.deepEqual(frame.elected,[]);
+        const interval = frame.at - frames[i].at;
+        assert.ok(interval >= 400 && interval <= 600);
+      });
+      assert.deepEqual(count.recorded,{ total:ids.length, counts:scores });
+      assert.equal(official[0].phase,'published-opening');
+      assert.equal(official[0].at - frames.at(-1).at,1600);
+      assert.deepEqual(official[0].previousCounts,scores);
+      assert.ok(official.slice(1).every((frame,i) => frame.at - official[i].at >= 1250));
+      assert.ok(replay.duration > 60000);
+    } else {
+      assert.equal(count.recorded,null);
+      assert.equal(official[0].at,0);
+      assert.ok(replay.duration <= 60000);
+    }
     for (const { counts } of replay.frames) {
       for (const [id,n] of Object.entries(counts)) {
         assert.ok(region.candidates[id-1] && Number.isInteger(n) && n >= 0);
       }
     }
-    slots += count.winners.length;
+    lineup.push({ ...region, sample:true, elected:replay.frames.at(-1).elected });
   }
-  assert.equal(slots,61);
+  assert.equal(lineupProgress(lineup).winners.length,61);
+  assert.equal(lineupProgress(lineup).final,true);
+  assert.equal(covered,45);
+  assert.equal(ballots,5624);
   const northAtlantic = historicalCount(regions[0]);
   assert.equal(northAtlantic.total,159);
   assert.deepEqual(northAtlantic.seats[0].at(-2).counts,{ 1:69, 3:90 });
@@ -255,6 +311,86 @@ test('Season 5 archive replays the published regional columns and all 61 winning
   assert.deepEqual(brazil.seats[1].at(-2).counts,{ 3:55, 6:55 });
   assert.deepEqual(historicalCount(regions[7]).seats[0].at(-1),{ counts:{ 7:74, 10:80 }, winner:10, runnerUp:7 });
   assert.equal(8 in historicalCount(regions[31]).seats[0][0].counts,false);
+});
+
+test('recorded first choices reconcile to the exports and preserve published omissions', async () => {
+  const { regions, historicalCount, historicalReplay } = await import('../../src/.vuepress/theme/components/voting/s5TrialSamples.js');
+  const { finishingPlaces } = await import('../../src/shared/seasonVoteReveal.mjs');
+  const balkans = historicalReplay(regions[7]);
+  assert.deepEqual(balkans.frames.slice(1,6).map(f => f.counts[10]),[1,2,3,3,4]);
+  assert.deepEqual(historicalCount(regions[34]).recorded,{
+    total:110, counts:{1:12,2:15,3:5,4:9,5:26,6:8,7:16,8:19},
+  });
+  const atlantic = historicalCount(regions[44]);
+  assert.equal(atlantic.recorded.counts[8],13);
+  assert.equal(8 in atlantic.seats[0][0].counts,false);
+  assert.equal(finishingPlaces(historicalReplay(regions[44])).has(8),false);
+  for (const number of [11,12,13,14,23,24,25]) {
+    const count = historicalCount(regions[number-1]);
+    assert.deepEqual(count.recorded.counts,count.seats[0][0].counts);
+  }
+  assert.equal(historicalCount(regions[27]).recorded,null);
+});
+
+test('close finishes hold the head-to-head before awarding the seat', async () => {
+  const { regions, historicalReplay } = await import('../../src/.vuepress/theme/components/voting/s5TrialSamples.js');
+  const balkans = historicalReplay(regions[7]).frames;
+  const finalTwo = balkans.at(-3);
+  assert.equal(finalTwo.cue,'6 votes apart');
+  assert.equal(finalTwo.headToHeadMs,6600);
+  assert.deepEqual(finalTwo.gains,{ 7:21, 10:27 });
+  assert.deepEqual(finalTwo.eliminated,[8]);
+  assert.deepEqual(finalTwo.elected,[]);
+  assert.deepEqual(balkans.at(-2).counts,{ 7:74, 10:80 });
+  assert.equal(balkans.at(-2).winner,10);
+  assert.deepEqual(balkans.at(-1).elected,[10]);
+  const brazil = historicalReplay(regions[50]).frames;
+  assert.equal(brazil.at(-3).cue,'Tied at 55');
+  assert.deepEqual(brazil.at(-3).elected,[8]);
+  assert.deepEqual(brazil.at(-2).counts,{3:55,6:55});
+  assert.equal(brazil.at(-2).winner,6);
+  assert.deepEqual(brazil.at(-1).elected,[8,6]);
+  assert.equal(brazil.find(f => f.label === 'Published second count · Round 1').gains,undefined);
+});
+
+test('eliminations, transfers and genuine lead changes occupy successive beats of the same round', async () => {
+  const { regions, historicalReplay } = await import('../../src/.vuepress/theme/components/voting/s5TrialSamples.js');
+  const { rankedRoundView } = await import('../../src/shared/seasonVoteReveal.mjs');
+  const balkans = historicalReplay(regions[7]).frames;
+  const overtake = balkans.find(f => f.newLeader === 8);
+  const exit = rankedRoundView(overtake,650);
+  assert.equal(exit.eliminating,true);
+  assert.equal(exit.exitScoreOpacity,1);
+  assert.equal(exit.counts[2],7);
+  assert.equal(exit.order[7],29);
+  assert.equal(rankedRoundView(overtake,849).eliminating,true);
+  const transfer = rankedRoundView(overtake,850);
+  assert.equal(transfer.eliminating,false);
+  assert.ok(transfer.exitScoreOpacity > 0 && transfer.exitScoreOpacity < 1);
+  assert.equal(transfer.counts[8],31);
+  assert.equal(transfer.order[8],27);
+  assert.equal(transfer.scale,exit.scale);
+  assert.equal(transfer.leader,null);
+  const faded = rankedRoundView(overtake,1200);
+  assert.equal(faded.exitScoreOpacity,0);
+  assert.equal(faded.order,exit.order);
+  const settled = rankedRoundView(overtake,1400);
+  assert.equal(settled.order,transfer.counts);
+  assert.equal(settled.leader,8);
+  assert.equal(rankedRoundView(overtake,2250).leader,null);
+  assert.equal(rankedRoundView(balkans.find(f => f.label === 'Published round 1'),0).scale,exit.scale);
+  const finalTwo = balkans.at(-3);
+  assert.equal(rankedRoundView(finalTwo,499).duel,false);
+  assert.equal(rankedRoundView(finalTwo,1400).duel,true);
+  assert.equal(rankedRoundView(finalTwo,1400).duelProgress,0);
+  assert.equal(rankedRoundView(finalTwo,4000).duelProgress,.5);
+  assert.equal(rankedRoundView(finalTwo,6600).duelProgress,1);
+  assert.equal(finalTwo.newLeader,undefined); // Wallachia was already tied for the lead.
+  const brazil = historicalReplay(regions[50]).frames;
+  const restart = brazil.find(f => f.seat === 2);
+  assert.deepEqual(restart.elected,[8]);
+  assert.equal(rankedRoundView(restart,0).order,restart.counts);
+  assert.equal(brazil.at(-3).newLeader,undefined);
 });
 
 test('an unresolved live tie shows weighted head-to-head preferences and leaves the decision open', () => {

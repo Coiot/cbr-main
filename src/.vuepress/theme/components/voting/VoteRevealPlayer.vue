@@ -1,24 +1,48 @@
 <template>
   <section class="reveal-player" :aria-label="replay.name + ' results replay'">
-    <header class="result-header">
+    <header v-if="!embedded" class="result-header">
       <h2>{{ replay.name }}</h2>
       <span class="supporter-eyebrow">Regional Result</span>
     </header>
-    <small v-if="replay.historical && rows.some(row => row.unreported)">Placements cover the candidates listed in the workbook.</small>
-    <p v-if="stage" class="stage">{{ stage }}</p>
-    <TransitionGroup name="standing" tag="ol" class="standings" :class="{ final: finished }" aria-label="Candidate standings">
-      <li v-for="row in rows" :key="row.id" :class="{ elected:frame.elected.includes(row.id), out:row.score == null && !frame.elected.includes(row.id) }">
-        <span class="bar" aria-hidden="true" :style="{ width:(row.score || 0) / maxScore * 100 + '%' }"></span>
+    <p v-if="stage" class="stage" :class="{ 'decision-playing':playing }">{{ stage }} <span v-if="frame.cue && !view.eliminating && (!frame.headToHeadMs || view.duel)" class="round-cue">{{ frame.cue }}</span>
+      <span v-if="showFinalists" class="decision-track" aria-hidden="true">
+        <span class="decision-clock" :style="{ transform:'scaleX(' + (frame.winner ? 1 : view.duelProgress) + ')' }"></span>
+      </span>
+    </p>
+    <small v-if="replay.historical && rows.some(row => row.unreported)" class="placing-note">Placements cover candidates listed in the published rounds.</small>
+    <TransitionGroup name="standing" tag="ol" class="standings"
+      :class="{ final:finished, playing, duel:showFinalists, recorded:frame.phase === 'recorded', 'published-opening':frame.phase === 'published-opening', 'seat-two':frame.seat === 2 }"
+      aria-label="Candidate standings">
+      <li v-for="row in rows" :key="row.id" :class="{ elected:frame.elected.includes(row.id), finalist:showFinalists && row.score != null && !row.pinned, pinned:row.pinned,
+        'winner-reveal':frame.winner === row.id, 'vote-arrival':arrival === row.id,
+        leaving:view.eliminating && frame.eliminated.includes(row.id), 'new-leader':view.leader === row.id, out:row.score == null && !frame.elected.includes(row.id) }">
+        <span v-if="!row.pinned" class="bar" aria-hidden="true" :style="{ width:(row.score || 0) / view.scale * 100 + '%' }">
+          <span v-if="!view.eliminating && frame.gains?.[row.id]" class="transfer" :key="frame.at" :style="{ width:frame.gains[row.id] / row.score * 100 + '%' }"></span>
+          <span v-if="arrival === row.id" class="arrival-tip" :key="frame.at"></span>
+        </span>
         <span class="place">{{ row.place }}</span>
         <span class="candidate"><span v-if="emblems[row.id-1]" class="emblem" aria-hidden="true" :style="emblems[row.id-1]"></span>
           <span>{{ row.name }} <small>{{ row.leader }}</small></span></span>
-        <strong><small v-if="frame.elected.includes(row.id)" class="winner-label">Winner</small>{{ row.score ?? (row.unreported ? 'Unreported' : frame.elected.includes(row.id) ? '' : 'Out') }}</strong>
+        <strong v-if="row.eliminated" class="elimination-status">
+          <span class="exit-score" :class="{ transferred:!view.eliminating }" :aria-hidden="row.score == null"
+            :style="{ opacity:view.exitScoreOpacity }">{{ frame.eliminated?.includes(row.id) ? frame.previousCounts[row.id] : '' }}</span>
+          <span>Eliminated</span>
+        </strong>
+        <strong v-else>
+          <small v-if="view.leader === row.id" class="winner-label">New lead</small>
+          <small v-if="!view.eliminating && frame.gains?.[row.id]" :key="frame.at" class="gain">+{{ frame.gains[row.id] }}</small>
+          <small v-if="row.pinned">Seat 1</small>
+          <template v-else>
+            <small v-if="frame.elected.includes(row.id)" class="winner-label">Winner</small>
+            <span class="score">{{ row.score ?? standingStatus(row) }}</span>
+          </template>
+        </strong>
       </li>
     </TransitionGroup>
     <p v-if="finished" class="outcome" role="status">{{ finalText }}</p>
     <div class="playback">
       <button class="supporter-primary" @click="toggle">{{ playing ? 'Pause' : finished ? 'Replay' : 'Play' }}</button>
-      <input type="range" min="0" :max="replay.duration" step="100" :value="time" aria-label="Replay position"
+      <input type="range" min="0" :max="replay.duration" step="50" :value="time" aria-label="Replay position"
         :aria-valuetext="clock(time) + ' of ' + clock(replay.duration)" @input="seek(Number($event.target.value))">
       <span>{{ clock(time) }} / {{ clock(replay.duration) }}</span>
       <button @click="seek(replay.duration)" :disabled="finished">Show result</button>
@@ -28,9 +52,9 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import maps from './s5MapIcons.json';
-import { playbackReplay, finishingPlaces, revealStageLabel } from '../../../../shared/seasonVoteReveal.mjs';
+import { playbackReplay, finishingPlaces, rankedRoundView, revealStageLabel } from '../../../../shared/seasonVoteReveal.mjs';
 import { rosterEmblem } from './rosterEmblem.js';
-const props = defineProps({ replay:{ type:Object, required:true } });
+const props = defineProps({ replay:{ type:Object, required:true }, embedded:Boolean });
 const replay = computed(() => playbackReplay(props.replay));
 const emblems = computed(() => {
   const match = /^s5-trial-(\d+)$/.exec(props.replay.regionId);
@@ -42,14 +66,29 @@ const time = ref(0), playing = ref(false);
 let timer, started;
 const finished = computed(() => time.value >= replay.value.duration);
 const frame = computed(() => replay.value.frames.findLast(f => f.at <= time.value) ?? replay.value.frames[0]);
-const stage = computed(() => finished.value ? 'Final Standings' : revealStageLabel(frame.value.label));
+const view = computed(() => rankedRoundView(frame.value,time.value - frame.value.at));
+const showFinalists = computed(() => view.value.duel || frame.value.phase === 'winner-reveal');
+const arrival = computed(() => time.value - frame.value.at < 300 ? frame.value.arrival : undefined);
+const stage = computed(() => {
+  if (finished.value) return 'Final Standings';
+  if (view.value.duel) return frame.value.seat === 2 ? 'Seat 2 · Final two' : 'Final two';
+  if (frame.value.seat === 2) return frame.value.label.replace('Published second count', 'Seat 2');
+  return revealStageLabel(frame.value.label);
+});
 const places = computed(() => finishingPlaces(replay.value));
-const maxScore = computed(() => Math.max(1, ...Object.values(frame.value.counts)));
+const publishedOpening = computed(() => replay.value.frames.find(f => f.phase !== 'recorded').counts);
 const rows = computed(() => {
-  const { counts, elected } = frame.value;
+  const { elected } = frame.value;
+  const { counts, order:orderCounts } = view.value;
   const order = props.replay.candidates.map((candidate, i) => {
     const id = i+1, slot = elected.indexOf(id);
-    return { ...candidate, id, unreported:replay.value.historical && !(id in replay.value.frames[0].counts), score:counts[id], sort:slot < 0 ? counts[id] ?? -1 : props.replay.total + props.replay.seats - slot };
+    const unreported = replay.value.historical && frame.value.phase !== 'recorded' && !(id in publishedOpening.value);
+    const eliminated = replay.value.historical && !unreported && slot < 0 &&
+      (frame.value.eliminated?.includes(id) || counts[id] == null);
+    const pinned = !finished.value && frame.value.seat === 2 && slot === 0;
+    // Keep both finalists in the same order while the winner is announced.
+    const sort = slot < 0 || frame.value.winner === id ? orderCounts[id] ?? -1 : props.replay.total + props.replay.seats - slot;
+    return { ...candidate, id, unreported, eliminated, score:counts[id], pinned, sort };
   }).sort((a,b) => b.sort-a.sort || a.id-b.id);
   if (finished.value) {
     return order.map(row => ({ ...row, place:places.value.get(row.id) ?? '–' }))
@@ -69,6 +108,11 @@ const finalText = computed(() => {
   const text = names.length ? (names.length === 1 ? 'Winner · ' : 'Winners · ') + names.join(' and ') : '';
   return names.length === props.replay.seats ? text : [text, 'A slot remains undecided.'].filter(Boolean).join(' · ');
 });
+function standingStatus(row) {
+  if (row.unreported) return 'Unreported';
+  if (frame.value.elected.includes(row.id)) return '';
+  return 'Out';
+}
 function clock(ms) { const s = Math.floor(ms/1000); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
 function pause() { clearInterval(timer); playing.value = false; }
 function seek(value) { pause(); time.value = value; }
@@ -111,13 +155,53 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
   background: var(--panel-bg-soft-color);
 }
 .playback button { border-radius: 4px; border-color: color-mix(in srgb, var(--field-label-color) 50%, var(--panel-border-color)); }
-.stage { margin:.2rem 0; }
+.stage { position:relative; display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem .8rem; margin:.2rem 0; }
+.round-cue { color:var(--field-label-color); font-variant-numeric:tabular-nums; }
+.decision-track { position:absolute; inset:auto 0 -.25rem; height:2px; border-radius:2px; overflow:hidden; background:var(--panel-border-color); }
+.decision-clock { display:block; height:100%; background:var(--field-label-color); transform-origin:left; }
 .stage,.outcome { font-weight:800; }
 .reveal-player small { color:var(--color-text-muted); }
+.placing-note { display:block; }
 .standings { list-style:none; margin:.7rem 0 1rem; padding:0; display:grid; gap:.25rem; }
 .standings li { position:relative; isolation:isolate; display:grid; grid-template-columns:2ch minmax(0,1fr) auto; align-items:center;
   gap:.65rem; padding:.45rem .7rem; background:var(--panel-bg-soft-color); border-radius:.3rem; overflow:hidden; }
 .bar { position:absolute; inset:0 auto 0 0; z-index:-1; background:color-mix(in srgb,var(--accent-color) 18%,transparent); transition:width .45s ease; }
+.arrival-tip { position:absolute; inset:0 0 0 auto; width:min(3px,100%); background:var(--field-label-color); }
+.vote-arrival .score { color:var(--field-label-color); }
+.transfer { position:absolute; inset:0 0 0 auto; background:color-mix(in srgb,var(--accent-color) 28%,transparent); transform-origin:left; }
+.standings li.finalist { box-shadow:inset 3px 0 var(--field-label-color); }
+.standings.duel .finalist { padding-block:.75rem; }
+.duel .finalist strong { font-size:1.35rem; }
+.duel .finalist strong small { font-size:.75rem; }
+.standings.duel li.out { padding-block:.25rem; background:transparent; }
+.standings.duel li.out .emblem { opacity:.55; }
+.standings li.leaving { box-shadow:inset 2px 0 var(--color-text-muted); }
+.elimination-status { display:grid; grid-template-columns:2ch auto; gap:.4em; align-items:baseline; text-align:right; }
+.elimination-status span:last-child { color:var(--color-text-muted); font-size:.85em; font-weight:600; }
+.standings li.new-leader { box-shadow:inset 3px 0 var(--accent-color); background:color-mix(in srgb,var(--accent-color) 12%,var(--panel-bg-color)); }
+.standings li.pinned { position:sticky; top:var(--navbar-height,0px); z-index:1; padding-block:.2rem; margin-bottom:.25rem;
+  border-bottom:1px solid var(--panel-border-color); background:var(--panel-bg-color); }
+.pinned .emblem { width:1.2rem; height:1.2rem; }
+.standings strong { font-variant-numeric:tabular-nums; }
+.standings .gain { display:inline-block; margin-inline-end:.5rem; color:var(--field-label-color); font-weight:600; }
+.standings li.winner-reveal { background:color-mix(in srgb,var(--accent-color) 20%,var(--panel-bg-color));
+  box-shadow:inset 3px 0 var(--field-label-color), inset 0 0 0 1px var(--field-label-color); }
+.winner-reveal .winner-label { display:inline-block; color:var(--field-label-color); font-weight:800; }
+@media(prefers-reduced-motion:no-preference) {
+  .recorded .bar { transition-duration:.26s; }
+  .published-opening .bar { transition-duration:.75s; }
+  .decision-playing .decision-clock { transition:transform .1s linear; }
+  .standings.playing li { transition-property:transform, box-shadow, color, background-color; transition-duration:.45s; }
+  .recorded .score { transition:color .12s ease; }
+  .playing .arrival-tip { animation:arrival-in .26s ease-out both; }
+  .playing .exit-score { transition:opacity .1s linear; }
+  .playing .transfer { animation:transfer-in .65s ease-out both; }
+  .playing .gain,.playing .winner-reveal .winner-label { animation:gain-in .45s ease-out both; }
+  .playing.seat-two li:not(.pinned) .candidate { animation:gain-in .45s ease-out both; }
+  @keyframes transfer-in { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  @keyframes gain-in { from { opacity:0; transform:translateY(.3em); } to { opacity:1; transform:translateY(0); } }
+  @keyframes arrival-in { from { opacity:0; } to { opacity:1; } }
+}
 .elected .bar { background:color-mix(in srgb,var(--accent-color) 34%,transparent); }
 .standings.final li.elected {
   background: color-mix(in srgb, var(--accent-color) 13%, var(--panel-bg-color));
@@ -135,5 +219,10 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
 .playback input { flex:1 1 8rem; min-block-size:44px; margin:0; padding:0; accent-color:var(--accent-color); }
 .standing-move { transition:transform .45s ease; }
 @media(max-width:600px) { .candidate small { display:block; } .playback input { order:1; flex-basis:100%; } }
-@media(prefers-reduced-motion:reduce) { .standing-move,.bar { transition:none; } }
+@media(prefers-reduced-motion:reduce) {
+  .standing-move,.bar { transition:none; }
+  .decision-track { display:none; }
+  .exit-score { opacity:1 !important; }
+  .exit-score.transferred { visibility:hidden; }
+}
 </style>

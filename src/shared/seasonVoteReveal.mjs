@@ -74,7 +74,7 @@ export function buildVoteReveal(region, source) {
 
 // Older published snapshots retain their original timestamps in storage.
 export function playbackReplay(replay) {
-  if (replay.duration <= 60000) return replay;
+  if (replay.duration <= 60000 || replay.frames[0].phase === 'recorded') return replay;
   const scale = 60000 / replay.duration;
   return { ...replay, duration:60000, frames:replay.frames.map(frame => ({ ...frame, at:Math.round(frame.at * scale) })) };
 }
@@ -85,6 +85,8 @@ export function finishingPlaces(replay) {
   const last = replay.frames.at(-1);
   const places = new Map(last.elected.map((id, i) => [id, i + 1]));
   for (let i = replay.frames.length - 1; i >= 0 && places.size < replay.candidates.length; i--) {
+    if (replay.frames[i].phase === 'recorded') break;
+    if (replay.frames[i].phase === 'winner-reveal') continue;
     const ids = Object.keys(replay.frames[i].counts).map(Number).filter(id => !places.has(id));
     const place = places.size + 1;
     for (const id of ids) {
@@ -102,4 +104,25 @@ export function revealStageLabel(label) {
   if (round) return (round[1] === '1' ? '' : 'Second Count · ') + 'Round ' + round[2];
   if (label.includes('Tie needs a ruling')) return 'Tie Needs a Ruling';
   return ({ 'First choices':'First Choices', 'Opening totals':'Opening Totals' })[label] ?? label;
+}
+
+// Split the published round's existing hold into elimination, transfer and settled standings.
+// Deriving the display from replay time keeps pauses and seeks on the same beat.
+export function rankedRoundView(frame, elapsed) {
+  const previous = frame.previousCounts;
+  const transferAt = frame.eliminated?.length ? 850 : 0;
+  const eliminating = !!previous && elapsed < transferAt;
+  const settleAt = frame.phase === 'published-opening' ? 800 : previous ? transferAt + 550 : 0;
+  const duel = !!frame.headToHeadMs && elapsed >= settleAt;
+  return {
+    counts:eliminating ? previous : frame.counts,
+    order:elapsed < settleAt ? previous : frame.counts,
+    eliminating,
+    // Fade the outgoing score across the transfer, before the row moves.
+    exitScoreOpacity:Math.max(0, Math.min(1, (transferAt + 350 - elapsed) / 550)),
+    leader:elapsed >= settleAt && elapsed < settleAt + 850 ? frame.newLeader : null,
+    duel,
+    duelProgress:duel ? Math.min(1, (elapsed - settleAt) / (frame.headToHeadMs - settleAt)) : 0,
+    scale:frame.scale ?? Math.max(1, ...Object.values(frame.counts), ...Object.values(previous ?? {})),
+  };
 }

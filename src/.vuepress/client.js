@@ -159,9 +159,9 @@ export default defineClientConfig({
 
     const defaultScrollBehavior = router.options.scrollBehavior;
     router.options.scrollBehavior = (to, from, savedPosition) => {
-      // The hub's region picker updates the replay in place. Map links use an explicit anchor.
+      // The Hub's pickers update results in place. Map links use an explicit anchor.
       if (!savedPosition && !to.hash && to.path === from.path && /^\/voting\/s\d+\/hub\/$/.test(to.path)
-        && to.query.region !== from.query.region) return false;
+        && (to.query.region !== from.query.region || to.query.week !== from.query.week)) return false;
       if (!savedPosition && to.path === from.path && to.path === '/collections/' && to.query.id === from.query.id) return false;
       if (!savedPosition && to.path === from.path && (to.path === '/community-tile-map/' || to.path === '/spotlight/' || to.path === '/supporters/' || /^\/albums\/(?:(?:s\d+|mk2|pr|others)\/)?$/.test(to.path))) return false;
       return defaultScrollBehavior?.(to, from, savedPosition);

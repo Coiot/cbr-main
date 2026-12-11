@@ -1,9 +1,9 @@
 <template>
-  <section class="supporter-panel week-overview" aria-labelledby="overview-title">
+  <section class="supporter-panel week-overview" :class="{ 'released-week':released }" aria-labelledby="overview-title">
     <header>
       <div>
-        <h2 id="overview-title" tabindex="-1">{{ name }} · {{ results ? 'Current Winners' : cast ? 'Your Cast Ballot' : 'Your Ballot Review' }}</h2>
-        <p v-if="artwork">{{ results ? 'Each highlighted emblem marks a current slot winner.' : 'Your top choice is highlighted in each region, or your top two where there are two slots.' }}</p>
+        <h2 id="overview-title" tabindex="-1">{{ released ? 'Week ' + week + ' · ' + name : name + ' · ' + (results ? 'Current Winners' : cast ? 'Your Cast Ballot' : 'Your Ballot Review') }}</h2>
+        <p v-if="artwork && !released">{{ results ? 'Each highlighted emblem marks a current slot winner.' : 'Your top choice is highlighted in each region, or your top two where there are two slots.' }}</p>
       </div>
     </header>
     <div class="overview-body" :class="{ portrait: artwork && artwork.width < 1.2 * artwork.height }">
@@ -11,15 +11,16 @@
         role="region" :aria-label="name + ' voting map'">
         <VotingMapImage :src="withBase('/voting/s5/week-' + week + '.webp')" :artwork="artwork" :icons="icons"
           :alt="name + ' candidate locations. Highlighted choices are listed below.'" overview
-          :style="{ width: 'min(100%, ' + (42 * artwork.width / artwork.height) + 'rem)' }" />
+          :style="{ width: 'min(100%, ' + ((released ? 28 : 42) * artwork.width / artwork.height) + 'rem)' }" />
       </div>
       <div class="choices-grid">
         <section v-for="region in regions" :key="region.id" class="choices">
-          <h3><a v-if="results" :href="'#' + region.id">{{ region.name }}</a><template v-else>{{ region.name }}</template></h3>
+          <h3><a v-if="results && !released" :href="'#' + region.id">{{ region.name }}</a><template v-else>{{ region.name }}</template></h3>
           <ol v-if="picks[region.id].length" class="top-choices">
             <li v-for="id in picks[region.id]" :key="id">{{ candidateLabel(region, id) }}</li>
           </ol>
           <small v-if="results && (!outcomes[region.id] || outcomes[region.id].status)">{{ outcomes[region.id]?.status ?? 'Counting…' }}</small>
+          <slot name="region-replay" :region="region" />
           <template v-if="!results">
             <span v-if="rankings[region.id]?.length === 0" class="supporter-muted">Left blank</span>
             <details v-if="(rankings[region.id]?.length ?? 0) > region.seats">
@@ -42,7 +43,7 @@ import { weekEmblems } from './mapEmblems.mjs';
 import regionMaps from './s5MapIcons.json';
 import weekMaps from './s5WeekMaps.json';
 const props = defineProps({
-  week:Number, name:String, regions:Array, results:Boolean, readonly:Boolean, cast:Boolean, trial:Boolean,
+  week:Number, name:String, regions:Array, results:Boolean, released:Boolean, readonly:Boolean, cast:Boolean, trial:Boolean,
   rankings:{ type:Object, default:() => ({}) }, outcomes:{ type:Object, default:() => ({}) },
 });
 defineEmits(['edit']);
@@ -74,4 +75,16 @@ function candidateLabel(region, id) {
 .top-choices li::marker { font-weight:700; color:var(--field-label-color); }
 .choices summary { cursor:pointer; padding:.25rem 0; }
 .choices .edit-link { background:none; border:0; padding:.4rem 0; font-size:.9em; }
+.released-week .choices-grid { margin-top:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr)); }
+.released-week .choices { min-width:0; }
+@media (900px <= width < 1050px) {
+  .released-week .portrait { display:block; }
+}
+@media (min-width:1050px) {
+  .released-week .portrait { grid-template-columns:minmax(0,1fr) minmax(0,2.2fr); }
+  .released-week .portrait .choices-grid {
+    margin:0;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
 </style>

@@ -57,7 +57,11 @@ The trial contains the 55 Season 5 regional rosters. Reapplying its seed removes
 
 ### Published Season 5 Counts
 
-The archive covers 55 regions and 61 slots. Its source is the **Season 5** tab. Each object in `s5HistoricalRounds.json` represents one published round, keyed by the candidate’s one-based trial roster ID. Replays start with the published first-choice totals. The workbook provides no ballot arrival sequence. The second counts include the opening column from the sheet, followed by the redistribution of the first winner’s votes.
+The archive covers 55 regions and 61 slots. The **Season 5** tab supplies the official results. Each object in `s5HistoricalRounds.json` represents one published round, keyed by the candidate’s one-based trial roster ID. The second counts include the opening column from the sheet, followed by the redistribution of the first winner’s votes.
+
+For 45 regions, the archive also shows recorded first choices from the regional survey exports. Each replay counts one regional first choice per beat in RecordedDate order, then switches to the published rounds. The results table shows both counts. Early eliminations move quickly, transfer gains appear beside the surviving candidates, and the player holds a close head-to-head before awarding the seat. Official rounds determine placements and the final lineup. The ten South Asia and Pacific regions open on the first published round.
+
+Run `python3 scripts/import-s5-vote-arrivals.py ~/Downloads/CBRX\ S5\ Voting*.xlsx` with openpyxl installed to regenerate `s5HistoricalArrivals.json`. Pass `--check` to verify the checked-in data. Each regional worksheet identifies its survey columns and independently supplies the expected totals for each candidate. A survey response counts wherever it has a first choice, including partially completed surveys. The West Asia export repeats the Africa data. The importer accepts identical regional sequences once and rejects conflicts. The generated file contains only regional candidate IDs in arrival order.
 
 Roster matching uses the candidates and leaders. The two counts headed “Northern China R1/R2” belong to South China. The untitled block beginning at row 528 belongs to Northern Andes. Four trial roster entries have no published line: South Korea, Wabanaki, and the Eastern Indonesia entries for Sarawak and Srivijaya. The archive preserves the displayed numbers, including the one-vote column discrepancies in Central Europe and Brazil. The Balkans ends with Wallachia winning 80–74.
 
