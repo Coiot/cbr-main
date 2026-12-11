@@ -4,6 +4,8 @@ Season 5 has permanent pages at `/voting/s5/` (trial ballot), `/voting/s5/hub/` 
 
 Season 6 starts as a private voting workspace at `/voting/s6/` (ballots), `/voting/s6/hub/` (replays), and `/voting/s6/results/` (admin results). The election ID is `s6`. Voting admins can open it from the season switcher on the Season 5 admin results page. The workspace starts without a schedule, roster, ballots, or releases. Apply the current `season-voting.sql` before deploying the workspace or adding its roster. Public voting shortcuts continue to point to Season 5.
 
+The hosted Season 5 admin results page uses the regional roster from `sql/season-voting-s5-trial.sql`. For a fresh hosted archive, add `set local cbr.voting_seed_mode = 'archive';` immediately after `begin;` when running that file. This inserts closed regions and inactive weeks and preserves any existing ballot and replay data.
+
 ## Run locally
 
 Open `/voting/s5/?trial=1` or `/voting/results/` on the localhost VuePress development server for a login-free trial. The Season 5 ballot URL otherwise opens the closed season page with signed-in ballot history. The admin results selector opens on the published Season 5 counts. Choose **Live Trial Votes** to see ballots cast in this browser.

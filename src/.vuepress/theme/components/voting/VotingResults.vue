@@ -154,6 +154,8 @@ onBeforeUnmount(() => {
 .table-wrap { max-width:100%; overflow-x:auto; }
 .vote-results table { display:table; border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
 .vote-results :is(td,th) { padding:.35rem .6rem; text-align:right; border:0; border-bottom:1px solid var(--panel-border-color); }
+.vote-results td { white-space:nowrap; }
+.vote-results thead th { overflow-wrap:normal; hyphens:none; }
 .vote-results tr { background:var(--panel-bg-color); }
 .vote-results tr:nth-child(even) { background:var(--panel-bg-soft-color); }
 .vote-results th:first-child { text-align:left; }

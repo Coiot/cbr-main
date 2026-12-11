@@ -1,8 +1,10 @@
 -- Candidate names and leaders from the Season 5 regional tabs.
 -- https://docs.google.com/spreadsheets/d/19wm0oAuTcw1ABy1BLPI2QR47sx75Dn6DfIeN3huhzXk/
+-- For the closed archive, set local cbr.voting_seed_mode = 'archive' after BEGIN.
 begin;
 insert into public.season_vote_regions (id, election, number, name, seats, candidates, accepting_votes)
-select id, 's5-trial', number, name, seats, candidates, true
+select id, 's5-trial', number, name, seats, candidates,
+  current_setting('cbr.voting_seed_mode', true) is distinct from 'archive'
 from jsonb_to_recordset($roster$[
   {"id":"s5-trial-01","number":1,"name":"North Atlantic","seats":1,"candidates":[{"name":"Alba","leader":"Alexander III"},{"name":"Dál Riata","leader":"Aedán mac Gábráin"},{"name":"Scotland","leader":"Mary, Queen of Scots"},{"name":"Rheged","leader":"Urien"},{"name":"Strathclyde","leader":"Rhydderch Hael"},{"name":"Kingdom of the Isles","leader":"Somerled"}]},
   {"id":"s5-trial-02","number":2,"name":"Southern Isles","seats":1,"candidates":[{"name":"Ireland","leader":"Brian Boru"},{"name":"Great Britain","leader":"Pitt the Younger"},{"name":"Gwynedd","leader":"Cadwallon ap Cadfan"},{"name":"Tyrone","leader":"Hugh O'Neill"},{"name":"Umhaill","leader":"Grace O'Malley"},{"name":"Kingdom of the Wessex","leader":"Egbert"}]},
@@ -63,7 +65,8 @@ from jsonb_to_recordset($roster$[
 on conflict (id) do nothing;
 
 insert into public.season_vote_weeks(election,week_number,name,active) values
-  ('s5-trial',1,'Europe',true), ('s5-trial',2,'Africa',false), ('s5-trial',3,'West Asia',false),
+  ('s5-trial',1,'Europe',current_setting('cbr.voting_seed_mode', true) is distinct from 'archive'),
+  ('s5-trial',2,'Africa',false), ('s5-trial',3,'West Asia',false),
   ('s5-trial',4,'East Asia',false), ('s5-trial',5,'South Asia/Pacific',false),
   ('s5-trial',6,'North America',false), ('s5-trial',7,'Latin America',false)
 on conflict do nothing;
@@ -79,6 +82,7 @@ where election='s5-trial' and week_number is null;
 with retired as (
   delete from public.season_vote_samples s using public.season_vote_regions r
   where r.id=s.region_id and r.election='s5-trial'
+    and current_setting('cbr.voting_seed_mode', true) is distinct from 'archive'
   returning s.region_id
 )
 insert into public.season_vote_updates as u(region_id,revision)
