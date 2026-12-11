@@ -413,7 +413,8 @@ import SceneSlideContent from "../components/albums/SceneSlideContent.vue";
 import CinematicFullscreen from "../components/albums/CinematicFullscreen.vue";
 import EpisodeViewControls from "../components/albums/EpisodeViewControls.vue";
 import SceneJumpControl from "../components/albums/SceneJumpControl.vue";
-import { albumSceneCache, pageDir } from "../components/albums/behavior/albumSettings.js";
+import { pageDir } from "../components/albums/behavior/albumSettings.js";
+import { albumSceneMethods } from "../components/albums/behavior/albumScenes.js";
 import { albumReactionsComputed, albumReactionsMethods } from "../components/albums/behavior/albumReactions.js";
 import { albumCommentsComputed, albumCommentsMethods } from "../components/albums/behavior/albumComments.js";
 import { albumProgressComputed, albumProgressMethods } from "../components/albums/behavior/albumProgress.js";
@@ -556,8 +557,6 @@ export default {
       carryArchiveReturn(previousPath, path);
       this.flushPendingResume(true);
       this.albumScenes = [];
-      this.scenesLoading = false;
-      this.scenesLoadError = "";
       this.jumpToScene = 1;
       this.bookmarkedScene = null;
       this.lastSeenScene = null;
@@ -656,6 +655,7 @@ export default {
     this.teardownSnapshotObserver();
     this.teardownSceneJumpObserver();
     this.teardownReactions();
+    this.cancelAlbumSceneLoad();
     this.flushPendingResume(true);
     this.teardownSupabase();
     if (this._copyTimeout) {
@@ -676,50 +676,7 @@ export default {
     ...albumAccountMethods,
     ...albumViewingMethods,
     ...albumSnapshotMethods,
-    async loadAlbumScenes() {
-      const frontmatter = (this.$page && this.$page.frontmatter) || {};
-      if (Array.isArray(frontmatter.scenes)) {
-        this.albumScenes = frontmatter.scenes;
-        return true;
-      }
-      const dataUrl = String(frontmatter.scene_data_url || "").trim();
-      if (!dataUrl || typeof window === "undefined") {
-        this.albumScenes = [];
-        return false;
-      }
-      if (albumSceneCache.has(dataUrl)) {
-        this.albumScenes = albumSceneCache.get(dataUrl);
-        return true;
-      }
-      this.scenesLoading = true;
-      this.scenesLoadError = "";
-      try {
-        const response = await fetch(this.$withBase(dataUrl), {
-          credentials: "same-origin",
-        });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const payload = await response.json();
-        const scenes = Array.isArray(payload) ? payload : payload.scenes;
-        if (!Array.isArray(scenes)) {
-          throw new Error("Invalid scene data");
-        }
-        albumSceneCache.set(dataUrl, scenes);
-        const currentUrl = String(
-          (this.$page.frontmatter && this.$page.frontmatter.scene_data_url) || ""
-        ).trim();
-        if (currentUrl !== dataUrl) return false;
-        this.albumScenes = scenes;
-        return true;
-      } catch (error) {
-        this.albumScenes = [];
-        this.scenesLoadError = "Scenes could not be loaded.";
-        return false;
-      } finally {
-        this.scenesLoading = false;
-      }
-    },
+    ...albumSceneMethods,
     async retryAlbumScenes() {
       const loaded = await this.loadAlbumScenes();
       if (loaded) this.initializeAlbumScenes();

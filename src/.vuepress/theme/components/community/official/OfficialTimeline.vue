@@ -123,8 +123,18 @@ export default {
         if(!this._alive||request!==this._detailRead)return;this.detailRows=details.rows;this.updateSource();if(this.comparison)this.compare();
       }catch(error){if(this._alive&&request===this._detailRead)this.error=`Editor updates could not be loaded. ${error.message}`;}
     },
-    async compare(){if(this.compareTurn===''){this.comparison=null;return;}const turn=this.compareTurn;try{const frame=await this.requestFrame(turn);
-      if(this._alive&&turn===this.compareTurn)this.comparison=markRaw(this.layersEnabled?this.mergePersonalFrame(frame):mergeDetails(frame,[...this.detailRows.map(r=>r.record),...this.detailLayer.records]));}catch(error){this.error=error.message;this.comparison=null;}},
+    async compare(){
+      const request=this._comparisonRequest=(this._comparisonRequest||0)+1;
+      const turn=this.compareTurn;
+      if(turn===''){this.comparison=null;return;}
+      const current=()=>this._alive&&request===this._comparisonRequest&&turn===this.compareTurn;
+      try{
+        const frame=await this.requestFrame(turn);
+        if(current())this.comparison=markRaw(this.layersEnabled?this.mergePersonalFrame(frame):mergeDetails(frame,[...this.detailRows.map(r=>r.record),...this.detailLayer.records]));
+      }catch(error){
+        if(current()){this.error=error.message;this.comparison=null;}
+      }
+    },
     pause(refresh=true){clearTimeout(this._timer);const wasPlaying=this.playing;this.playing=false;if(wasPlaying&&refresh&&this._alive)this.loadDetails();},
     togglePlay(){if(this.playing){this.pause();return;}this.playing=true;const tick=async()=>{if(!this.playing||document.hidden)return;
       await this.choose(this.turn+1,false,true);if(!this.playing)return;if(this.turn>=this.lastTurn||this.error)this.pause();else this._timer=setTimeout(tick,1000/this.speed);};this._timer=setTimeout(tick,1000/this.speed);},

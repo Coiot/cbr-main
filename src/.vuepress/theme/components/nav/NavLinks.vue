@@ -26,6 +26,7 @@
 <script>
 import NavLink from "./NavLink.vue";
 import { resolveNavLinkItem } from "../../util";
+import { readingLibrary, readingStatus } from "../albums/library/readingLibrary.js";
 
 const RESUME_PREFIX = "albumsResume:";
 const BOOKMARK_PREFIX = "albumsBookmark:";
@@ -85,6 +86,7 @@ export default {
   data() {
     return {
       readingLinksVersion: 0,
+      library: readingLibrary.state,
     };
   },
 
@@ -92,13 +94,10 @@ export default {
     if (typeof window === "undefined") {
       return;
     }
+    readingLibrary.initialize();
     window.addEventListener("storage", this.refreshReadingLinks);
     window.addEventListener(
       "albums-bookmark-updated",
-      this.refreshReadingLinks
-    );
-    window.addEventListener(
-      "albums-bookmarks-cache-updated",
       this.refreshReadingLinks
     );
     window.addEventListener(
@@ -114,10 +113,6 @@ export default {
     window.removeEventListener("storage", this.refreshReadingLinks);
     window.removeEventListener(
       "albums-bookmark-updated",
-      this.refreshReadingLinks
-    );
-    window.removeEventListener(
-      "albums-bookmarks-cache-updated",
       this.refreshReadingLinks
     );
     window.removeEventListener(
@@ -217,7 +212,8 @@ export default {
           to: this.latestPowerRanking.path,
         });
       }
-      const resume = this.latestStoredScene(
+      const resume = this.latestReadingScene(
+        "resume_scene",
         RESUME_PREFIX,
         RESUME_UPDATED_PREFIX
       );
@@ -230,7 +226,8 @@ export default {
           to: { path: resume.page.path, hash: `#scene-${resume.scene}` },
         });
       }
-      const bookmark = this.latestStoredScene(
+      const bookmark = this.latestReadingScene(
+        "bookmark_scene",
         BOOKMARK_PREFIX,
         BOOKMARK_UPDATED_PREFIX
       );
@@ -258,32 +255,31 @@ export default {
       this.readingLinksVersion += 1;
     },
 
-    latestStoredScene(prefix, updatedPrefix) {
-      if (typeof window === "undefined") {
-        return null;
-      }
-      const pages = (this.$site && this.$site.pages) || [];
+    latestReadingScene(field, prefix, updatedPrefix) {
+      if (!this.library.authReady || typeof window === "undefined") return null;
+      const pages = new Map(((this.$site && this.$site.pages) || [])
+        .filter(isAlbumPage).map(page => [page.path, page]));
       const candidates = [];
-      Object.keys(window.localStorage || {}).forEach((key) => {
-        if (!key.startsWith(prefix)) {
-          return;
+      const add = (path, scene, updated) => {
+        const page = pages.get(path);
+        if (page && Number.isFinite(scene) && scene > 0) {
+          candidates.push({ page, scene, score: Number.isFinite(updated) ? updated : pageTimestamp(page) });
         }
-        const path = key.slice(prefix.length);
-        const scene = parseInt(window.localStorage.getItem(key), 10);
-        const page = pages.find((item) => item.path === path);
-        if (!Number.isFinite(scene) || !isAlbumPage(page)) {
-          return;
+      };
+      if (this.library.userId) {
+        for (const row of Object.values(this.library.records)) {
+          if (field !== "resume_scene" || readingStatus(row) === "in_progress") {
+            add(row.page_path, row[field], Date.parse(row.updated_at));
+          }
         }
-        const updated = parseInt(
-          window.localStorage.getItem(`${updatedPrefix}${path}`),
-          10
-        );
-        candidates.push({
-          page,
-          scene,
-          score: Number.isFinite(updated) ? updated : pageTimestamp(page),
-        });
-      });
+      } else {
+        const storage = window.localStorage;
+        for (const key of Object.keys(storage || {})) {
+          if (!key.startsWith(prefix)) continue;
+          const path = key.slice(prefix.length);
+          add(path, parseInt(storage.getItem(key), 10), parseInt(storage.getItem(updatedPrefix + path), 10));
+        }
+      }
       candidates.sort((a, b) => b.score - a.score);
       return candidates[0] || null;
     },

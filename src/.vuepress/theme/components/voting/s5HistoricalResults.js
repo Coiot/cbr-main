@@ -38,7 +38,8 @@ export function historicalCount(region) {
 }
 
 export function historicalReplay(region) {
-  const { seats, total, recorded } = historicalCount(region);
+  const breakdown = historicalCount(region);
+  const { seats, total, recorded } = breakdown;
   const frames = [], elected = [];
   // Use the largest contested tally for each seat. The sole-survivor
   // totals would leave the earlier bars unnecessarily short.
@@ -121,5 +122,5 @@ export function historicalReplay(region) {
     }
   }
   return { version:1, historical:true, regionId:region.id, name:region.name, candidates:historicalCandidates(region),
-    seats:region.seats, total, duration:frames.at(-1).at, frames };
+    seats:region.seats, total, duration:frames.at(-1).at, frames, breakdown };
 }

@@ -2,7 +2,12 @@
   <div class="supporter-panel" :class="{ 'replay-panel': replay, embedded }">
     <p v-if="error" role="alert">Couldn’t load this replay. <button @click="load">Retry</button></p>
     <template v-else-if="replay">
-      <VoteRevealPlayer :replay="replay" :embedded="embedded" />
+      <VoteRevealPlayer :replay="replay" :embedded="embedded">
+        <template #breakdown>
+          <VotingRoundCounts :region-name="replay.name" :candidates="replay.candidates" :seats="replay.seats"
+            :count="breakdown" :historical="replay.historical" />
+        </template>
+      </VoteRevealPlayer>
       <button v-if="entry.version !== version" @click="load">Load updated replay</button>
     </template>
     <p v-else role="status">Loading replay…</p>
@@ -10,11 +15,14 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import VoteRevealPlayer from './VoteRevealPlayer.vue';
+import VotingRoundCounts from './VotingRoundCounts.vue';
+import { releasedVoteBreakdown } from '../../../../shared/seasonVoteReveal.mjs';
 
 const props = defineProps({ entry:{ type:Object, required:true }, fetchReplay:{ type:Function, required:true }, embedded:Boolean });
 const replay = shallowRef(null), error = ref(false), version = ref();
+const breakdown = computed(() => releasedVoteBreakdown(replay.value));
 let loadRun = 0;
 
 async function load() {

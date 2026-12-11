@@ -34,9 +34,12 @@
             <ol v-if="draft.scenes.length" class="showcase-selected"><li v-for="(scene,index) in selectedSceneRows" :key="sceneKey(scene)"><span>{{ scene.label }}</span><div class="supporter-actions"><button type="button" :disabled="index===0" :aria-label="`Move scene ${index+1} up`" @click="moveScene(index,-1)">↑ Up</button><button type="button" :disabled="index===draft.scenes.length-1" :aria-label="`Move scene ${index+1} down`" @click="moveScene(index,1)">↓ Down</button><button type="button" @click="draft.scenes.splice(index,1)">Remove</button></div></li></ol>
             <label>Find a favourite<input v-model="favouriteSearch" type="search" placeholder="Search titles or episode numbers" /></label>
             <div class="showcase-picker"><label v-for="scene in filteredFavourites" :key="scene.id"><input type="checkbox" :checked="sceneSelected(scene)" :disabled="!sceneSelected(scene) && draft.scenes.length>=6" @change="toggleScene(scene)" /><span>Season {{ scene.season.slice(1) }} · Episode {{ scene.episodeNumber }} · Scene {{ scene.sceneNumber }} — {{ scene.title }}</span></label></div>
-            <p v-if="!favourites.length">Star or heart scenes while reading, then return here to choose your highlights.</p><p v-else-if="!filteredFavourites.length">No favourites match that search.</p><button v-if="filteredFavourites.length < matchingFavourites.length" type="button" @click="favouriteLimit += 40">Show more favourites</button>
+            <p v-if="favouritesError" role="status">Your favourites could not be loaded. <button type="button" @click="loadFavourites()">Try again</button></p>
+            <p v-else-if="!favourites.length">Star or heart scenes while reading, then return here to choose your highlights.</p><p v-else-if="!filteredFavourites.length">No favourites match that search.</p><button v-if="filteredFavourites.length < matchingFavourites.length" type="button" @click="favouriteLimit += 40">Show more favourites</button>
           </fieldset>
-          <section class="supporter-panel"><h2>Your public contributions</h2><p>Your published showcase automatically includes all your public scene collections, map views, authored map notes, and episode comments. Private or hidden content stays private.</p><div class="supporter-actions"><router-link class="supporter-button" to="/collections/?view=mine">Manage collections</router-link><router-link class="supporter-button" to="/community-tile-map/">Manage map contributions</router-link></div></section>
+          <section class="supporter-panel"><h2>Your public contributions</h2><p>Your published showcase automatically includes all your public scene collections, map views, authored map notes, and episode comments. Private or hidden content stays private.</p>
+            <p v-if="mapViewsError" role="status">Your map-view preview could not be loaded. <button type="button" @click="loadOwnPublicViews()">Try again</button></p>
+            <div class="supporter-actions"><router-link class="supporter-button" to="/collections/?view=mine">Manage collections</router-link><router-link class="supporter-button" to="/community-tile-map/">Manage map contributions</router-link></div></section>
           <fieldset :disabled="!allowed || saving"><legend>Share map pins · {{ draft.map_pins.length }}/100</legend><p class="supporter-muted">Pins are saved in this browser. Choose which pins to copy to your public showcase; other pins stay private. Save your showcase to apply changes.</p><div class="showcase-picker"><label v-for="pin in availablePins" :key="showcasePinKey(pin)"><input type="checkbox" :checked="pinSelected(pin)" :disabled="!pinSelected(pin) && draft.map_pins.length>=100" @change="togglePin(pin)" /><span>{{ pin.name }} · Tile {{ pin.tile_key }}</span></label></div><p v-if="!availablePins.length">Save named pins on the community map, then return here to choose what to share.</p><button type="button" @click="readLocalPins">Refresh pins from this browser</button></fieldset>
           <p v-if="allowed">Publishing makes your name, flair, favourite competitors, introduction, selected highlights and shared pins visible to anyone, alongside your existing public contributions. Your email, donation amount, reading progress, and other favourites remain private.</p>
           <div v-if="allowed" class="supporter-actions"><button type="submit" :disabled="saving">{{ saving ? 'Saving…' : own?.published ? 'Save published showcase' : 'Save private draft' }}</button><button v-if="!own?.published" type="button" class="supporter-primary" :disabled="saving" @click="save(true)">Publish showcase</button></div>
@@ -70,8 +73,8 @@ export default {
   data: () => ({ client: null, user: null, loading: true, error: '', message: '', profile: null, own: null,
     episodes: [], metadataError: false, allowed: false, isShowrunner: false, expired: false, accessError: false, saving: false, directoryHidden: false,
     maxCompetitors: MAX_SHOWCASE_COMPETITORS, maxAdditionalCompetitors: MAX_ADDITIONAL_COMPETITORS, competitorToAdd: '',
-    identity: { display_name: 'CBR supporter', flair: '', favorite_civ: '' }, draft: blank(), favourites: [], favouriteSearch: '', favouriteLimit: 40,
-    mapViews: [], localPins: [], previewing: false, confirmDelete: false }),
+    identity: { display_name: 'CBR supporter', flair: '', favorite_civ: '' }, draft: blank(), favourites: [], favouritesError: false, favouriteSearch: '', favouriteLimit: 40,
+    mapViews: null, mapViewsError: false, localPins: [], previewing: false, confirmDelete: false }),
   computed: {
     availablePins() { return [...new Map([...this.draft.map_pins,...this.localPins].map(pin=>[showcasePinKey(pin),pin])).values()]; },
     publicId() { return this.$route.query.id ? String(this.$route.query.id) : ''; },
@@ -87,7 +90,7 @@ export default {
         return { ...scene, label: card ? `Season ${card.season.slice(1)} · Episode ${card.episodeNumber} · Scene ${card.sceneNumber} — ${card.title}` : `${scene.path} · Scene ${scene.number}` };
       });
     },
-    previewProfile() { return { ...this.identity, id: this.own?.id || '', active: this.allowed && !this.isShowrunner, is_showrunner: this.isShowrunner, introduction: this.draft.introduction, competitors: this.draft.competitors.filter(Boolean), scenes: this.draft.scenes, map_views: this.mapViews, map_pins: this.draft.map_pins }; },
+    previewProfile() { return { ...this.identity, id: this.own?.id || '', active: this.allowed && !this.isShowrunner, is_showrunner: this.isShowrunner, introduction: this.draft.introduction, competitors: this.draft.competitors.filter(Boolean), scenes: this.draft.scenes, map_views: this.mapViews || [], map_pins: this.draft.map_pins }; },
   },
   watch: { '$route.query.id'() { this.load(); }, favouriteSearch() { this.favouriteLimit=40; } },
   mounted() {
@@ -134,7 +137,7 @@ export default {
       }
     },
     async load() {
-      const request=this._request=(this._request||0)+1, userId=this.user?.id; this.loading=true; this.error=''; this.message=''; this.profile=null; this.own=null; this.allowed=false; this.isShowrunner=false; this.previewing=false; this.confirmDelete=false; this.draft=blank(); this.competitorToAdd=''; this.favourites=[]; this.mapViews=[]; this.saving=false; this.accessError=false; this.expired=false; this.identity={display_name:'CBR supporter',flair:'',favorite_civ:''};
+      const request=this._request=(this._request||0)+1, userId=this.user?.id; this.loading=true; this.error=''; this.message=''; this.profile=null; this.own=null; this.allowed=false; this.isShowrunner=false; this.previewing=false; this.confirmDelete=false; this.draft=blank(); this.competitorToAdd=''; this.favourites=[]; this.favouritesError=false; this.mapViews=null; this.mapViewsError=false; this.saving=false; this.accessError=false; this.expired=false; this.identity={display_name:'CBR supporter',flair:'',favorite_civ:''};
       try {
         if(this.publicId) { const profile=await getShowcase(this.client,this.publicId); if(this._alive && request===this._request) this.profile=profile; }
         else if(userId) {
@@ -148,25 +151,40 @@ export default {
     },
     async loadFavourites(request=this._request) {
       const userId=this.user?.id; if(!userId || !this.episodes.length) return;
-      const seasons=[...new Set(this.episodes.map(e=>e.season))];
-      const rows=(await Promise.all(seasons.map(season=>fetchReactionRows(this.client,season,{userId,table:'album_reactions'})))).flat();
-      if(this._alive && request===this._request && userId===this.user?.id) this.favourites=buildFavourites(this.episodes,rows).map(scene=>({...scene,season:scene.path.match(/^\/albums\/(s\d+)\//)?.[1] || 's5'}));
+      const run=this._favouritesRun=(this._favouritesRun||0)+1;
+      const isCurrent=()=>this._alive && request===this._request && userId===this.user?.id && run===this._favouritesRun;
+      try {
+        const seasons=[...new Set(this.episodes.map(e=>e.season))];
+        const rows=(await Promise.all(seasons.map(season=>fetchReactionRows(this.client,season,{userId,table:'album_reactions'})))).flat();
+        if(!isCurrent()) return;
+        this.favourites=buildFavourites(this.episodes,rows).map(scene=>({...scene,season:scene.path.match(/^\/albums\/(s\d+)\//)?.[1] || 's5'}));
+        this.favouritesError=false;
+      } catch {
+        if(isCurrent()) this.favouritesError=true;
+      }
     },
     async loadOwnPublicViews(request=this._request) {
       const userId=this.user?.id; if(!userId) return;
-      const views=[]; let offset=0,rows;
-      do {
-        rows=await listSavedViews(this.client,{mapId:null,section:'mine',offset});
-        if(!this._alive || request!==this._request || userId!==this.user?.id) return;
-        views.push(...rows.filter(view=>view.visibility==='public' && !view.is_hidden)); offset+=rows.length;
-      } while(rows.length===20);
-      this.mapViews=views;
+      const run=this._mapViewsRun=(this._mapViewsRun||0)+1;
+      const isCurrent=()=>this._alive && request===this._request && userId===this.user?.id && run===this._mapViewsRun;
+      try {
+        const views=[]; let offset=0,rows;
+        do {
+          rows=await listSavedViews(this.client,{mapId:null,section:'mine',offset});
+          if(!isCurrent()) return;
+          views.push(...rows.filter(view=>view.visibility==='public' && !view.is_hidden)); offset+=rows.length;
+        } while(rows.length===20);
+        this.mapViews=views;
+        this.mapViewsError=false;
+      } catch {
+        if(isCurrent()) this.mapViewsError=true;
+      }
     },
     sceneSelected(scene) { return this.draft.scenes.some(s=>sceneKey(s)===scene.id); },
     toggleScene(scene) { const index=this.draft.scenes.findIndex(s=>sceneKey(s)===scene.id); if(index>=0) this.draft.scenes.splice(index,1); else if(this.draft.scenes.length<6) this.draft.scenes.push({path:scene.path,number:scene.sceneNumber}); },
     moveScene(index,delta) { const next=index+delta; if(next<0||next>=this.draft.scenes.length) return; const [scene]=this.draft.scenes.splice(index,1); this.draft.scenes.splice(next,0,scene); },
     async mutate(action) { if(this.saving||!this.user) return; const request=this._request,userId=this.user.id; this.saving=true; this.message=''; try { await action(userId,()=>this._alive&&request===this._request&&userId===this.user?.id); } catch(error) { if(this._alive&&request===this._request) this.message=error.message; } finally { if(this._alive&&request===this._request) this.saving=false; } },
-    async save(publish) { if(!this.allowed) return; await this.mutate(async(userId,current)=>{ const draft={...this.draft,map_views:this.draft.map_views.filter(id=>this.mapViews.some(v=>v.id===id)),published:publish||this.own?.published===true}; const row=await saveShowcase(this.client,userId,draft,this.own); if(current()) { this.own=row; this.draft={...this.draft,...JSON.parse(JSON.stringify(row)),competitors:additionalCompetitors(this.identity.favorite_civ,row.competitors)}; this.message=row.published?'Your showcase is published.':'Private draft saved. Publish when you’re ready.'; } }); },
+    async save(publish) { if(!this.allowed) return; await this.mutate(async(userId,current)=>{ const draft={...this.draft,map_views:this.mapViews ? this.draft.map_views.filter(id=>this.mapViews.some(v=>v.id===id)) : this.draft.map_views,published:publish||this.own?.published===true}; const row=await saveShowcase(this.client,userId,draft,this.own); if(current()) { this.own=row; this.draft={...this.draft,...JSON.parse(JSON.stringify(row)),competitors:additionalCompetitors(this.identity.favorite_civ,row.competitors)}; this.message=row.published?'Your showcase is published.':'Private draft saved. Publish when you’re ready.'; } }); },
     async toggleDirectory() { await this.mutate(async(userId,current)=>{ const hidden=!this.directoryHidden; await setDirectoryHidden(this.client,userId,hidden); if(current()) { this.directoryHidden=hidden; this.message=hidden?'Your directory entry is hidden. Existing episode credits stay unchanged.':'Your public credit name can appear while your supporter access is active.'; } }); },
     async unpublish() { await this.mutate(async(userId,current)=>{ await unpublishShowcase(this.client,userId,this.own.id); if(current()) { this.own.published=false; this.draft.published=false; this.message='Your showcase is private. Your public credit name can still appear in the directory unless you hide it below.'; } }); },
     async remove() { await this.mutate(async(userId,current)=>{ await deleteShowcase(this.client,userId,this.own.id); if(current()) { this.own=null; this.draft=blank(); this.previewing=false; this.confirmDelete=false; this.message='Your showcase was deleted. Your account and favourites are unchanged.'; } }); },

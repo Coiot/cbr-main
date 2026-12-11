@@ -69,7 +69,50 @@ export function buildVoteReveal(region, source) {
   const duration = close ? 60000 : 50000;
   transfers.forEach(({ label, scores, elected }, i) => add(arrivalEnd + (duration-arrivalEnd) * (i+1) / transfers.length, label, count.total, scores, elected));
   return { version:1, regionId:region.id, name:region.name, candidates:region.candidates,
-    seats:region.seats, total:count.total, samples:source.samples, opening, duration, frames };
+    seats:region.seats, total:count.total, samples:source.samples, opening, duration, frames, breakdown:count };
+}
+
+// The final arrival tally is the first count in a legacy live replay.
+function liveRoundFrames(frames) {
+  const opening = frames.findLastIndex(frame => /^(first choices|opening totals)$/i.test(frame.label));
+  if (opening < 0) return frames;
+  const first = frames[opening].counts, next = frames[opening + 1]?.counts;
+  const ids = Object.keys(first);
+  const repeated = next && ids.length === Object.keys(next).length && ids.every(id => first[id] === next[id]);
+  return frames.slice(repeated ? opening + 1 : opening);
+}
+
+// Older releases published the round totals in frames, before snapshots included a breakdown.
+export function releasedVoteBreakdown(replay) {
+  if (replay.breakdown) return replay.breakdown;
+  const frames = replay.historical
+    ? replay.frames.filter(frame => !['recorded','head-to-head','winner-reveal'].includes(frame.phase))
+    : liveRoundFrames(replay.frames);
+  const seats = [];
+  let elected = 0;
+  for (const frame of frames) {
+    const slot = frame.seat ? frame.seat - 1 : elected;
+    const seat = seats[slot] ??= [];
+    const round = { counts:frame.counts };
+    if (!replay.historical) {
+      round.exhausted = replay.total - Object.values(round.counts).reduce((sum, n) => sum + n, 0);
+    }
+    if (frame.elected.length > elected) {
+      round.winner = frame.elected[slot];
+      const decisive = Object.keys(round.counts).length === 2 ? round : seat.at(-1);
+      const finalists = Object.keys(decisive?.counts ?? {}).map(Number);
+      if (finalists.length === 2 || replay.historical) {
+        round.runnerUp = finalists.filter(id => id !== round.winner).sort((a,b) => decisive.counts[b] - decisive.counts[a])[0];
+      }
+    } else if (/tie needs a ruling/i.test(frame.label)) {
+      round.unresolvedTie = true;
+    }
+    seat.push(round);
+    elected = frame.elected.length;
+  }
+  const recorded = replay.historical && replay.frames.findLast(frame => frame.phase === 'recorded');
+  return { seats, total:replay.total, winners:replay.frames.at(-1).elected,
+    recorded:recorded ? { counts:recorded.counts, total:recorded.votes } : null };
 }
 
 // Older published snapshots retain their original timestamps in storage.

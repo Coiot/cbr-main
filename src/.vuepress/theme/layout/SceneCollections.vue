@@ -59,9 +59,11 @@
       <template v-else>
         <form class="supporter-controls" @submit.prevent="search"><label>Find a collection<input type="search" v-model="searchText" maxlength="80" placeholder="Search collection titles" /></label><button>Search</button></form>
         <p class="supporter-muted">Titles and descriptions may contain spoilers. Each collection has episode filters for its scenes and notes.</p>
-        <div class="supporter-grid"><article v-for="row in rows" :key="row.id" class="supporter-panel"><p class="supporter-eyebrow">{{ row.scene_count }} scenes · {{ row.display_name }}</p><h2><router-link :to="collectionLink(row.id)">{{ row.title }}</router-link></h2><p>{{ row.description }}</p><router-link :to="collectionLink(row.id)">Explore collection →</router-link></article></div>
-        <p v-if="!rows.length && !error">No public collections match. Try another title or create a collection of your own.</p>
-        <div class="supporter-actions"><button :disabled="offset===0" @click="page(-24)">← Previous</button><span>{{ total }} {{ total === 1 ? 'collection' : 'collections' }}</span><button :disabled="offset+24>=total" @click="page(24)">Next →</button></div>
+        <template v-if="!error">
+          <div class="supporter-grid"><article v-for="row in rows" :key="row.id" class="supporter-panel"><p class="supporter-eyebrow">{{ row.scene_count }} scenes · {{ row.display_name }}</p><h2><router-link :to="collectionLink(row.id)">{{ row.title }}</router-link></h2><p>{{ row.description }}</p><router-link :to="collectionLink(row.id)">Explore collection →</router-link></article></div>
+          <p v-if="!rows.length">No public collections match. Try another title or create a collection of your own.</p>
+          <div class="supporter-actions"><button :disabled="offset===0" @click="page(-24)">← Previous</button><span>{{ total }} {{ total === 1 ? 'collection' : 'collections' }}</span><button :disabled="offset+24>=total" @click="page(24)">Next →</button></div>
+        </template>
         <router-link to="/support/">Support CBR and create your own collections</router-link>
       </template>
     </template>

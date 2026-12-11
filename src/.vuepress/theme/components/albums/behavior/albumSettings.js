@@ -44,5 +44,3 @@ export const SEASON_FIVE_PR_COMMENT_LABEL = new Date(2026, 1, 11);
 export const RESUME_SYNC_DEBOUNCE = 4000;
 
 export const CINEMATIC_NARRATION_LAYOUT_KEY = "albumsCinematicNarrationLayout";
-
-export const albumSceneCache = new Map();

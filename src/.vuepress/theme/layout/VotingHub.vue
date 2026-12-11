@@ -10,8 +10,8 @@
       <FinalVotingMap v-if="progress" :key="mapVersion" :progress="progress" />
       <div class="results-controls">
         <div v-if="weeks.length" class="results-view" role="group" aria-label="Results view">
-          <button type="button" :aria-pressed="!week" @click="showRegion">By region</button>
-          <button type="button" :aria-pressed="!!week" @click="showWeek">By week</button>
+          <button type="button" :aria-pressed="!week" @click="showRegion">By Region</button>
+          <button type="button" :aria-pressed="!!week" @click="showWeek">By Week</button>
         </div>
         <label v-if="week" for="released-week">Voting Week
           <select id="released-week" :value="week.number" @change="chooseWeek($event.target.value)">
@@ -26,12 +26,9 @@
         </label>
       </div>
       <VotingWeekOverview v-if="week" :key="week.number" :week="week.number" :name="week.name" :regions="week.regions" :outcomes="weekOutcomes"
-        trial results released>
+        :trial="isTrial" results released>
         <template #region-replay="{ region }">
-          <details class="week-replay" @toggle="setReplayOpen(region.id, $event.target.open)">
-            <summary :aria-label="'Replay ' + region.name">Replay</summary>
-            <VotingHubReplay v-if="expanded.has(region.id)" :entry="region" :fetch-replay="fetchReplay" embedded />
-          </details>
+          <VotingHubReplay :entry="region" :fetch-replay="fetchReplay" embedded />
         </template>
       </VotingWeekOverview>
       <VotingHubReplay v-else-if="selected" :entry="selected" :fetch-replay="fetchReplay" />
@@ -47,7 +44,7 @@ import { usePageFrontmatter } from 'vuepress/client';
 import { useRoute, useRouter } from 'vue-router';
 import AlbumsNav from '../components/albums/AlbumsNav.vue';
 import FinalVotingMap from '../components/voting/FinalVotingMap.vue';
-import { trialWeeks } from '../../../shared/seasonVoting.mjs';
+import { releasedVotingWeeks, trialWeeks } from '../../../shared/seasonVoting.mjs';
 import { lineupProgress } from '../../../shared/seasonVoteFinalMap.mjs';
 import VotingHubReplay from '../components/voting/VotingHubReplay.vue';
 import VotingWeekOverview from '../components/voting/VotingWeekOverview.vue';
@@ -55,12 +52,10 @@ import { getSupabaseClient } from '../supabaseClient.js';
 import '../components/supporters/supporterPages.css';
 const frontmatter = usePageFrontmatter(), route = useRoute(), router = useRouter();
 const entries = shallowRef([]), ready = ref(false), listError = ref(false);
-const initial = ref(''), expanded = ref(new Set());
+const initial = ref('');
 const isTrial = computed(() => frontmatter.value.election === 's5-trial');
 const selected = computed(() => entries.value.find(row => row.id === (route.query.region || initial.value)));
-const weeks = computed(() => isTrial.value ? trialWeeks.map(({ name }, index) => ({
-  number:index + 1, name, regions:entries.value.filter(entry => entry.week_number === index + 1),
-})).filter(group => group.regions.length) : []);
+const weeks = computed(() => releasedVotingWeeks(entries.value, isTrial.value ? trialWeeks : []));
 const week = computed(() => route.query.region ? undefined : weeks.value.find(group => String(group.number) === route.query.week));
 const weekOutcomes = computed(() => Object.fromEntries((week.value?.regions ?? []).map(region => {
   const winners = (region.elected ?? []).filter(id => region.candidates?.[id - 1]);
@@ -82,16 +77,11 @@ function chooseWeek(number) {
   router.push({ path:route.path, query:{ ...route.query, region:undefined, week:String(number) } });
 }
 function showWeek() {
-  if (!week.value) chooseWeek(selected.value?.week_number ?? weeks.value[0].number);
+  if (!week.value) chooseWeek(weeks.value.find(group => group.number === selected.value?.week_number)?.number ?? weeks.value[0].number);
 }
 function showRegion() {
   if (week.value) chooseRegion(week.value.regions[0].id);
 }
-function setReplayOpen(id, open) {
-  if (open) expanded.value.add(id);
-  else expanded.value.delete(id);
-}
-
 async function refresh() {
   const run = ++listRun;
   try {
@@ -105,7 +95,7 @@ async function refresh() {
     });
     else {
       const result = await client.from('season_vote_releases')
-        .select('region_id,released_at,samples:replay->samples,candidates:replay->candidates,elected:replay->frames->-1->elected,region:season_vote_regions!inner(number,name,seats,election,week_number,accepting_votes)')
+        .select('region_id,released_at,samples:replay->samples,candidates:replay->candidates,elected:replay->frames->-1->elected,region:season_vote_regions!inner(number,name,seats,election,week_number,accepting_votes,week:season_vote_weeks!season_vote_region_week(name))')
         .eq('region.election', frontmatter.value.election).order('released_at', { ascending:false });
       if (result.error && (!samples || ready.value)) throw result.error;
       rows = (result.data ?? []).filter(r => !samples || !r.samples)
@@ -137,7 +127,6 @@ async function fetchReplay(entry) {
   return { replay:result.data.replay, version:result.data.released_at };
 }
 
-watch(() => week.value?.number, () => expanded.value.clear());
 watch(() => route.query.view, () => { if (ready.value) refresh(); });
 function visibility() { if (!document.hidden) refresh(); }
 function onStorage(event) {
@@ -175,7 +164,4 @@ onBeforeUnmount(() => { active = false; clearInterval(poll); window.removeEventL
 .results-view button { border:0; border-radius:7px; padding-inline:.9rem; }
 .results-view button[aria-pressed="true"] { background:var(--accent-color); color:#171717; }
 .results-view button:focus-visible { outline-offset:-3px; }
-.week-replay summary { width:fit-content; color:var(--field-label-color); font-weight:700; }
-.week-replay summary:focus-visible { outline:3px solid var(--field-label-color); outline-offset:3px; }
-.week-replay[open] > summary { margin-block-end:.5rem; }
 </style>

@@ -1,6 +1,6 @@
 # Album behavior
 
-`Albums.vue` retains the template, styles, reactive state, scene loading,
+`Albums.vue` retains the template, styles, reactive state,
 watchers, and lifecycle hooks. It explicitly combines these method and computed
 objects, whose functions run with the component instance as `this`:
 
@@ -10,7 +10,8 @@ objects, whose functions run with the component instance as `this`:
 - `albumAccount`: auth sessions, profile, and user settings.
 - `albumViewing`: view modes, fullscreen, scene navigation, and keyboard/scroll events.
 - `albumSnapshot`: episode map identity, URLs, and lazy visibility tracking.
-- `albumSettings`: shared constants, page grouping, and the scene-data cache.
+- `albumScenes`: cached scene loading and cancellation during navigation.
+- `albumSettings`: shared constants and page grouping.
 
 Keep lifecycle setup/teardown in the component and method names unique. Episode
 number normalization is shared with the snapshot builder through

@@ -9,6 +9,21 @@ export const trialWeeks = [
   { name:'Latin America', numbers:[49,50,51,52,53,54,55] },
 ];
 
+export function releasedVotingWeeks(entries, trialSchedule = []) {
+  const groups = new Map();
+  for (const entry of entries) {
+    const number = entry.week_number;
+    if (!Number.isInteger(number) || number < 1) continue;
+    const name = trialSchedule[number - 1]?.name ?? entry.week?.name;
+    if (!name) continue;
+    if (!groups.has(number)) groups.set(number, { number, name, regions:[] });
+    groups.get(number).regions.push(entry);
+  }
+  const weeks = [...groups.values()].sort((a,b) => a.number - b.number);
+  for (const week of weeks) week.regions.sort((a,b) => a.number - b.number);
+  return weeks;
+}
+
 export function completeRanking(region, ranking) {
   const count = region?.candidates.length;
   return Array.isArray(ranking) && count > 0 && ranking.length === count &&

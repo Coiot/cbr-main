@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import assert from 'node:assert/strict';
-import { buildVoteReveal } from '../../src/shared/seasonVoteReveal.mjs';
-import { countRegionalVote, trialWeeks } from '../../src/shared/seasonVoting.mjs';
+import { buildVoteReveal, releasedVoteBreakdown } from '../../src/shared/seasonVoteReveal.mjs';
+import { countRegionalVote, releasedVotingWeeks, trialWeeks } from '../../src/shared/seasonVoting.mjs';
 import { regionalAdminStatus } from '../../src/shared/seasonVoteAdmin.mjs';
 import { latestVotingTarget, votingPath, votingSeasons } from '../../src/shared/votingSeasons.mjs';
 
@@ -19,6 +19,21 @@ test('private Season 6 routes are outside the public voting redirects', () => {
   assert.equal(latestVotingTarget('ballot',{},'').path,'/voting/s5/');
   assert.equal(latestVotingTarget('hub',{ region:'s6-preview' },'').path,'/voting/s5/hub/');
   assert.equal(latestVotingTarget('results',{},'').path,'/voting/s5/results/');
+});
+
+test('the hub groups released regions by scheduled week and preserves roster order', () => {
+  const east = { number:4, week_number:3, week:{ name:'East' } };
+  const coast = { number:2, week_number:1, week:{ name:'Coast' } };
+  const islands = { number:1, week_number:1, week:{ name:'Coast' } };
+  const unscheduled = { number:3, week_number:null, week:null };
+  assert.deepEqual(releasedVotingWeeks([east, coast, unscheduled, islands]), [
+    { number:1, name:'Coast', regions:[islands, coast] },
+    { number:3, name:'East', regions:[east] },
+  ]);
+  const archive = { number:55, week_number:7 };
+  assert.deepEqual(releasedVotingWeeks([archive], trialWeeks), [
+    { number:7, name:'Latin America', regions:[archive] },
+  ]);
 });
 
 test('week admin flags ties, stale previews and resolved results ready for release', () => {
@@ -187,6 +202,12 @@ test('reveals preserve arrivals, legacy opening totals and the ranked-choice out
   assert.deepEqual(arrivals.slice(-3).map(f => f.counts[2]),[2,2,3]);
   assert.deepEqual(arrivals.at(-1).counts,{1:4,2:3,3:1,4:0});
   assert.deepEqual(replay.frames.at(-1).elected,countRegionalVote(roster,ballots).winners);
+  const official = countRegionalVote(roster, ballots);
+  assert.deepEqual(releasedVoteBreakdown(replay), official);
+  const legacy = releasedVoteBreakdown({ ...replay, breakdown:undefined });
+  const tallies = count => count.seats.map(rounds => rounds.map(({ counts, exhausted, winner, runnerUp }) =>
+    ({ counts, exhausted, winner, runnerUp })));
+  assert.deepEqual(tallies(legacy), tallies(official));
   assert.equal(replay.frames.at(-1).at,replay.duration);
   assert.equal(JSON.stringify(replay).includes('"ranking"'),false);
   assert.deepEqual(replay,buildVoteReveal(roster,source));
@@ -201,6 +222,8 @@ test('tight counts slow down for the final votes and exact ties stay unresolved'
   const tied = buildVoteReveal(roster,{ ...source,ballots:[ballot(1,1),ballot(1,2)], arrivals:[[null,1],[null,2]] });
   assert.deepEqual(tied.frames.at(-1).elected,[]);
   assert.match(tied.frames.at(-1).label,/Tie/);
+  assert.deepEqual(releasedVoteBreakdown(tied).seats[0].at(-1).comparisons, [{ a:1, b:2, aVotes:1, bVotes:1 }]);
+  assert.equal(releasedVoteBreakdown({ ...tied, breakdown:undefined }).seats[0].at(-1).unresolvedTie, true);
   assert.equal(buildVoteReveal(roster,{ ballots:[] }),null);
 });
 
@@ -263,6 +286,8 @@ test('Season 5 archive replays the published regional columns and all 61 winning
   const lineup = [];
   for (const region of regions) {
     const count = historicalCount(region), replay = historicalReplay(region);
+    assert.deepEqual(releasedVoteBreakdown(replay), count);
+    assert.deepEqual(releasedVoteBreakdown({ ...replay, breakdown:undefined }), count);
     const official = replay.frames.filter(frame => frame.phase !== 'recorded');
     assert.equal(count.seats.length, region.seats);
     assert.equal(new Set(count.winners).size, region.seats);

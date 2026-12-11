@@ -419,14 +419,13 @@
 <script>
 import { supporterMessage, EXPIRED_SUPPORTER_MESSAGE } from "../../account/supporterMessage.mjs";
 import { sendSignInLink } from "../../account/signIn.mjs";
+import { getAccountSync, subscribeAccountAuth } from "../../account/accountSync.js";
+import { getSupabaseClient, SUPABASE_ALBUM_PROGRESS_TABLE } from "../../supabaseClient";
 import SidebarButton from "../sidebar/SidebarButton.vue";
 import NavLinks from "./NavLinks.vue";
 import QuickJumpPalette from "./QuickJumpPalette.vue";
 import { getEdition } from "../../../data/editions";
-
-const loadSupabaseModule = () => import("../../supabaseClient");
-const loadAccountModule = () => import("../../account/accountSync.js");
-const SUPABASE_ALBUM_PROGRESS_TABLE = "album_progress";
+import { readingStoragePrefix } from "../albums/library/readingStorage.js";
 
 const USER_SETTINGS_KEYS = [
   "albumsViewMode",
@@ -501,9 +500,11 @@ export default {
     window.addEventListener("focus", this.refreshVisibleSupporter);
     window.addEventListener("user-settings-synced", this.handleAccountSettings);
     this.initSupabase();
-    this.loadBookmarks();
     this.loadViewMode();
-    this._bookmarkUpdateHandler = () => this.loadBookmarks();
+    this._bookmarkUpdateHandler = (event) => {
+      const prefix = readingStoragePrefix("albumsBookmark:", this.authUser?.id);
+      if (event.type !== "storage" || !event.key || event.key.startsWith(prefix)) this.loadBookmarks();
+    };
     if (typeof window !== "undefined") {
       window.addEventListener(
         "albums-bookmark-updated",
@@ -637,27 +638,24 @@ export default {
         })
       );
     },
-    async initSupabase() {
+    initSupabase() {
       if (this.supabase || typeof window === "undefined") {
         return;
       }
-      const { getSupabaseClient } = await loadSupabaseModule();
       this.supabase = getSupabaseClient();
       if (!this.supabase) {
+        this.loadBookmarks();
         return;
       }
-      const { getAccountSync, subscribeAccountAuth } = await loadAccountModule();
       this._accountSync = getAccountSync(this.supabase);
       this._authSubscription = subscribeAccountAuth(this.supabase, this.handleAuthSession);
-
     },
     teardownSupabase() {
+      this._bookmarkRequest = (this._bookmarkRequest || 0) + 1;
       if (this._authSubscription) {
         this._authSubscription.unsubscribe();
         this._authSubscription = null;
       }
-      this._localSyncDone = false;
-      this._localSyncPromise = null;
     },
     handleAuthSession(session) {
       const previousId = this.authUser?.id, user = session?.user || null;
@@ -665,6 +663,7 @@ export default {
       if (this._authInitialized && previousId === user?.id) return;
       this._authInitialized = true;
       if (previousId) this._accountSync?.clear(previousId);
+      this.bookmarks = [];
       this.authProfile = null;
       this.userSettings = {};
       this.usernameInput = "";
@@ -676,170 +675,18 @@ export default {
       this.settingsFailed = false;
       this.supporterChecking = false;
       this.supporterCheckFailed = false;
-      this._localSyncDone = false;
-      this._localSyncPromise = null;
       this.broadcastAuthSession(session || null);
       if (user) {
         this.authEmail = user.email || "";
         this.authMessage = "Checking donation access…";
         this.fetchProfile();
-        this.syncLocalStateToCloud().then(() => {
-          if (this.authUser?.id === user.id) this.loadBookmarks();
-        });
+        this.loadBookmarks();
         this.syncLocalSettingsToCloud();
       } else {
         if (this.authMessage !== "Signed out.") this.authMessage = "";
         this.favoriteCiv = "";
         this.customFlair = "";
         this.loadBookmarks();
-      }
-    },
-    collectLocalAlbumState() {
-      if (typeof window === "undefined") {
-        return {};
-      }
-      const state = {};
-      const storage = window.localStorage || {};
-      const bookmarkPrefix = "albumsBookmark:";
-      const resumePrefix = "albumsResume:";
-      Object.keys(storage).forEach((key) => {
-        if (key.startsWith(bookmarkPrefix)) {
-          const path = key.slice(bookmarkPrefix.length);
-          const scene = parseInt(window.localStorage.getItem(key), 10);
-          if (!Number.isFinite(scene)) {
-            return;
-          }
-          state[path] = state[path] || {};
-          state[path].bookmark_scene = scene;
-          return;
-        }
-        if (key.startsWith(resumePrefix)) {
-          const path = key.slice(resumePrefix.length);
-          const scene = parseInt(window.localStorage.getItem(key), 10);
-          if (!Number.isFinite(scene)) {
-            return;
-          }
-          state[path] = state[path] || {};
-          state[path].resume_scene = scene;
-        }
-      });
-      return state;
-    },
-    async syncLocalStateToCloud() {
-      if (!this.useCloud) {
-        return;
-      }
-      if (this._localSyncDone) {
-        return;
-      }
-      if (this._localSyncPromise) {
-        return this._localSyncPromise;
-      }
-      const userId = this.authUser.id;
-      const isCurrent = () => this.authUser?.id === userId;
-      let syncSucceeded = false;
-      const request = (async () => {
-        try {
-          const localState = this.collectLocalAlbumState();
-          const paths = Object.keys(localState);
-          if (!paths.length) {
-            syncSucceeded = true;
-            return;
-          }
-          const { data, error } = await this.supabase
-            .from(SUPABASE_ALBUM_PROGRESS_TABLE)
-            .select("page_path, bookmark_scene, resume_scene")
-            .eq("user_id", userId)
-            .in("page_path", paths);
-          if (!isCurrent()) return;
-          if (error) {
-            console.warn("Unable to sync local album state.", error);
-            return;
-          }
-          const cloudMap = new Map(
-            (data || []).map((row) => [row.page_path, row])
-          );
-          const rows = [];
-          paths.forEach((path) => {
-            const localEntry = localState[path] || {};
-            const hasCloudRow = cloudMap.has(path);
-            const cloudEntry = cloudMap.get(path) || {};
-            const cloudBookmark = parseInt(cloudEntry.bookmark_scene, 10);
-            const cloudResume = parseInt(cloudEntry.resume_scene, 10);
-            const bookmarkScene = Number.isFinite(cloudBookmark)
-              ? cloudBookmark
-              : hasCloudRow ? null : localEntry.bookmark_scene;
-            const resumeScene = Number.isFinite(cloudResume)
-              ? cloudResume
-              : hasCloudRow ? null : localEntry.resume_scene;
-            if (
-              !Number.isFinite(bookmarkScene) &&
-              !Number.isFinite(resumeScene)
-            ) {
-              return;
-            }
-            rows.push({
-              user_id: userId,
-              page_path: path,
-              bookmark_scene: Number.isFinite(bookmarkScene)
-                ? bookmarkScene
-                : null,
-              resume_scene: Number.isFinite(resumeScene) ? resumeScene : null,
-            });
-          });
-          if (!rows.length) {
-            syncSucceeded = true;
-            return;
-          }
-          let syncError = null;
-          for (const row of rows) {
-            if (!isCurrent()) return;
-            try {
-              const { data: updatedRows, error: updateError } =
-                await this.supabase
-                  .from(SUPABASE_ALBUM_PROGRESS_TABLE)
-                  .update(row)
-                  .eq("user_id", row.user_id)
-                  .eq("page_path", row.page_path)
-                  .select("user_id")
-                  .limit(1);
-              if (!isCurrent()) return;
-              if (updateError) {
-                syncError = updateError;
-                break;
-              }
-              if (Array.isArray(updatedRows) && updatedRows.length) {
-                continue;
-              }
-              const { error: insertError } = await this.supabase
-                .from(SUPABASE_ALBUM_PROGRESS_TABLE)
-                .insert(row);
-              if (insertError) {
-                syncError = insertError;
-                break;
-              }
-            } catch (error) {
-              syncError = error;
-              break;
-            }
-          }
-          if (syncError) {
-            console.warn("Unable to sync local album state.", syncError);
-            return;
-          }
-          syncSucceeded = true;
-        } catch (error) {
-          console.warn("Unable to sync local album state.", error);
-        }
-      })();
-      this._localSyncPromise = request;
-      try {
-        await request;
-      } finally {
-        if (this._localSyncPromise === request) this._localSyncPromise = null;
-        if (isCurrent() && syncSucceeded) {
-          this._localSyncDone = true;
-        }
       }
     },
     handleAccountProfile(event) {
@@ -1147,29 +994,6 @@ export default {
       if (this.usernameInput.trim() === trimmed) this.usernameDirty = false;
       this.usernameMessage = "Username saved.";
     },
-    updateLocalBookmarksCache(items) {
-      if (typeof window === "undefined") {
-        return;
-      }
-      const prefix = "albumsBookmark:";
-      const keep = new Set();
-      items.forEach((item) => {
-        const key = `${prefix}${item.path}`;
-        keep.add(key);
-        if (Number.isFinite(item.scene)) {
-          window.localStorage.setItem(key, String(item.scene));
-        }
-      });
-      const keys = Object.keys(window.localStorage || {});
-      keys.forEach((key) => {
-        if (key.startsWith(prefix) && !keep.has(key)) {
-          window.localStorage.removeItem(key);
-        }
-      });
-      window.dispatchEvent(
-        new CustomEvent("albums-bookmarks-cache-updated")
-      );
-    },
     toggleBookmarkMenu() {
       const open = !this.bookmarkOpen;
       this.closeMenus();
@@ -1229,9 +1053,10 @@ export default {
       if (!path) {
         return;
       }
+      const userId = this.authUser?.id;
       if (this.useCloud) {
         const row = {
-          user_id: this.authUser.id,
+          user_id: userId,
           page_path: path,
           bookmark_scene: null,
         };
@@ -1257,7 +1082,8 @@ export default {
           console.warn("Unable to remove cloud bookmark.", error);
         }
       }
-      window.localStorage.removeItem(`${prefix}${path}`);
+      window.localStorage.removeItem(readingStoragePrefix(prefix, userId) + path);
+      if (this.authUser?.id !== userId) return;
       this.loadBookmarks();
       window.dispatchEvent(new CustomEvent("albums-bookmark-updated"));
     },
@@ -1276,21 +1102,24 @@ export default {
       }
     },
     async loadBookmarks() {
+      const request = this._bookmarkRequest = (this._bookmarkRequest || 0) + 1;
       if (typeof window === "undefined") {
         this.bookmarks = [];
         return;
       }
       if (this.useCloud) {
+        const userId = this.authUser.id;
+        const isCurrent = () => request === this._bookmarkRequest && this.authUser?.id === userId;
         try {
-          await this.syncLocalStateToCloud();
           const { data, error } = await this.supabase
             .from(SUPABASE_ALBUM_PROGRESS_TABLE)
             .select("page_path, bookmark_scene")
-            .eq("user_id", this.authUser.id)
+            .eq("user_id", userId)
             .not("bookmark_scene", "is", null);
+          if (!isCurrent()) return;
           if (error) {
             console.warn("Unable to load cloud bookmarks.", error);
-            this.loadBookmarksLocal();
+            this.loadBookmarksLocal(userId);
             return;
           }
           const items = (data || [])
@@ -1325,18 +1154,30 @@ export default {
             return a.title.localeCompare(b.title);
           });
           this.bookmarks = items;
-          this.updateLocalBookmarksCache(items);
+          this.cacheAccountBookmarks(userId, items);
           return;
         } catch (error) {
+          if (!isCurrent()) return;
           console.warn("Unable to load cloud bookmarks.", error);
-          this.loadBookmarksLocal();
+          this.loadBookmarksLocal(userId);
           return;
         }
       }
       this.loadBookmarksLocal();
     },
-    loadBookmarksLocal() {
-      const prefix = "albumsBookmark:";
+    cacheAccountBookmarks(userId, items) {
+      const prefix = readingStoragePrefix("albumsBookmark:", userId);
+      try {
+        const storage = window.localStorage;
+        const keep = new Set(items.map(item => prefix + item.path));
+        for (const key of Object.keys(storage)) {
+          if (key.startsWith(prefix) && !keep.has(key)) storage.removeItem(key);
+        }
+        for (const item of items) storage.setItem(prefix + item.path, String(item.scene));
+      } catch { /* The account can still use its loaded bookmarks. */ }
+    },
+    loadBookmarksLocal(userId) {
+      const prefix = readingStoragePrefix("albumsBookmark:", userId);
       const keys = Object.keys(window.localStorage || {});
       const items = [];
       for (const key of keys) {

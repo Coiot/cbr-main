@@ -40,17 +40,23 @@
       </li>
     </TransitionGroup>
     <p v-if="finished && frame.elected.length < replay.seats" class="outcome" role="status">A slot remains undecided.</p>
-    <div class="playback">
+    <div class="playback" :class="{ 'breakdown-open':finished && breakdownOpen }">
       <button class="supporter-primary" @click="toggle">{{ playing ? 'Pause' : finished ? 'Replay' : 'Play' }}</button>
       <input type="range" min="0" :max="replay.duration" step="50" :value="time" aria-label="Replay position"
         :aria-valuetext="clock(time) + ' of ' + clock(replay.duration)" @input="seek(Number($event.target.value))">
       <span>{{ clock(time) }} / {{ clock(replay.duration) }}</span>
-      <button @click="seek(replay.duration)" :disabled="finished">Show result</button>
+      <button type="button" :disabled="finished && !breakdownAvailable" :aria-expanded="breakdownAvailable ? breakdownOpen : undefined"
+        :aria-controls="breakdownAvailable ? breakdownId : undefined" @click="showResultOrBreakdown">
+        {{ breakdownAvailable ? (breakdownOpen ? 'Hide vote breakdown' : 'View vote breakdown') : 'Show result' }}
+      </button>
+    </div>
+    <div v-if="breakdownAvailable" :id="breakdownId" :hidden="!breakdownOpen">
+      <slot v-if="breakdownOpen" name="breakdown" />
     </div>
   </section>
 </template>
 <script setup>
-import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onMounted, onBeforeUnmount, ref, useId, useSlots, watch } from 'vue';
 import maps from './s5MapIcons.json';
 import { playbackReplay, finishingPlaces, rankedRoundView, revealStageLabel } from '../../../../shared/seasonVoteReveal.mjs';
 import { rosterEmblem } from './rosterEmblem.js';
@@ -65,6 +71,10 @@ const emblems = computed(() => {
 const time = ref(0), playing = ref(false);
 let timer, started;
 const finished = computed(() => time.value >= replay.value.duration);
+const breakdownId = useId(), breakdownOpen = ref(false);
+const slots = useSlots();
+const breakdownAvailable = computed(() => finished.value && !!slots.breakdown);
+watch(finished, done => { if (!done) breakdownOpen.value = false; });
 const frame = computed(() => replay.value.frames.findLast(f => f.at <= time.value) ?? replay.value.frames[0]);
 const view = computed(() => rankedRoundView(frame.value,time.value - frame.value.at));
 const showFinalists = computed(() => view.value.duel || frame.value.phase === 'winner-reveal');
@@ -108,6 +118,10 @@ function standingStatus(row) {
 function clock(ms) { const s = Math.floor(ms/1000); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
 function pause() { clearInterval(timer); playing.value = false; }
 function seek(value) { pause(); time.value = value; }
+function showResultOrBreakdown() {
+  if (breakdownAvailable.value) breakdownOpen.value = !breakdownOpen.value;
+  else seek(replay.value.duration);
+}
 function toggle() {
   if (playing.value) { pause(); return; }
   if (finished.value) time.value = 0;
@@ -147,6 +161,7 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
   background: var(--panel-bg-soft-color);
 }
 .playback button { border-radius: 4px; border-color: color-mix(in srgb, var(--field-label-color) 50%, var(--panel-border-color)); }
+.playback.breakdown-open { margin-block-end:0; border-block-end:1px solid var(--panel-border-color); }
 .stage { position:relative; display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem .8rem; margin:.2rem 0; }
 .result-header + .stage { margin-block-start:.65rem; }
 .round-cue { color:var(--field-label-color); font-variant-numeric:tabular-nums; }

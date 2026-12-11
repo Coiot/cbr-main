@@ -1,15 +1,16 @@
 import { SUPABASE_ALBUM_PROGRESS_TABLE } from "../../../supabaseClient";
 import { readingLibrary, LIBRARY_FIELDS } from "../library/readingLibrary.js";
+import { readingStoragePrefix } from "../library/readingStorage.js";
 import { RESUME_SYNC_DEBOUNCE } from "./albumSettings.js";
 
 // album Progress. Methods run on the owning Vue component instance.
 
 export const albumProgressComputed = {
   bookmarkKey() {
-    return `albumsBookmark:${this.$page.path}`;
+    return readingStoragePrefix("albumsBookmark:", this.authUser?.id) + this.$page.path;
   },
   resumeKey() {
-    return `albumsResume:${this.$page.path}`;
+    return readingStoragePrefix("albumsResume:", this.authUser?.id) + this.$page.path;
   },
   resumeScene() {
     return this.bookmarkedScene || this.lastSeenScene;
@@ -116,31 +117,14 @@ export const albumProgressMethods = {
           : hasCloudRow
           ? null
           : localResume;
-        const needsUpsert =
-          (!hasCloudRow && Number.isFinite(localBookmark)) ||
-          (!hasCloudRow && Number.isFinite(localResume));
-        if (needsUpsert) {
-          await this.upsertCloudState({
-            bookmark_scene: Number.isFinite(mergedBookmark)
-              ? mergedBookmark
-              : null,
-            resume_scene: Number.isFinite(mergedResume) ? mergedResume : null,
-          });
-        }
-        if (!isCurrent()) return;
         this.bookmarkedScene = Number.isFinite(mergedBookmark)
           ? mergedBookmark
           : null;
         this.lastSeenScene = Number.isFinite(mergedResume)
           ? mergedResume
           : null;
-        if (hasCloudRow) {
-          this.setLocalSceneNumber(this.bookmarkKey, null);
-          this.setLocalSceneNumber(this.resumeKey, null);
-        } else {
-          this.setLocalSceneNumber(this.bookmarkKey, mergedBookmark);
-          this.setLocalSceneNumber(this.resumeKey, mergedResume);
-        }
+        this.setLocalSceneNumber(this.bookmarkKey, mergedBookmark);
+        this.setLocalSceneNumber(this.resumeKey, mergedResume);
         this._lastCloudResumeScene = Number.isFinite(mergedResume)
           ? mergedResume
           : null;
@@ -257,8 +241,10 @@ export const albumProgressMethods = {
     if (!this.useCloud) {
       return;
     }
-    const target = this._pendingResumeTarget || { path: this.$page.path, userId: this.authUser.id, key: this.resumePendingKey() };
-    if (target.userId !== this.authUser.id) return;
+    const userId = this.authUser.id;
+    const target = this._pendingResumeTarget?.userId === userId
+      ? this._pendingResumeTarget
+      : { path: this.$page.path, userId, key: this.resumePendingKey() };
     const pending = this.getSessionSceneNumber(target.key);
     if (!Number.isFinite(pending)) {
       return;
@@ -280,23 +266,16 @@ export const albumProgressMethods = {
     if (typeof window === "undefined") {
       return;
     }
-    const sceneNumber = index + 1;
-    if (this.bookmarkedScene === sceneNumber) {
-      this.bookmarkedScene = null;
-      if (this.useCloud) {
-        await this.upsertCloudState({ bookmark_scene: null });
-      }
-      this.setLocalSceneNumber(this.bookmarkKey, null);
-      window.dispatchEvent(new CustomEvent("albums-bookmark-updated"));
-      this.saveResumeScene(this.activeSceneIndex + 1);
-      return;
-    }
+    const sceneNumber = this.bookmarkedScene === index + 1 ? null : index + 1;
+    const key = this.bookmarkKey, path = this.$page.path, userId = this.authUser?.id;
     this.bookmarkedScene = sceneNumber;
     if (this.useCloud) {
-      await this.upsertCloudState({ bookmark_scene: sceneNumber });
+      await this.upsertCloudState({ bookmark_scene: sceneNumber }, { path, userId });
     }
-    this.setLocalSceneNumber(this.bookmarkKey, sceneNumber);
+    this.setLocalSceneNumber(key, sceneNumber);
+    if (this.$page.path !== path || this.authUser?.id !== userId) return;
     window.dispatchEvent(new CustomEvent("albums-bookmark-updated"));
+    if (sceneNumber === null) this.saveResumeScene(this.activeSceneIndex + 1);
   },
   loadResume() {
     if (this.useCloud) {

@@ -29,6 +29,7 @@ import * as persistence from '../../src/.vuepress/theme/components/community/map
 import * as reactions from '../../src/.vuepress/theme/components/albums/behavior/albumReactions.js';
 import * as progress from '../../src/.vuepress/theme/components/albums/behavior/albumProgress.js';
 import * as albumSnapshot from '../../src/.vuepress/theme/components/albums/behavior/albumSnapshot.js';
+import { albumSceneMethods } from '../../src/.vuepress/theme/components/albums/behavior/albumScenes.js';
 
 function instance(methods, computed = {}, state = {}) {
   const context = { ...state };
@@ -137,6 +138,44 @@ test('decimal snapshot URLs use the same normalized episode as the builder', asy
   assert.equal(context.episodeSnapshotNumber, '12.5');
   assert.equal(context.episodeSnapshotPath, '/community/snapshots/s5-episode-12-5.json');
   assert.equal(context.previousEpisodeSnapshotPath, '');
+});
+
+test('an earlier album request cannot clear scenes, errors, or loading state from the current album', async t => {
+  const requests = new Map();
+  t.mock.method(globalThis, 'fetch', (url, { signal }) => new Promise((resolve, reject) => {
+    requests.set(url, { signal, resolve, reject });
+  }));
+  const previousWindow = globalThis.window;
+  globalThis.window = {};
+  t.after(() => {
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  });
+  const page = number => ({ path: `/albums/s5/test-${number}/`, frontmatter: { scene_data_url: `/test-album-${number}.json` } });
+  const context = instance(albumSceneMethods, {}, { $page:page(1), $withBase:url => url });
+  const first = context.loadAlbumScenes();
+  context.$page = page(2);
+  const second = context.loadAlbumScenes();
+  assert.equal(requests.get('/test-album-1.json').signal.aborted, true);
+  requests.get('/test-album-1.json').reject(new Error('Earlier request failed'));
+  assert.equal(await first, false);
+  assert.equal(context.scenesLoading, true);
+  assert.equal(context.scenesLoadError, '');
+
+  const scenes = [{ scene_number: 1, scene_title: 'Current album' }];
+  requests.get('/test-album-2.json').resolve({ ok:true, json:async () => ({ scenes }) });
+  assert.equal(await second, true);
+  assert.equal(context.scenesLoading, false);
+  assert.deepEqual(context.albumScenes, scenes);
+
+  context.$page = page(3);
+  const third = context.loadAlbumScenes();
+  context.$page = page(2);
+  assert.equal(await context.loadAlbumScenes(), true);
+  requests.get('/test-album-3.json').reject(new Error('Stale request failed after cached load'));
+  assert.equal(await third, false);
+  assert.deepEqual(context.albumScenes, scenes);
+  assert.equal(context.scenesLoadError, '');
 });
 
 function browser(t) {

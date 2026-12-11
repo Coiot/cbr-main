@@ -14,6 +14,8 @@
         </p>
         <p v-if="artwork && !released">{{ results ? 'Each highlighted emblem marks a current slot winner.' : 'Your top choice is highlighted in each region, or your top two where there are two slots.' }}</p>
       </div>
+      <button v-if="released && artwork" type="button" class="map-toggle" :aria-expanded="mapOpen"
+        aria-controls="week-map" @click="mapOpen = !mapOpen">{{ mapOpen ? 'Hide week map' : 'Show week map' }}</button>
     </header>
     <div v-if="!results && !readonly && skipped.length" class="skipped-regions">
       <h3>Edit skipped regions</h3>
@@ -23,21 +25,37 @@
         </li>
       </ul>
     </div>
-    <div class="overview-body" :class="{ portrait: artwork && artwork.width < 1.2 * artwork.height }">
-      <div v-if="artwork" id="week-map" class="map-viewport"
+    <div class="overview-body" :class="{ portrait: !released && artwork && artwork.width < 1.2 * artwork.height }">
+      <div v-if="artwork" v-show="!released || mapOpen" id="week-map" class="map-viewport"
         role="region" :aria-label="name + ' voting map'">
-        <VotingMapImage :src="withBase('/voting/s5/week-' + week + '.webp')" :artwork="artwork" :icons="icons"
+        <VotingMapImage v-if="!released || mapOpen" :src="withBase('/voting/s5/week-' + week + '.webp')" :artwork="artwork" :icons="icons"
           :alt="name + ' candidate locations. Highlighted choices are listed below.'" overview
           :style="{ width: 'min(100%, ' + ((released ? 28 : 42) * artwork.width / artwork.height) + 'rem)' }" />
       </div>
       <div :id="receipt ? 'cast-ballot' : undefined" :tabindex="receipt ? -1 : undefined" class="choices-grid">
-        <section v-for="region in regions" :key="region.id" class="choices">
+        <div v-if="released" class="column-labels" aria-hidden="true"><span>Region</span><span>Elected</span></div>
+        <section v-for="region in regions" :key="region.id" class="choices" :class="{ 'replay-open': openReplay === region.id }">
           <h3><a v-if="results && !released" :href="'#' + region.id">{{ region.name }}</a><template v-else>{{ region.name }}</template></h3>
-          <ol v-if="picks[region.id].length" class="top-choices">
-            <li v-for="id in picks[region.id]" :key="id">{{ candidateLabel(region, id) }}</li>
-          </ol>
-          <small v-if="results && (!outcomes[region.id] || outcomes[region.id].status)">{{ outcomes[region.id]?.status ?? 'Counting…' }}</small>
-          <slot name="region-replay" :region="region" />
+          <div class="region-outcome">
+            <span v-if="released && picks[region.id].length" class="outcome-label">Elected</span>
+            <ol v-if="picks[region.id].length" class="top-choices">
+              <li v-for="id in picks[region.id]" :key="id">
+                <span v-if="released && trial" class="winner-emblem" aria-hidden="true" :style="rosterEmblem(region.number, id)"></span>
+                {{ candidateLabel(region, id) }}
+              </li>
+            </ol>
+            <small v-if="results && (!outcomes[region.id] || outcomes[region.id].status)">{{ outcomes[region.id]?.status ?? 'Counting…' }}</small>
+          </div>
+          <template v-if="released">
+            <button type="button" class="replay-toggle" :aria-expanded="openReplay === region.id"
+              :aria-controls="'week-replay-' + region.id" :aria-label="(openReplay === region.id ? 'Close replay for ' : 'Watch replay for ') + region.name"
+              @click="toggleReplay(region.id, $event.currentTarget)">
+              {{ openReplay === region.id ? 'Close replay' : 'Watch replay' }}
+            </button>
+            <div :id="'week-replay-' + region.id" class="week-replay" :hidden="openReplay !== region.id">
+              <slot v-if="openReplay === region.id" name="region-replay" :region="region" />
+            </div>
+          </template>
           <template v-if="!results">
             <span v-if="rankings[region.id]?.length === 0" class="supporter-muted">Left blank</span>
             <span v-else-if="cast && !rankings[region.id]" class="supporter-muted">No ballot on record</span>
@@ -54,10 +72,11 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { withBase } from 'vuepress/client';
 import VotingMapImage from './VotingMapImage.vue';
 import { weekEmblems } from './mapEmblems.mjs';
+import { rosterEmblem } from './rosterEmblem.js';
 import regionMaps from './s5MapIcons.json';
 import weekMaps from './s5WeekMaps.json';
 const props = defineProps({
@@ -65,6 +84,15 @@ const props = defineProps({
   rankings:{ type:Object, default:() => ({}) }, outcomes:{ type:Object, default:() => ({}) },
 });
 defineEmits(['edit']);
+const openReplay = ref(null), mapOpen = ref(false);
+async function toggleReplay(id, button) {
+  const previous = openReplay.value;
+  openReplay.value = previous === id ? null : id;
+  if (previous && previous !== id) {
+    await nextTick();
+    button.scrollIntoView({ block:'nearest', behavior:'instant' });
+  }
+}
 const artwork = computed(() => props.trial && weekMaps[props.week]);
 const skipped = computed(() => props.regions.filter(region => props.rankings[region.id]?.length === 0));
 const rankedCount = computed(() => props.regions.filter(region => props.rankings[region.id]?.length > 0).length);
@@ -108,16 +136,34 @@ function candidateLabel(region, id) {
 .top-choices li::marker { font-weight:700; color:var(--field-label-color); }
 .choices summary { cursor:pointer; padding:.25rem 0; }
 .choices .edit-link { background:none; border:0; padding:.4rem 0; font-size:.9em; }
-.released-week .choices-grid { margin-top:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr)); }
-.released-week .choices { min-width:0; }
-@media (900px <= width < 1050px) {
-  .released-week .portrait { display:block; }
+.released-week .map-toggle { border-color:var(--panel-border-color); border-radius:6px; padding:.35rem .85rem; }
+.released-week .choices-grid { display:block; }
+.released-week .choices, .column-labels {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 9.5rem; align-items:center;
+  column-gap:1rem; padding:.55rem .75rem;
 }
-@media (min-width:1050px) {
-  .released-week .portrait { grid-template-columns:minmax(0,1fr) minmax(0,2.2fr); }
-  .released-week .portrait .choices-grid {
-    margin:0;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
+.column-labels, .outcome-label { color:var(--color-text-muted); font-size:.85rem; font-weight:700; }
+.outcome-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.released-week .top-choices { display:flex; flex-wrap:wrap; gap:.3rem 1.25rem; list-style:none; margin:0; padding:0; }
+.released-week .top-choices li { display:flex; align-items:center; gap:.45rem; }
+.winner-emblem { width:1.5rem; height:1.5rem; flex:none; border-radius:50%; background-repeat:no-repeat; }
+.released-week .replay-toggle {
+  grid-column:3; grid-row:1; justify-self:end; gap:.6rem; border:0; border-radius:6px;
+  padding:.4rem .65rem; color:var(--field-label-color); background:transparent; white-space:nowrap;
+  scroll-margin-block:calc(var(--navbar-height, 0px) + .75rem) .75rem;
+}
+.replay-toggle::after { content:''; width:.45rem; height:.45rem; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
+.replay-toggle[aria-expanded="true"]::after { transform:translateY(2px) rotate(225deg); }
+.released-week .replay-toggle:hover { background:var(--panel-bg-soft-color); }
+.released-week .replay-open { background:color-mix(in srgb,var(--accent-color) 4%,var(--panel-bg-color)); }
+.week-replay { grid-column:1/-1; min-width:0; margin-block:.45rem .25rem; }
+@media (max-width:650px) {
+  .released-week { padding-inline:.85rem; }
+  .column-labels { display:none; }
+  .released-week .choices { grid-template-columns:minmax(0,1fr) auto; padding:.35rem 0 .75rem; column-gap:.5rem; }
+  .released-week .region-outcome { grid-column:1/-1; display:flex; align-items:baseline; flex-wrap:wrap; gap:.25rem .6rem; font-size:.9rem; }
+  .outcome-label { position:static; width:auto; height:auto; clip-path:none; }
+  .released-week .replay-toggle { grid-column:2; padding-inline:.35rem; font-size:.9rem; }
+  .week-replay { margin:.65rem -.5rem 0; }
 }
 </style>

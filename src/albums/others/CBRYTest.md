@@ -3,7 +3,6 @@ title: "CBRY: Taste of Things to Come"
 narrated_by: "Coiot"
 description: "Showcase of several upcoming gameplay mods for Season 2, as well as many worthy civs that are up for voting."
 release_date: March 11, 2020
-audio_narration: "Nope"
 fullvideo:
 edition: S1
 date: 2020-03-10T00:00:00.000Z
