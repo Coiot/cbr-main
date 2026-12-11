@@ -5,11 +5,38 @@ import sharp from 'sharp';
 import assert from 'node:assert/strict';
 import { buildVoteReveal } from '../../src/shared/seasonVoteReveal.mjs';
 import { countRegionalVote, trialWeeks } from '../../src/shared/seasonVoting.mjs';
+import { regionalAdminStatus } from '../../src/shared/seasonVoteAdmin.mjs';
+import { latestVotingTarget, votingPath, votingSeasons } from '../../src/shared/votingSeasons.mjs';
 
 import { regionEmblems, weekEmblems } from '../../src/.vuepress/theme/components/voting/mapEmblems.mjs';
 
 const region = { seats: 1, candidates: ['A', 'B', 'C', 'D'] };
 const ballot = (weight, ...ranking) => ({ ranking, weight });
+
+test('private Season 6 routes are outside the public voting redirects', () => {
+  assert.equal(votingSeasons.find(season => season.number === 6)?.adminOnly,true);
+  assert.equal(votingPath(6,'hub'),'/voting/s6/hub/');
+  assert.equal(latestVotingTarget('ballot',{},'').path,'/voting/s5/');
+  assert.equal(latestVotingTarget('hub',{ region:'s6-preview' },'').path,'/voting/s5/hub/');
+  assert.equal(latestVotingTarget('results',{},'').path,'/voting/s5/results/');
+});
+
+test('week admin flags ties, stale previews and resolved results ready for release', () => {
+  const live = { region, outcome:{ winners:[1], votes:12 }, release:{ revision:'4' } };
+  assert.equal(regionalAdminStatus(live).replay,'Ready to publish');
+  assert.equal(regionalAdminStatus(live).attention,true);
+  assert.equal(regionalAdminStatus({ ...live, preview:{ stale:true } }).replay,'Refresh preview');
+  const published = { ...live.release, releasedAt:'2025-05-01T00:00:00Z', sourceRevision:'4' };
+  assert.equal(regionalAdminStatus({ ...live, release:published }).attention,false);
+  assert.equal(regionalAdminStatus({ ...live, release:{ ...published, revision:'5' } }).attention,true);
+  assert.equal(regionalAdminStatus({ ...live, release:{ ...published, sourceRevision:null } }).replay,'Published · freshness unknown');
+  const tie = { winners:[], votes:12, status:'Tie awaiting a ruling', tie:'Tie awaiting a ruling' };
+  assert.deepEqual(regionalAdminStatus({ ...live, outcome:tie }),{
+    count:'Tie awaiting a ruling', replay:'Unpublished', attention:true, releasedAt:undefined,
+  });
+  assert.equal(regionalAdminStatus({ ...live, outcome:{ winners:[1], votes:0, samples:1 } }).replay,'Contains trial votes');
+  assert.equal(regionalAdminStatus({ ...live, historical:true }).replay,'Archived');
+});
 
 test('one vote per active ballot, transfers, exhaustion and a strict majority', () => {
   const { seats, winners } = countRegionalVote(region, [ballot(4,1), ballot(3,2), ballot(1,3,2), ballot(1,3), ballot(1,4,2)]);

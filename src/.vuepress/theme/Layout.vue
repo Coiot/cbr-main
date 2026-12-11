@@ -59,6 +59,7 @@ const SceneCollections = defineAsyncComponent(() => import("./layout/SceneCollec
 const VotingLatest = defineAsyncComponent(() => import("./layout/VotingLatest.vue"));
 const VotingHub = defineAsyncComponent(() => import("./layout/VotingHub.vue"));
 const SeasonVoting = defineAsyncComponent(() => import("./layout/SeasonVoting.vue"));
+const VotingAdminWorkspace = defineAsyncComponent(() => import("./layout/VotingAdminWorkspace.vue"));
 const Supporters = defineAsyncComponent(() => import("./layout/Supporters.vue"));
 const SupporterProfile = defineAsyncComponent(() => import("./layout/SupporterProfile.vue"));
 const Support = defineAsyncComponent(() => import("./layout/Support.vue"));
@@ -90,6 +91,7 @@ export default {
     SeasonVoting,
     VotingHub,
     VotingLatest,
+    VotingAdminWorkspace,
     SupporterProfile,
     SceneCollections,
     Page,

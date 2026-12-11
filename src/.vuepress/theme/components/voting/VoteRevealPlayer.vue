@@ -39,7 +39,7 @@
         </strong>
       </li>
     </TransitionGroup>
-    <p v-if="finished" class="outcome" role="status">{{ finalText }}</p>
+    <p v-if="finished && frame.elected.length < replay.seats" class="outcome" role="status">A slot remains undecided.</p>
     <div class="playback">
       <button class="supporter-primary" @click="toggle">{{ playing ? 'Pause' : finished ? 'Replay' : 'Play' }}</button>
       <input type="range" min="0" :max="replay.duration" step="50" :value="time" aria-label="Replay position"
@@ -100,14 +100,6 @@ const rows = computed(() => {
     return { ...row, place:(!frame.value.votes || row.score == null) && !elected.includes(row.id) ? '–' : place };
   });
 });
-const finalText = computed(() => {
-  const names = frame.value.elected.map(id => {
-    const c = props.replay.candidates[id-1];
-    return c.name + ' (' + c.leader + ')';
-  });
-  const text = names.length ? (names.length === 1 ? 'Winner · ' : 'Winners · ') + names.join(' and ') : '';
-  return names.length === props.replay.seats ? text : [text, 'A slot remains undecided.'].filter(Boolean).join(' · ');
-});
 function standingStatus(row) {
   if (row.unreported) return 'Unreported';
   if (frame.value.elected.includes(row.id)) return '';
@@ -156,6 +148,7 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
 }
 .playback button { border-radius: 4px; border-color: color-mix(in srgb, var(--field-label-color) 50%, var(--panel-border-color)); }
 .stage { position:relative; display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem .8rem; margin:.2rem 0; }
+.result-header + .stage { margin-block-start:.65rem; }
 .round-cue { color:var(--field-label-color); font-variant-numeric:tabular-nums; }
 .decision-track { position:absolute; inset:auto 0 -.25rem; height:2px; border-radius:2px; overflow:hidden; background:var(--panel-border-color); }
 .decision-clock { display:block; height:100%; background:var(--field-label-color); transform-origin:left; }

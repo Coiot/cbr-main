@@ -375,6 +375,8 @@ const socialMetaEnhancer = () => ({
   name: "social-meta-enhancer",
   extendsPage($page) {
     const frontmatter = $page.frontmatter || {};
+    if (frontmatter.votingAdminOnly) return;
+
     const pagePath = normalizePagePath($page.path);
     const isHome = frontmatter.home || pagePath === "/";
     const canonicalUrl = toAbsolutePageUrl($page.path);
@@ -986,11 +988,14 @@ export default defineUserConfig({
             app.pages.push(await createPage(app, {
               path: votingPath(season.number, votingView),
               frontmatter: {
-                title: `Season ${season.number} · ${title}`, votingView, description, image,
+                title: season.adminOnly ? 'Voting workspace' : `Season ${season.number} · ${title}`, votingView,
+                description: season.adminOnly ? undefined : description,
+                image: season.adminOnly ? undefined : image,
                 head: [["meta", { name: "robots", content: "noindex,nofollow" }]],
-                layout: votingView === "hub" ? "VotingHub" : "SeasonVoting",
+                layout: season.adminOnly ? "VotingAdminWorkspace" : votingView === "hub" ? "VotingHub" : "SeasonVoting",
                 results: votingView === "results", election: season.election, seasonNumber: season.number,
-                votingBase: votingPath(season.number), sidebar: false, exclude: true, sitemap: false,
+                votingBase: votingPath(season.number), votingArchived: season.archive === true, votingAdminOnly: season.adminOnly === true,
+                sidebar: false, exclude: true, sitemap: false,
               },
             }));
           }

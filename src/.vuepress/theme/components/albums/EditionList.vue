@@ -327,7 +327,7 @@ export default {
     },
     votingLink() {
       const season = votingSeasons.find(s => 's' + s.number === this.editionId);
-      if (!season || season.showAlbumLink === false) return null;
+      if (!season || season.adminOnly || season.showAlbumLink === false) return null;
       return season.archive
         ? { to:{path:votingPath(season.number,'hub'),query:{view:'archive'}}, label:`Season ${season.number} Voting Results` }
         : { to:votingPath(season.number), label:`Season ${season.number} Voting` };

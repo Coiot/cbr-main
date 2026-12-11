@@ -38,15 +38,14 @@ create table if not exists public.season_vote_submissions (
   primary key (account_id, election, week_number),
   foreign key (election, week_number) references public.season_vote_weeks(election, week_number)
 );
+alter table public.season_vote_submissions add column if not exists submitted_at timestamptz;
+alter table public.season_vote_submissions alter column submitted_at set default clock_timestamp();
+create index if not exists season_vote_submissions_by_week on public.season_vote_submissions(election,week_number);
 alter table public.season_vote_weeks enable row level security;
 alter table public.season_vote_submissions enable row level security;
 revoke all on public.season_vote_weeks, public.season_vote_submissions from public, anon, authenticated;
 grant select on public.season_vote_weeks to anon, authenticated;
 grant select on public.season_vote_submissions to authenticated;
-drop policy if exists "Read voting schedule" on public.season_vote_weeks;
-create policy "Read voting schedule" on public.season_vote_weeks for select to anon, authenticated using (true);
-drop policy if exists "Read own submissions" on public.season_vote_submissions;
-create policy "Read own submissions" on public.season_vote_submissions for select to authenticated using (account_id = (select auth.uid()));
 
 create table if not exists public.season_vote_ballots (
   region_id text not null references public.season_vote_regions(id),
@@ -98,25 +97,72 @@ $$;
 revoke all on function public.is_season_vote_admin() from public, anon, authenticated;
 grant execute on function public.is_season_vote_admin() to authenticated;
 
+-- Keep private election IDs in sync with adminOnly in src/shared/votingSeasons.mjs.
+create or replace function public.can_read_season_vote(p_election text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select p_election <> 's6' or public.is_season_vote_admin()
+$$;
+revoke all on function public.can_read_season_vote(text) from public, anon, authenticated;
+grant execute on function public.can_read_season_vote(text) to anon, authenticated;
+
+drop policy if exists "Read voting schedule" on public.season_vote_weeks;
+create policy "Read voting schedule" on public.season_vote_weeks for select to anon, authenticated
+  using (public.can_read_season_vote(election));
+drop policy if exists "Read own submissions" on public.season_vote_submissions;
+create policy "Read own submissions" on public.season_vote_submissions for select to authenticated
+  using (account_id = (select auth.uid()) and public.can_read_season_vote(election));
 drop policy if exists "Read regional ballots" on public.season_vote_regions;
-create policy "Read regional ballots" on public.season_vote_regions for select to anon, authenticated using (true);
+create policy "Read regional ballots" on public.season_vote_regions for select to anon, authenticated
+  using (public.can_read_season_vote(election));
 drop policy if exists "Read own ranking" on public.season_vote_ballots;
-create policy "Read own ranking" on public.season_vote_ballots for select to authenticated using (account_id = (select auth.uid()));
+create policy "Read own ranking" on public.season_vote_ballots for select to authenticated
+  using (account_id = (select auth.uid()) and exists (select from public.season_vote_regions r where r.id=season_vote_ballots.region_id));
 drop policy if exists "Watch regional results" on public.season_vote_updates;
 create policy "Watch regional results" on public.season_vote_updates for select to authenticated using ((select public.is_season_vote_admin()));
+
+create or replace function public.season_vote_eligible_at() returns timestamptz
+language sql stable security definer set search_path = '' as $$
+  select u.email_confirmed_at + interval '24 hours'
+  from auth.users u where u.id = (select auth.uid())
+$$;
+revoke all on function public.season_vote_eligible_at() from public, anon, authenticated;
+grant execute on function public.season_vote_eligible_at() to authenticated;
+
+-- One snapshot keeps a receipt and the rankings written by its cast together.
+create or replace function public.season_vote_ballot_history(p_election text) returns jsonb
+language sql stable security invoker set search_path = '' as $$
+  select jsonb_build_object(
+    'eligible_at', public.season_vote_eligible_at(),
+    'server_now', statement_timestamp(),
+    'receipts', coalesce((select jsonb_agg(jsonb_build_object('week_number', s.week_number, 'submitted_at', s.submitted_at))
+      from public.season_vote_submissions s where s.account_id = (select auth.uid()) and s.election = p_election), '[]'::jsonb),
+    'ballots', coalesce((select jsonb_agg(jsonb_build_object('region_id', b.region_id, 'ranking', b.ranking))
+      from public.season_vote_ballots b join public.season_vote_regions r on r.id = b.region_id
+      where b.account_id = (select auth.uid()) and r.election = p_election), '[]'::jsonb)
+  )
+$$;
+revoke all on function public.season_vote_ballot_history(text) from public, anon, authenticated;
+grant execute on function public.season_vote_ballot_history(text) to authenticated;
 
 drop function if exists public.save_season_vote(text, integer[]);
 create or replace function public.cast_season_vote_week(p_election text, p_week integer, p_rankings jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   voter uuid := auth.uid();
+  eligible_at timestamptz := public.season_vote_eligible_at();
   region public.season_vote_regions;
   choices jsonb;
   roster_size integer;
   region_count integer := 0;
 begin
-  if not exists (select from auth.users where id = voter and email_confirmed_at is not null) then
+  if not public.can_read_season_vote(p_election) then
+    raise exception 'This election is available to voting administrators only.' using errcode = '42501';
+  end if;
+  if eligible_at is null then
     raise exception 'Sign in with a verified account to vote.' using errcode = '42501';
+  end if;
+  if eligible_at > clock_timestamp() then
+    raise exception 'You can cast a ballot 24 hours after verifying your email.' using errcode = '42501';
   end if;
   perform 1 from public.season_vote_weeks where election=p_election and week_number=p_week and active
     and (closes_at is null or closes_at > clock_timestamp()) for share;
@@ -210,11 +256,36 @@ create table if not exists public.season_vote_releases (
   released_at timestamptz not null default now(),
   replay jsonb not null
 );
+alter table public.season_vote_releases add column if not exists source_revision bigint;
 alter table public.season_vote_releases enable row level security;
 revoke all on public.season_vote_releases from public, anon, authenticated;
-grant select on public.season_vote_releases to anon, authenticated;
+grant select (region_id, released_at, replay) on public.season_vote_releases to anon, authenticated;
 drop policy if exists "Watch released votes" on public.season_vote_releases;
-create policy "Watch released votes" on public.season_vote_releases for select to anon, authenticated using (true);
+create policy "Watch released votes" on public.season_vote_releases for select to anon, authenticated
+  using (exists (select from public.season_vote_regions r where r.id=season_vote_releases.region_id));
+
+create or replace function public.season_vote_week_status(p_election text, p_week integer) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_season_vote_admin() then
+    raise exception 'Voting status is restricted to Coiot.' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'submissions', (select count(*) from public.season_vote_submissions
+      where election=p_election and week_number=p_week),
+    'regions', coalesce((
+      select jsonb_object_agg(r.id, jsonb_build_object(
+        'revision', coalesce(u.revision,0)::text, 'sourceRevision', p.source_revision::text, 'releasedAt', p.released_at
+      ))
+      from public.season_vote_regions r
+      left join public.season_vote_updates u on u.region_id=r.id
+      left join public.season_vote_releases p on p.region_id=r.id
+      where r.election=p_election and r.week_number=p_week
+    ), '{}'::jsonb)
+  );
+end $$;
+revoke all on function public.season_vote_week_status(text,integer) from public, anon, authenticated;
+grant execute on function public.season_vote_week_status(text,integer) to authenticated;
 
 create or replace function public.season_vote_reveal_source(p_region text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
@@ -246,8 +317,8 @@ begin
     or not coalesce((p_replay->>'total')::int > 0 and jsonb_array_length(p_replay->'frames') > 0, false) then
     raise exception 'Invalid reveal.';
   end if;
-  insert into public.season_vote_releases(region_id,replay) values (p_region,p_replay)
-    on conflict(region_id) do update set replay=excluded.replay,released_at=now();
+  insert into public.season_vote_releases(region_id,replay,source_revision) values (p_region,p_replay,p_revision)
+    on conflict(region_id) do update set replay=excluded.replay,released_at=now(),source_revision=excluded.source_revision;
 end $$;
 revoke all on function public.season_vote_reveal_source(text), public.release_season_vote_reveal(text,bigint,jsonb)
   from public, anon, authenticated;

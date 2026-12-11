@@ -139,6 +139,7 @@ export default defineClientConfig({
     VotingLatest: Layout,
     SeasonVoting: Layout,
     VotingHub: Layout,
+    VotingAdminWorkspace: Layout,
     SupporterProfile: Layout,
     SceneCollections: Layout,
     // Standalone local tool: do not mount the account-enabled site navigation.

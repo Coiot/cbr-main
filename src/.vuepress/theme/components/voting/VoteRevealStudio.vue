@@ -4,9 +4,9 @@
     <div v-if="open">
       <p v-if="busy" role="status">{{ busy }}</p>
       <VoteRevealPlayer v-if="replay" :replay="replay" />
-      <p v-if="message" role="status">{{ message }}</p>
+      <p v-if="stale || message" role="status">{{ stale ? 'Votes changed. Refresh the preview before releasing.' : message }}</p>
       <div class="release-actions">
-        <button v-if="!replay || stale" :disabled="!!busy" @click="load">Refresh</button>
+        <button v-if="!replay || stale" :disabled="!!busy" @click="load">Refresh preview</button>
         <button v-if="replay" :disabled="!!busy || released || stale" @click="release">{{ released ? 'Released' : 'Release to hub' }}</button>
         <router-link :to="{ path:$page.frontmatter.votingBase + 'hub/', query:released ? { region:region.id } : {} }">View hub →</router-link>
       </div>
@@ -14,15 +14,20 @@
   </div>
 </template>
 <script setup>
-import { onBeforeUnmount, ref, shallowRef } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { buildVoteReveal } from '../../../../shared/seasonVoteReveal.mjs';
 import VoteRevealPlayer from './VoteRevealPlayer.vue';
-const props = defineProps({ preview:Object, client:Object, region:Object });
-const open = ref(false), busy = ref(''), message = ref(''), released = ref(false), stale = ref(false), replay = shallowRef(null);
-let generation = 0, revision;
+const props = defineProps({ preview:Object, client:Object, region:Object, currentRevision:[String,Number] });
+const emit = defineEmits(['preview-status','release-status']);
+const open = ref(false), busy = ref(''), message = ref(''), released = ref(false), rejected = ref(false), replay = shallowRef(null);
+const revision = ref();
+const stale = computed(() => rejected.value || (!!replay.value && props.currentRevision !== undefined
+  && String(props.currentRevision) !== String(revision.value)));
+watch([open, stale], () => emit('preview-status', { stale:open.value && stale.value }));
+let generation = 0;
 async function load() {
   const run = ++generation;
-  busy.value = 'Preparing replay…'; message.value = ''; released.value = false; stale.value = false; replay.value = null;
+  busy.value = 'Preparing replay…'; message.value = ''; released.value = false; rejected.value = false; replay.value = null;
   try {
     let source;
     if (props.preview) source = props.preview.revealSource(props.region);
@@ -32,8 +37,9 @@ async function load() {
       source = response.data;
     }
     if (run !== generation) return;
-    revision = source.revision;
+    revision.value = source.revision;
     replay.value = buildVoteReveal(props.region, source);
+    emit('release-status');
     if (!replay.value) message.value = 'Waiting for the first ballot.';
   } catch { if (run === generation) message.value = 'Couldn’t load the preview.'; }
   finally { if (run === generation) busy.value = ''; }
@@ -44,19 +50,22 @@ function toggle() {
   else generation++;
 }
 async function release() {
+  if (!replay.value || busy.value || released.value || stale.value) return;
   const run = generation;
   busy.value = 'Releasing…'; message.value = '';
   try {
-    if (props.preview) props.preview.release(props.region, revision, replay.value);
+    if (props.preview) props.preview.release(props.region, revision.value, replay.value);
     else {
-      const response = await props.client.rpc('release_season_vote_reveal', { p_region:props.region.id, p_revision:revision, p_replay:replay.value });
+      const response = await props.client.rpc('release_season_vote_reveal', { p_region:props.region.id, p_revision:revision.value, p_replay:replay.value });
       if (response.error) throw response.error;
     }
+    emit('release-status');
     if (run === generation) released.value = true;
   } catch (error) {
     if (run === generation) {
-      stale.value = error.message?.includes('Voting changed');
-      message.value = stale.value ? 'New votes arrived. Refresh before releasing.' : 'Couldn’t release the replay. Try again.';
+      rejected.value = error.message?.includes('Voting changed') === true;
+      if (rejected.value) emit('release-status');
+      else message.value = 'Couldn’t release the replay. Try again.';
     }
   } finally { if (run === generation) busy.value = ''; }
 }

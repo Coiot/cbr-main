@@ -1,6 +1,7 @@
 <template>
   <div class="supporter-page voting-hub">
-    <AlbumsNav compact label="Voting navigation" :archive="{ to:$page.frontmatter.votingBase, label:'Back to voting' }" />
+    <AlbumsNav v-if="!$page.frontmatter.votingArchived" compact label="Voting navigation"
+      :archive="{ to:$page.frontmatter.votingBase, label:'Back to voting' }" />
     <VotingSeasonNav />
     <h1>Voting Hub</h1>
     <p v-if="listError" role="alert">Couldn’t load released results. <button @click="refresh">Retry</button></p>
@@ -98,7 +99,7 @@ async function refresh() {
     if (samples && route.query.view === 'archive') rows = [];
     else if (trial) rows = trial.regions.flatMap(region => {
       const key = trial.releaseKey(region.id);
-      const release = JSON.parse(localStorage.getItem(key));
+      const release = trial.releasedReplay(region.id);
       if (!release || release.samples) return [];
       return [{ ...region, candidates:release.candidates, elected:release.frames?.at(-1)?.elected, version:localVersions.get(key) ?? clearedAt }];
     });
@@ -129,7 +130,7 @@ async function fetchReplay(entry) {
   if (entry.sample) return { replay:samples.historicalReplay(entry), version:entry.version };
   if (trial) {
     const key = trial.releaseKey(entry.id);
-    return { replay:JSON.parse(localStorage.getItem(key)), version:localVersions.get(key) ?? clearedAt };
+    return { replay:trial.releasedReplay(entry.id), version:localVersions.get(key) ?? clearedAt };
   }
   const result = await client.from('season_vote_releases').select('replay,released_at').eq('region_id',entry.id).single();
   if (result.error) throw result.error;
@@ -167,7 +168,7 @@ onMounted(async () => {
 onBeforeUnmount(() => { active = false; clearInterval(poll); window.removeEventListener('storage', onStorage); document.removeEventListener('visibilitychange', visibility); });
 </script>
 <style scoped>
-.voting-hub h1 { margin-top:0; }
+.voting-hub h1 { margin-block:0 1.4rem; }
 .results-controls { display:flex; align-items:end; flex-wrap:wrap; gap:.75rem 1rem; margin-block:1rem; }
 .results-controls label { flex:1 1 14rem; max-width:25rem; }
 .results-view { display:inline-flex; border:1px solid var(--panel-border-color); border-radius:8px; }

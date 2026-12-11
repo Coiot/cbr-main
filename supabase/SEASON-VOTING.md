@@ -1,10 +1,12 @@
 # Regional voting trial
 
-Season 5 has permanent pages at `/voting/s5/` (trial ballot), `/voting/s5/hub/` (public results), and `/voting/s5/results/` (Coiot’s admin counts). The unnumbered voting URLs open the corresponding page for the newest configured season. Older hub links that identify a region by its election-prefixed ID keep that season.
+Season 5 has permanent pages at `/voting/s5/` (trial ballot), `/voting/s5/hub/` (public results), and `/voting/s5/results/` (Coiot’s admin counts). The unnumbered voting URLs open the corresponding page for the newest public season. Older hub links that identify a region by its election-prefixed ID keep that public season.
+
+Season 6 starts as a private voting workspace at `/voting/s6/` (ballots), `/voting/s6/hub/` (replays), and `/voting/s6/results/` (admin results). The election ID is `s6`. Voting admins can open it from the season switcher on the Season 5 admin results page. The workspace starts without a schedule, roster, ballots, or releases. Apply the current `season-voting.sql` before deploying the workspace or adding its roster. Public voting shortcuts continue to point to Season 5.
 
 ## Run locally
 
-Open `/voting/` or `/voting/results/` on the localhost VuePress development server for a login-free trial. The admin results selector opens on the published Season 5 counts. Choose **Live Trial Votes** to see ballots cast in this browser.
+Open `/voting/s5/?trial=1` or `/voting/results/` on the localhost VuePress development server for a login-free trial. The Season 5 ballot URL otherwise opens the closed season page with signed-in ballot history. The admin results selector opens on the published Season 5 counts. Choose **Live Trial Votes** to see ballots cast in this browser.
 
 For database integration tests with Docker running, start a disposable Supabase project from the repo root.
 
@@ -26,9 +28,9 @@ The development override points at the default local Supabase API on port 54321.
 
 ## Ballots and counting
 
-The ballot opens on the active week. Returning to an open week resumes the first unfinished region. Rankings in progress are kept on the current browser for that account. **Save ranking** keeps a regional draft in the current browser for the signed-in account. Use **Skip region** to leave a regional ballot blank. The review screen lists each saved ranking and blank region. Casting with any blanks requires confirmation, including when every region is blank. **Cast Week Ballot** submits the reviewed choices together. Voters can revisit their cast ballots from the week selector on any signed-in device.
+The ballot opens on the active week. Returning to an open week resumes the first unfinished region. Rankings in progress are kept on the current browser for that account. **Save ranking** keeps a regional draft in the current browser for the signed-in account. Use **Skip region** to leave a regional ballot blank. The review screen shows ranked and skipped totals and links directly to each skipped region. Casting with any blanks requires confirmation, including when every region is blank. **Cast Week Ballot** submits the reviewed choices together. The receipt shows the database submission time and links to the read-only ballot, which voters can revisit on any device signed into the same account. Earlier receipts without a stored timestamp still open their ballot.
 
-The database checks verified email, the active week, its exact roster and either a complete ranking or an explicit empty array for each region. A unique account-and-week receipt makes the transaction final, including when two tabs submit together. RLS limits voters to their own ballot history. Coiot’s Auth UUID is checked inside each private results and release function, and on the realtime updates table. The public hub reads released results.
+The database requires 24 hours to pass after the account’s email is verified. Voters can prepare and review a draft during that period. The ballot shows the local time when casting becomes available. The database also checks the active week, its exact roster and either a complete ranking or an explicit empty array for each region. The unique account, election and week receipt makes the first committed cast final, including when two devices submit different rankings together. A second attempt loads the original ballot. Apply the current `season-voting.sql` before deploying the ballot UI. Its history function reads eligibility, receipts and rankings together under the caller’s row policies. Coiot’s Auth UUID is checked inside each private results and release function, and on the realtime updates table. The public hub reads released results.
 
 Apply `supabase/sql/season-voting.sql` before the updated Season 5 trial seed. This retires the individually editable regional RPC. Existing trial ballots stay counted and remain available in the voter’s history. Casting an active legacy week reconciles those regional choices in the same transaction. Use a fresh election ID and roster for live voting.
 
@@ -68,6 +70,8 @@ Roster matching uses the candidates and leaders. The two counts headed “Northe
 Among the 30 visible tied-low eliminations, comparing prior rounds backwards reproduces 16 decisions, differs on four, and leaves ten tied. In Brazil’s second count, Grão-Pará and Potiguara reached 55 apiece after Potiguara led 48–35. Italy’s recorded elimination of Sardinia-Piedmont at 33 apiece with Tuscany goes against countback. Cell L11 in the Lower Nile template selects the first row matching the minimum, which makes roster order decisive for an opening tie in that template. The archive follows the observed decisions. For future votes, the admin can inspect head-to-head preferences when countback leaves a consequential tie.
 
 ## Results replays
+
+Apply the current `season-voting.sql` for the admin week dashboard. In live mode, **Week ballots cast** counts submission receipts, including ballots with skipped regions. Each region’s ranked-ballot total excludes sample votes. The historical view shows published regional totals. **Needs attention** filters for unsettled ties, stale previews or releases, count errors, and eligible unpublished results. The database tracks the source revision for new releases, so a release created before the update can appear as published without a freshness comparison.
 
 Open a region on `/voting/results/` and choose **Preview results replay**. **Release to hub** makes that version available without signing in at `/voting/hub/`. Later votes leave the released version intact. Refresh and release again to replace it. For a final result, close the regional ballot before releasing.
 
