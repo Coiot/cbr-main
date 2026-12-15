@@ -41,7 +41,11 @@ def build(config):
         subprocess.run([str(executable), '--make-icon', str(Path(temp) / 'AppIcon.iconset')], check=True)
         subprocess.run(['/usr/bin/iconutil', '-c', 'icns', str(Path(temp) / 'AppIcon.iconset'),
                         '-o', str(resources / 'AppIcon.icns')], check=True)
-        launcher = {'python': sys.executable, 'worker': str(SITE / 'scripts/cdn/uploader.py'), 'config': str(CONFIG)}
+        # Homebrew's sys.executable includes the minor version and disappears on upgrade.
+        python = shutil.which('python3')
+        if not python or not os.path.isabs(python) or not os.path.samefile(python, sys.executable):
+            python = sys.executable
+        launcher = {'python': python, 'worker': str(SITE / 'scripts/cdn/uploader.py'), 'config': str(CONFIG)}
         (resources / 'launcher.json').write_text(json.dumps(launcher, indent=2))
         info = {'CFBundleExecutable': 'CBRCDNUploader', 'CFBundleIdentifier': 'tv.civbattleroyale.cdn-uploader',
                 'CFBundleName': 'CBR CDN Uploader', 'CFBundleDisplayName': 'CBR CDN Uploader',

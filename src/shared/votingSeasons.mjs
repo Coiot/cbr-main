@@ -27,6 +27,12 @@ export function archivedVotingBackLink(number, origin) {
   if (path === votingPath(number)) return { to: origin, label: 'Back to voting' };
   if (path === votingPath(number, 'results')) return { to: origin, label: 'Back to results' };
   const edition = 's' + number;
+  if (path?.match(/^\/albums\/(s\d+)\/Episode\d+(?:\.\d+)?\/$/i)?.[1] === edition) {
+    return { to:origin, label:'Back to episode' };
+  }
+  if (path?.match(/^\/albums\/pr\/(s\d+)pr\d+(?:\.\d+)?\/$/)?.[1] === edition) {
+    return { to:origin, label:'Back to Power Rankings' };
+  }
   const selected = new URLSearchParams(search).get('edition');
   const fromAlbums = path === '/albums/' + edition + '/' || (path === '/albums/' && (!selected || selected === edition));
   return {

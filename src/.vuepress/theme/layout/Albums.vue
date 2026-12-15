@@ -136,6 +136,11 @@
         :episode="episodeSnapshotNumber"
       />
 
+      <AwardsBanner
+        v-if="isSeasonFive && hasScenes && (!isHorizontalView || isFinalScene)"
+        :from="$page.path"
+      />
+
       <CommentsSection
         v-if="shouldShowComments"
         :key="`comments-${$page.path}`"
@@ -183,6 +188,7 @@ import { safeLocalStorage } from "../browserStorage.mjs";
 import { spotlightVisit } from "../components/spotlight/spotlightState.mjs";
 import { archiveReturnFor, carryArchiveReturn } from "../components/albums/library/archiveState.mjs";
 import AlbumSupporterThanks from "../components/albums/AlbumSupporterThanks.vue";
+import AwardsBanner from "../components/awards/AwardsBanner.vue";
 import EpisodeReadingCompletion from "../components/albums/library/EpisodeReadingCompletion.vue";
 import { computed, defineAsyncComponent } from "vue";
 import { getEdition } from "../../data/editions";
@@ -260,6 +266,7 @@ export default {
   },
   components: {
     AlbumSupporterThanks,
+    AwardsBanner,
     EpisodeReadingCompletion,
     AlbumsNav,
     SceneCard,

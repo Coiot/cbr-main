@@ -128,7 +128,12 @@ test('Season map respects guest reading positions and ignores positions belongin
 });
 
 test('Voting results returns to the original album view, with a season fallback for direct visits', () => {
+  for (const [to, label] of [['/albums/s5/Episode41/', 'Back to episode'],
+    ['/albums/pr/s5pr41/', 'Back to Power Rankings']]) {
+    assert.deepEqual(archivedVotingBackLink(5, to), { to, label });
+  }
   for (const invalid of [undefined, 'https://example.org/', '//example.org/', '/albums/s4/',
+    '/albums/s4/Episode41/', '/albums/pr/s4pr41/',
     '/albums/?edition=s4', '/voting/s5/hub/?week=1', '/voting/s6/']) {
     assert.equal(archivedVotingBackLink(5, invalid).to, '/albums/?edition=s5');
   }

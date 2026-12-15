@@ -1,7 +1,7 @@
 <template>
-  <router-link v-if="open" :to="{ path: awardsPath, query: { from: '/' } }" class="awards-banner">
+  <router-link v-if="open" :to="{ path: awardsPath, query: { from } }" class="awards-banner">
     <span class="spoiler-icon"><AwardCrest small /><SpoilerBadge /></span>
-    <span class="invitation">Season 5 Community Awards <span>Voting ends December 23rd</span></span>
+    <span class="invitation">{{ from === '/' ? 'Season 5' : 'End of Season 5' }} Community Awards <span>Voting ends December 23rd</span></span>
     <span class="go">Vote now</span>
   </router-link>
 </template>
@@ -11,6 +11,7 @@ import { getSupabaseClient } from '../../supabaseClient.js';
 import { awardsPath } from './seasonAwards.mjs';
 import AwardCrest from './AwardCrest.vue';
 
+defineProps({ from: { type: String, default: '/' } });
 const open = ref(false);
 let polling, expires, active = false;
 async function check() {
