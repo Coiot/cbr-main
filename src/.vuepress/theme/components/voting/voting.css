@@ -16,7 +16,7 @@
 .voting-ui .vote-tabs button:focus-visible { outline-offset:-3px; }
 .voting-ui .vote-crest { display:inline-block; flex:none; width:2rem; height:2rem; border-radius:50%; background-repeat:no-repeat; vertical-align:middle; }
 .voting-ui :is(a:not(.supporter-button),.vote-accent) { color:var(--field-label-color); }
-.voting-ui :is(a:not(.supporter-button)):hover { text-decoration:underline; text-underline-offset:.2em; }
+.voting-ui a:not(.supporter-button, .page-nav--compact a):hover { text-decoration:underline; text-underline-offset:.2em; }
 .voting-ui .vote-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; margin-bottom:1rem; }
 .voting-ui .vote-heading p { margin:0; color:var(--color-text-muted); }
 .voting-ui .vote-heading .supporter-actions { margin:0; }

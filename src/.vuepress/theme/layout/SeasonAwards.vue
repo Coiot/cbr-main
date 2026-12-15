@@ -6,7 +6,7 @@
       <span class="edition">Season 5</span>
       <h1>Community <span>Awards</span></h1>
       <p v-if="phase === 'closed'">The votes are in. Meet the community’s favourites.</p>
-      <p v-else-if="phase === 'pending'">Celebrate the season’s heroes, blunders and best stories.</p>
+      <p v-else-if="phase === 'pending'">Celebrate the season’s heroes, blunders, and best stories.</p>
     </header>
     <div v-if="loading" class="supporter-muted loading" role="status">Checking voting status…</div>
     <p v-else-if="!page" role="alert">{{ error }} <button @click="load">Retry</button></p>

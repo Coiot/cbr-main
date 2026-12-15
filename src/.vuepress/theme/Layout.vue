@@ -44,8 +44,8 @@
       </main>
     </Suspense>
 
-    <router-link v-if="!$page.frontmatter.home && !isAlbumReader && !isAlbumArchive && $route.path !== '/support/' && !['About', 'StartHere', 'CommunityTileMap'].includes($page.frontmatter.layout)"
-      class="site-support-link" :class="{ 'in-flow': ['CommunitySpotlight', 'SupporterProfile', 'VotingHub', 'SeasonVoting', 'SeasonAwards', 'VotingAdminWorkspace', 'MyPowerRankings', 'CommunitySeason', 'PredictionMarket'].includes($page.frontmatter.layout) }" to="/support/">
+    <router-link v-if="shouldShowSupportLink"
+      class="site-support-link" :class="{ 'in-flow': ['CommunitySpotlight', 'SupporterProfile', 'MyPowerRankings', 'CommunitySeason', 'PredictionMarket'].includes($page.frontmatter.layout) }" to="/support/">
       Keep the Show Going!
     </router-link>
     <SiteFooter :footer="$page.frontmatter.footer" />
@@ -128,6 +128,12 @@ export default {
     },
     isAlbumArchive() {
       return /^\/albums\/(?:(?:s\d+|mk2|pr|others)\/)?$/.test(this.$page.path);
+    },
+    shouldShowSupportLink() {
+      const { home, layout, votingView } = this.$page.frontmatter;
+      return !home && !this.isAlbumReader && !this.isAlbumArchive && !votingView &&
+        this.$route.path !== '/support/' &&
+        !['About', 'StartHere', 'CommunityTileMap', 'SeasonAwards'].includes(layout);
     },
     shouldShowNavbar() {
       const site = this.$site || {};
