@@ -84,6 +84,7 @@
           </button>
           <button v-else-if="compact && !ranking.length" class="supporter-primary save-vote" @click="rankingPanel.close()">Choose nominees</button>
           <button v-else class="save-vote" :disabled="busy" @click="next">{{ saved.length ? 'Next category' : 'Skip for now' }} <ReaderIcon name="next"/></button>
+          <BallotDownload v-if="count" :mine="mine" :catalog="catalog" :busy="busy" :edited="!!editedCount" />
           <p class="supporter-muted">Vote in as many categories as you like. You can revise your votes until voting closes.</p>
         </template>
         <template v-else>
@@ -99,6 +100,7 @@
         <button aria-label="Close" class="vote-icon" @click="directory.close()"><ReaderIcon name="close" /></button>
       </div>
       <p v-if="signedIn">{{ count }} of {{ awards.length }} recorded<span v-if="editedCount"> · {{ editedCount }} with unsaved changes</span></p>
+      <BallotDownload v-if="signedIn && count" :mine="mine" :catalog="catalog" :busy="busy" :edited="!!editedCount" />
       <div class="category-list">
         <section v-for="group in groups" :key="group">
           <h3 class="supporter-eyebrow">{{ group }}</h3>
@@ -140,6 +142,7 @@ import { rosterEmblem } from '../voting/rosterEmblem.js';
 import ReaderIcon from '../albums/ReaderIcon.vue';
 import MomentEmblems from './MomentEmblems.vue';
 import AwardCrest from './AwardCrest.vue';
+import BallotDownload from './BallotDownload.vue';
 import AwardName from './AwardName.vue';
 import { availableChoices, awards, nextUnvoted, nominees, sameRanking, spotlightLinksForAward } from './seasonAwards.mjs';
 

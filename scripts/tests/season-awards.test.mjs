@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getEdition } from '../../src/.vuepress/data/editions.js';
+import { ballotRows } from '../../src/.vuepress/theme/components/awards/ballotPng.mjs';
 import { historyPath } from '../../src/.vuepress/data/historyLinks.mjs';
 import { buildHighlights, parseSpotlightFilters } from '../../src/.vuepress/theme/components/spotlight/spotlightModel.mjs';
 import {
@@ -147,6 +148,26 @@ test('storylines and rivalries are searchable and distinct', () => {
   }
   delete catalog.nominees.rivalry;
   assert.equal(catalogReady(catalog),false);
+});
+
+test('ballot PNG includes only recorded categories and preserves all ranks without account data', () => {
+  const catalog = buildCatalog(roster, [episode(1, 'Guest')], icons);
+  const civs = Object.keys(catalog.nominees.civ).slice(0, 3).reverse();
+  const mine = { episode:['ep-1'], farewell:[], champion:civs, account:'private' };
+  const rows = ballotRows(awards, mine, catalog);
+  assert.deepEqual(rows.map(r => r.title), ['People’s Champion', 'Episode of the Season']);
+  assert.deepEqual(rows[0].picks.map(p => p.name), civs.map(id => catalog.nominees.civ[id].name));
+  assert.equal(rows[1].picks[0].name, 'Episode 1');
+  assert.equal(rows[1].picks[0].detail, 'Guest');
+  assert.deepEqual(rows[0].picks[0].icons, [catalog.nominees.civ[civs[0]].icon]);
+  assert.ok(!JSON.stringify(rows).includes('private'));
+  assert.deepEqual(ballotRows(awards, {}, catalog), []);
+  const full = Object.fromEntries(awards.map(a => [a.key, Object.keys(catalog.nominees[a.type]).slice(0, 3)]));
+  const exported = ballotRows(awards, full, catalog);
+  assert.equal(exported.length, awards.length);
+  assert.equal(exported.find(row => row.type === 'rivalry').picks[0].icons.length, 2);
+  assert.ok(exported.find(row => row.type === 'story').picks[0].detail);
+  assert.throws(() => ballotRows(awards, { champion:['missing'] }, catalog), /Missing ballot nominee/);
 });
 
 test('next award skips saved votes, wraps, and returns to a withdrawal', () => {

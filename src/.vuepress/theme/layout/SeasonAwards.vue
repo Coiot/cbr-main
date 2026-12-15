@@ -33,9 +33,12 @@
         </div>
         <AwardBallot v-else-if="phase === 'open'" :key="page.account || 'guest'" :signed-in="!!page.account" :mine="page.mine"
           :catalog="catalog" :closes-at="page.closes_at" :busy="busy" :error="error" :save="save" @reload="load"/>
-        <AwardResults v-else-if="results" :catalog="catalog" :results="results" />
-        <p v-else-if="error" role="alert">{{ error }} <button @click="getResults">Retry</button></p>
-        <p v-else role="status">Counting the medals…</p>
+        <template v-else>
+          <BallotDownload v-if="page.account && awards.some(a => page.mine[a.key]?.length)" :mine="page.mine" :catalog="catalog" />
+          <AwardResults v-if="results" :catalog="catalog" :results="results" />
+          <p v-else-if="error" role="alert">{{ error }} <button @click="getResults">Retry</button></p>
+          <p v-else role="status">Counting the medals…</p>
+        </template>
       </div>
     </template>
   </div>
@@ -53,6 +56,7 @@ import ReaderIcon from '../components/albums/ReaderIcon.vue';
 import { releases } from '../components/home/latestEpisode.js';
 import AwardCrest from '../components/awards/AwardCrest.vue';
 import AwardBallot from '../components/awards/AwardBallot.vue';
+import BallotDownload from '../components/awards/BallotDownload.vue';
 import AwardResults from '../components/awards/AwardResults.vue';
 import AwardManagement from '../components/awards/AwardManagement.vue';
 import { awards, buildCatalog } from '../components/awards/seasonAwards.mjs';
