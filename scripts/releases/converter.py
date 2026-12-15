@@ -77,11 +77,12 @@ def normalize_episode(value):
     return whole if not separator or not fraction else f"{whole}.{fraction}"
 
 
+def headings(soup):
+    return soup.find_all(["h1", "h2", "h3", "h4"])
+
+
 def heading_texts(soup):
-    return [
-        heading.get_text(" ", strip=True)
-        for heading in soup.find_all(["h1", "h2", "h3", "h4"])
-    ]
+    return [heading.get_text(" ", strip=True) for heading in headings(soup)]
 
 
 def labeled_heading(soup, label, fallback_tag=None):
@@ -134,11 +135,11 @@ def detect_season(soup, input_path, albums_dir):
 
 
 def detect_episode(soup, input_path, is_power_ranking):
-    contexts = heading_texts(soup)
-    for context in contexts:
-        match = re.search(
-            rf"\bepisode\s*({EPISODE_PATTERN})\b", context, re.IGNORECASE
-        )
+    pattern = re.compile(rf"\bepisode\s*({EPISODE_PATTERN})\b", re.IGNORECASE)
+    for heading in headings(soup):
+        # Google Docs may split a number across spans. Preserve literal whitespace
+        # first, then try the old spacing for labels separated only by markup.
+        match = pattern.search(heading.get_text()) or pattern.search(heading.get_text(" ", strip=True))
         if match:
             return normalize_episode(match.group(1))
 

@@ -59,6 +59,20 @@ class IntakeTest(unittest.TestCase):
         with self.intake.locked():
             self.intake.scan(now)
 
+    def test_episode_number_from_heading_before_stale_filename(self):
+        for heading, expected in (
+            ("Episode 41", "41"),
+            ("<span>Episode 4</span><span>1</span>", "41"),
+            ("Episode 4<b>1.</b><i>5</i>", "41.5"),
+            ("Episode 4 <span>1 year later</span>", "4"),
+        ):
+            with self.subTest(heading=heading):
+                data = html(41, ranking=True).replace(b"Season 5 Episode 41", heading.encode())
+                _, _, episode, ranking = self.intake.parse_document(
+                    data, "PREpisode39NarrationPowerRankers.html")
+                self.assertTrue(ranking)
+                self.assertEqual(episode, expected)
+
     def test_episode_and_restart(self):
         source = self.put()
         self.run_scan(100)
