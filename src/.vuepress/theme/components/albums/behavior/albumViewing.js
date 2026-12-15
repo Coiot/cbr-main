@@ -1,12 +1,11 @@
 import { CINEMATIC_NARRATION_LAYOUT_KEY } from "./albumSettings.js";
 import { signInReturnScene } from '../../../account/signIn.mjs';
+import { safeLocalStorage } from '../../../browserStorage.mjs';
+import { sceneLabel } from '../../../../../shared/episode.mjs';
 
 // album Viewing. Methods run on the owning Vue component instance.
 
 export const albumViewingComputed = {
-  currentViewLabel() {
-    return this.isToggle ? "Horizontal" : "Vertical";
-  },
   isHorizontalView() {
     return this.isToggle;
   },
@@ -22,12 +21,6 @@ export const albumViewingComputed = {
       this.scenes[0] ||
       null
     );
-  },
-  timelineProgress() {
-    if (this.sceneCount <= 1) {
-      return 0;
-    }
-    return (this.activeSceneIndex / (this.sceneCount - 1)) * 100;
   },
 };
 
@@ -47,7 +40,7 @@ export const albumViewingMethods = {
     const normalized = this.normalizeViewMode(mode);
     this.applyViewMode(normalized);
     if (typeof window !== "undefined" && persist) {
-      window.localStorage.setItem("albumsViewMode", normalized);
+      safeLocalStorage.setItem("albumsViewMode", normalized);
     }
     if (typeof window !== "undefined" && emit) {
       window.dispatchEvent(
@@ -64,7 +57,7 @@ export const albumViewingMethods = {
     if (typeof window === "undefined") {
       return;
     }
-    const storedLayout = window.localStorage.getItem(
+    const storedLayout = safeLocalStorage.getItem(
       CINEMATIC_NARRATION_LAYOUT_KEY
     );
     if (storedLayout === "side" || storedLayout === "bottom") {
@@ -77,15 +70,50 @@ export const albumViewingMethods = {
     }
     this.cinematicNarrationLayout = layout;
     if (typeof window !== "undefined") {
-      window.localStorage.setItem(CINEMATIC_NARRATION_LAYOUT_KEY, layout);
+      safeLocalStorage.setItem(CINEMATIC_NARRATION_LAYOUT_KEY, layout);
     }
   },
   handleCinematicFullscreenChange(isFullscreen) {
+    const wasOpen = this.isCinematicFullscreen;
     this.isCinematicFullscreen = Boolean(isFullscreen);
-    if (this.isCinematicFullscreen) {
+    if (isFullscreen && !wasOpen) {
+      this._fullscreenStart = this.activeSceneIndex;
+      this.$nextTick(this.syncSlidesToActiveScene);
+    } else if (!isFullscreen && wasOpen) {
+      this.readerPanel = "";
       this.$nextTick(() => {
-        this.syncSlidesToActiveScene();
+        if (this._fullscreenStart !== this.activeSceneIndex) {
+          this._readingAnchor = null;
+          if (this.isToggle) this.scrollReaderTarget(this.$refs.slideView, "instant", true);
+          else this.scrollToScene(this.activeSceneIndex, "instant");
+          this.focusCurrentScene();
+        } else {
+          this._fullscreenOpener?.focus({ preventScroll: true });
+        }
+        this._fullscreenOpener = null;
+        this.handleReaderResize();
       });
+    }
+  },
+  notifyReader(message, change = null) {
+    clearTimeout(this._noticeTimer);
+    this.readerNotice = { message, change };
+    this._noticeTimer = window.setTimeout(() => { this.readerNotice = null; }, change ? 6500 : 2600);
+  },
+  backToTop() {
+    this.$el.querySelector(".episode-title")?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  },
+  updateReaderPreferences(preferences) {
+    const active = this._sceneElements?.[this.activeSceneIndex];
+    const top = active?.getBoundingClientRect().top;
+    const stickyChanged = preferences.sticky !== this.readerPrefs.sticky;
+    if (preferences.spoilers !== this.readerPrefs.spoilers) this.$spoilers.setHidden(preferences.spoilers);
+    this.readerPrefs = preferences;
+    if (stickyChanged) this.$nextTick(this.updateReaderPosition);
+    safeLocalStorage.setItem("albumsReaderPreferences", JSON.stringify(preferences));
+    if (active && this.pastReaderControls && !this.isCinematicFullscreen) {
+      this.$nextTick(() => window.scrollBy(0, active.getBoundingClientRect().top - top));
     }
   },
   async toggleCinematicFullscreen() {
@@ -93,11 +121,20 @@ export const albumViewingMethods = {
     if (!overlay || typeof overlay.toggleFullscreen !== "function") {
       return;
     }
+    if (!this.isCinematicFullscreen) this._fullscreenOpener = document.activeElement;
     await overlay.toggleFullscreen();
   },
-  jumpToIndex(index) {
-    this.jumpToScene = index + 1;
-    this.goToScene();
+  focusCurrentScene() {
+    if (this.isCinematicFullscreen) {
+      this.$refs.cinematicOverlay.focusSlide();
+      return;
+    }
+    const target = this.isToggle ? this.$refs.horizontalCarousel?.$el : this._sceneElements?.[this.activeSceneIndex];
+    target?.focus({ preventScroll: true });
+  },
+  jumpAndFocus(number) {
+    this.goToScene(number, "instant");
+    this.$nextTick(() => this.focusCurrentScene());
   },
   handlePrimarySlide(event) {
     const index = Number.isInteger(event)
@@ -129,7 +166,7 @@ export const albumViewingMethods = {
       this.$refs.horizontalCarousel.goToSlide(targetIndex, { emit: false });
     }
   },
-  goToScene(requestedScene) {
+  goToScene(requestedScene, behavior = "smooth") {
     if (!this.sceneCount) {
       return;
     }
@@ -143,81 +180,16 @@ export const albumViewingMethods = {
     this.jumpToScene = target;
     const index = target - 1;
     this.setActiveScene(index);
-    const overlay = this.$refs.cinematicOverlay;
-    if (
-      this.isCinematicFullscreen &&
-      overlay &&
-      typeof overlay.goToIndex === "function"
-    ) {
-      overlay.goToIndex(index);
+    if (this.isCinematicFullscreen) {
+      this.$nextTick(this.syncSlidesToActiveScene);
       return;
     }
     if (this.isToggle && this.$refs.horizontalCarousel) {
       this.$refs.horizontalCarousel.goToSlide(index, { emit: false });
+      this.scrollReaderTarget(this.$refs.slideView, "instant", true);
       return;
     }
-    this.scrollToScene(index);
-  },
-  goToSceneFromMobileBar(requestedScene) {
-    this.mobileJumpOpen = false;
-    this.goToScene(requestedScene);
-  },
-  focusTimelineDot(index) {
-    this.$nextTick(() => {
-      const track = this.$refs.timelineTrack;
-      if (!track) {
-        return;
-      }
-      const dots = Array.from(track.querySelectorAll(".timeline-dot"));
-      const target = dots[index];
-      if (target && typeof target.focus === "function") {
-        target.focus({ preventScroll: true });
-      }
-    });
-  },
-  handleTimelineKeydown(event) {
-    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
-    if (!keys.includes(event.key)) {
-      return;
-    }
-    const track = this.$refs.timelineTrack;
-    if (!track) {
-      return;
-    }
-    const dots = Array.from(track.querySelectorAll(".timeline-dot"));
-    if (!dots.length) {
-      return;
-    }
-    const targetIndex = dots.indexOf(event.target);
-    const currentIndex =
-      targetIndex >= 0 ? targetIndex : this.activeSceneIndex || 0;
-    let nextIndex = currentIndex;
-    if (event.key === "ArrowLeft") {
-      nextIndex = Math.max(0, currentIndex - 1);
-    } else if (event.key === "ArrowRight") {
-      nextIndex = Math.min(dots.length - 1, currentIndex + 1);
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = dots.length - 1;
-    }
-    if (nextIndex === currentIndex) {
-      return;
-    }
-    event.preventDefault();
-    this.enableTimelineFocus();
-    this.jumpToIndex(nextIndex);
-    this.focusTimelineDot(nextIndex);
-  },
-  enableTimelineFocus() {
-    this.timelineFocusEnabled = true;
-    if (this.timelineFocusTimeoutId) {
-      clearTimeout(this.timelineFocusTimeoutId);
-    }
-    this.timelineFocusTimeoutId = setTimeout(() => {
-      this.timelineFocusEnabled = false;
-      this.timelineFocusTimeoutId = null;
-    }, 1500);
+    this.scrollToScene(index, behavior);
   },
   setActiveScene(index) {
     if (!this.sceneCount) {
@@ -226,43 +198,15 @@ export const albumViewingMethods = {
     const safeIndex = Math.min(Math.max(index, 0), this.sceneCount - 1);
     this.activeSceneIndex = safeIndex;
     this.saveResumeScene(safeIndex + 1);
-    this.syncTimelineFocus(safeIndex);
-  },
-  syncTimelineFocus(index) {
-    const track = this.$refs.timelineTrack;
-    if (!track) {
-      return;
-    }
-    if (!this.timelineFocusEnabled) {
-      return;
-    }
-    this.focusTimelineDot(index);
   },
   sceneAnchor(index) {
     return `scene-${index + 1}`;
   },
-  sceneKey(scene, index) {
-    return scene.scene_number || scene.slide_url || index;
+  sceneKey(_scene, index) {
+    return index + 1;
   },
-  sceneAlt(scene) {
-    const title = scene.scene_title || scene.scene_number || "Scene";
-    return `CBR In-Game Screenshot of ${title}`;
-  },
-  sceneTooltip(scene, index) {
-    const parts = [`Scene ${scene.number}`];
-    if (scene.hasDeath) {
-      parts.push("Death");
-    }
-    if (scene.hasReporter) {
-      parts.push("Reporter");
-    }
-    if (this.isBookmarked(index)) {
-      parts.push("Bookmarked");
-    }
-    return parts.join(" / ");
-  },
-  copyLabel(index) {
-    return this.copiedScene === index + 1 ? "Copied" : "Copy Link";
+  sceneAlt(scene, index) {
+    return `CBR In-Game Screenshot of ${sceneLabel(scene, index)}`;
   },
   copySceneLink(index) {
     if (typeof window === "undefined") {
@@ -275,7 +219,7 @@ export const albumViewingMethods = {
     });
     const url = new URL(resolved.href, window.location.origin).toString();
     const handleCopy = () => {
-      this.setCopied(index);
+      this.notifyReader("Scene link copied");
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard
@@ -299,114 +243,51 @@ export const albumViewingMethods = {
     textarea.style.left = "-9999px";
     document.body.appendChild(textarea);
     textarea.select();
-    document.execCommand("copy");
+    const copied = document.execCommand("copy");
     document.body.removeChild(textarea);
-    onCopied();
+    if (copied) onCopied();
+    else this.notifyReader("Could not copy the scene link");
   },
-  setCopied(index) {
-    this.copiedScene = index + 1;
-    if (this._copyTimeout) {
-      window.clearTimeout(this._copyTimeout);
-    }
-    this._copyTimeout = window.setTimeout(() => {
-      this.copiedScene = null;
-    }, 2000);
-  },
-  scrollToScene(index) {
-    if (typeof document === "undefined") {
-      return;
-    }
+  scrollToScene(index, behavior = "smooth") {
     const el = document.getElementById(this.sceneAnchor(index));
-    if (!el || typeof el.scrollIntoView !== "function") {
-      return;
-    }
-    if (this._jumpScrollCleanup) {
-      this._jumpScrollCleanup();
-      this._jumpScrollCleanup = null;
-    }
-    const scroll = () =>
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    scroll();
-    this.$nextTick(() => {
-      scroll();
-    });
-    const onLoad = () => {
-      if (!document.body.contains(el) || this.isToggle) {
-        return;
-      }
-      scroll();
-    };
-    document.addEventListener("load", onLoad, true);
-    document.addEventListener("error", onLoad, true);
-    const timeoutId = window.setTimeout(() => {
-      if (this._jumpScrollCleanup) {
-        this._jumpScrollCleanup();
-        this._jumpScrollCleanup = null;
-      }
-    }, 2000);
-    this._jumpScrollCleanup = () => {
-      document.removeEventListener("load", onLoad, true);
-      document.removeEventListener("error", onLoad, true);
-      window.clearTimeout(timeoutId);
-    };
-    const img = el.querySelector("img");
-    if (img && !img.complete) {
-      img.addEventListener("load", onLoad, { once: true });
-      img.addEventListener("error", onLoad, { once: true });
-    } else if (typeof requestAnimationFrame !== "undefined") {
-      requestAnimationFrame(scroll);
-    }
+    this.scrollReaderTarget(el, behavior);
+  },
+  scrollReaderTarget(element, behavior, slides = false) {
+    if (!element) return;
+    const top = element.getBoundingClientRect().top;
+    // The toolbar height depends on the viewport.
+    const offset = this.readerPrefs.sticky ? this.$refs.readerControls.$el.offsetHeight : 0;
+    if (slides && this.pastReaderControls && top >= offset) return;
+    const distance = top - offset - 10;
+    // Long smooth jumps would load all intermediate images and update progress.
+    if (Math.abs(distance) > window.innerHeight * 1.6 ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) behavior = "instant";
+    window.scrollBy({ top: distance, behavior });
   },
   handleKeydown(event) {
-    if (!this.hasScenes) {
+    if (!this.hasScenes || this.$el?.closest?.(".sidebar-open") ||
+        event.target?.closest?.(".navbar [aria-expanded=true], #site-navigation, .quick-jump-dialog") ||
+        event.target?.closest?.(".episode-snapshot")) {
       return;
     }
     if (event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
     const key = event.key;
-    if (key === "Escape" && this.mobileJumpOpen) {
-      this.mobileJumpOpen = false;
-      return;
-    }
-    const tagName = event.target && event.target.tagName;
-    const isInput =
-      tagName === "INPUT" ||
-      tagName === "TEXTAREA" ||
-      tagName === "SELECT" ||
-      (event.target && event.target.isContentEditable);
-    if (isInput) {
-      return;
-    }
-    if (
-      this.isCinematicFullscreen &&
-      (key === "ArrowRight" || key === "ArrowLeft")
-    ) {
-      event.preventDefault();
-      return;
-    }
-    if (key === "ArrowRight" || key === "j" || key === "J") {
-      event.preventDefault();
-      if (key === "ArrowRight") {
-        event.stopPropagation();
-        if (typeof event.stopImmediatePropagation === "function") {
-          event.stopImmediatePropagation();
-        }
+    if (this.readerPanel || event.defaultPrevented ||
+        event.target?.closest?.("dialog, [role=dialog]:not(.reader-stage), .reaction-login-popover") ||
+        event.target?.matches?.("input, textarea, select") || event.target?.isContentEditable) return;
+    if (key === "Escape") {
+      if (this.isCinematicFullscreen) {
+        event.preventDefault();
+        this.toggleCinematicFullscreen();
       }
-      this.enableTimelineFocus();
-      this.jumpRelative(1);
       return;
     }
-    if (key === "ArrowLeft" || key === "k" || key === "K") {
+    if (["ArrowRight", "ArrowLeft", "J", "j", "K", "k"].includes(key)) {
       event.preventDefault();
-      if (key === "ArrowLeft") {
-        event.stopPropagation();
-        if (typeof event.stopImmediatePropagation === "function") {
-          event.stopImmediatePropagation();
-        }
-      }
-      this.enableTimelineFocus();
-      this.jumpRelative(-1);
+      event.stopPropagation();
+      this.jumpRelative(key === "ArrowRight" || key.toLowerCase() === "j" ? 1 : -1);
       return;
     }
     if (key === "b" || key === "B") {
@@ -419,7 +300,7 @@ export const albumViewingMethods = {
       this.copySceneLink(this.activeSceneIndex);
       return;
     }
-    if (key === "t" || key === "T") {
+    if (!this.isCinematicFullscreen && (key === "t" || key === "T")) {
       event.preventDefault();
       this.toggleView();
       return;
@@ -436,22 +317,17 @@ export const albumViewingMethods = {
     }
     if (key === "g" || key === "G") {
       event.preventDefault();
-      const jumpInput = document.getElementById(
-        this.showFloatingSceneJump ? "floating-scene-jump" : "scene-jump"
-      );
-      if (jumpInput && typeof jumpInput.focus === "function") {
-        jumpInput.focus();
-      }
+      this.readerPanel = "jump";
       return;
     }
     if (key === "Home") {
       event.preventDefault();
-      this.jumpToIndex(0);
+      this.jumpAndFocus(1);
       return;
     }
     if (key === "End") {
       event.preventDefault();
-      this.jumpToIndex(this.sceneCount - 1);
+      this.jumpAndFocus(this.sceneCount);
       return;
     }
   },
@@ -472,94 +348,85 @@ export const albumViewingMethods = {
     if (!this.sceneCount) {
       return;
     }
-    this.mobileJumpOpen = false;
     const nextIndex = Math.min(
       Math.max(this.activeSceneIndex + delta, 0),
       this.sceneCount - 1
     );
-    this.jumpToScene = nextIndex + 1;
-    this.goToScene();
+    if (!this.isToggle && !this.isCinematicFullscreen && document.activeElement?.closest?.(".scenes")) {
+      this.jumpAndFocus(nextIndex + 1);
+    } else {
+      this.goToScene(nextIndex + 1);
+    }
+  },
+  resetSceneTracking() {
+    // During an episode change the old articles detach before the new scenes
+    // arrive. Their zero rects would otherwise mark the last scene as read.
+    if (this._scrollRaf) window.cancelAnimationFrame(this._scrollRaf);
+    this._scrollRaf = null;
+    this._sceneElements = [];
+    this._readingAnchor = null;
+  },
+  handleReaderResize() {
+    if (this.isCinematicFullscreen) return;
+    // Width changes reflow every earlier scene. Restore the reading position
+    // before a scroll event can save progress in a completely different scene.
+    const anchor = this._readingAnchor;
+    if (anchor && anchor.width !== window.innerWidth && !this.isToggle) {
+      const rect = anchor.element.getBoundingClientRect();
+      const inset = this.readerPrefs.sticky ? this.$refs.readerControls.$el.offsetHeight : 0;
+      const top = Math.min(window.innerHeight * 0.3, Math.max(
+        inset + anchor.offset * rect.height, Math.max(100, window.innerHeight * 0.35) - rect.height
+      ));
+      window.scrollBy({ top: rect.top - top, behavior: "instant" });
+      anchor.width = window.innerWidth;
+    }
+    this.handleScroll();
   },
   handleScroll() {
-    if (!this._sceneJumpObserver) {
-      this.updateFloatingSceneJump();
-    }
-    if (this.isToggle || typeof window === "undefined") {
-      return;
-    }
-    if (this._scrollRaf) {
-      return;
-    }
+    if (this._scrollRaf || this.isCinematicFullscreen || this.readerPanel) return;
     this._scrollRaf = window.requestAnimationFrame(() => {
       this._scrollRaf = null;
+      if (this.isCinematicFullscreen || this.readerPanel) return;
+      this.updateReaderPosition();
+      if (this.isToggle) return;
       this.updateActiveFromScroll();
       this.checkSnapshotInView();
     });
   },
-  setupSceneJumpObserver() {
-    if (typeof window === "undefined") {
-      return;
-    }
-    this.teardownSceneJumpObserver();
-    this.showFloatingSceneJump = false;
-    const control = this.$refs.sceneJumpControl;
-    const target = control && control.$el;
-    if (!target) {
-      return;
-    }
-    if (!("IntersectionObserver" in window)) {
-      this.updateFloatingSceneJump();
-      return;
-    }
-    this._sceneJumpObserver = new IntersectionObserver((entries) => {
-      const entry = entries && entries[0];
-      if (!entry) {
-        return;
-      }
-      this.showFloatingSceneJump =
-        !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
-    });
-    this._sceneJumpObserver.observe(target);
-  },
-  teardownSceneJumpObserver() {
-    if (this._sceneJumpObserver) {
-      this._sceneJumpObserver.disconnect();
-      this._sceneJumpObserver = null;
-    }
-  },
-  updateFloatingSceneJump() {
-    if (typeof window === "undefined") {
-      return;
-    }
-    const control = this.$refs.sceneJumpControl;
-    const target = control && control.$el;
-    if (!target) {
-      this.showFloatingSceneJump = false;
-      return;
-    }
-    this.showFloatingSceneJump = target.getBoundingClientRect().bottom <= 0;
+  updateReaderPosition() {
+    const bounds = this.$refs.readerControls?.$el.getBoundingClientRect();
+    this.pastReaderControls = (this.readerPrefs.sticky ? bounds?.top : bounds?.bottom) <= 0;
   },
   updateActiveFromScroll() {
-    if (!this._sceneElements || !this._sceneElements.length) {
+    if (this.isCinematicFullscreen || !this._sceneElements?.length || !this._sceneElements[0].isConnected) {
       return;
     }
-    const offset = window.innerHeight * 0.35;
+    const inset = this.readerPrefs.sticky ? this.$refs.readerControls.$el.offsetHeight : 0;
+    const offset = Math.max(100, inset + 12, window.innerHeight * 0.35);
     let activeIndex = 0;
+    let activeRect;
     for (let i = 0; i < this._sceneElements.length; i++) {
       const rect = this._sceneElements[i].getBoundingClientRect();
       if (rect.top - offset <= 0) {
         activeIndex = i;
+        activeRect = rect;
       } else {
         break;
       }
     }
+    this._readingAnchor = activeRect?.bottom > inset ? {
+      width: window.innerWidth,
+      element: this._sceneElements[activeIndex],
+      offset: (activeRect.top - inset) / activeRect.height,
+    } : null;
     if (activeIndex !== this.activeSceneIndex) {
       this.activeSceneIndex = activeIndex;
       this.jumpToScene = activeIndex + 1;
-      this.saveResumeScene(activeIndex + 1);
+      if (activeIndex || this.pastReaderControls) this.saveResumeScene(activeIndex + 1);
     }
   },
   cacheSceneElements() {
+    this._readingAnchor = null;
     if (typeof document === "undefined") {
       return;
     }
@@ -568,7 +435,7 @@ export const albumViewingMethods = {
       return;
     }
     this._sceneElements = Array.from(
-      document.querySelectorAll(".scenes article")
+      this.$el.querySelectorAll(".scenes > article")
     );
   },
   getHashSceneNumber() {
@@ -587,6 +454,6 @@ export const albumViewingMethods = {
     }
     const target = Math.min(Math.max(sceneNumber, 1), this.sceneCount);
     this.jumpToScene = target;
-    this.goToScene();
+    this.goToScene(target, "instant");
   },
 };

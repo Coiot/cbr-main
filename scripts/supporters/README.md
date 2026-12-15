@@ -152,7 +152,15 @@ runs inside a rollback transaction and checks 32-day access, month ends, replay
 protection, out-of-order payments, expiry despite stale flags, RLS rejection,
 verified email ownership, future signups and manual exceptions.
 
-## Supporters SVG credits (database only)
+## Episode credits
+
+Starting with Season 5 Episode 42, the [release importer](../releases/README.md#scene-4-credits)
+saves the public directory names, favourite civs and published showcase IDs in
+the episode Markdown. Directory opt-outs apply at import time. Later changes
+affect the live directory and future episodes. The reader never needs a service
+key or a directory request to display a saved list.
+
+## Legacy supporters SVG credits (database only)
 
 Apply `supabase/sql/supporter-credits.sql` **after** `supporter-access.sql`, then
 deploy the current `kofi-payment` and `check-kofi-subscriber` functions. The checker

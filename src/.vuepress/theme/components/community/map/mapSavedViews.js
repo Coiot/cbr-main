@@ -1,3 +1,4 @@
+import { parseTimelineSource } from '../official/mapReleaseApi.mjs';
 import { getSavedView } from './savedViewsApi.mjs';
 import { SAVED_VIEW_ID, normalizeMapViewSettings } from './savedViewSettings.mjs';
 import { getSupabaseClient } from '../../../supabaseClient';
@@ -31,6 +32,11 @@ export const mapSavedViewsMethods = {
       // Loading map data will call the route handler again once tiles are ready.
       if (!this.tiles.length || !this.gridWidth || !this.gridHeight) return;
       if(this.officialSource) {
+        const limit = this.officialSource.turnLimit;
+        if (limit != null && [settings.snapshot, settings.compare].some(source =>
+          source && (parseTimelineSource(source)?.turn ?? Infinity) > limit)) {
+          throw new Error('This saved view is outside your spoiler limit.');
+        }
         if(settings.snapshot&&settings.snapshot.split(':')[1]!==this.officialSource.source?.split(':')[1])throw new Error('This view belongs to a different game history.');
         if(this.viewLayerTools){await this.viewLayerTools.open(row,!!this._resetLayerOnOpen);this._resetLayerOnOpen=false;if(!isCurrent())return;}
         this.activeSavedView=row;this.applyMapViewSettings(settings,isCurrent);return;

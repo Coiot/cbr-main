@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 const fs = require("fs");
+const { isPublishedAlbum } = require("../src/shared/seasons.mjs");
 const path = require("path");
 const http = require("http");
 const https = require("https");
@@ -162,7 +163,9 @@ function renderPng(svg) {
 }
 
 async function buildSocialCard() {
-  const allAlbums = walkMarkdown(ALBUMS_DIR)
+  const published = walkMarkdown(ALBUMS_DIR).filter(file =>
+    isPublishedAlbum('/albums/' + path.relative(ALBUMS_DIR, file).split(path.sep).join('/')));
+  const allAlbums = published
     .filter(file => path.basename(file).toLowerCase() !== "readme.md")
     .map(parseEpisode).filter(Boolean).sort((a, b) => b.timestamp - a.timestamp);
   const episodes = allAlbums.filter(album => isSeasonAlbum(album.filePath));
@@ -175,7 +178,7 @@ async function buildSocialCard() {
   const site = buildCardSvg({ ...defaults, title: "Civ Battle Royale", season: "Civilization V", date: "" });
   writeChanged(path.join(PUBLIC_DIR, "social/site.png"), await renderPng(site));
 
-  const indexes = walkMarkdown(ALBUMS_DIR).filter(file => path.basename(file).toLowerCase() === "readme.md");
+  const indexes = published.filter(file => path.basename(file).toLowerCase() === "readme.md");
   for (const file of indexes) {
     const index = yamlFrontMatter.loadFront(fs.readFileSync(file, "utf8"));
     if (!index.image?.startsWith("/social/archive")) continue;

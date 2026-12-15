@@ -70,6 +70,64 @@ test('comment actions report the closed window without attempting a database wri
   assert.deepEqual(messages, Array(4).fill(notice.message));
 });
 
+test('editing a comment previews its original civ even after a preference change', () => {
+  const ctx = { ...albumCommentsMethods, favoriteCiv: 'Scotland', commentDraft: 'Edited message' };
+  ctx.previewComment();
+  assert.equal(ctx.commentPreview.civ_label, 'Scotland');
+  for (const civ_label of ['Maravi', null]) {
+    ctx.userComment = { message: 'Original', civ_label, civ_primary: '#123456', civ_secondary: '#abcdef' };
+    ctx.previewComment();
+    assert.deepEqual(ctx.commentPreview, { ...ctx.userComment, message: 'Edited message' });
+    assert.equal(ctx.userComment.message, 'Original');
+  }
+});
+
+test('comment posts use the previewed public identity even without a display name', async () => {
+  for (const [username, expected] of [[undefined, 'Supporter'], ['reader@example.org', 'Supporter'], ['Reader', 'Reader']]) {
+    let saved;
+    const ctx = {
+      ...albumCommentsMethods, $page: { path: '/albums/s5/Episode7/' },
+      authUser: { id: 'reader', email: 'reader@example.org' }, authProfile: { username },
+      commentDraft: ' A close call! ', favoriteCiv: 'Scotland', customFlair: 'Team Scotland',
+      supabase: { from: () => ({ insert(data) { saved = data; return {}; } }) },
+      loadComments() {},
+    };
+    ctx.previewComment();
+    assert.equal(ctx.commentPreview.username, expected);
+    ctx.canSubmitComment = albumCommentsComputed.canSubmitComment.call(ctx);
+    ctx.authProfile.username = 'Changed';
+    ctx.favoriteCiv = 'Maravi';
+    await ctx.submitComment();
+    assert.equal(saved.username, expected);
+    assert.equal(saved.civ_label, 'Scotland');
+    assert.equal(saved.message, 'A close call!');
+    assert.equal(ctx.commentPreview, null);
+    assert.equal(ctx.commentDraft, '');
+    assert.equal(ctx.commentMessageType, 'success');
+  }
+});
+
+test('older comment requests cannot overwrite a newer load', async t => {
+  const oldWindow = globalThis.window;
+  globalThis.window = {};
+  t.after(() => { if (oldWindow === undefined) delete globalThis.window; else globalThis.window = oldWindow; });
+  const pending = [];
+  const query = {
+    select() { return this; }, eq() { return this; },
+    order() { return new Promise(resolve => pending.push(resolve)); },
+  };
+  const ctx = { ...albumCommentsMethods, showComments: true, supabase: { from: () => query },
+    $page: { path: '/albums/s5/Episode7/' } };
+  const first = ctx.loadComments(), second = ctx.loadComments();
+  pending[1]({ data: [{ message: 'New' }] });
+  await second;
+  pending[0]({ data: [{ message: 'Old' }] });
+  await first;
+  assert.deepEqual(ctx.comments, [{ message: 'New' }]);
+  assert.equal(ctx.commentsLoading, false);
+  assert.equal(ctx.commentsError, false);
+});
+
 test('comment deadline refresh closes an already open page and uses the actual PR deadline label', t => {
   const oldWindow = globalThis.window;
   let callback, delay;

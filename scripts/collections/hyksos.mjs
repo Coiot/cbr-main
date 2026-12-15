@@ -10,7 +10,7 @@ export function hyksosCollection(directory, now = Date.now()) {
       const album = yaml.loadFront(readFileSync(join(directory, name), 'utf8'));
       if (album.exclude || Date.parse(album.date || album.release_date) > now) return [];
       const matches = (album.scenes || []).flatMap((scene, index) => String(scene.scene_title || '').trim() === 'Hyksos'
-        ? [{ path: `/albums/pr/${name.slice(0, -3)}/`, number: Number.parseInt(scene.scene_number, 10) || index + 1, note: '' }] : []);
+        ? [{ path: `/albums/pr/${name.slice(0, -3)}/`, number: index + 1, note: '' }] : []);
       if (matches.length > 1) throw new Error(`More than one Hyksos scene in ${name}. Review before publishing.`);
       return matches;
     });

@@ -1,39 +1,70 @@
 <template>
-  <section ref="mapRoot" class="tile-map" :class="{ 'is-fullscreen': isMapFullscreen }" @keydown="onMapViewKeydown">
+  <section ref="mapRoot" class="tile-map" :class="{ 'is-fullscreen': isMapFullscreen, 'map-explore': explore, 'is-locating': locating }" @keydown="onMapViewKeydown">
     <div v-if="!embedded" class="tile-map-header">
       <div v-if="showMapHeading" class="tile-map-meta">
         <!-- <h2 class="tile-map-title">{{ mapName || "Map Viewer" }}</h2>
         <p class="tile-map-subtitle" v-if="mapDescription">
           {{ mapDescription }}
         </p> -->
-        <div class="tile-map-heading"><h1 class="title-map-title">{{archiveMode?'Community archive':'Community Tile Map'}}</h1><span v-if="localEditsEnabled" class="tile-map-local-badge" role="status">Local only</span></div>
+        <div class="tile-map-heading">
+          <slot v-if="!isMapFullscreen" name="map-entry" />
+          <h1 class="title-map-title">{{ archiveMode ? 'Community archive' : explore ? 'Season 5 Map' : 'Community Tile Map' }}</h1>
+          <span v-if="localEditsEnabled" class="tile-map-local-badge" role="status">Local only</span>
+          <slot name="map-status" />
+        </div>
         <!-- <p class="tile-map-subtitle tile-map-subtitle-hint">
           {{ officialSource ? 'Drag to pan. Select a tile to view details.' : archiveMode ? 'Preserved community snapshots. Select an episode to explore its original map.' : 'Drag to pan. Click a tile to view details. Supporters can edit the live map.' }}
         </p> -->
       </div>
       <MapToolbar :scale-label="scaleLabel" :mini-map-enabled="miniMapEnabled" :show-shortcuts="showMapShortcuts"
-        :private-preview="!!officialSource?.preview"
+        :show-views="showSavedViews"
         :fullscreen="isMapFullscreen" :panel-collapsed="editPanelCollapsed" :view-unavailable="isLoading || !tiles.length"
         @zoom-out="zoomOut" @zoom-in="zoomIn" @fit="fitToView"
         @browse-views="$refs.savedViews.open($event)" @save-view="$refs.savedViews.create()" @copy-view="copyMapViewLink"
-        @toggle-mini-map="toggleMiniMap" @toggle-shortcuts="showMapShortcuts = !showMapShortcuts"
-        @toggle-fullscreen="toggleMapFullscreen" @toggle-panel="toggleEditPanel" />
+        @toggle-mini-map="toggleMiniMap" @toggle-shortcuts="showMapShortcuts = !showMapShortcuts;showLegend=false"
+        @toggle-fullscreen="toggleMapFullscreen" @toggle-panel="toggleEditPanel">
+        <slot name="map-tools" />
+        <button v-if="explore" type="button" class="map-toolbar-control legend-toggle" ref="legendButton"
+          :aria-expanded="showLegend" aria-label="Map legend" title="Map legend" @click="showLegend=!showLegend; showMapShortcuts=false">
+          <ReaderIcon name="layers" /><span>Legend</span>
+        </button>
+      </MapToolbar>
     </div>
     <slot v-if="!embedded" name="map-timeline" />
-    <div v-if="!embedded && (mapViewStatus || showMapShortcuts)" class="tile-map-view-help">
+    <div v-if="!embedded && (mapViewStatus || showMapShortcuts)" ref="help" class="tile-map-view-help">
+      <button v-if="explore" class="close-map-pop" aria-label="Close map help" @click="showMapShortcuts=false;mapViewStatus=''"><ReaderIcon name="close" /></button>
       <p v-if="mapViewStatus" role="status">{{ mapViewStatus }}</p>
       <input v-if="showMapViewLink" ref="mapViewLink" class="tile-edit-input" :value="mapViewLink" readonly aria-label="Link to this map view" @focus="$event.target.select()" />
-      <p v-if="showMapShortcuts">Focus the map with Tab. Arrow keys pan; Shift + arrow keys select neighboring tiles;
+      <template v-if="showMapShortcuts && explore">
+        <strong>Map shortcuts</strong>
+        <dl class="map-keys">
+          <dt>Search map</dt><dd><kbd>/</kbd></dd>
+          <dt>Focus map controls</dt><dd><kbd>Tab</kbd></dd>
+          <dt>Pan map</dt><dd><kbd>← ↑ ↓ →</kbd></dd>
+          <dt>Move selection</dt><dd><kbd>Shift</kbd> + arrows</dd>
+          <dt>Inspect tile</dt><dd><kbd>Enter</kbd></dd>
+          <dt>Zoom</dt><dd><kbd>+</kbd> <kbd>−</kbd></dd>
+          <dt>Fit world</dt><dd><kbd>F</kbd></dd>
+          <dt>Toggle shortcuts</dt><dd><kbd>?</kbd></dd>
+        </dl>
+      </template>
+      <p v-else-if="showMapShortcuts">Focus the map with Tab. Arrow keys pan; Shift + arrow keys select neighboring tiles;
         Enter opens tile details. + / − zoom, F fits the map, ? toggles this guide, and Escape closes details or fullscreen.</p>
     </div>
-    <SavedMapViews v-if="!embedded && !officialSource?.preview" ref="savedViews" :client="supabase" :user="authUser" :allowed="viewLayerTools?viewLayerTools.allowed:canEdit" :layer-tools="viewLayerTools" :checking="authChecking"
+    <SavedMapViews v-if="showSavedViews" ref="savedViews" :client="supabase" :user="authUser" :allowed="viewLayerTools?viewLayerTools.allowed:canEdit" :layer-tools="viewLayerTools" :checking="authChecking"
       :access-failed="supporterCheckFailed" :supporter-status="supporterStatus" :local="localEditsEnabled" :admin="isAdmin"
       :map-ready="!!tiles.length && !isLoading && !loadError && !isLiveSyncing && !liveSyncError" :map-id="savedViewsMapId" :snapshots="snapshots"
       :get-settings="captureMapViewSettings" :active-view="activeSavedView" :loading-view="savedViewLoading" :view-error="savedViewError"
       @open-view="openSavedMapView" @reset="retrySavedMapView" @close-view="closeSavedMapView" @changed="handleSavedViewChanged" />
+    <div v-else-if="!embedded && (activeSavedView || savedViewError)" class="legacy-map-link">
+      <span role="status">{{ savedViewError || activeSavedView?.title }}</span>
+      <button type="button" class="tile-edit-button" @click="closeSavedMapView">Return to season map</button>
+    </div>
     <span class="tile-map-screen-reader" role="status" aria-live="polite" aria-atomic="true">{{ selectedTileAnnouncement }}</span>
     <div
       class="tile-map-body"
+      :style="explore ? { '--panel-width':panelWidth+'px' } : null"
+      :data-sheet="sheet"
       :class="{
         'is-collapsed': embedded || (editPanelCollapsed && !isMobileView),
       }"
@@ -50,7 +81,7 @@
         @pointerup="onPointerUp"
         @pointerleave="onPointerUp"
         @pointercancel="onPointerUp"
-        @wheel.prevent="onWheel"
+        @wheel="onWheel"
         @keydown="onKeydown"
       >
         <div v-if="!isLoading && (isLiveSyncing || liveSyncError)" class="tile-map-sync-status" role="status">
@@ -299,6 +330,9 @@
                   :opacity="pinPath.opacity"
                 />
               </g>
+              <use v-if="focusOwner!=null || baseline" href="#hex-shape" pointer-events="none"
+                :fill="dimTile(tile)?'rgba(6,10,20,.64)':'transparent'"
+                :stroke="baseline && !unchangedTile(tile)?'#ffce56':'none'" stroke-width="2.5" />
             </g>
             <g
               v-if="showDecorations && world.rivers.paths.length"
@@ -597,16 +631,35 @@
             </div>
           </div>
         </div>
-        <!-- <div class="tile-map-hint">Drag to pan.</div> -->
+        <div v-if="explore && isMobileView" class="map-float" @pointerdown.stop @pointerup.stop @click.stop>
+          <button aria-label="Zoom in" @click="zoomIn">+</button><button aria-label="Zoom out" @click="zoomOut">−</button>
+          <button :aria-label="isMapFullscreen?'Exit fullscreen':'Enter fullscreen'" @click="toggleMapFullscreen"><ReaderIcon :name="isMapFullscreen?'minimize':'full'" /></button>
+        </div>
+        <div v-if="showHint && !isLoading" class="map-hint" @pointerdown.stop @pointerup.stop @click.stop>
+          <span>Drag to pan. {{isMobileView?'Pinch':'Scroll'}} to zoom. Select a tile for details or replay an episode above.</span>
+          <button aria-label="Dismiss map tips" @click="dismissHint"><ReaderIcon name="close" /></button>
+        </div>
       </div>
       <aside
         v-if="!embedded"
         class="tile-map-info"
         :class="{ 'is-collapsed': editPanelCollapsed && !isMobileView }"
       >
+        <div v-if="explore && !isMobileView && !editPanelCollapsed" class="map-divider" role="separator"
+          aria-label="Resize map panel" tabindex="0" aria-orientation="vertical" aria-valuemin="340" aria-valuemax="560" :aria-valuenow="panelWidth"
+          @keydown.left.prevent="nudgePanel(20)" @keydown.right.prevent="nudgePanel(-20)"
+          @pointerdown="startPanelDrag" @pointermove="resizePanel" @pointerup="endPanelDrag" @pointercancel="cancelPanelDrag"></div>
+        <button v-if="explore && isMobileView" class="map-sheet" :aria-expanded="sheet>0"
+          :aria-label="sheet?'Collapse details':'Expand details'" @pointerdown="startPanelDrag" @pointerup="endPanelDrag"
+          @pointercancel="cancelPanelDrag" @click="!$event.detail && (sheet=sheet?0:1)"
+          @keydown.up.prevent="sheet=2" @keydown.down.prevent="sheet=0"></button>
+        <div v-if="explore && isMobileView && sheet" class="map-sheet-controls">
+          <button @click="sheet=sheet===2?1:2">{{sheet===2?'Half height':'Expand'}}</button>
+        </div>
         <div class="tile-map-info-header">
+          <slot v-if="explore" name="map-tabs" :tab="editPanelTab" />
           <div
-            v-if="!editPanelCollapsed || isMobileView"
+            v-else-if="!editPanelCollapsed || isMobileView"
             class="tile-map-info-tabs"
           >
             <button v-if="extraPanelLabel"
@@ -651,10 +704,10 @@
           </div>
         </div>
         <div
-          v-show="!editPanelCollapsed || isMobileView"
+          ref="inspector" v-show="isMobileView ? (!explore || sheet>0) : !editPanelCollapsed"
           class="tile-map-info-panel"
         >
-          <div v-if="extraPanelLabel" v-show="editPanelTab === 'extra'"><slot name="extra-panel" /></div>
+          <div v-if="extraPanelLabel" class="map-panel-content" v-show="editPanelTab === 'extra'"><slot name="extra-panel" /></div>
           <div
             v-show="editPanelTab === 'edit'"
             class="tile-info-card tile-info-accordion tile-edit-card"
@@ -1706,7 +1759,7 @@
             v-show="editPanelTab === 'overlays'"
             class="tile-info-card tile-overlay-card"
           >
-            <div class="tile-overlay-header">
+            <div v-if="!explore" class="tile-overlay-header">
               <div class="tile-info-title">Overlays</div>
               <label class="tile-map-overlay-toggle">
                 <input type="checkbox" v-model="overlayEnabled" />
@@ -1714,7 +1767,7 @@
               </label>
             </div>
             <div class="tile-overlay-body">
-              <div class="tile-map-toolbar-group tile-map-mode-toggle">
+              <div v-if="!explore" class="tile-map-toolbar-group tile-map-mode-toggle">
                 <button
                   type="button"
                   class="tile-edit-button"
@@ -2134,7 +2187,7 @@
                     class="tile-edit-button"
                     @click="resetContrastOptions"
                   >
-                    Reset Contrasts
+                    Reset contrast
                   </button>
                 </div>
               </div>
@@ -2144,7 +2197,8 @@
       </aside>
     </div>
 
-    <div v-if="!embedded" class="tile-map-legend">
+    <div v-if="!embedded && (!explore || showLegend)" ref="legend" class="tile-map-legend">
+      <button v-if="explore" class="close-map-pop" aria-label="Close legend" @click="showLegend=false"><ReaderIcon name="close" /></button>
       <div class="tile-legend-card">
         <div class="tile-info-title">Legend</div>
         <details
@@ -2184,7 +2238,8 @@
               :key="owner.id"
               class="tile-legend-item"
             >
-              <span
+              <MapDot v-if="explore" :id="owner.id" />
+              <span v-else
                 class="legend-swatch legend-hex-outline"
                 :style="ownerLegendStyle(owner)"
               ></span>
@@ -2195,6 +2250,7 @@
         <details
           class="tile-legend-section tile-legend-accordion"
           v-if="elevationLegend.length"
+          :open="explore"
         >
           <summary class="tile-legend-summary">
             <span class="tile-legend-title">Elevation</span>
@@ -2221,6 +2277,7 @@
         <details
           class="tile-legend-section tile-legend-accordion"
           v-if="featureLegend.length"
+          :open="explore"
         >
           <summary class="tile-legend-summary">
             <span class="tile-legend-title">Features</span>
@@ -2242,6 +2299,7 @@
         <details
           class="tile-legend-section tile-legend-accordion"
           v-if="wonderLegend.length"
+          :open="explore"
         >
           <summary class="tile-legend-summary">
             <span class="tile-legend-title">Wonders</span>
@@ -2263,6 +2321,7 @@
         <details
           class="tile-legend-section tile-legend-accordion"
           v-if="resourceLegend.length"
+          :open="explore"
         >
           <summary class="tile-legend-summary">
             <span class="tile-legend-title">Resources</span>
@@ -2288,6 +2347,7 @@
 
 <script>
 import { mapWrappingComputed, mapWrappingMethods } from './map/mapWrapping.mjs';
+import officialMapConfig from '../../../../shared/officialMapConfig.json' with { type: 'json' };
 import SavedMapViews from './SavedMapViews.vue';
 import MapToolbar from './MapToolbar.vue';
 import MapCityBanner from './map/MapCityBanner.vue';
@@ -2309,8 +2369,13 @@ import { mapRenderingComputed, mapRenderingMethods } from "./map/mapRendering.js
 import { mapInteractionComputed, mapInteractionMethods } from "./map/mapInteraction.js";
 import { mapEditingComputed, mapEditingMethods } from "./map/mapEditing.js";
 
+import MapDot from './official/MapDot.vue';
+import exploreGrid from './map/exploreGrid';
+import ReaderIcon from '../albums/ReaderIcon.vue';
+
 export default {
-  components: { FeatureNotice, SavedMapViews, MapToolbar, MapCityBanner },
+  mixins:[exploreGrid],
+  components: { MapDot, ReaderIcon, FeatureNotice, SavedMapViews, MapToolbar, MapCityBanner },
   props: {
     horizontalWrap: { type: Boolean, default: false },
     viewLayerTools: { type: Object, default: null },
@@ -2320,6 +2385,7 @@ export default {
     extraPanelLabel: { type: String, default: '' },
     archiveMode: { type: Boolean, default: false },
     officialSource: { type: Object, default: null },
+    returnView: { type: Object, default: null },
     embedded: {
       type: Boolean,
       default: false,
@@ -2365,13 +2431,11 @@ export default {
       loadError: "",
       // Supabase/auth
       supabase: null,
-      authEmail: "",
       authUser: null,
       authMessage: "",
       authChecking: false,
       supporterStatus: '',
       supporterCheckFailed: false,
-      authLoading: false,
       canEdit: false,
       isAdmin: false,
       undoLoading: false,
@@ -2465,7 +2529,7 @@ export default {
       // Panel UI state
       editPanelCollapsed: !this.extraPanelLabel,
       editPanelTab: this.extraPanelLabel ? 'extra' : "overlays",
-      overlayView: "civilization",
+      overlayView: this.explore ? "contrast" : "civilization",
       overlayOwnerName: "",
       contrastHideDecorations: false,
       contrastFlattenLandWater: false,
@@ -2586,6 +2650,9 @@ export default {
   },
 
   computed: {
+    showSavedViews() {
+      return officialMapConfig.showSavedViews === true && !this.embedded && !this.officialSource?.preview;
+    },
     ...mapWrappingComputed,
     ...mapViewComputed,
     ...mapSnapshotsComputed,
@@ -2628,7 +2695,7 @@ export default {
       if (this.$route?.query?.saved_view) this.applyRequestedTileFromRoute();
     },
     editPanelTab(nextValue) {
-      if (nextValue === "overlays") this.overlayEnabled = true;
+      if (!this.explore && nextValue === "overlays") this.overlayEnabled = true;
       if (nextValue === "snapshots") {
         this.loadSnapshotsIfActive();
       }
@@ -2883,6 +2950,7 @@ export default {
   color: color-mix(in srgb, var(--page-text-color), white 40%);
   font-size: 0.85rem;
 }
+.tile-map .tile-map-meta { flex: 1 1 auto; }
 .tile-map .tile-map-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-block-end: 1rem; }
 .tile-map .tile-map-heading .title-map-title { margin-block-end: 0; }
 .tile-map .tile-map-local-badge { border: 1px solid var(--accent-color); border-radius: 999px; padding: .25rem .65rem; color: var(--field-label-color); font-size: .8rem; font-weight: 700; }
@@ -4468,6 +4536,7 @@ export default {
 }
 
 
+.tile-map .legacy-map-link { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; overflow-wrap: anywhere; }
 .tile-map .tile-map-view-help { font-size: 0.85rem; }
 .tile-map .tile-map-view-help p { margin: 0.25rem 0; }
 .tile-map .tile-map-screen-reader {

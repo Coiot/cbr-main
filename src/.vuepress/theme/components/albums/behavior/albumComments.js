@@ -7,13 +7,19 @@ import {
   COMMENT_WINDOW_DAYS,
 } from "./albumSettings.js";
 import { normalizeOwnerKey, OWNER_COLOR_MAP } from "../../../../data/civColors.mjs";
+import { activeEditionId } from '../../../../../shared/seasons.mjs';
 import { commentRestriction } from '../../../account/featureAvailability.mjs';
+
+export function publicCommentName(value) {
+  const name = String(value || '').trim();
+  return name && !name.includes('@') ? name : 'Supporter';
+}
 
 // album Comments. Methods run on the owning Vue component instance.
 
 export const albumCommentsComputed = {
   showComments() {
-    return this.isPowerRanking || this.isSeasonFive;
+    return this.isPowerRanking || this.isSeasonFive || this.$page?.path?.startsWith(`/albums/${activeEditionId}/`);
   },
   shouldShowComments() {
     return this.showComments && (!this.isToggle || this.isFinalScene);
@@ -133,10 +139,12 @@ export const albumCommentsMethods = {
     if (!this.supabase) {
       this.supabase = getSupabaseClient();
     }
-    if (!this.supabase || this.commentsLoading) {
-      return;
-    }
+    if (!this.supabase) { this.commentsError = true; return; }
+    const request = this._commentsRequest = (this._commentsRequest || 0) + 1;
+    const path = this.$page.path;
+    const current = () => request === this._commentsRequest && path === this.$page.path;
     this.commentsLoading = true;
+    this.commentsError = false;
     try {
       const { data, error } = await this.supabase
         .from(SUPABASE_ALBUM_COMMENTS_TABLE)
@@ -145,13 +153,13 @@ export const albumCommentsMethods = {
         )
         .eq("page_path", this.$page.path)
         .order("created_at", { ascending: true });
-      if (error) {
-        console.warn("Unable to load comments.", error);
-        return;
-      }
-      this.comments = data || [];
+      if (error) throw error;
+      if (current()) this.comments = data || [];
+    } catch (error) {
+      if (current()) this.commentsError = true;
+      console.warn("Unable to load comments.", error);
     } finally {
-      this.commentsLoading = false;
+      if (current()) this.commentsLoading = false;
     }
   },
   commentCivStyle(comment) {
@@ -200,15 +208,18 @@ export const albumCommentsMethods = {
       );
       return;
     }
+    // Editing only updates the message. Preview the original comment identity.
+    if (this.userComment) {
+      this.commentPreview = { ...this.userComment, message };
+      this.clearCommentMessage();
+      return;
+    }
     const civLabel = String(this.favoriteCiv || "").trim();
     const civKey = civLabel ? normalizeOwnerKey(civLabel) : "";
     const colors =
       civKey && OWNER_COLOR_MAP[civKey] ? OWNER_COLOR_MAP[civKey] : null;
     const flair = String(this.customFlair || "").trim();
-    const username =
-      (this.authProfile && this.authProfile.username) ||
-      (this.authUser && this.authUser.email) ||
-      "Supporter";
+    const username = publicCommentName(this.authProfile?.username);
     this.commentPreview = {
       message,
       username,
@@ -244,9 +255,11 @@ export const albumCommentsMethods = {
     if (!this.supabase) {
       this.supabase = getSupabaseClient();
     }
-    if (!this.supabase || this.commentSaving) {
+    if (!this.supabase || this.commentSaving || this.commentsLoading || this.commentsError) {
       return;
     }
+    const path = this.$page.path, userId = this.authUser.id, editing = !!this.userComment;
+    const current = () => path === this.$page.path && userId === this.authUser?.id;
     this.commentSaving = true;
     this.clearCommentMessage();
     const now = new Date().toISOString();
@@ -260,22 +273,12 @@ export const albumCommentsMethods = {
           })
           .eq("id", this.userComment.id)
           .eq("user_id", this.authUser.id);
-        if (error) {
-          console.warn("Unable to update comment.", error);
-          this.setCommentMessage("Unable to update comment.", "error");
-          return;
-        }
+        if (!current()) return;
+        if (error) throw error;
         this.commentEditing = false;
       } else {
-        const civLabel = String(this.favoriteCiv || "").trim();
-        const civKey = civLabel ? normalizeOwnerKey(civLabel) : "";
-        const colors =
-          civKey && OWNER_COLOR_MAP[civKey] ? OWNER_COLOR_MAP[civKey] : null;
-        const flair = String(this.customFlair || "").trim();
-        const username =
-          (this.authProfile && this.authProfile.username) ||
-          (this.authUser && this.authUser.email) ||
-          "Supporter";
+        // Publish the identity the reader just previewed.
+        const { username, civ_label, civ_primary, civ_secondary, flair } = this.commentPreview;
         const { error } = await this.supabase
           .from(SUPABASE_ALBUM_COMMENTS_TABLE)
           .insert({
@@ -283,25 +286,20 @@ export const albumCommentsMethods = {
             page_path: this.$page.path,
             message,
             username,
-            civ_label: civLabel || null,
-            civ_primary: colors ? colors.primary : COMMENT_FALLBACK_PRIMARY,
-            civ_secondary: colors
-              ? colors.secondary
-              : COMMENT_FALLBACK_SECONDARY,
-            flair: flair || null,
+            civ_label, civ_primary, civ_secondary, flair,
             updated_at: now,
           });
-        if (error) {
-          console.warn("Unable to save comment.", error);
-          this.setCommentMessage("Unable to save comment.", "error");
-          return;
-        }
+        if (!current()) return;
+        if (error) throw error;
       }
       this.commentDraft = "";
       this.commentPreview = null;
-      this.loadComments();
+      this.setCommentMessage(editing ? 'Comment updated.' : 'Comment posted.', 'success');
+      await this.loadComments();
+    } catch {
+      if (current()) this.setCommentMessage('Couldn’t save your comment. Please try again.', 'error');
     } finally {
-      this.commentSaving = false;
+      if (current()) this.commentSaving = false;
     }
   },
   async deleteComment() {
@@ -322,19 +320,24 @@ export const albumCommentsMethods = {
     if (!this.supabase) {
       this.supabase = getSupabaseClient();
     }
-    const { error } = await this.supabase
-      .from(SUPABASE_ALBUM_COMMENTS_TABLE)
-      .delete()
-      .eq("id", this.userComment.id)
-      .eq("user_id", this.authUser.id);
-    if (error) {
-      console.warn("Unable to delete comment.", error);
-      this.setCommentMessage("Unable to delete comment.", "error");
-      return;
+    if (!this.supabase || this.commentSaving || this.commentsLoading || this.commentsError) return;
+    const path = this.$page.path, userId = this.authUser.id;
+    const current = () => path === this.$page.path && userId === this.authUser?.id;
+    this.commentSaving = true;
+    try {
+      const { error } = await this.supabase.from(SUPABASE_ALBUM_COMMENTS_TABLE)
+        .delete().eq("id", this.userComment.id).eq("user_id", userId);
+      if (!current()) return;
+      if (error) throw error;
+      this.commentDraft = "";
+      this.commentPreview = null;
+      this.commentEditing = false;
+      this.setCommentMessage('Comment deleted.', 'success');
+      await this.loadComments();
+    } catch {
+      if (current()) this.setCommentMessage('Couldn’t delete your comment. Please try again.', 'error');
+    } finally {
+      if (current()) this.commentSaving = false;
     }
-    this.commentDraft = "";
-    this.commentPreview = null;
-    this.commentEditing = false;
-    this.loadComments();
   },
 };

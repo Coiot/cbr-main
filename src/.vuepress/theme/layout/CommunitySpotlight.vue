@@ -1,283 +1,472 @@
 <template>
-  <div class="community-spotlight">
-    <header class="spotlight-hero">
+  <div class="community-spotlight" ref="page">
+    <header class="heading">
       <h1>Spotlight</h1>
-      <p>The surprises, facepalms, and favourite moments worth another look.</p>
+      <template v-if="ready && seasons.length && (!collectionView || readingCollection)">
+        <select v-if="!collectionView || seasons.length > 1" class="season" aria-label="Season"
+          :value="season" @change="change({season: $event.target.value})">
+          <option v-if="personal || collectionView" value="all">All seasons</option>
+          <option v-for="id in seasons" :key="id" :value="id">{{ id === 'mk2' ? 'Mark 2' : 'Season ' + id.slice(1) }}</option>
+        </select>
+        <span v-else class="season-name">Season {{ season.slice(1) }}</span>
+        <SpotlightFilters ref="filterPanel" :filters="filters" :season="season" :numbers="numbers"
+          :ceilings="ceilings" :filtered="filtered" @change="change" @reset="reset" />
+        <button v-if="!collectionView && !statistics && (!personal || userId)" class="surprise" @click="surprise"
+          :disabled="waiting || !!error || !results.scenes.length" title="Read a random matching moment">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c1-2 3-3 5-3h2m-3-3 3 3-3 3"/></svg>
+          Surprise me
+        </button>
+      </template>
     </header>
 
-    <div v-if="metadataError" class="spotlight-notice" role="alert">
-      We couldn’t load the episode list. <button @click="loadMetadata">Try again</button>
-    </div>
-    <p v-else-if="!metadataReady" role="status">Loading Spotlight…</p>
-    <p v-else-if="!episodes.length">No released episodes are available yet.</p>
-    <template v-else>
-      <div class="spotlight-controls">
-        <div class="spotlight-scope">
-          <label>Season
-            <select :value="filters.season" @change="changeFilters({ season: $event.target.value, through: 'all' })">
-              <option v-for="season in seasons" :key="season" :value="season">Season {{ season.slice(1) }}</option>
-            </select>
+    <template v-if="collectionView || (ready && seasons.length)">
+      <div class="toolbar">
+        <nav aria-label="Spotlight views">
+          <button :aria-pressed="filters.tab === 'discover'" @click="change({view:'discover'})">Discover</button>
+          <button :aria-pressed="personal" @click="change({view:'favourites'})">My favourites</button>
+          <button :aria-pressed="collectionView" @click="change({view:'collections',id:null,edit:null})">Collections <SpoilerBadge label="Collection titles and descriptions may contain spoilers" /></button>
+          <button :aria-pressed="statistics" @click="change({view:'statistics'})">Statistics</button>
+        </nav>
+        <div v-if="showSearch" class="find">
+          <label class="search" :title="searchLabel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" v-model="draft" :aria-label="searchLabel" :maxlength="collectionView ? 80 : 180"
+              :placeholder="collectionView ? 'Search collections' : 'Titles and narration'" @input="scheduleSearch" @keydown.enter="submitSearch">
           </label>
-          <label>Show through
-            <select :value="filters.through" @change="changeFilters({ through: $event.target.value })">
-              <option value="all">All released episodes</option>
-              <option v-for="episode in seasonEpisodes" :key="episode.path" :value="String(episode.number)">Episode {{ episode.number }}</option>
-            </select>
-          </label>
+          <select v-if="!collectionView && civilizations.length" class="civilization" aria-label="Civilization" :value="filters.civ" @change="change({civ: $event.target.value})">
+            <option value="">All civilizations</option>
+            <option v-for="name in civilizations" :key="name">{{ name }}</option>
+          </select>
         </div>
-        <p class="spotlight-spoilers">{{ filters.through === 'all' ? 'Highlights contain spoilers. Choose the episode you’ve reached to hide later moments.' : `Showing moments through Episode ${filters.through}. Later episodes are hidden.` }}</p>
+      </div>
+      <div v-if="personal && userId" class="personal-hint">
+        <p>Scenes you’ve starred or hearted, including Power Rankings and Mark 2.</p>
+        <p v-if="!supporter && !collections?.loading"><router-link to="/support/">Supporters</router-link> can save multiple favourites to a collection.</p>
+      </div>
+    </template>
+
+    <SceneCollections v-if="collectionView" :episodes="eligible" :preview-loading="waiting" :preview-error="error"
+      @collection="collection = $event" @open-account="openAccount" />
+    <div v-else-if="error" class="notice" role="alert">{{ error.message }} <button @click="error.retry()">Try again</button></div>
+    <section v-else-if="ready && personal && !userId" class="empty">
+      <h2>Keep your favourite moments close</h2>
+      <p>Sign in to revisit scenes you’ve starred or hearted across every season.</p>
+      <button class="primary" @click="openAccount">Sign in</button>
+    </section>
+    <div v-else-if="waiting" role="status" aria-label="Loading Spotlight" class="loading">
+      <div v-if="!personal" class="placeholder"></div>
+      <div class="gallery"><div v-for="i in 4" :key="i" class="placeholder"></div></div>
+    </div>
+    <p v-else-if="!seasons.length">No released episodes are available yet.</p>
+    <template v-else>
+      <div v-if="!personal && communityFailed" class="notice" role="alert">
+        {{ updatedAt ? 'We couldn’t refresh reactions. Showing saved results.' : 'Community reactions couldn’t load.' }}
+        <button :disabled="refreshing" @click="refresh">Retry</button>
+      </div>
+      <div v-if="!personal && !statistics && account.failed.value" class="notice" role="alert">
+        Your stars couldn’t load. <button @click="account.retry">Retry</button>
+      </div>
+      <div v-if="writeError" class="notice write" role="alert">
+        Your reaction couldn’t be saved. Please try again. <button @click="writeError = false">Dismiss</button>
       </div>
 
-      <nav class="spotlight-views" aria-label="Spotlight views">
-        <button :aria-pressed="filters.tab === 'discover'" @click="changeFilters({ view: 'discover' })">Discover moments</button>
-        <button :aria-pressed="filters.tab === 'favourites'" @click="changeFilters({ view: 'favourites' })">Your favourites</button>
-      <router-link class="spotlight-collections-link" to="/collections/">Scene collections →</router-link>
-      </nav>
-      <template v-if="filters.tab === 'discover'">
-        <label class="spotlight-mood-select">Moment type
-          <select :value="filters.mood" @change="changeFilters({ mood: $event.target.value })">
-            <option v-for="mood in moods" :key="mood.key" :value="mood.key">{{ mood.label }}</option>
-          </select>
-        </label>
-        <div class="spotlight-moods" role="group" aria-label="Browse by community reaction">
-          <button v-for="mood in moods" :key="mood.key" :aria-pressed="filters.mood === mood.key" @click="changeFilters({ mood: mood.key })"><span v-if="mood.emoji" aria-hidden="true">{{ mood.emoji }} </span>{{ mood.label }}</button>
-        </div>
-        <p class="spotlight-explanation">Categories reflect readers’ reactions.</p>
-        <div class="spotlight-status">
-          <span v-if="updatedAt">Reactions updated {{ updatedLabel }}</span>
-          <button :disabled="loading" @click="loadReactions(true)">{{ loading ? 'Refreshing…' : 'Refresh' }}</button>
-        </div>
-        <div v-if="loadError" class="spotlight-notice" role="alert">
-          {{ rows.length ? 'We couldn’t refresh reactions. Showing the last available highlights.' : 'We couldn’t load reactions. Please try again.' }}
-          <button :disabled="loading" @click="loadReactions(true)">Retry</button>
-        </div>
-        <p v-if="loading && !rows.length" role="status">Finding community favourites…</p>
-        <template v-else>
-          <SpotlightScene v-if="discovery.featured" :scene="discovery.featured" :reactions="reactions" featured />
-          <div v-if="visibleScenes.length" class="spotlight-gallery" aria-label="Community highlights">
-            <SpotlightScene v-for="scene in visibleScenes" :key="scene.id" :scene="scene" :reactions="reactions" />
-          </div>
-          <div v-else-if="!discovery.featured && !loadError" class="spotlight-empty">
-            <h2>{{ filters.mood === 'all' ? 'The next great moment starts with you' : 'No moments match this category yet' }}</h2>
-            <p>{{ filters.mood === 'all' ? 'React to scenes as you read. Your reactions help memorable moments find their way into Spotlight.' : 'Try All moments, or change the episode limit to explore more highlights.' }}</p>
-            <button v-if="filters.mood !== 'all'" @click="changeFilters({ mood: 'all' })">All moments</button>
-            <router-link v-else-if="eligible.length" :to="eligible[0].path">Read Episode {{ eligible[0].number }} →</router-link>
-          </div>
-        </template>
-      </template>
+      <SpotlightStatistics v-if="statistics" :season="season" :episodes="statsEpisodes" :rows="rows"
+        :through="filters.through" :max-complete-episode="maxComplete" :protected-mode="protectedMode"
+        :reactions="$site.themeConfig.reactions" @open-scene="openScene" />
       <template v-else>
-        <p class="spotlight-explanation">Your starred and hearted scenes, together in one place. Add ⭐ or ❤️ while reading to keep a favourite here.</p>
-        <div v-if="!authUser" class="spotlight-empty">
-          <h2>Keep your favourite moments close</h2>
-          <p>Sign in to revisit the scenes you’ve starred and hearted.</p>
-          <button @click="openAccount">Sign in</button>
+        <SpotlightScene v-if="current" v-bind="sceneProps(current.scene)" :reactions="$site.themeConfig.reactions"
+          featured :feature-label="current.label" @open-scene="openScene" @toggle-star="toggleStar">
+          <template #controls v-if="results.features.length > 1">
+            <div class="cycle">
+              <button aria-label="Previous featured scene" @click="cycle(-1)">←</button>
+              <span aria-live="polite">{{ featureIndex + 1 }} / {{ results.features.length }}</span>
+              <button aria-label="Next featured scene" @click="cycle(1)">→</button>
+            </div>
+          </template>
+        </SpotlightScene>
+        <div v-if="!personal" ref="moodBar" class="moods" role="group" aria-label="Browse by community reaction">
+          <button v-for="mood in PRIMARY_MOODS" :key="mood.key" :aria-pressed="filters.mood === mood.key" @click="change({mood:mood.key})">
+            <span v-if="mood.emoji" aria-hidden="true">{{ mood.emoji }}</span>{{ mood.label }}
+            <span class="amount">{{ results.counts[mood.key].toLocaleString() }}</span>
+          </button>
+          <select aria-label="More reactions" :value="extraReaction" :class="{ active: extraReaction }"
+            @change="change({ mood: $event.target.value })">
+            <option value="" :disabled="!extraReaction">{{ extraReaction ? 'All moments' : 'More reactions' }}</option>
+            <option v-for="item in MORE_REACTIONS" :key="item.key" :value="item.key">
+              {{ item.emoji }} {{ item.label }} {{ results.counts[item.key].toLocaleString() }}
+            </option>
+          </select>
         </div>
-        <p v-else-if="userLoading" role="status">Loading your favourites…</p>
-        <div v-else-if="userError" class="spotlight-notice" role="alert">We couldn’t load your favourites. <button @click="loadFavourites(true)">Try again</button></div>
-        <template v-else-if="visibleScenes.length">
-          <div class="spotlight-collection-selection"><p>Select favourites to add them to a collection.</p><CollectionButton v-if="selectedScenes.length" :scenes="selectedCollectionScenes" text="Add selected to collection" /></div>
-          <div class="spotlight-gallery" aria-label="Your favourite scenes"><div v-for="scene in visibleScenes" :key="scene.id"><label class="spotlight-select-scene"><input type="checkbox" v-model="selectedScenes" :value="scene.id" /> Select Scene {{ scene.sceneNumber }}</label><SpotlightScene :scene="scene" :reactions="reactions" /></div></div>
-        </template>
-        <div v-else class="spotlight-empty">
-          <h2>No favourites in this selection yet</h2>
-          <p>Star or heart a scene while reading, or adjust the season and episode limit to find earlier favourites.</p>
-          <router-link v-if="eligible.length" :to="eligible[0].path">Read Episode {{ eligible[0].number }} →</router-link>
+
+        <div class="gallery-head" v-if="gallery.length || personal">
+          <h2>{{ personal ? 'My favourites' : 'More highlights' }} <span>{{ gallery.length.toLocaleString() }}</span></h2>
+          <button v-if="supporter && eligibleSelection && !selecting" @click="selecting = true">Select scenes</button>
+          <label v-if="gallery.length > pageSize || preferences.autoLoad" class="check">
+            <input type="checkbox" :checked="preferences.autoLoad" @change="toggleAuto($event.target.checked)">
+            Load as I scroll
+          </label>
+          <label v-if="gallery.length" class="sort">
+            <span>Sort by</span>
+            <select aria-label="Sort by" :value="filters.sort" @change="change({sort: $event.target.value})">
+              <option value="newest">Newest</option>
+              <option v-if="!personal" value="popular">Most reacted</option>
+              <option value="oldest">Oldest</option>
+              <option value="mixed">Episode mix</option>
+              <option value="random">Random</option>
+            </select>
+          </label>
+        </div>
+        <div v-if="selecting" class="selection">
+          <span role="status">{{ selected.length === 100 ? 'Selection limit reached' : selected.length + ' / 100 selected' }}</span>
+          <CollectionButton v-if="selected.length" :scenes="selection" text="Add to collection" />
+          <button v-if="selected.length" @click="selected = []">Clear</button>
+          <button @click="stopSelecting">Done</button>
+        </div>
+        <div v-if="gallery.length" class="gallery" :aria-label="personal ? 'My favourites' : 'Community highlights'">
+          <SpotlightScene v-for="scene in gallery.slice(0, count)" :key="scene.id" v-bind="sceneProps(scene)"
+            :reactions="$site.themeConfig.reactions" @open-scene="openScene" @toggle-star="toggleStar" @toggle-select="toggleSelection" />
+        </div>
+        <section v-else-if="!current && (personal || !communityFailed || updatedAt)" class="empty">
+          <h2>{{ filtered ? 'No matching moments' : personal ? 'No favourites in this selection' : 'No highlights here yet' }}</h2>
+          <p v-if="!eligible.length && protectedMode">Continue reading to see more moments, or adjust your spoiler limits.</p>
+          <p v-else-if="filtered">Try another search or clear your filters. Your spoiler limits will stay in place.</p>
+          <p v-else>{{ personal ? 'Star or heart a scene while reading to save it here.' : 'React to scenes as you read to add highlights to Spotlight.' }}</p>
+          <button v-if="filtered" @click="reset">Clear filters</button>
+          <button v-else-if="protectedMode || filters.through !== 'all'" @click="filterPanel.open()">Review limits</button>
+          <router-link v-else to="/albums/">Browse albums</router-link>
+        </section>
+        <button v-if="preferences.autoLoad && count > pageSize && gallery.length > pageSize"
+          class="stop-auto" :class="{ floating: count < gallery.length }" @click="toggleAuto(false)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4" /></svg>
+          Stop auto-loading
+        </button>
+        <div class="more" v-if="gallery.length > pageSize">
+          <span role="status">{{ Math.min(count, gallery.length) }} of {{ gallery.length }} moments</span>
+          <button ref="moreButton" v-if="count < gallery.length" @click="showMore">Show more moments</button>
         </div>
       </template>
-      <div v-if="visibleScenes.length < gallery.length && !userLoading" class="spotlight-more">
-        <button @click="showMore">Show more moments</button>
-        <p role="status">Showing {{ visibleScenes.length }} of {{ gallery.length }} moments</p>
+      <div v-if="!personal && updatedAt" class="freshness">
+        <span>Reactions updated {{ new Date(updatedAt).toLocaleTimeString([], { hour: 'numeric', minute:'2-digit' }) }}</span>
+        <button class="quiet" :disabled="refreshing" @click="refresh">{{ refreshing ? 'Refreshing…' : '↻ Refresh' }}</button>
       </div>
     </template>
   </div>
 </template>
 
-<script>
-import { getSupabaseClient } from '../supabaseClient';
-import { subscribeAccountAuth } from '../account/accountSync.js';
-import picks from '../../data/spotlightPicks.json';
+<script setup>
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import CollectionButton from '../components/collections/CollectionButton.vue';
+import { getCollectionStore } from '../components/collections/collectionStore.js';
+import { validCollectionPath } from '../components/collections/collectionModel.mjs';
+import SpotlightFilters from '../components/spotlight/SpotlightFilters.vue';
 import SpotlightScene from '../components/spotlight/SpotlightScene.vue';
-import { MOODS, buildEpisodes, readFilters, episodeOptions, eligibleEpisodes, buildDiscovery, buildFavourites } from '../components/spotlight/spotlightModel.mjs';
-import { CACHE_TTL, readCache, writeCache, fetchReactionRows } from '../components/spotlight/spotlightData.mjs';
+import SpotlightStatistics from '../components/spotlight/statistics/SpotlightStatistics.vue';
+import { PRIMARY_MOODS, MORE_REACTIONS } from '../components/spotlight/spotlightModel.mjs';
+import { isFavourite } from '../components/spotlight/spotlightStars.mjs';
+import { openSpotlightScene, recordViewed, setAutoLoad, spotlightVisit } from '../components/spotlight/spotlightState.mjs';
+import { useSpotlight, openAccount, randomSeed } from '../components/spotlight/useSpotlight.js';
 
-export default {
-  name: 'CommunitySpotlight',
-  components: { SpotlightScene, CollectionButton },
-  data: () => ({ episodes: [], moods: MOODS, rows: [], userRows: [], authUser: null, loading: false, userLoading: false,
-    selectedScenes: [], loadError: false, userError: false, metadataError: false, metadataReady: false, updatedAt: 0, visibleCount: 12, userLoadedKey: '', supabase: null }),
-  computed: {
-    selectedCollectionScenes() { return this.gallery.filter(s => this.selectedScenes.includes(s.id)).map(s => ({ path:s.path, number:s.sceneNumber })); },
-    filters() { return readFilters(this.$route.query, this.episodes); },
-    seasons() { return [...new Set(this.episodes.map(e => e.season))].sort((a, b) => Number(b.slice(1)) - Number(a.slice(1))); },
-    seasonEpisodes() { return episodeOptions(this.episodes, this.filters.season); },
-    eligible() { return eligibleEpisodes(this.episodes, this.filters); },
-    discovery() { return buildDiscovery(this.eligible, this.rows, this.filters.mood, picks[this.filters.season]); },
-    gallery() { return this.filters.tab === 'favourites' ? buildFavourites(this.eligible, this.userRows) : this.discovery.gallery; },
-    visibleScenes() { return this.gallery.slice(0, this.visibleCount); },
-    reactions() { return this.$site.themeConfig.reactions || []; },
-    updatedLabel() { return new Date(this.updatedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); },
-  },
-  watch: {
-    'filters.season'(season, previous) {
-      if (season && season !== previous) {
-        this.rows = []; this.updatedAt = 0; this.userRows = []; this.userLoadedKey = '';
-        this.loadReactions(); this.loadFavourites();
-      }
-    },
-    'filters.tab'() { this.loadFavourites(); },
-    '$route.query'() { this.visibleCount = 12; this.selectedScenes = []; },
-  },
-  mounted() {
-    this._disposed = false;
-    this.supabase = getSupabaseClient();
-    if (this.supabase) this._authSubscription = subscribeAccountAuth(this.supabase, session => {
-      const user = session?.user || null;
-      if (user?.id === this.authUser?.id) return;
-      this.authUser = user; this.selectedScenes = []; this.userRows = []; this.userLoadedKey = ''; this.userError = false;
-      this.loadFavourites();
-    });
-    this.loadMetadata();
-  },
-  beforeUnmount() { this._disposed = true; this._authSubscription?.unsubscribe(); },
-  methods: {
-    openAccount() { window.dispatchEvent(new CustomEvent('open-account-menu')); },
-    async loadMetadata() {
-      this.metadataError = false;
-      try {
-        const [catalog, index] = await Promise.all(['index', 'scene-index'].map(async name => {
-          const response = await fetch(this.$withBase(`/data/albums/${name}.json`));
-          if (!response.ok) throw new Error('Episode metadata unavailable');
-          const payload = await response.json();
-          if (!Array.isArray(payload.albums)) throw new Error('Invalid episode metadata');
-          return payload.albums;
-        }));
-        if (!this._disposed) { this.episodes = buildEpisodes(catalog, index); this.metadataReady = true; }
-      } catch { if (!this._disposed) this.metadataError = true; }
-    },
-    changeFilters(changes) {
-      const query = { ...this.$route.query, season: this.filters.season, through: this.filters.through, mood: this.filters.mood, view: this.filters.tab, ...changes };
-      this.$router.push({ path: this.$route.path, query });
-    },
-    async loadReactions(force = false) {
-      const season = this.filters.season;
-      if (!season) return;
-      const request = this._reactionRequest = (this._reactionRequest || 0) + 1;
-      const current = () => !this._disposed && request === this._reactionRequest && season === this.filters.season;
-      this.loading = true; this.loadError = false;
-      let storage;
-      try { storage = window.localStorage; } catch { /* Storage is optional. */ }
-      const cached = readCache(storage, season);
-      if (cached && !this.rows.length) { this.rows = cached.rows; this.updatedAt = cached.time; }
-      if (!force && cached && Date.now() - cached.time < CACHE_TTL) { this.loading = false; return; }
-      try {
-        if (!this.supabase) throw new Error('Connection unavailable');
-        const rows = await fetchReactionRows(this.supabase, season);
-        if (!current()) return;
-        this.rows = rows; this.updatedAt = Date.now();
-        writeCache(storage, season, rows, this.updatedAt);
-      } catch { if (current()) this.loadError = true; }
-      finally { if (current()) this.loading = false; }
-    },
-    async loadFavourites(force = false) {
-      const season = this.filters.season;
-      const userId = this.authUser?.id;
-      const request = this._userRequest = (this._userRequest || 0) + 1;
-      if (!userId || !season || this.filters.tab !== 'favourites') { this.userLoading = false; return; }
-      const key = `${userId}:${season}`;
-      if (!force && this.userLoadedKey === key) return;
-      const current = () => !this._disposed && request === this._userRequest && userId === this.authUser?.id && season === this.filters.season;
-      this.userLoading = true; this.userError = false;
-      try {
-        const rows = await fetchReactionRows(this.supabase, season, { userId, table: 'album_reactions' });
-        if (!current()) return;
-        this.userRows = rows; this.userLoadedKey = key;
-      } catch { if (current()) this.userError = true; }
-      finally { if (current()) this.userLoading = false; }
-    },
-    showMore() {
-      const index = this.visibleCount;
-      this.visibleCount += 12;
-      this.$nextTick(() => this.$el.querySelectorAll('.spotlight-gallery .spotlight-scene-image')[index]?.focus());
-    },
-  },
-};
+const SceneCollections = defineAsyncComponent(() => import('./SceneCollections.vue'));
+const route = useRoute();
+const router = useRouter();
+const page = ref(null);
+const seed = ref('');
+const { ready, preferences, collectionView, collection, filters, season, personal, statistics, seasons, numbers, ceilings, civilizations, change,
+  account, userId, myReactions, starPending, writeError, toggleStar, community, eligible, results,
+  maxComplete, statsEpisodes, protectedMode, waiting, error } = useSpotlight(seed);
+const { rows, updatedAt, loading: refreshing, failed: communityFailed, refresh } = community;
+
+const filterPanel = ref(null);
+const moodBar = ref(null);
+const extraReaction = computed(() => MORE_REACTIONS.find(item => item.key === filters.value.mood)?.key || '');
+// Reveal a deep-linked reaction on narrow screens without moving the page.
+watch([moodBar, () => filters.value.mood], ([bar]) => {
+  const active = bar?.querySelector('[aria-pressed=true], select.active');
+  if (!active || bar.scrollWidth <= bar.clientWidth) return;
+  const target = active.getBoundingClientRect();
+  const bounds = bar.getBoundingClientRect();
+  if (target.left < bounds.left || target.right > bounds.right) {
+    bar.scrollLeft += target.left - bounds.left - (bounds.width - target.width) / 2;
+  }
+}, { flush: 'post' });
+const readingCollection = computed(() => route.query.id && collection.value?.id === route.query.id && route.query.edit !== '1');
+const filtered = computed(() => {
+  const f = filters.value;
+  return f.episode !== 'all' || f.from !== 'all' || (!statistics.value && !collectionView.value &&
+    !!(f.query || f.civ || (!personal.value && f.mood !== 'all')));
+});
+function reset() {
+  change(statistics.value || collectionView.value ? { from: null, episode: null } :
+    { mood: null, q: null, civ: null, from: null, episode: null });
+}
+const showSearch = computed(() => collectionView.value ? !route.query.id &&
+  (route.query.library !== 'mine' || userId.value) : !statistics.value && (!personal.value || userId.value));
+const searchLabel = computed(() => collectionView.value ? 'Search collection titles' : 'Search scene titles and narration');
+const searchValue = computed(() => collectionView.value ? String(route.query.search || '') : filters.value.query);
+const draft = ref('');
+let timer;
+function submitSearch() {
+  clearTimeout(timer);
+  const value = draft.value.trim();
+  if (!showSearch.value || route.path !== '/spotlight/' || value === searchValue.value) return;
+  change(collectionView.value ? { search: value, offset: null } : { q: value }, true);
+}
+function scheduleSearch(event) {
+  if (event.isComposing) return;
+  clearTimeout(timer);
+  timer = setTimeout(submitSearch, 240);
+}
+watch([searchValue, showSearch, () => filters.value.tab], ([value]) => {
+  clearTimeout(timer);
+  draft.value = value;
+}, { immediate: true });
+
+const pageSize = 12;
+const count = ref(pageSize);
+const feature = ref('');
+const featureIndex = computed(() => Math.max(0, results.value.features.findIndex(item => item.key === feature.value)));
+const current = computed(() => results.value.features[featureIndex.value]);
+const gallery = computed(() => results.value.scenes.filter(s => s.id !== current.value?.scene.id));
+function cycle(step) {
+  const features = results.value.features;
+  feature.value = features[(featureIndex.value + features.length + step) % features.length].key;
+}
+function surprise() {
+  const scenes = results.value.scenes;
+  if (scenes.length) openScene(scenes[Math.floor(Math.random() * scenes.length)].to, true);
+}
+const moreButton = ref(null);
+function showMore() { count.value += pageSize; }
+function toggleAuto(enabled) {
+  preferences.value.autoLoad = enabled;
+  setAutoLoad(userId.value, enabled);
+}
+watch([moreButton, () => preferences.value.autoLoad], ([button, enabled], _, cleanup) => {
+  if (!enabled || !button || !window.IntersectionObserver) return;
+  const observer = new IntersectionObserver(entries => {
+    // A queued intersection can arrive after the reader stops or changes views.
+    if (preferences.value.autoLoad && button === moreButton.value && entries.some(e => e.isIntersecting)) showMore();
+  }, { rootMargin: '180px' });
+  observer.observe(button);
+  cleanup(() => observer.disconnect());
+});
+
+const collections = shallowRef(null);
+const supporter = computed(() => personal.value && collections.value?.allowed && collections.value.user?.id === userId.value);
+const eligibleSelection = computed(() => gallery.value.some(s => validCollectionPath(s.path)));
+const selecting = ref(false);
+const selected = shallowRef([]);
+const selectedIds = computed(() => new Set(selected.value.map(scene => scene.id)));
+const selection = computed(() => selected.value.map(s => ({path:s.path, number:s.sceneNumber})));
+function stopSelecting() { selecting.value = false; selected.value = []; }
+watch([supporter,userId], stopSelecting);
+function toggleSelection(scene) {
+  if (!selecting.value || !supporter.value || !validCollectionPath(scene.path)) return;
+  if (selectedIds.value.has(scene.id)) selected.value = selected.value.filter(s => s.id !== scene.id);
+  else if (selected.value.length < 100) selected.value = [...selected.value,scene];
+}
+function sceneProps(scene) {
+  const myReaction = myReactions.value.get(scene.id);
+  return { scene, myReaction, mood: filters.value.mood, viewed: preferences.value.viewed.has(scene.id),
+    signedIn: !!userId.value, starred: isFavourite(myReaction), starPending: starPending.value,
+    selecting: selecting.value && validCollectionPath(scene.path), selected: selectedIds.value.has(scene.id) };
+}
+
+let visit, release;
+onMounted(() => {
+  visit = spotlightVisit(route, window.history.state);
+  seed.value = visit?.seed || route.query.seed || randomSeed();
+  count.value = visit?.count || pageSize;
+  feature.value = visit?.feature || '';
+  const store = getCollectionStore();
+  collections.value = store?.state;
+  release = store?.retain();
+});
+onBeforeUnmount(() => { clearTimeout(timer); release?.(); });
+watch(() => route.fullPath, () => {
+  if (route.path !== '/spotlight/') clearTimeout(timer);
+  if (!collectionView.value || collection.value?.id !== route.query.id) collection.value = null;
+  visit = null;
+  count.value = pageSize;
+  seed.value = route.query.seed || seed.value;
+  feature.value = '';
+  stopSelecting();
+});
+function findScene(id) {
+  return [...page.value.querySelectorAll('[data-scene]')].find(el => el.dataset.scene === id);
+}
+function openScene(path, random = false) {
+  const target = random || statistics.value ? null : findScene(path);
+  recordViewed(userId.value, preferences.value.viewed, path);
+  openSpotlightScene(router, route, path, { top: window.scrollY, offset: target?.getBoundingClientRect().top,
+    count: count.value, seed: seed.value, feature: feature.value });
+}
+watch(waiting, async busy => {
+  if (busy || !visit || error.value) return;
+  await nextTick();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!page.value || !visit || waiting.value) return;
+    const card = visit.offset == null ? null : findScene(visit.scene);
+    const top = card ? window.scrollY + card.getBoundingClientRect().top - visit.offset : visit.top;
+    window.scrollTo({ top, behavior: 'instant' });
+    card?.querySelector('.spotlight-scene-link')?.focus({ preventScroll:true });
+    visit = null;
+  }));
+}, {flush:'post'});
 </script>
 
-<style>
-.community-spotlight { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; color: var(--panel-text-color); line-height: 1.5; }
-.community-spotlight p { line-height: 1.5; }
-.community-spotlight .spotlight-hero { margin-bottom: 1.25rem; }
-.community-spotlight h1 { font-size: clamp(2.5rem, 5vw, 3.5rem); line-height: 1.1; margin: .3rem 0 .6rem; }
-.community-spotlight .spotlight-hero > p:last-child { font-size: 1.2rem; max-width: 42rem; }
-.community-spotlight .spotlight-eyebrow { color: var(--accent-color); font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin: 0; }
-.community-spotlight :is(button, select) { font: inherit; color: var(--panel-text-color); background: var(--panel-bg-color); border: 1px solid var(--panel-border-color); border-radius: 999px; padding: .65rem 1rem; min-height: 44px; cursor: pointer; }
-.community-spotlight select { border-radius: 8px; max-width: 100%; }
-.community-spotlight button:hover { border-color: var(--accent-color); }
-.community-spotlight button:disabled { cursor: wait; opacity: .65; }
-.community-spotlight :is(a, button, select):focus-visible { outline: 3px solid var(--accent-color); outline-offset: 4px; }
-.community-spotlight .spotlight-controls { padding: .9rem 1.2rem; border: 1px solid var(--panel-border-color); border-radius: 16px; background: var(--panel-bg-soft-color); }
-.community-spotlight .spotlight-scope { display: flex; gap: 1.2rem; flex-wrap: wrap; }
-.community-spotlight label { display: flex; align-items: center; gap: .75rem; font-size: .95rem; font-weight: 700; }
-.community-spotlight .spotlight-spoilers { margin: .9rem 0 0; font-size: .9rem; }
-.community-spotlight .spotlight-views { display: flex; gap: .6rem; margin: 1rem 0; flex-wrap: wrap; }
-.community-spotlight .spotlight-views button { border: 1px solid var(--accent-color); font-weight: 800; }
-.community-spotlight button[aria-pressed="true"] { color: #171717; background: var(--accent-color); border-color: var(--accent-color); }
-.community-spotlight .spotlight-mood-select { display: none; }
-.community-spotlight .spotlight-moods { display: flex; gap: .5rem; flex-wrap: wrap; }
-.community-spotlight .spotlight-moods button { font-size: .9rem; }
-.community-spotlight .spotlight-moods button span { margin-right: .35em; }
-.community-spotlight .spotlight-explanation { font-size: .9rem; margin: 1rem 0; }
-.community-spotlight .spotlight-status { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; font-size: .8rem; margin: .5rem 0 1rem; flex-wrap: wrap; }
-.community-spotlight .spotlight-status button { background: transparent; padding: .4rem .8rem; }
-.community-spotlight .spotlight-scene { overflow: hidden; border: 1px solid var(--panel-border-color); border-radius: 16px; background: var(--panel-bg-color); min-width: 0; }
-.community-spotlight .spotlight-scene.is-featured { border-top: 3px solid var(--accent-color); margin-bottom: 2rem; }
-.community-spotlight .spotlight-scene-image { display: block; aspect-ratio: 16 / 9; background: #101010; overflow: hidden; }
-.community-spotlight .is-featured .spotlight-scene-image { aspect-ratio: 16 / 9; }
-.community-spotlight .spotlight-scene-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.community-spotlight .spotlight-image-missing { display: grid; place-items: center; height: 100%; color: #ddd; font-size: .9rem; }
-.community-spotlight .spotlight-scene-body { padding: 1.2rem; }
-.community-spotlight .is-featured .spotlight-scene-body { padding: 1.5rem 1.75rem; }
-.community-spotlight .spotlight-scene h2 { font-size: 1.3rem; line-height: 1.3; margin: .5rem 0; overflow-wrap: anywhere; }
-.community-spotlight .is-featured h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
-.community-spotlight .spotlight-scene h2 a { color: var(--panel-text-color); text-decoration: none; }
-.community-spotlight .spotlight-scene h2 a:hover { text-decoration: underline; text-decoration-color: var(--accent-color); }
-.community-spotlight .spotlight-scene-episode { font-size: .85rem; margin: .6rem 0; }
-.community-spotlight .spotlight-badges { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 0; padding: 0; }
-html[data-theme="light"] .community-spotlight .spotlight-eyebrow { color: #805500; }
-.community-spotlight .spotlight-badges li > span[aria-hidden] { margin-right: .3em; }
-.community-spotlight .spotlight-badges li { border: 1px solid var(--panel-border-color); border-radius: 999px; padding: .25rem .6rem; font-size: .85rem; }
-.community-spotlight .spotlight-read, .community-spotlight .spotlight-empty > a { display: inline-block; margin-top: 1rem; font-weight: 800; color: #171717; background: var(--accent-color); border-radius: 999px; padding: .7rem 1.2rem; text-decoration: none; }
-.community-spotlight .spotlight-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
-.community-spotlight .spotlight-empty, .community-spotlight .spotlight-notice { padding: 1.5rem; border: 1px solid var(--panel-border-color); border-left: 3px solid var(--accent-color); border-radius: 12px; background: var(--panel-bg-soft-color); margin: 1rem 0; }
-.community-spotlight .spotlight-empty h2 { margin-top: 0; font-size: 1.5rem; }
-.community-spotlight .spotlight-notice button { margin: .5rem; }
-.community-spotlight .spotlight-more { text-align: center; margin: 2rem 0 0; }
-.community-spotlight .spotlight-more button { border-color: var(--accent-color); font-weight: 800; }
-.community-spotlight .spotlight-more p { font-size: .85rem; }
-.community-spotlight .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-@media (max-width: 900px) { .community-spotlight .spotlight-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) {
-  .community-spotlight { padding: 1.5rem 1rem 3rem; }
-  .community-spotlight .spotlight-gallery { grid-template-columns: minmax(0, 1fr); }
-  .community-spotlight label { align-items: flex-start; flex-direction: column; width: 100%; gap: .4rem; }
-  .community-spotlight select { width: 100%; }
-  .community-spotlight .spotlight-scope { display: grid; grid-template-columns: 1fr 1.7fr; gap: .6rem; }
-  .community-spotlight .spotlight-scope label { min-width: 0; }
-  .community-spotlight .spotlight-scope select { font-size: .85rem; padding-inline: .5rem; }
-  .community-spotlight .spotlight-moods { display: none; }
-  .community-spotlight .spotlight-mood-select { display: flex; }
-  .community-spotlight .spotlight-hero > p:last-child { font-size: 1rem; }
-  .community-spotlight .spotlight-views { gap: .4rem; }
-  .community-spotlight .spotlight-views button { font-size: .85rem; padding-inline: .8rem; }
-  .community-spotlight .spotlight-status { justify-content: flex-start; }
-  .community-spotlight .is-featured .spotlight-scene-body { padding: 1.2rem; }
-}
-</style>
-
 <style scoped>
-.spotlight-collections-link { display:inline-flex; align-items:center; padding:.6rem 1rem; border:1px solid var(--accent-color); border-radius:999px; font-weight:700; }
-.spotlight-select-scene { display:flex; gap:.5rem; align-items:center; margin-block:.6rem; }
-.spotlight-select-scene input { accent-color:var(--accent-color); }
-.spotlight-collection-selection { margin-block:1rem; }
+.community-spotlight {
+  --line: 1px solid var(--panel-border-color);
+  --soft: var(--panel-muted-color);
+  --gold: var(--field-label-color);
+  color: var(--panel-text-color);
+  max-width: 1288px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+  line-height: 1.45;
+}
+.community-spotlight, .community-spotlight * { box-sizing: border-box; }
+h1, h2, p { margin: 0; padding: 0; }
+h1 { margin-right: auto; font-size: clamp(2rem, 3.3vw, 2.65rem); letter-spacing: -.035em; line-height: 1.15; }
+h2 { font-size: 1.5rem; line-height: 1.25; }
+svg { height: 1.1rem; width: 1.1rem; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+button, select, .search {
+  background: var(--panel-bg-color);
+  color: inherit;
+  border: var(--line);
+  font: inherit;
+  font-size: .95rem;
+  border-radius: .65rem;
+  min-height: 2.55rem;
+  padding: .45rem .85rem;
+  cursor: pointer;
+}
+select { min-width: 0; }
+button, .search, .check, .sort { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; }
+button:hover:not(:disabled), select:hover, .search:focus-within { border-color: var(--gold); }
+button:disabled { opacity: .55; cursor: default; }
+:is(button, a, select, input[type=checkbox]):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.heading, .toolbar, .find, nav, .moods, .cycle, .gallery-head, .more, .selection, .freshness, .personal-hint {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .75rem;
+}
+.heading { gap: .6rem; }
+.season { font-weight: 700; }
+.season-name { font-size: .95rem; color: var(--soft); }
+.primary, .surprise { font-weight: 700; color: #201b13; background: var(--accent-color); border-color: transparent; }
+.primary:hover, .surprise:hover:not(:disabled) { filter: brightness(1.08); }
+.toolbar { justify-content: space-between; border-bottom: var(--line); margin: .85rem 0 1.25rem; }
+nav { align-self: stretch; gap: 1.5rem; }
+nav button {
+  display: inline-flex;
+  align-items: center;
+  padding: .75rem 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  text-decoration: none;
+  margin-bottom: -1px;
+  align-self: stretch;
+}
+nav .spoiler-badge { --spoiler-size: 20px; right: -10px; top: -6px; }
+nav [aria-pressed=true], nav button:hover { color: var(--gold); border-color: var(--gold); }
+.find { margin-bottom: .7rem; flex-wrap: nowrap; gap: .5rem; }
+.search { cursor: text; min-width: 0; color: var(--soft); justify-content: flex-start; }
+.search svg { flex-shrink: 0; }
+.search input { background: none; font: inherit; outline: none; border: 0; padding: 0; color: var(--panel-text-color); min-width: 0; width: 13.4rem; }
+.search input::placeholder { color: var(--soft); opacity: .9; }
+.civilization { max-width: 12rem; }
+.notice, .selection, .empty { border: var(--line); border-radius: .9rem; padding: 1rem 1.15rem; background: var(--panel-bg-color); margin-bottom: 1.25rem; }
+.check { cursor: pointer; min-height: 2.35rem; font-size: .9rem; white-space: nowrap; }
+.stop-auto {
+  display: flex;
+  margin: 1rem auto 0;
+  border-color: var(--gold);
+  border-radius: 2rem;
+  font-size: .9rem;
+  font-weight: 700;
+  box-shadow: 0 .2rem .85rem #0004;
+}
+.stop-auto svg { color: var(--gold); }
+.stop-auto:hover { background: var(--panel-bg-soft-color); }
+.stop-auto.floating { position: sticky; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 5; }
+.check input { height: 1.05rem; width: 1.05rem; margin: 0; accent-color: var(--gold); }
+.personal-hint, .freshness, .sort, .more { font-size: .88rem; color: var(--soft); }
+.personal-hint { margin-bottom: 1rem; justify-content: space-between; }
+.quiet { color: var(--gold); border-color: transparent; background: transparent; padding-inline: .5rem; }
+.cycle { gap: .5rem; flex-wrap: nowrap; font-size: .88rem; font-weight: 400; color: var(--soft); }
+.cycle button { border-radius: 50%; width: 2.25rem; min-height: 2.25rem; padding: 0; font-size: 1.2rem; }
+.cycle button:hover { color: var(--gold); }
+.moods { margin: 1.5rem 0; gap: .5rem; }
+.moods :is(button, select) { flex: none; border-radius: 2rem; font-size: .91rem; gap: .4rem; padding-inline: .73rem; min-height: 2.35rem; }
+.moods select { text-align: center; }
+.moods [aria-pressed=true], .moods select.active {
+  color: var(--gold); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--panel-bg-color));
+}
+.amount { font-size: .82rem; opacity: .8; font-variant-numeric: tabular-nums; }
+.gallery-head { margin: 1.25rem 0 .9rem; }
+.gallery-head h2 { margin-right: auto; }
+.gallery-head h2 span { font-size: .92rem; color: var(--soft); font-weight: 400; margin-left: .3rem; }
+.sort select { color: var(--panel-text-color); min-height: 2.35rem; }
+.gallery { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1rem; }
+.selection, .write { position: sticky; top: calc(var(--navbar-height) + .65rem); z-index: 10; box-shadow: 0 .5rem 1rem #0002; border-color: var(--gold); }
+.selection > span:first-child { margin-right: auto; }
+.selection { padding-block: .55rem; gap: .5rem; }
+.more, .freshness { justify-content: center; margin-top: 1.6rem; }
+.more button { border-color: var(--gold); color: var(--panel-text-color); font-weight: 700; }
+.freshness { font-size: .8rem; gap: .2rem; }
+.freshness button { font-size: inherit; color: inherit; }
+.notice { border-left: 3px solid var(--gold); }
+.notice button { margin-left: .5rem; }
+.empty { text-align: center; padding: 3rem 1rem; }
+.empty p { color: var(--soft); margin: .75rem auto 1.25rem; }
+.empty a, .personal-hint a { color: var(--gold); }
+.placeholder { border: var(--line); border-radius: 1rem; height: clamp(13rem,25vw,23rem); background: var(--panel-bg-color); animation: pulse 1.3s ease-in-out alternate infinite; }
+.loading > .placeholder { margin: 1.25rem 0; }
+@keyframes pulse { to { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .placeholder { animation: none; } }
+@media (max-width: 1110px) { .gallery { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 980px) {
+  .toolbar { border: 0; gap: .85rem; }
+  nav { width: 100%; border-bottom: var(--line); }
+  .find { width: 100%; margin: 0; }
+  .search, .search input { flex: 1; }
+}
+@media (max-width: 825px) {
+  .gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .community-spotlight { padding: 1rem 1rem 3rem; }
+  .heading { display: grid; grid-template-columns: 1fr auto; }
+  .season { justify-self: end; }
+  .surprise { justify-self: end; }
+  .moods { flex-wrap: nowrap; overflow-x: auto; padding: .35rem 1rem; margin: .9rem -1rem; scrollbar-width: thin; }
+}
+@media (max-width: 610px) {
+  .heading { gap: .65rem .35rem; }
+  .heading button, select, .search { padding-inline: .6rem; font-size: .91rem; gap: .35rem; }
+  .toolbar { margin: .4rem 0 .9rem; }
+  nav { gap: .25rem; justify-content: space-between; }
+  nav button { font-size: clamp(.76rem, 3.65vw, .95rem); }
+  .civilization { max-width: 46%; }
+  .search input { font-size: 1rem; }
+  .search input::placeholder { font-size: clamp(.77rem, 3.4vw, .9rem); }
+  .gallery-head { gap: .45rem; margin: .9rem 0 .7rem; }
+  .gallery-head h2 { font-size: 1.23rem; }
+  .gallery-head:has(.check) h2 { flex-basis: 100%; }
+  .sort { margin-left: auto; }
+  .sort span { display: none; }
+  .selection { padding: .6rem; font-size: .85rem; }
+  .more { flex-direction: column; }
+}
+@media (max-width: 550px) { .gallery { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 375px) {
+  .heading button { padding-inline: .45rem; }
+  .search svg { display: none; }
+  .civilization { max-width: 48%; }
+  .heading button > svg { display: none; }
+}
 </style>

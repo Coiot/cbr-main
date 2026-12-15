@@ -1,5 +1,5 @@
 ---
 title: Spotlight
-description: "Discover the surprises, facepalms, and favourite moments from Civ Battle Royale, chosen by the community."
+description: "Explore Civ Battle Royale highlights, revisit favourite scenes, track community reactions and compare civilizations by episode."
 layout: CommunitySpotlight
 ---

@@ -99,28 +99,16 @@ export default {
   min-inline-size: 12rem;
   max-inline-size: 24rem;
   padding-block: 0.5rem;
-  padding-inline: 0.6rem 1.4rem;
+  padding-inline: 0.6rem;
   border: 1px solid var(--meta-value-color);
   border-radius: 8px;
   color: var(--panel-text-color);
   background: var(--panel-bg-color);
   font-size: 1rem;
   font-weight: 600;
-  appearance: none;
-  background-image: linear-gradient(
-      45deg,
-      transparent 50%,
-      var(--meta-value-color) 50%
-    ),
-    linear-gradient(135deg, var(--meta-value-color) 50%, transparent 50%);
-  background-position: calc(100% - 0.9rem) calc(50% - 0.1rem),
-    calc(100% - 0.6rem) calc(50% - 0.1rem);
-  background-size: 6px 6px, 6px 6px;
-  background-repeat: no-repeat;
 }
 .jump-controls select:hover {
   border-color: var(--panel-text-color);
-  cursor: pointer;
 }
 .jump-controls select:focus-visible {
   outline: 2px solid var(--page-text-color);

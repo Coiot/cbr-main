@@ -1,25 +1,20 @@
 <template>
   <section class="collection-reader" aria-label="Collection reader">
-    <div class="collection-tools">
+    <div v-if="!metadataLoading && cards.length" class="collection-tools">
       <div class="collection-segments" role="group" aria-label="Collection view">
         <button v-for="view in views" :key="view.id" type="button" :aria-pressed="mode === view.id" @click="setMode(view.id)">{{ view.label }}</button>
       </div>
-      <button ref="fullscreenButton" type="button" class="collection-fullscreen" :disabled="!cards.length" :aria-pressed="fullscreen" @click="openFullscreen()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" /></svg> Fullscreen
+      <button ref="fullscreenButton" type="button" class="collection-fullscreen" aria-label="Fullscreen" :aria-pressed="fullscreen" @click="openFullscreen()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" /></svg><span>Fullscreen</span>
       </button>
-      <span class="collection-count" aria-live="polite">{{ cards.length ? `Entry ${position + 1} of ${cards.length}` : '0 entries' }}</span>
-      <SceneJumpControl v-if="cards.length" :model-value="position + 1" :scene-count="cards.length" :option-labels="jumpLabels" label="Jump to entry" item-label="Entry" select-id="collection-entry-jump" compact @go="jump($event - 1)" />
+      <span class="collection-count" aria-live="polite">
+        <template v-if="cards.length === collection.scenes.length">Entry {{ position + 1 }} of {{ cards.length }}</template>
+        <template v-else>{{ cards.length }} of {{ collection.scenes.length }} shown</template>
+      </span>
+      <SceneJumpControl :model-value="position + 1" :scene-count="cards.length" :option-labels="jumpLabels" label="Jump to entry" item-label="Entry" select-id="collection-entry-jump" compact @go="jump($event - 1)" />
     </div>
-    <details class="collection-filters">
-      <summary>Spoiler filters <span>{{ filterSummary }}</span></summary>
-      <div class="collection-filter-controls">
-        <label v-if="seasons.length > 1">Season<select v-model="season"><option value="">All seasons</option><option v-for="s in seasons" :key="s" :value="s">Season {{ s.slice(1) }}</option></select></label>
-        <label v-if="season">Show through<select v-model="through"><option value="all">All released episodes</option><option v-for="ep in episodeOptions" :key="ep" :value="String(ep)">{{ ep === 0 ? 'Opening rankings' : `Episode ${ep}` }}</option></select></label>
-        <p>Hide scenes and curator notes beyond the episode you’ve reached.</p>
-      </div>
-    </details>
     <p v-if="metadataLoading" role="status">Loading collection entries…</p>
-    <p v-else-if="!cards.length" role="status">No entries in this selection. Try another season or clear the episode limit.</p>
+    <p v-else-if="!cards.length" role="status">{{ collection.scenes.length ? 'No entries match these filters. Check your season and episode limits.' : 'This collection has no scenes yet.' }}</p>
     <template v-else>
       <div v-if="mode === 'overview'" ref="overview" class="collection-overview">
         <a v-for="card in cards" :key="card.id" :href="hashFor(card.entryNumber)" class="collection-overview-card" :aria-label="`Read entry ${card.entryNumber}: ${card.title}, ${albumLabel(card)}`" @click.prevent="openEntry(card)">
@@ -49,27 +44,23 @@ import CinematicFullscreen from '../albums/CinematicFullscreen.vue';
 import SceneJumpControl from '../albums/SceneJumpControl.vue';
 import CollectionEntry from './CollectionEntry.vue';
 import { sceneAlbumLabel } from '../spotlight/spotlightModel.mjs';
-import { collectionEntries, createCollectionSceneLoader, entryHash, retainedEntryIndex, readingMode } from './collectionReading.mjs';
+import { safeLocalStorage } from '../../browserStorage.mjs';
+import { collectionEntries, createCollectionSceneLoader, entryHash, entryNumberFromHash, retainedEntryIndex, readingMode } from './collectionReading.mjs';
 const emptyState = Object.freeze({ status: 'idle', content: null });
 export default {
   components: { SceneCarousel, CinematicFullscreen, SceneJumpControl, CollectionEntry },
   props: { collection: Object, episodes: Array, metadataLoading: Boolean },
-  data: () => ({ season: '', through: 'all', mode: 'vertical', lastReadingMode: 'vertical', position: 0, fullscreen: false, narrationLayout: 'side', sceneStates: {}, views: [{ id: 'vertical', label: 'Vertical' }, { id: 'horizontal', label: 'Horizontal' }, { id: 'overview', label: 'Overview' }] }),
+  data: () => ({ mode: 'vertical', lastReadingMode: 'vertical', position: 0, fullscreen: false, narrationLayout: 'side', sceneStates: {}, views: [{ id: 'vertical', label: 'Vertical' }, { id: 'horizontal', label: 'Horizontal' }, { id: 'overview', label: 'Overview' }] }),
   computed: {
-    allCards() { return collectionEntries(this.episodes, this.collection.scenes); },
-    seasons() { return [...new Set(this.allCards.map(card => card.season))].sort((a, b) => Number(b.slice(1)) - Number(a.slice(1))); },
-    episodeOptions() { return [...new Set(this.episodes.filter(album => album.season === this.season).map(album => album.number))].sort((a, b) => b - a); },
-    cards() { return collectionEntries(this.episodes, this.collection.scenes, this.season, this.through); },
+    cards() { return collectionEntries(this.episodes, this.collection.scenes); },
     active() { return this.cards[this.position]; },
-    filterSummary() { return `${this.season ? `Season ${this.season.slice(1)}` : 'All seasons'} · ${this.through === 'all' ? 'All episodes' : this.through === '0' ? 'Opening rankings' : `Through episode ${this.through}`}`; },
     jumpLabels() { return this.cards.map(card => `${card.entryNumber}. ${sceneAlbumLabel(card)} — ${card.title}`); },
     viewerScenes() { return this.cards.map(card => ({ ...this.stateFor(card).content, slide_url: this.stateFor(card).content?.slide_url || card.previewUrl, scene_title: `${card.title} — Season ${card.season.slice(1)}, ${sceneAlbumLabel(card)}`, _entry: card })); },
   },
   watch: {
-    season() { this.through = 'all'; },
     cards(next, previous) { this.reconcileCards(next, previous); },
     'active.id'() { if (this._alive) this.loadActive(); },
-    '$route.hash'(hash) { if (hash !== entryHash(this.active?.entryNumber)) this.restoreHash(hash); },
+    '$route.hash'(hash) { if (entryNumberFromHash(hash) && hash !== entryHash(this.active?.entryNumber)) this.restoreHash(hash); },
   },
   mounted() {
     this._alive = true;
@@ -78,11 +69,9 @@ export default {
       if (!response.ok) throw new Error('Album unavailable.');
       return response.json();
     });
-    try {
-      this.mode = this.lastReadingMode = readingMode(window.localStorage.getItem('albumsViewMode'));
-      const layout = window.localStorage.getItem('albumsCinematicNarrationLayout');
-      if (layout === 'side' || layout === 'bottom') this.narrationLayout = layout;
-    } catch { /* Reading works when browser storage is unavailable. */ }
+    this.mode = this.lastReadingMode = readingMode(safeLocalStorage.getItem('albumsViewMode'));
+    const layout = safeLocalStorage.getItem('albumsCinematicNarrationLayout');
+    if (layout === 'side' || layout === 'bottom') this.narrationLayout = layout;
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll, { passive: true });
     window.addEventListener('user-settings-updated', this.onSettings);
@@ -90,6 +79,7 @@ export default {
     this.reconcileCards(this.cards, []);
   },
   beforeUnmount() {
+    this.releaseAnchor();
     this._alive = false; this._observer?.disconnect(); this._loader?.dispose();
     cancelAnimationFrame(this._scrollFrame);
     window.removeEventListener('scroll', this.onScroll); window.removeEventListener('resize', this.onScroll);
@@ -102,19 +92,16 @@ export default {
     albumFor(card) { return this.episodes.find(album => album.path === card?.path); },
     reconcileCards(next, previous = []) {
       if (!this._alive) return;
-      if (!this._seasonInitialized && this.allCards.length) {
-        this._seasonInitialized = true;
-        if (this.seasons.length === 1 && this.season !== this.seasons[0]) { this.season = this.seasons[0]; return; }
-      }
+      this.releaseAnchor();
       const previousId = previous[this.position]?.id;
       this.position = retainedEntryIndex(next, previousId, !this._hashRestored ? this.$route.hash : '');
-      const restore = !this._hashRestored && next.length && this.$route.hash;
+      const restore = !this._hashRestored && next.length && entryNumberFromHash(this.$route.hash);
       if (next.length) this._hashRestored = true;
       this.$nextTick(() => {
         if (!this._alive) return;
         this.observeEntries(); this.loadActive();
         if (restore) this.scrollToActive();
-        else if (previous.length && this.active) this.updateHash();
+        else if (previous.length && this.active && entryNumberFromHash(this.$route.hash)) this.updateHash();
       });
     },
     async ensureEntry(card, retry = false) {
@@ -159,7 +146,7 @@ export default {
           if (rect.top < window.innerHeight + 450 && rect.bottom > -450) this.ensureEntry(this.cards[index]);
           if (candidate === -1 && rect.bottom > 130 && rect.top < window.innerHeight) candidate = index;
         });
-        if (candidate >= 0 && candidate !== this.position) { this.position = candidate; this.updateHash(); }
+        if (!this._anchor && candidate >= 0 && candidate !== this.position) { this.position = candidate; this.updateHash(); }
       });
     },
     updateHash() {
@@ -179,7 +166,7 @@ export default {
       if (mode !== 'overview') {
         this.lastReadingMode = mode;
         if (persist) {
-          try { window.localStorage.setItem('albumsViewMode', mode); } catch { /* Optional preference. */ }
+          safeLocalStorage.setItem('albumsViewMode', mode);
           window.dispatchEvent(new CustomEvent('user-settings-updated', { detail: { albumsViewMode: mode } }));
         }
       }
@@ -193,8 +180,33 @@ export default {
       if (this.fullscreen || !this.active) return;
       const node = this.mode === 'vertical' ? this.$refs.vertical?.querySelector(`#entry-${this.active.entryNumber}`) : this.mode === 'overview' ? this.$refs.overview : this.$refs.horizontal;
       if (!node) return;
-      node.scrollIntoView({ block: 'start', behavior: 'auto' });
+      this.releaseAnchor();
+      node.scrollIntoView({ block: 'start', behavior: 'instant' });
+      if (this.mode === 'vertical' && this.position > 0) this.anchorEntry(node);
       if (focus) (node.querySelector('h2') || node.querySelector('a,button'))?.focus({ preventScroll: true });
+    },
+    // Earlier entries can grow when their images and narration arrive.
+    // Keep a requested entry in place until the reader takes over scrolling.
+    anchorEntry(node) {
+      const controller = new AbortController();
+      const observer = new ResizeObserver(() => {
+        if (this._anchor?.node === node && node.isConnected) {
+          node.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      });
+      this._anchor = { node, controller, observer };
+      for (const prior of this.$refs.vertical.children) {
+        if (prior === node) break;
+        observer.observe(prior);
+      }
+      for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+        window.addEventListener(type, this.releaseAnchor, { signal: controller.signal, capture: true, passive: true });
+      }
+    },
+    releaseAnchor() {
+      this._anchor?.controller.abort();
+      this._anchor?.observer.disconnect();
+      this._anchor = null;
     },
     async openFullscreen(card) {
       this._fullscreenReturn = document.activeElement;
@@ -207,7 +219,7 @@ export default {
       if (value) { this.loadActive(); this.$nextTick(() => this.$refs.fullscreenViewer?.$el.querySelector('button')?.focus()); }
       else if (wasFullscreen) this.$nextTick(() => requestAnimationFrame(() => { if (!this._alive) return; this.scrollToActive(); const target = this._fullscreenReturn?.isConnected ? this._fullscreenReturn : this.$refs.fullscreenButton; target?.focus({ preventScroll: true }); }));
     },
-    setNarrationLayout(layout) { this.narrationLayout = layout; try { window.localStorage.setItem('albumsCinematicNarrationLayout', layout); } catch { /* Optional preference. */ } },
+    setNarrationLayout(layout) { this.narrationLayout = layout; safeLocalStorage.setItem('albumsCinematicNarrationLayout', layout); },
     onViewerKeydown(event) {
       if (!this.fullscreen || event.defaultPrevented) return;
       if (event.key === 'Escape' && this.$refs.fullscreenViewer?.pseudoFullscreen) { event.preventDefault(); this.$refs.fullscreenViewer.toggleFullscreen(); return; }
@@ -225,36 +237,71 @@ export default {
 };
 </script>
 <style scoped>
-.collection-reader { margin-block-start:1.5rem; }
-.collection-tools { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem 1rem; margin-block-end:.8rem; }
-.collection-tools .scene-jump { margin-inline-start:auto; min-inline-size:0; inline-size:19rem; }
-.collection-tools :deep(.scene-jump.compact .jump-controls select) { max-inline-size:none; min-inline-size:0; inline-size:100%; }
-.collection-tools :deep(.jump-label) { font-size:.7rem; }
-.collection-count { font-size:.85rem; color:var(--color-text-muted); white-space:nowrap; }
-.collection-tools .collection-fullscreen { gap:.5rem; padding:.55rem .8rem; font-size:.9rem; }
-.collection-fullscreen svg { inline-size:1rem; block-size:1rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.collection-filters { border-block:1px solid var(--panel-border-color); margin-block:.8rem 1.5rem; }
-.collection-filters summary { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; cursor:pointer; padding-block:.65rem; font-weight:700; font-size:.9rem; }
-.collection-filters summary::before { content:'▸'; color:var(--accent-color); }
-.collection-filters[open] summary::before { content:'▾'; }
-.collection-filters summary::-webkit-details-marker { display:none; }
-.collection-filters summary span { margin-inline-start:auto; color:var(--color-text-muted); font-size:.8rem; font-weight:400; }
-.collection-filter-controls { display:flex; flex-wrap:wrap; align-items:end; gap:1rem; padding-block:.3rem 1rem; }
-.collection-filter-controls label { flex:0 1 17rem; inline-size:100%; }
-.collection-filter-controls p { flex:1 1 16rem; font-size:.85rem; color:var(--color-text-muted); }
-.collection-overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:1rem; scroll-margin-block-start:6rem; }
-.collection-overview-card { display:block; overflow:hidden; border:1px solid var(--panel-border-color); border-radius:12px; background:var(--panel-bg-color); color:var(--panel-text-color); text-decoration:none; }
-.collection-overview-card:hover { border-color:var(--accent-color); }
+.collection-reader { margin-block-start:1.25rem; }
+.collection-reader > p { margin:0; color:var(--panel-muted-color); }
+.collection-tools {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.65rem 1rem;
+  padding-block:.9rem;
+  margin-block-end:1rem;
+  border-block:1px solid var(--panel-border-color);
+}
+.collection-tools .scene-jump {
+  flex-direction:row;
+  align-items:center;
+  flex:0 1 24rem;
+  min-inline-size:0;
+}
+.collection-tools :deep(.jump-controls) { min-inline-size:0; flex:1; }
+.collection-tools :deep(.scene-jump.compact .jump-controls select) {
+  max-inline-size:none;
+  min-inline-size:0;
+  inline-size:100%;
+  min-block-size:2.55rem;
+  border-color:var(--panel-border-color);
+  border-radius:.65rem;
+  font:inherit;
+  font-size:.92rem;
+  text-overflow:ellipsis;
+}
+.collection-tools :deep(.scene-jump.compact .jump-controls select:hover) { border-color:var(--field-label-color); }
+.collection-tools :deep(.scene-jump.compact .jump-label), .collection-count {
+  font-size:.88rem;
+  color:var(--panel-muted-color);
+  white-space:nowrap;
+  font-weight:400;
+  text-transform:none;
+  letter-spacing:normal;
+}
+.collection-count { margin-inline-start:auto; font-variant-numeric:tabular-nums; }
+.collection-fullscreen { gap:.45rem; }
+.collection-fullscreen svg { inline-size:1.08rem; block-size:1.08rem; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.collection-overview { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr)); gap:1rem; scroll-margin-block-start:6rem; }
+.collection-overview-card { display:block; overflow:hidden; border:1px solid var(--panel-border-color); border-radius:.95rem; background:var(--panel-bg-color); color:var(--panel-text-color); text-decoration:none; }
+.collection-overview-card:hover { border-color:var(--field-label-color); }
 .collection-overview-card img { display:block; inline-size:100%; aspect-ratio:16/9; object-fit:cover; }
-.collection-overview-text { display:grid; gap:.5rem; padding:1rem; }
-.collection-entry-kicker { font-size:.8rem; color:var(--field-label-color); }
+.collection-overview-text { display:grid; gap:.5rem; padding:1rem; overflow-wrap:anywhere; }
+.collection-entry-kicker { font-size:.84rem; color:var(--field-label-color); }
 .collection-overview-text strong { font-size:1.2rem; }
 .collection-vertical-entry { scroll-margin-block-start:6rem; min-block-size:24rem; border-block-end:1px solid var(--panel-border-color); margin-block-end:2rem; }
 .collection-horizontal { scroll-margin-block-start:6rem; }
-/* Preserve album carousel geometry against the account-page button defaults. */
-.collection-reader :deep(.scene-carousel-arrow) { border:0; border-radius:0; min-block-size:0; padding:0; background:transparent; color:#fff; }
-.collection-reader :deep(.scene-carousel-thumbnail) { display:block; min-block-size:0; padding:0; border-radius:4px; }
-.collection-reader :is(a,button,summary):focus-visible { outline:3px solid var(--field-label-color); outline-offset:3px; }
-@media(max-width:750px) { .collection-tools .scene-jump { flex:1 1 100%; inline-size:100%; margin-inline-start:0; } .collection-count { margin-inline-start:auto; } }
-@media(max-width:400px) { .collection-tools { gap:.6rem; } .collection-count { margin-inline-start:0; } }
+.collection-reader :is(a,button,select):focus-visible { outline:2px solid var(--field-label-color); outline-offset:3px; }
+@media(max-width:64rem) {
+  .collection-tools .scene-jump { flex:1 1 16rem; }
+  .collection-tools :deep(.jump-label) { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
+}
+@media(max-width:56rem) {
+  .collection-tools { display:grid; grid-template-columns:auto minmax(0,1fr) auto; }
+  .collection-tools .collection-segments, .collection-tools .scene-jump { grid-column:span 2; }
+  .collection-segments button { flex:1; }
+  .collection-count { margin-inline-start:0; }
+}
+@media(max-width:33rem) {
+  .collection-tools { gap:.55rem; }
+  .collection-tools .collection-fullscreen { inline-size:2.75rem; block-size:2.75rem; padding:0; }
+  .collection-fullscreen span { display:none; }
+  .collection-tools .collection-segments button { padding-inline:.35rem; font-size:.85rem; }
+}
 </style>

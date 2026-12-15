@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { sendSignInLink, signInRedirect, signInReturnScene } from '../../src/.vuepress/theme/account/signIn.mjs';
+import { createSignInRequests, sendSignInLink, signInRedirect, signInReturnScene } from '../../src/.vuepress/theme/account/signIn.mjs';
 import { reactionSignInPosition } from '../../src/.vuepress/theme/components/albums/reactionSignInPosition.mjs';
 import { albumViewingMethods } from '../../src/.vuepress/theme/components/albums/behavior/albumViewing.js';
 import { albumProgressMethods } from '../../src/.vuepress/theme/components/albums/behavior/albumProgress.js';
@@ -101,4 +101,61 @@ test('popover remains inside the visual viewport when a keyboard reduces availab
     assert.ok(result.top + Math.min(panel.height, result.maxHeight) <= 428);
     assert.ok(result.left >= 12 && result.left + panel.width <= 378);
   }
+});
+
+test('an email request outliving the reader page never rewrites a later page', async () => {
+  const current = { ...location };
+  const client = { auth: { signInWithOtp: async () => { current.pathname = '/spotlight/'; return {}; } } };
+  let changes = 0;
+  const result = await sendSignInLink(client, 'reader@example.com', {
+    location: current, scene: 12, history: { replaceState() { changes++; } },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(changes, 0);
+});
+
+test('sign-in forms share a per-address resend delay without delaying typo corrections', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100000 });
+  const requests = createSignInRequests();
+  const calls = [];
+  const client = { auth: { signInWithOtp: async ({ email }) => { calls.push(email); return {}; } } };
+  const send = address => requests.send(client, address, { location });
+  const address = 'reader@example.com';
+  const pending = send(address);
+  assert.equal((await send(address)).ok, false);
+  assert.equal((await pending).ok, true);
+  assert.equal(requests.secondsLeft(address), 60);
+  t.mock.timers.tick(13000);
+  assert.equal(requests.secondsLeft(' READER@example.com '), 47);
+  assert.equal((await send(' READER@example.com ')).ok, false);
+  assert.equal((await send('other@example.com')).ok, true);
+  t.mock.timers.tick(47000);
+  assert.equal(requests.secondsLeft(address), 0);
+  assert.equal(requests.secondsLeft('other@example.com'), 13);
+  assert.equal((await send(address)).ok, true);
+  assert.deepEqual(calls, [address, 'other@example.com', address]);
+});
+
+test('invalid addresses and failed deliveries can be retried immediately', async () => {
+  const requests = createSignInRequests();
+  let attempts = 0;
+  const client = { auth: { signInWithOtp() { attempts++; throw new Error('offline'); } } };
+  for (const email of ['', 'reader', 'reader@', 'reader @example.com']) {
+    const failure = await requests.send(client, email, { location });
+    assert.equal(failure.invalidEmail, true);
+    assert.equal(requests.secondsLeft(email), 0);
+  }
+  assert.equal(attempts, 0);
+  for (let i = 0; i < 2; i++) {
+    assert.equal((await requests.send(client, 'reader@example.com', { location })).ok, false);
+    assert.equal(requests.secondsLeft('reader@example.com'), 0);
+  }
+  assert.equal(attempts, 2);
+});
+
+test('the full form stays visible when a scene trigger is halfway down the screen', () => {
+  const panel = { width: 352, height: 410 };
+  const result = reactionSignInPosition({ left: 770, top: 330, bottom: 366 }, panel, { width: 1280, height: 720 });
+  assert.ok(result.maxHeight >= panel.height);
+  assert.ok(result.top >= 12 && result.top + panel.height <= 708);
 });

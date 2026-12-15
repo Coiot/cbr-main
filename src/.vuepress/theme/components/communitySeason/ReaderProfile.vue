@@ -8,7 +8,7 @@
   <button v-if="!visiting" :aria-pressed="preview" @click="preview = !preview">{{ preview ? 'Back to My Profile' : 'Preview Shared Profile' }}</button>
   <template v-if="!shared">
     <form @submit.prevent="save({ type: 'profile', favorite, flair, visible }, 'Local profile saved.')">
-      <div class="fields"><label>Favorite civilization<select v-model="favorite"><option value="">None</option><option v-for="c in favorites" :key="c">{{ c }}</option></select></label>
+      <div class="fields"><label>Favorite civilization<FavoriteCivSelect v-model="favorite" :options="favorites" placeholder="None" /></label>
         <label>Custom flair<input v-model="flair" maxlength="80"></label></div>
       <fieldset><legend>Show on Shared Profile</legend>
         <label v-for="[key, label] in visibility" :key="key" class="check"><input type="checkbox" v-model="visible[key]">{{ label }}</label>
@@ -33,6 +33,7 @@
 import { computed, ref, watch } from 'vue';
 import { answers, competitors, episodes, field, mapCredits, narrationCredits, prLink, sceneLink } from './seasonData.mjs';
 import { getEntry, phase, record, rosterFor } from './seasonGame.mjs';
+import FavoriteCivSelect from '../account/FavoriteCivSelect.vue';
 import { rosterEmblem } from '../voting/rosterEmblem.js';
 const props = defineProps({ state: Object, stage: Number, id: String, index: Number, save: Function });
 const visiting = ref('');

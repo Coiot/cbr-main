@@ -1,14 +1,18 @@
 <template>
-  <article class="supporter-panel showrunner-preview" :class="{ 'has-images': images.length }">
-    <div class="showrunner-preview-copy">
-      <p class="supporter-eyebrow">Showrunner</p>
-      <div class="supporter-card-header"><span v-if="profile.favorite_civ" class="supporter-dot" :style="civStyle(profile.favorite_civ)" aria-hidden="true"></span><h3>{{ profile.display_name }}</h3></div>
-      <p v-if="profile.flair" class="supporter-flair">{{ profile.flair }}</p>
-      <p v-if="profile.introduction" class="showrunner-preview-introduction">{{ profile.introduction }}</p>
-      <p v-if="competitors.length" class="supporter-muted">Rooting for {{ competitors.slice(0, 3).join(', ') }}<template v-if="competitors.length > 3"> and {{ competitors.length - 3 }} more</template></p>
-    </div>
-    <div v-if="images.length" class="showrunner-preview-images" :style="{ '--preview-columns': images.length === 3 ? 3 : Math.min(images.length, 2) }" aria-label="Selected showcase highlights">
-      <img v-for="image in images" :key="image.key" :src="$assetUrl(image.src)" :alt="image.title" loading="lazy" decoding="async" width="320" height="180" />
+  <article class="supporter-panel showrunner-preview">
+    <div class="showrunner-preview-copy" :class="{ 'has-images': images.length }">
+      <div>
+        <p class="supporter-eyebrow">Showrunner</p>
+        <div class="supporter-card-header"><span v-if="profile.favorite_civ" class="supporter-dot" :style="civStyle(profile.favorite_civ)" aria-hidden="true"></span><h3>{{ profile.display_name }}</h3></div>
+      </div>
+      <div class="showrunner-preview-bio">
+        <p v-if="profile.flair" class="supporter-flair">{{ profile.flair }}</p>
+        <p v-if="profile.introduction" class="showrunner-preview-introduction">{{ profile.introduction }}</p>
+        <p v-if="competitors.length" class="supporter-muted">Rooting for {{ competitors.slice(0, 3).join(', ') }}<template v-if="competitors.length > 3"> and {{ competitors.length - 3 }} more</template></p>
+      </div>
+      <div v-if="images.length" class="showrunner-preview-images" :style="{ '--preview-columns': images.length === 3 ? 3 : Math.min(images.length, 2) }" aria-label="Selected showcase highlights">
+        <img v-for="image in images" :key="image.key" :src="$assetUrl(image.src)" :alt="image.title" loading="lazy" decoding="async" width="320" height="180" />
+      </div>
     </div>
     <dl v-if="sections.length" class="showrunner-preview-content" aria-label="Inside this showcase">
       <div v-for="section in sections" :key="section.key">

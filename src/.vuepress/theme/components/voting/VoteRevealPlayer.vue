@@ -1,14 +1,43 @@
 <template>
-  <section class="reveal-player" :aria-label="replay.name + ' results replay'">
-    <header v-if="!embedded" class="result-header">
+  <VotingExpand v-slot="{ expanded, toggle:expand }" :label="replay.name + ' replay'">
+  <section class="reveal-player" :class="{ expanded }" tabindex="0" @keydown="shortcut" :aria-label="replay.name + ' results replay'">
+    <header v-if="!embedded || expanded" class="result-header">
       <h2>{{ replay.name }}</h2>
-      <span class="supporter-eyebrow">Regional Result</span>
+      <span class="supporter-eyebrow">{{ replay.total }} ballots · {{ replay.seats }} {{ replay.seats === 1 ? 'seat' : 'seats' }}</span>
     </header>
+    <div class="player-controls">
+      <div class="playback">
+        <button type="button" class="vote-icon" :disabled="!time" title="Previous round (←)" aria-keyshortcuts="ArrowLeft" aria-label="Previous round" @click="step(-1)"><ReaderIcon name="left" /></button>
+        <button type="button" class="supporter-primary play" title="Play or pause (Space)" aria-keyshortcuts="Space" @click="toggle">{{ playing ? 'Pause' : finished ? 'Replay' : time ? 'Resume' : 'Play' }}</button>
+        <button type="button" class="vote-icon" :disabled="finished" title="Next round (→)" aria-keyshortcuts="ArrowRight" aria-label="Next round" @click="step(1)"><ReaderIcon name="right" /></button>
+        <div class="timeline">
+          <div class="track">
+            <input type="range" min="0" :max="replay.duration" step="1" :value="time" aria-label="Replay position"
+              :aria-valuetext="clock(time) + ' of ' + clock(replay.duration)" @input="seek(Number($event.target.value))"
+              @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)" @keydown.space.prevent="!$event.repeat && toggle()">
+            <i v-for="stop in stops.slice(1,-1)" :key="stop" aria-hidden="true" :style="{ left:(stop / replay.duration * 100) + '%' }"></i>
+          </div>
+          <span>{{ clock(time) }} / {{ clock(replay.duration) }}</span>
+        </div>
+        <button v-if="!finished || breakdownAvailable" type="button" class="result-action"
+          :aria-expanded="breakdownAvailable ? breakdownOpen : undefined"
+          :aria-controls="breakdownAvailable ? breakdownId : undefined" @click="showResultOrBreakdown">
+          {{ breakdownAvailable ? (breakdownOpen ? 'Hide breakdown' : 'Vote breakdown') : 'Show result' }}
+        </button>
+        <button type="button" class="vote-icon expand" :aria-label="expanded ? 'Exit fullscreen' : 'Fullscreen replay'" @click="expand">
+          <ReaderIcon :name="expanded ? 'minimize' : 'full'" />
+        </button>
+      </div>
+    </div>
     <p v-if="stage" class="stage" :class="{ 'decision-playing':playing }">{{ stage }} <span v-if="frame.cue && !view.eliminating && (!frame.headToHeadMs || view.duel)" class="round-cue">{{ frame.cue }}</span>
       <span v-if="showFinalists" class="decision-track" aria-hidden="true">
         <span class="decision-clock" :style="{ transform:'scaleX(' + (frame.winner ? 1 : view.duelProgress) + ')' }"></span>
       </span>
     </p>
+    <VoteOutcome v-if="finished && breakdownAvailable" :count="breakdown" :region="replay" />
+    <div v-if="breakdownAvailable" :id="breakdownId" :hidden="!breakdownOpen">
+      <slot v-if="breakdownOpen" name="breakdown" />
+    </div>
     <small v-if="replay.historical && rows.some(row => row.unreported)" class="placing-note">Placements cover candidates listed in the published rounds.</small>
     <TransitionGroup name="standing" tag="ol" class="standings"
       :class="{ final:finished, playing, duel:showFinalists, recorded:frame.phase === 'recorded', 'published-opening':frame.phase === 'published-opening', 'seat-two':frame.seat === 2 }"
@@ -23,7 +52,7 @@
         <span class="place">{{ row.place }}</span>
         <span class="candidate"><span v-if="emblems[row.id-1]" class="emblem" aria-hidden="true" :style="emblems[row.id-1]"></span>
           <span>{{ row.name }} <small>{{ row.leader }}</small></span></span>
-        <strong v-if="row.eliminated" class="elimination-status">
+        <strong v-if="row.eliminated && !finished" class="elimination-status">
           <span class="exit-score" :class="{ transferred:!view.eliminating }" :aria-hidden="row.score == null"
             :style="{ opacity:view.exitScoreOpacity }">{{ frame.eliminated?.includes(row.id) ? frame.previousCounts[row.id] : '' }}</span>
           <span>Eliminated</span>
@@ -34,41 +63,41 @@
           <small v-if="row.pinned">Seat 1</small>
           <template v-else>
             <small v-if="frame.elected.includes(row.id)" class="winner-label">Winner</small>
-            <span class="score">{{ row.score ?? standingStatus(row) }}</span>
+            <span v-if="!finished || !frame.elected.includes(row.id)" class="score">{{ row.score ?? standingStatus(row) }}</span>
           </template>
         </strong>
       </li>
     </TransitionGroup>
     <p v-if="finished && frame.elected.length < replay.seats" class="outcome" role="status">A slot remains undecided.</p>
-    <div class="playback" :class="{ 'breakdown-open':finished && breakdownOpen }">
-      <button class="supporter-primary" @click="toggle">{{ playing ? 'Pause' : finished ? 'Replay' : 'Play' }}</button>
-      <input type="range" min="0" :max="replay.duration" step="50" :value="time" aria-label="Replay position"
-        :aria-valuetext="clock(time) + ' of ' + clock(replay.duration)" @input="seek(Number($event.target.value))">
-      <span>{{ clock(time) }} / {{ clock(replay.duration) }}</span>
-      <button type="button" :disabled="finished && !breakdownAvailable" :aria-expanded="breakdownAvailable ? breakdownOpen : undefined"
-        :aria-controls="breakdownAvailable ? breakdownId : undefined" @click="showResultOrBreakdown">
-        {{ breakdownAvailable ? (breakdownOpen ? 'Hide vote breakdown' : 'View vote breakdown') : 'Show result' }}
-      </button>
-    </div>
-    <div v-if="breakdownAvailable" :id="breakdownId" :hidden="!breakdownOpen">
-      <slot v-if="breakdownOpen" name="breakdown" />
-    </div>
   </section>
+  </VotingExpand>
 </template>
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, useId, useSlots, watch } from 'vue';
-import maps from './s5MapIcons.json';
-import { playbackReplay, finishingPlaces, rankedRoundView, revealStageLabel } from '../../../../shared/seasonVoteReveal.mjs';
-import { rosterEmblem } from './rosterEmblem.js';
-const props = defineProps({ replay:{ type:Object, required:true }, embedded:Boolean });
+import VotingExpand from './VotingExpand.vue';
+import VoteOutcome from './VoteOutcome.vue';
+import ReaderIcon from '../albums/ReaderIcon.vue';
+import { roundStops } from './votingResults.mjs';
+import { releasedVoteBreakdown, playbackReplay, finishingPlaces, rankedRoundView, revealStageLabel } from '../../../../shared/seasonVoteReveal.mjs';
+import { safeSessionStorage } from '../../browserStorage.mjs';
+import { regionArt } from './votingArtwork.js';
+const props = defineProps({ replay:{ type:Object, required:true }, embedded:Boolean, positionKey:String });
 const replay = computed(() => playbackReplay(props.replay));
 const emblems = computed(() => {
-  const match = /^s5-trial-(\d+)$/.exec(props.replay.regionId);
-  const number = match && Number(match[1]), map = maps[number];
-  if (!map) return [];
-  return map.icons.map((_, index) => rosterEmblem(number, index + 1));
+  const art = regionArt(props.replay.regionId);
+  return art ? props.replay.candidates.map((_, index) => art.emblem(art.number, index + 1)) : [];
 });
-const time = ref(0), playing = ref(false);
+const breakdown = computed(() => releasedVoteBreakdown(props.replay));
+const stops = computed(() => roundStops(replay.value));
+// Only public replays supply a position key. Restore a paused count when
+// returning to the same release in this tab, never a different revision.
+const savedTime = props.positionKey ? Number(safeSessionStorage.getItem(props.positionKey)) : 0;
+const time = ref(savedTime > 0 && savedTime < replay.value.duration ? savedTime : 0), playing = ref(false);
+function remember() {
+  if (!props.positionKey) return;
+  if (time.value > 0 && !finished.value) safeSessionStorage.setItem(props.positionKey, Math.floor(time.value));
+  else safeSessionStorage.removeItem(props.positionKey);
+}
 let timer, started;
 const finished = computed(() => time.value >= replay.value.duration);
 const breakdownId = useId(), breakdownOpen = ref(false);
@@ -118,6 +147,17 @@ function standingStatus(row) {
 function clock(ms) { const s = Math.floor(ms/1000); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
 function pause() { clearInterval(timer); playing.value = false; }
 function seek(value) { pause(); time.value = value; }
+function step(direction) {
+  const stop = direction > 0 ? stops.value.find(t => t > time.value) : stops.value.findLast(t => t < time.value);
+  if (stop != null) seek(stop);
+}
+function shortcut(event) {
+  if (event.defaultPrevented || event.repeat && event.code === 'Space' || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input,select,a,textarea')) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') step(event.key === 'ArrowLeft' ? -1 : 1);
+  else if (event.code === 'Space' && !event.target.closest('button')) toggle();
+  else return;
+  event.preventDefault();
+}
 function showResultOrBreakdown() {
   if (breakdownAvailable.value) breakdownOpen.value = !breakdownOpen.value;
   else seek(replay.value.duration);
@@ -132,14 +172,18 @@ function toggle() {
     if (finished.value) pause();
   }, 100);
 }
-function visibility() { if (document.hidden) pause(); }
+function visibility() { if (document.hidden) { pause(); remember(); } }
 watch(() => props.replay, () => seek(0));
 onMounted(() => document.addEventListener('visibilitychange', visibility));
-onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange', visibility); });
+onBeforeUnmount(() => { pause(); remember(); document.removeEventListener('visibilitychange', visibility); });
 </script>
 <style scoped>
-.reveal-player { min-width:0; }
-.result-header, .playback {
+.reveal-player { min-width:0; container:player / inline-size; }
+.reveal-player.expanded { --replay-panel-padding:0px; }
+.reveal-player:focus-visible { outline:2px solid var(--field-label-color); outline-offset:3px; }
+.player-controls { margin-block:.7rem; }
+.expanded .player-controls { position:sticky; top:0; z-index:3; }
+.result-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -155,13 +199,29 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
 }
 .result-header h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
 .result-header .supporter-eyebrow { margin-inline-start: auto; letter-spacing: .12em; }
-.playback {
-  margin-block-end: calc(-1 * var(--replay-panel-padding, 0px));
-  border-block-start: 1px solid var(--panel-border-color);
-  background: var(--panel-bg-soft-color);
+.reveal-player .playback { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; padding:.45rem;
+  background:var(--panel-bg-soft-color); border-radius:.8rem; }
+.playback .play { min-width:5rem; padding-inline:.6rem; }
+.result-header { border-start-start-radius:1rem; border-start-end-radius:1rem; }
+.timeline { display:flex; align-items:center; gap:.7rem; flex:1 1 12rem; font-size:.9rem; white-space:nowrap; margin-inline:.3rem; }
+.track { flex:1; position:relative; }
+.track i { position:absolute; bottom:2px; height:5px; width:2px; background:var(--color-text-muted); pointer-events:none; }
+.playback .expand { margin-left:auto; }
+@container player (max-width:43rem) {
+  .timeline { flex-basis:100%; order:2; }
+  .playback .result-action { margin-left:auto; }
+  .playback .expand { margin-left:0; }
 }
-.playback button { border-radius: 4px; border-color: color-mix(in srgb, var(--field-label-color) 50%, var(--panel-border-color)); }
-.playback.breakdown-open { margin-block-end:0; border-block-end:1px solid var(--panel-border-color); }
+@container player (max-width:24rem) {
+  .playback .result-action { order:3; width:100%; }
+  .playback .expand { margin-left:auto; }
+  .standings li { column-gap:.3rem; padding-inline:.35rem; }
+  .standings .candidate { gap:.35rem; }
+  .standings .emblem { width:1.4rem; height:1.4rem; }
+  .standings strong { max-width:6rem; text-align:end; }
+  .standings .elimination-status { display:block; font-size:.87rem; }
+  .standings .exit-score { display:block; }
+}
 .stage { position:relative; display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem .8rem; margin:.2rem 0; }
 .result-header + .stage { margin-block-start:.65rem; }
 .round-cue { color:var(--field-label-color); font-variant-numeric:tabular-nums; }
@@ -224,9 +284,9 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
 .winner-label { margin-inline-end:.6rem; }
 .candidate small { font-weight:400; }
 .out { color:var(--color-text-muted); }
-.playback input { flex:1 1 8rem; min-block-size:44px; margin:0; padding:0; accent-color:var(--accent-color); }
+.reveal-player .playback input { display:block; background:transparent; border:0; width:100%; cursor:pointer; min-block-size:44px; margin:0; padding:0; accent-color:var(--accent-color); }
 .standing-move { transition:transform .45s ease; }
-@media(max-width:600px) { .candidate small { display:block; } .playback input { order:1; flex-basis:100%; } }
+@container player (max-width:39rem) { .candidate small { display:block; } }
 @media(prefers-reduced-motion:reduce) {
   .standing-move,.bar { transition:none; }
   .decision-track { display:none; }

@@ -45,7 +45,7 @@ import {MAP_PUBLISHER_ID} from '../../../shared/mapRelease.mjs';
 import {getSupabaseClient} from '../supabaseClient';
 import {subscribeAccountAuth} from '../account/accountSync.js';
 import {mapReleaseRequest} from '../components/community/official/mapReleaseApi.mjs';
-import config from '../../../shared/officialMapConfig.json';
+import config from '../../../shared/officialMapConfig.json' with { type: 'json' };
 import AlbumsNav from '../components/albums/AlbumsNav.vue';
 import ReplayMapViewer from '../components/community/replay/ReplayMapViewer.vue';
 import {DETAIL_FORMAT,emptyDetails,mergeDetails,putDetail,validateDetails} from '../../../shared/mapDetails.mjs';

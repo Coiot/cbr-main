@@ -1,26 +1,22 @@
 ---
 title: "What is the Civ Battle Royale?"
 narrated_by: "Coiot"
-description: "The Civ Battle Royale (CBR) is a weekly online show of a massive 61 CPU-only epic running Civilization V. No human intervention in the show as a months-long game is recorded and then curated into episodes across the action. Episodes are narrated by members of our 10k+ sized community cheering on the AIs on their unpredictable path to victory."
+description: "Follow CPU controlled civilizations through one giant game of Civilization V. Read weekly episodes of narrated play by play and meet the community behind the show."
 footer: "© 2026 Blue Cassette"
 date: 2021-06-28T00:00:00.000Z
-layout: Page
+layout: About
+sidebar: false
 image: /social/site.png
-heroImage: https://cdn.civbattleroyale.tv/cbrx-season2-episode1-scene01.jpg
 ---
 
-# What is the Civ Battle Royale?
+## Life on the Cylinder
 
-Hello everyone, welcome to the Civ Battle Royale (**CBR**). The Civ Battle Royale is a weekly online show of a massive 61 CPU-only epic running Civilization V. No human intervention in the show as a months-long game is recorded and then curated into episodes across the action. Episodes are narrated by members of our 10k+ sized community cheering on the AIs on their unpredictable path to victory.
+Our world map wraps from east to west, so we call it the Cylinder. The CPU makes every decision. Even when your favourite is down to one city, all we can do is cheer them on.
 
-The Civ Battle Royale is its own niche in the Civilization community; it attracts people from different cultural and technical backgrounds to add their own interpretations and input to jointly create an emergent narrative for the actions of the show’s AI competitors.
+Each season starts fresh. [Start here](/start-here/) for a spoiler-free introduction. Once you’re caught up, follow the shifting borders on the [map](/community-tile-map/), check the [Power Rankings<SpoilerBadge />](/albums/pr/) or revisit the scenes readers loved in [Spotlight<SpoilerBadge />](/spotlight/).
 
-The Civ Battle Royale is hosted on its own website, with community discussion on [our subreddit](https://old.reddit.com/r/civbattleroyale/) and [our Discord server](https://discord.gg/565JwaMsuQ). The show is run by members of **Blue Cassette**: Coiot, Dawkinzz, Limaeus, Reon Monterus, Lunar Needle.
+## Behind the Show
 
-## How to Watch / Release Schedule
+The show is run by host <span class="credit-name">Coiot<img src="/about/psyduck.png" alt="" /></span> and gamerunner <span class="credit-name">LacsiraxAriscal<img src="/about/lac.webp" alt="" /></span>. The Civ Battle Royale (CBR) was started by <span class="credit-name">TPangolin<img src="/about/tpangolin.png" alt="" /></span> back in 2015 then stewarded by the <span class="credit-name">Blue Cassette<img src="/about/bluecasettelogo.png" alt="" /></span> team (Coiot, Dawkinzz, Limaeus, Reon Monterus and Lunar Needle).
 
-Start with the latest season from the Albums page, and catch up at your own pace. Episodes of the Civ Battle Royale are released every week at 12AM UTC time. You can [convert midnight UTC time to your local time](http://time.unitarium.com/utc/0) to make sure you’re always here to catch the discussion. Alternatively, you can [follow our Ko-Fi page](https://ko-fi.com/coiot) to stay informed for any important content and announcements you may have missed, or you can also subscribe to our [RSS Feed](https://www.reddit.com/r/civbattleroyale.rss) to get notified as soon as new posts are submitted.
-
-## Donations
-
-We welcome [donations in our Ko-Fi page](https://ko-fi.com/coiot) to support the show. The Civ Battle Royale runs on no ads, no affiliates, no promotional content, no website trackers, and no compromises that turn viewers’ data into someone else’s product. We’re here to enjoy the show together and generous optional donations run everything as contributions continually go to upgrades to the viewing experience. Supporters also unlock exclusive features on the website, plus some additional bonuses, but the show is free for everyone.
+The Civ Battle Royale is its own niche in the Civilization community; it attracts people from different cultural and technical backgrounds to add their own interpretations and input to jointly create an emergent narrative for the actions of the show’s CPU competitors.

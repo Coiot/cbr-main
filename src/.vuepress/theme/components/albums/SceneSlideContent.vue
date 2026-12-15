@@ -1,164 +1,72 @@
 <template>
-  <article class="h-narration" style="flex-direction: column">
-    <h3
-      v-if="scene.scene_number == scene.scene_title && showSceneNumber"
-      class="scene-heading"
-    >
-      <span v-if="showSceneNumber" class="scene-title">{{ displaySceneNumber }}</span>
-      <SceneActions :bookmarked="bookmarked" :bookmark-aria="bookmarkAria" :scene-number="sceneNumber" @toggle-bookmark="onToggleBookmark" />
-    </h3>
-    <h3 v-else-if="scene.scene_title_html" class="scene-heading">
-      <span class="scene-title">
-        <template v-if="showSceneNumber">{{ displaySceneNumber }}: </template>
-        <span v-html="scene.scene_title_html"></span>
-      </span>
-      <SceneActions :bookmarked="bookmarked" :bookmark-aria="bookmarkAria" :scene-number="sceneNumber" @toggle-bookmark="onToggleBookmark" />
-    </h3>
-    <h3
-      v-else-if="scene.scene_title && scene.scene_number != scene.scene_title"
-      class="scene-heading"
-    >
-      <span class="scene-title">
-        <template v-if="showSceneNumber">{{ displaySceneNumber }}: </template>
-        {{ scene.scene_title }}
-      </span>
-      <SceneActions :bookmarked="bookmarked" :bookmark-aria="bookmarkAria" :scene-number="sceneNumber" @toggle-bookmark="onToggleBookmark" />
-    </h3>
-    <h3 v-else class="scene-heading">
-      <span v-if="showSceneNumber" class="scene-title">{{ displaySceneNumber }}</span>
-      <SceneActions :bookmarked="bookmarked" :bookmark-aria="bookmarkAria" :scene-number="sceneNumber" @toggle-bookmark="onToggleBookmark" />
-    </h3>
+  <div class="h-narration">
+    <div class="scene-heading">
+      <h2>
+        <span v-if="showSceneNumber || (!scene.scene_title && !scene.scene_title_html)" class="scene-number">Scene {{ sceneNumber }}</span>
+        <span v-if="scene.scene_title_html" v-html="scene.scene_title_html"></span>
+        <template v-else-if="scene.scene_title && scene.scene_number != scene.scene_title">{{ scene.scene_title }}</template>
+      </h2>
+      <SceneActions :bookmarked="bookmarked" :bookmark-aria="bookmarkAria" :scene-number="sceneNumber"
+        @toggle-bookmark="$emit('toggle-bookmark')" />
+    </div>
     <div class="narrations" v-html="scene.narration"></div>
-    <div
-      class="narrations"
-      v-if="scene.reporter"
-      v-html="scene.reporter"
-      v-bind:class="{ reporter: scene.reporter }"
-    ></div>
+    <div class="narrations reporter" v-if="scene.reporter" v-html="scene.reporter"></div>
     <SupportersCreditLink :scene="scene" />
-    <ReactionPanel
-      :key="`reaction-panel-${sceneNumber}`"
-      :scene-number="sceneNumber"
-      :reaction-display="reactionDisplay"
-      :scene-counts="sceneCounts"
-      :user-reaction="userReaction"
-      :auth-user="authUser"
-      @toggle-reaction="onToggleReaction"
-    />
-  </article>
+    <ReactionPanel :key="sceneNumber" :scene-number="sceneNumber"
+      :reaction-display="reactionDisplay" :scene-counts="sceneCounts" :user-reaction="userReaction"
+      :auth-user="authUser" @toggle-reaction="(number, key) => $emit('toggle-reaction', number, key)" />
+  </div>
 </template>
 
-<script>
-import SceneActions from "./SceneActions.vue";
-import SupportersCreditLink from "../supporters/SupportersCreditLink.vue";
-import ReactionPanel from "./ReactionPanel.vue";
+<script setup>
+import SceneActions from './SceneActions.vue';
+import SupportersCreditLink from '../supporters/SupportersCreditLink.vue';
+import ReactionPanel from './ReactionPanel.vue';
 
-export default {
-  name: "SceneSlideContent",
-  components: {
-    SceneActions,
-    ReactionPanel,
-    SupportersCreditLink,
-  },
-  props: {
-    scene: {
-      type: Object,
-      required: true,
-    },
-    sceneNumber: {
-      type: Number,
-      required: true,
-    },
-    showSceneNumber: {
-      type: Boolean,
-      default: true,
-    },
-    bookmarked: {
-      type: Boolean,
-      default: false,
-    },
-    bookmarkAria: {
-      type: String,
-      default: "",
-    },
-    reactionDisplay: {
-      type: Object,
-      required: true,
-    },
-    sceneCounts: {
-      type: Object,
-      default: () => ({}),
-    },
-    userReaction: {
-      type: String,
-      default: null,
-    },
-    authUser: {
-      type: Object,
-      default: null,
-    },
-    reactionVersion: {
-      type: [String, Number],
-      default: 0,
-    },
-  },
-  computed: {
-    authStateKey() {
-      return this.authUser && this.authUser.id ? this.authUser.id : "guest";
-    },
-    displaySceneNumber() {
-      const raw =
-        this.scene && this.scene.scene_number !== undefined
-          ? this.scene.scene_number
-          : "";
-      const text = String(raw).trim();
-      if (!/^[0-9]+$/.test(text)) {
-        return raw;
-      }
-      const parsed = Number.parseInt(text, 10);
-      return Number.isFinite(parsed) ? parsed : raw;
-    },
-  },
-  methods: {
-    onToggleBookmark() {
-      this.$emit("toggle-bookmark");
-    },
-    onToggleReaction(sceneNumber, reactionKey) {
-      this.$emit("toggle-reaction", sceneNumber, reactionKey);
-    },
-  },
-};
+defineProps({
+  scene: Object, sceneNumber: Number, showSceneNumber: Boolean, bookmarked: Boolean,
+  bookmarkAria: String, reactionDisplay: Object, sceneCounts: Object, userReaction: String,
+  authUser: Object, reactionVersion: [String, Number],
+});
+defineEmits(['toggle-bookmark', 'toggle-reaction']);
 </script>
 
 <style scoped>
 .h-narration {
-  position: relative;
-  padding-block: 0.5rem;
-  padding-inline: 1rem;
-  border-block-end: 3px solid color-mix(in srgb, var(--accent-color), black 20%);
+  min-width: 0;
+  width: min(var(--reader-width, 100%), calc(100% - 3rem));
+  margin-inline: auto;
+  padding-block: 1.55rem;
   color: var(--panel-text-color);
-  background-color: var(--panel-bg-color);
+  overflow-wrap: anywhere;
+  text-shadow: none;
+  container-type: inline-size;
 }
-.h-narration h3 {
-  font-size: 1.2rem;
-  margin-block: 1rem 0.5rem;
-}
-.scene-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.6rem;
-}
-.scene-title {
-  display: inline-block;
-}
+.scene-heading { display: flex; align-items: start; justify-content: space-between; gap: .6rem; }
+.scene-heading h2 { margin: 0; padding: 0; border: 0; font-size: 1.65rem; letter-spacing: -.012em; line-height: 1.22; font-weight: 700; color: inherit; }
+.scene-number { display: block; margin-bottom: .33rem; font-size: .76rem; letter-spacing: .11em; text-transform: uppercase; color: var(--field-label-color); }
 .narrations {
-  font-size: 1.3rem;
-  font-weight: 500;
-  line-height: 1.25;
-  text-shadow: var(--narration-shadow);
+  font-size: var(--reader-size, 18px);
+  font-weight: 400;
+  line-height: 1.58;
   padding: 0;
-  margin: 0;
+  margin-top: .85rem;
+  text-wrap: pretty;
+}
+.narrations :deep(p) { font: inherit; margin: .65em 0 0; line-height: inherit; }
+.narrations :deep(img) { max-inline-size: 100%; height: auto; }
+.reporter { color: color-mix(in srgb, var(--panel-text-color) 84%, transparent); }
+@container (max-width: 455px) {
+  .scene-heading h2 { font-size: 1.23rem; }
+  .scene-number { font-size: .72rem; }
+}
+@container (max-width: 255px) {
+  .scene-heading { gap: .4rem; }
+  .scene-heading h2 { min-width: 0; }
+}
+@media (max-width: 700px) {
+  .h-narration { width: calc(100% - var(--reader-inset, 1.85rem)); padding-block: 1rem; }
+  .narrations { font-size: var(--reader-size, 16px); line-height: 1.5; margin-top: .7rem; }
 }
 :deep(.narrations details) {
   margin: 0.75rem 0 0;
@@ -199,49 +107,5 @@ export default {
 :deep(.narrations details > :not(summary)) {
   margin: 0;
   padding: 0.7rem 0.85rem 0.85rem;
-}
-.reporter {
-  font-size: 1.1rem;
-  font-weight: 400;
-}
-.h-narration .narrations {
-  max-height: 16rem;
-  overflow: auto;
-  padding: 0 !important;
-  margin: 0;
-  font-size: 1.1rem;
-  line-height: 1.6 !important;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 191, 70, 0.7) rgba(255, 255, 255, 0.08);
-  scrollbar-gutter: stable;
-  overscroll-behavior: contain;
-}
-.h-narration .narrations::-webkit-scrollbar {
-  inline-size: 8px;
-}
-.h-narration .narrations::-webkit-scrollbar-track {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-}
-.h-narration .narrations::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(255, 191, 70, 0.7);
-}
-@media (max-width: 799px) {
-  .narrations {
-    font-size: 1rem;
-    word-break: break-word;
-    margin: 0;
-    border-block-start: 0;
-  }
-  :deep(.narrations details > summary) {
-    padding: 0.5rem 0.75rem;
-  }
-  :deep(.narrations details > :not(summary)) {
-    padding: 0.6rem 0.75rem 0.75rem;
-  }
-  .reporter {
-    padding-block-end: 1rem;
-  }
 }
 </style>

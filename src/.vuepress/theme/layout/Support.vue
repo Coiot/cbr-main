@@ -2,23 +2,66 @@
   <div class="support-page">
     <section class="support-hero" aria-labelledby="support-title">
       <header>
-        <h1 id="support-title">Help keep<br />the show going</h1>
-        <p class="support-intro">The CPU mad lads supply the chaos. Your support helps us bring it to you. Support helps cover the website, image delivery, and the work behind each release.</p>
+        <template v-if="hasAccess">
+          <h1 id="support-title">{{ owner ? 'Welcome back, showrunner' : 'Thank you for supporting CBR' }}</h1>
+          <p class="support-intro">{{ owner ? 'Your site owner account includes all supporter features.' : 'You help keep the archive online, the screenshots loading, and new episodes coming.' }}</p>
+        </template>
+        <template v-else-if="expired">
+          <h1 id="support-title">Welcome back!</h1>
+          <p class="support-intro">Your supporter access has ended. Your preferences and past comments are still here. Support CBR again to bring back your perks.</p>
+        </template>
+        <template v-else>
+          <h1 id="support-title">Help keep<br />the show going</h1>
+          <p class="support-intro">The CPU mad lads supply the chaos. You help keep the archive online, the screenshots loading, and new episodes coming.</p>
+        </template>
+        <div class="support-actions">
+          <a href="#support-perks" class="support-explore"><span>Explore <span class="long-label">supporter </span>perks</span> <ReaderIcon name="down" :size="16" /></a>
+          <button v-if="guest" type="button" class="support-link" @click="openAccount">Already donated? Sign in</button>
+          <button v-else-if="!hasAccess && access.kind !== 'checking'" type="button" class="support-link" @click="openAccount">Account settings</button>
+        </div>
       </header>
-      <section class="support-choice" aria-labelledby="support-choice-title">
-        <h2 id="support-choice-title">Choose how to support</h2>
+
+      <section v-if="hasAccess" class="support-choice" aria-labelledby="support-tools-title">
+        <h2 id="support-tools-title">Your supporter tools</h2>
+        <p class="support-status">
+          <ReaderIcon name="check" />
+          <span v-if="owner">Site owner access</span>
+          <span v-else-if="access.expiry">Supporter access until <time :datetime="access.expiry">{{ expiryLabel }}</time></span>
+          <span v-else>Supporter access is active</span>
+        </p>
+        <nav class="support-tools" aria-label="Supporter tools">
+          <router-link v-for="tool in tools" :key="tool.label" :to="tool.to">
+            <span class="spoiler-icon"><ReaderIcon :name="tool.icon" /><SpoilerBadge :to="tool.to" /></span> {{ tool.label }} <ReaderIcon name="right" />
+          </router-link>
+          <button type="button" @click="openAccount">
+            <ReaderIcon name="settings" /> Account settings <ReaderIcon name="right" />
+          </button>
+        </nav>
+      </section>
+      <div v-else-if="access.kind === 'checking'" class="support-choice" role="status">Checking your supporter access…</div>
+      <section v-else class="support-choice" aria-labelledby="support-choice-title">
+        <h2 id="support-choice-title">{{ expired ? 'Renew your support' : 'Choose how to support' }}</h2>
         <div class="support-frequency" role="group" aria-label="Support frequency">
-          <button type="button" :aria-pressed="frequency === 'once'" @click="frequency = 'once'">Support once</button>
-          <button type="button" :aria-pressed="frequency === 'monthly'" @click="frequency = 'monthly'">Support monthly</button>
+          <button v-for="option in plans" :key="option.id" type="button"
+            :aria-pressed="plan.id === option.id" @click="plan = option">{{ option.label }}</button>
         </div>
-        <div aria-live="polite" aria-atomic="true">
-          <p class="support-duration">{{ monthly ? 'Keep your support going' : '32 days of supporter perks' }}</p>
-          <p class="support-duration-copy">{{ monthly ? 'Support CBR each month. Your website supporter access renews with each successful payment.' : 'Make a one-time donation and enjoy website supporter features for 32 days from your payment.' }}</p>
+        <div class="support-description" aria-live="polite" aria-atomic="true">
+          <div v-for="option in plans" :key="option.id" :aria-hidden="option.id !== plan.id">
+            <h3>{{ option.heading }}</h3>
+            <p>{{ option.copy }}</p>
+          </div>
         </div>
-        <a class="support-primary" :href="monthly ? 'https://ko-fi.com/coiot/tiers' : 'https://ko-fi.com/coiot'" target="_blank" rel="noopener noreferrer">
-          {{ monthly ? 'Support monthly on Ko-fi' : 'Support once on Ko-fi' }} <span aria-hidden="true">↗</span>
+        <a class="support-primary" :href="plan.href" target="_blank" rel="noopener noreferrer">
+          {{ plan.action }} <span aria-hidden="true">↗</span>
         </a>
-        <p class="support-checkout-note">{{ monthly ? 'Choose your membership and complete payment on Ko-fi.' : 'Choose your amount and complete payment on Ko-fi.' }}</p>
+        <p class="support-checkout-note">{{ guest ? 'After donating, sign in here with your Ko-fi payment email.' : 'Use the same email on Ko-fi as your CBR account to connect your perks.' }}</p>
+        <div v-if="!guest" class="support-verify">
+          <p v-if="access.kind === 'unavailable'" role="alert">We couldn’t verify your access. If you’ve already donated, check again before paying.</p>
+          <button class="support-link" type="button" :disabled="checking" @click="check(true)">
+            {{ checking ? 'Checking donation access…' : 'Check donation access' }}
+          </button>
+          <p role="status">{{ message }}</p>
+        </div>
       </section>
     </section>
 
@@ -35,96 +78,126 @@
       </ul>
     </section>
 
-    <section id="support-perks" class="support-section support-perks-section" aria-labelledby="support-perks-title">
-      <h2 id="support-perks-title">See what supporters can do</h2>
-      <p class="support-section-intro">Your support comes with ways to contribute to the show and make your mark.</p>
+    <section id="support-perks" class="support-section" aria-labelledby="support-perks-title" tabindex="-1">
+      <h2 id="support-perks-title">Supporter perks</h2>
+      <p class="support-section-intro">One-time and monthly support unlock the same perks.</p>
       <div class="support-perks">
-        <article class="support-perk">
-          <svg class="support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h8M8 14h5M21 11a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.9-5A9 9 0 1 1 21 11Z" /></svg>
-          <h3>Join episode discussions</h3>
-          <p>Leave comments on a new episode, with a civ flair of your choice beside your name.</p>
-          <p class="support-perk-detail">Supporters can leave one comment per episode during the first week after release.</p>
-        </article>
-        <article class="support-perk">
-          <svg class="support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15M15 6v15" /></svg>
-          <h3>{{officialMapEnabled?'Explore the cylinder together':'Build the community map'}}</h3>
-          <p>{{officialMapEnabled?'Help fill in city details, improvements, units, and location notes as the story develops. Save a map view to revisit after the next release.':'Update borders, cities, and units on the live map. Add location notes to explain events worth sharing.'}}</p>
-          <p class="support-perk-detail">{{officialMapEnabled?'Supporters can maintain dated map details and share views. Cities, borders, and geography follow the game history.':'Anyone can explore overlays and compare view only snapshots. Supporters can edit and add notes on the live map.'}}</p>
-          <router-link class="support-see-perks" to="/community-tile-map/">Explore the community map →</router-link>
-        </article>
-        <article class="support-perk">
-          <svg class="support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /></svg>
-          <h3>A place in the credits</h3>
-          <p>Your public name and favourite civ can appear in newly generated episode supporters credits.</p>
-          <p class="support-perk-detail">Your account details take priority, and private donations are acknowledged anonymously. Existing episode credits stay unchanged.</p>
-        </article>
-        <article class="support-perk">
-          <svg class="support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h13M4 6h16M3 9h16v12H3zM7 13h8M7 17h5" /></svg>
-          <h3>Create scene collections</h3>
-          <p>Create scene collections, arrange favourite moments, and add your own curator notes.</p>
-          <p class="support-perk-detail">Keep collections private or publish them for everyone to read, then feature them on your showcase.</p>
-          <router-link class="support-see-perks" to="/collections/">Explore scene collections →</router-link>
-        </article>
-        <article class="support-perk">
-          <svg class="support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5M12 7v10M7 12h10" /><circle cx="12" cy="12" r="3" /></svg>
-          <h3>Save and share map views</h3>
-          <p>Save map locations, zoom levels, and overlays to return to the places you want to follow.</p>
-          <p class="support-perk-detail">Keep views private or share them publicly. Follow the live map or preserve an episode snapshot.</p>
-          <router-link class="support-see-perks" to="/community-tile-map/">Explore community map views →</router-link>
-        </article>
-        <article class="support-perk">
-          <svg class="support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2M3 21h18" /></svg>
-          <h3>Showcase your favourites</h3>
-          <p>Create a public supporter showcase with an introduction, favourite scenes and competitors, collections, and map views.</p>
-          <p class="support-perk-detail">Share your favourites with other readers and appear in the supporters directory while your support is active.</p>
-          <router-link class="support-see-perks" to="/supporters/">Meet the supporters →</router-link>
+        <article v-for="perk in perks" :key="perk.title" class="support-perk">
+          <h3><ReaderIcon :name="perk.icon" :size="21" /> {{ perk.title }}</h3>
+          <p>{{ perk.copy }}</p>
+          <router-link v-if="perk.to" :to="perk.to" class="support-link">{{ perk.action }} <SpoilerBadge placement="text" :to="perk.to" /> <ReaderIcon name="next" :size="16" /></router-link>
+          <button v-else type="button" class="support-link" @click="showCredits">{{ perk.action }} <ReaderIcon name="down" :size="16" /></button>
         </article>
       </div>
-      <p class="support-account-features">Account features open to everyone without donating: scene reactions, Spotlight favourites, and synced reading progress.</p>
+      <p class="support-account-features"><strong>Free with a CBR account</strong> · React to scenes, save Spotlight favourites and sync your reading progress.</p>
     </section>
 
-    <!-- <section class="support-section" aria-labelledby="support-connect-title">
-      <h2 id="support-connect-title">From support to supporter</h2>
-      <ol class="support-steps">
-        <li><h3>Support through Ko-fi</h3><p>Choose a one-time donation or monthly support.</p></li>
-        <li><h3>Use the same email here</h3><p>Sign in to CBR with the email you used for your payment.</p></li>
-        <li><h3>Make yourself at home</h3><p>Your payment is matched automatically. Set your flair and favourite civ in your account menu.</p></li>
-      </ol>
-      <button class="support-account" type="button" @click="openAccount">Already donated? Open your account</button>
-    </section> -->
+    <SupporterRecognition class="support-section" :edition="activeEditionId" :entries="supporters" />
 
     <section class="support-section support-questions" aria-labelledby="support-questions-title">
-      <h2 id="support-questions-title">A few useful details</h2>
+      <h2 id="support-questions-title">Frequently asked questions</h2>
       <details>
-        <summary>How long does access last?</summary>
-        <p>A one-time donation gives 32 days of website supporter access from payment. Monthly support renews access with each successful payment. Existing comments and saved preferences remain when access ends.</p>
+        <summary>Do I need a CBR account to donate?</summary>
+        <p>No. Donate on Ko-fi whenever you like. To use your perks, sign in to CBR with the email you used for payment.</p>
       </details>
       <details>
-        <summary>I already donated. How do I connect my account?</summary>
-        <p>Sign in using your Ko-fi payment email, then choose “Check donation access” in the account menu if your perks haven’t appeared yet. If you paid with a different email, sign in with that email to connect the donation.</p>
-        <button class="support-account" type="button" @click="openAccount">Open your account</button>
+        <summary>How do I activate my supporter perks?</summary>
+        <p>Sign in with your Ko-fi payment email and open the link in your inbox. CBR matches the payment automatically. If your perks haven’t appeared, choose “Check donation access” in your account menu.</p>
+        <button type="button" class="support-link" @click="openAccount">{{ guest ? 'Sign in to CBR' : 'Open your account' }} <ReaderIcon name="next" /></button>
+      </details>
+      <details>
+        <summary>How long does supporter access last?</summary>
+        <p>One-time support lasts 32 days from payment. Each successful monthly payment gives you a calendar month of access plus three extra days to cover payment delays.</p>
+      </details>
+      <details>
+        <summary>What happens when my support expires?</summary>
+        <p>Your comments, preferences and saved work stay in place. You can still hide or delete your collections and showcase. Support again to create or edit them and post new episode comments.</p>
+      </details>
+      <details ref="credits">
+        <summary>Can I donate anonymously?</summary>
+        <p>CBR handles public credits separately from Ko-fi. A private Ko-fi payment can still appear under your CBR username, a previous credit name or your Ko-fi display name. Credits without a usable name appear anonymously.</p>
+        <p>To hide your listing on this page and in the supporters directory, open <router-link to="/supporters/profile/">My showcase</router-link> and choose “Hide my directory entry” under Visibility. This also leaves your name out of future episode credits. Existing credits stay as published.</p>
+      </details>
+      <details>
+        <summary>Will I appear in every episode’s credits?</summary>
+        <p>Each episode credits the supporters listed publicly when it’s created. Set your username and favourite civ in your account to personalise future credits. If your showcase is published, your name will link to it.</p>
       </details>
       <details>
         <summary>Why can’t I comment on an older episode or edit a snapshot?</summary>
-        <p>Episode comments close a week after release for everyone. Map snapshots preserve an earlier state and are view only. {{officialMapEnabled?'Supporters can maintain dated details on the official timeline and create shared views. City placement, borders, and geography follow the recorded game.':'Current supporter access lets you comment during an episode’s open window and edit the live community map.'}}</p>
+        <p>Each supporter can post one comment during the first week after an episode comes out. {{ officialMap ? 'The official map preserves the game history. You can add details on your device and post public notes on individual tiles.' : 'Archived snapshots are read-only. Supporters can edit the live community map.' }}</p>
       </details>
       <details>
-        <summary>Will my name appear in every episode?</summary>
-        <p>New supporters credits use current active support when the artwork is generated. Your website username and favourite civ take priority. Existing episode credits are historical snapshots, and private donations receive anonymous acknowledgement.</p>
+        <summary>Do I need an account to follow the show?</summary>
+        <p>No. You can read the archive, browse Spotlight and explore the map without signing in. With an account, you can react to scenes, save favourites and sync your reading progress across devices.</p>
       </details>
     </section>
     <p class="support-thanks"><strong>Thank you for helping keep CBR going.</strong><br />Every contribution helps make the next episode possible.</p>
   </div>
 </template>
 
-<script>
-import officialMapConfig from '../../../shared/officialMapConfig.json';
-export default {
-  name: 'Support',
-  data: () => ({ frequency: 'monthly', officialMapEnabled: officialMapConfig.enabled }),
-  computed: { monthly() { return this.frequency === 'monthly'; } },
-  methods: { openAccount() { window.dispatchEvent(new CustomEvent('open-account-menu')); } },
-};
+<script setup>
+import { computed, onMounted, ref } from 'vue';
+import { activeEditionId } from '../../../shared/seasons.mjs';
+import { getSupabaseClient } from '../supabaseClient';
+import { listFullDirectory } from '../components/supporters/showcaseApi.mjs';
+import officialMapConfig from '../../../shared/officialMapConfig.json' with { type: 'json' };
+import ReaderIcon from '../components/albums/ReaderIcon.vue';
+import SupporterRecognition from '../components/supporters/SupporterRecognition.vue';
+import { plans, publicThanks } from '../components/supporters/supportPage.mjs';
+import { useSupportAccount } from '../components/supporters/useSupportAccount.js';
+import { collectionRoute } from '../components/spotlight/collectionRoutes.mjs';
+
+const officialMap = officialMapConfig.enabled;
+const { access, checking, message, check, openAccount } = useSupportAccount();
+const guest = computed(() => access.value.kind === 'guest');
+const expired = computed(() => access.value.kind === 'expired');
+const owner = computed(() => access.value.kind === 'owner');
+const hasAccess = computed(() => owner.value || access.value.kind === 'active');
+const expiryLabel = computed(() => new Date(access.value.expiry).toLocaleString('en', {
+  month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+}));
+const plan = ref(plans.find(option => option.id === 'monthly'));
+const supporters = ref([]);
+onMounted(async () => {
+  try {
+    const { entries } = await listFullDirectory(getSupabaseClient());
+    supporters.value = publicThanks(entries);
+  } catch { /* Keep the thank-you and directory link if public credits are unavailable. */ }
+});
+
+const credits = ref();
+function showCredits() {
+  credits.value.open = true;
+  credits.value.querySelector('summary').focus({ preventScroll: true });
+  credits.value.scrollIntoView({ block: 'center' });
+}
+
+const showcase = '/supporters/profile/';
+const collections = collectionRoute({}, { library: 'mine' });
+const map = '/community-tile-map/';
+const tools = [
+  { icon: 'profile', label: 'My showcase', to: showcase },
+  { icon: 'layers', label: 'My collections', to: collections },
+  { icon: 'map', label: 'Explore the map', to: map },
+];
+const perks = computed(() => [
+  { icon: 'comment', title: 'Join the discussion',
+    copy: 'Post one comment per episode in its first week, with your favourite civ’s flair beside your name.',
+    action: 'Browse episodes', to: '/albums/' },
+  { icon: 'map', title: 'Contribute to the map',
+    copy: officialMap ? 'Leave public notes on individual tiles to share what happened there. The official game history stays intact.'
+      : 'Update borders, cities and units on the live map. Add notes to explain what happened.',
+    action: 'Explore the map', to: map },
+  { icon: 'heart', title: 'Get your name in the credits',
+    copy: 'See your public name and favourite civ in new episode credits while your support is active.',
+    action: 'Credit visibility' },
+  { icon: 'layers', title: 'Curate scene collections',
+    copy: 'Arrange favourite scenes, add your own notes and publish a collection or keep it private.',
+    action: hasAccess.value ? 'My collections' : 'Browse collections', to: hasAccess.value ? collections : collectionRoute({}, {}) },
+  { icon: 'profile', title: 'Create your showcase',
+    copy: 'Give your favourite scenes, civs and public collections a home on your own supporter profile.',
+    action: hasAccess.value ? 'My showcase' : 'Explore showcases', to: hasAccess.value ? showcase : '/supporters/' },
+]);
 </script>
 
 <style scoped>
@@ -136,31 +209,112 @@ export default {
 .support-page h2 { font-size: 1.7rem; line-height: 1.25; margin-block-end: .75rem; }
 .support-page h3 { font-size: 1.1rem; line-height: 1.35; margin-block-end: .6rem; }
 .support-eyebrow { color: var(--field-label-color); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+
 .support-hero { display: grid; grid-template-columns: 1.12fr 1fr; gap: 2rem; align-items: center; }
-.support-intro { font-size: 1.1rem; color: var(--panel-muted-color); max-inline-size: 40ch; }
-.support-page .support-hero-note { font-size: .9rem; color: var(--panel-muted-color); margin-block-start: 1.2rem; }
-.support-see-perks { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 44px; margin-block-start: 1rem; padding: .55rem 1rem; border: 1px solid var(--field-label-color); border-radius: 999px; font-size: .9rem; font-weight: 800; color: var(--panel-text-color); text-decoration: none; }
-.support-see-perks:hover { background: var(--panel-bg-color); }
-.support-perks-section { scroll-margin-block-start: calc(var(--navbar-height) + 1.5rem); }
-.support-choice { background: linear-gradient(145deg, var(--panel-bg-color), var(--panel-bg-soft-color)); border: 1px solid var(--panel-border-color); border-block-start: 4px solid var(--accent-color); border-radius: 0 0 14px 14px; padding: 1.5rem; min-inline-size: 0; }
-.support-choice h2 { font-size: 1.35rem; margin-block-end: 1rem; }
-.support-frequency { display: flex; border: 1px solid var(--accent-color); border-radius: 999px; margin-block-end: 1.2rem; }
-.support-frequency button { flex: 1; min-inline-size: 0; min-block-size: 44px; padding: .65rem .5rem; border: 0; background: transparent; color: var(--panel-text-color); font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; border-radius: 999px; }
-.support-frequency button[aria-pressed="true"] { background: var(--accent-color); color: #151515; }
-.support-page .support-duration { font-size: 1.75rem; line-height: 1.2; font-weight: 800; margin-block-end: .6rem; }
-.support-duration-copy { min-block-size: 5rem; color: var(--panel-muted-color); font-size: .95rem; }
-.support-primary { display: flex; gap: .5rem; align-items: center; justify-content: center; margin-block-start: 1.2rem; min-block-size: 44px; padding: .75rem 1rem; background: var(--accent-color); color: #151515; border: 1px solid var(--accent-color); border-radius: 999px; text-decoration: none; text-align: center; font-weight: 800; line-height: 1.4; }
-.support-primary:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color), transparent 75%); }
-.support-page .support-checkout-note { font-size: .8rem; color: var(--panel-muted-color); text-align: center; margin-block-start: .7rem; }
+.support-hero > * { min-width: 0; }
+.support-intro { font-size: 1.1rem; color: var(--panel-muted-color); max-inline-size: 41ch; }
+.support-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.2rem; margin-top: 1.3rem; }
+.support-page :is(button, a) { box-sizing: border-box; font-family: inherit; text-decoration: none; }
+.support-page button { cursor: pointer; }
+.support-page button:disabled { cursor: wait; opacity: .75; }
+.support-link, .support-explore, .support-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--field-label-color);
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.support-page .support-link:hover, .support-questions p a { text-decoration: underline; text-underline-offset: .18em; }
+.support-explore { color: var(--panel-text-color); border: 1px solid var(--panel-border-color); padding: .65rem .95rem; border-radius: .7rem; background: var(--panel-bg-color); }
+.support-explore svg { color: var(--field-label-color); }
+.support-explore:hover { border-color: var(--field-label-color); }
+.support-choice { padding: 1.4rem; background: var(--panel-bg-color); border: 1px solid var(--panel-border-color); border-radius: 1rem; }
+.support-choice h2 { font-size: 1.4rem; margin-bottom: 1rem; }
+.support-frequency {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--panel-border-color);
+  border-radius: .8rem;
+  background: var(--panel-bg-soft-color);
+}
+.support-frequency button {
+  min-height: 44px;
+  padding: .4rem;
+  border: 0;
+  border-radius: .55rem;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.support-frequency button[aria-pressed="false"]:hover { color: var(--field-label-color); }
+.support-frequency button[aria-pressed="true"], .support-primary { background: var(--accent-color); color: #191919; }
+/* Reserve the taller of the two descriptions at every viewport and font size. */
+.support-description { display: grid; margin-block: 1.2rem; }
+.support-description > div { grid-area: 1 / 1; }
+.support-description [aria-hidden="true"] { visibility: hidden; }
+.support-description h3 { font-size: 1.15rem; margin-bottom: .28rem; }
+.support-description p { color: var(--panel-muted-color); font-size: .98rem; }
+.support-primary { display: flex; padding: .75rem 1rem; min-height: 48px; border-radius: .7rem; font-size: 1.03rem; }
+.support-primary:hover { background: #ffd173; color: #191919; }
+.support-page .support-checkout-note, .support-verify p {
+  text-align: center;
+  color: var(--panel-muted-color);
+  font-size: .9rem;
+  line-height: 1.45;
+  margin-top: .8rem;
+  text-wrap: balance;
+}
+.support-verify { text-align: center; }
+.support-verify p:empty { margin: 0; }
+.support-choice .support-status { display: flex; align-items: center; gap: .45rem; color: var(--panel-muted-color); font-size: .95rem; }
+.support-tools { display: grid; margin-top: 1rem; }
+.support-tools :is(a, button) {
+  border: 0;
+  border-top: 1px solid var(--panel-border-color);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  padding: .75rem 0;
+  min-height: 48px;
+  gap: .8rem;
+  color: var(--panel-text-color);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.support-tools :is(a, button):hover, .support-tools svg:first-child, .support-status svg { color: var(--field-label-color); }
+.support-tools svg:last-child { margin-inline-start: auto; }
 .support-section { margin-block-start: 3rem; }
-.support-page .support-section-intro { color: var(--panel-muted-color); font-size: .95rem; margin-block-end: 1.3rem; }
-.support-perks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; grid-auto-rows: 1fr; }
-.support-perk { display: flex; flex-direction: column; padding: 1.25rem; background: var(--panel-bg-color); border: 1px solid var(--panel-border-color); border-radius: 12px; min-inline-size: 0; }
-.support-perk > .support-see-perks { align-self: flex-start; margin-block-start: auto; }
-.support-icon { inline-size: 24px; block-size: 24px; color: var(--field-label-color); margin-block-end: 1rem; }
-.support-perk > p { font-size: .9rem; color: var(--panel-muted-color); }
-.support-perk .support-perk-detail { margin-block: .75rem 1rem; color: var(--field-label-color); font-size: .8rem; }
-.support-page .support-account-features { color: var(--panel-muted-color); font-size: .85rem; margin-block-start: 1rem; }
+#support-perks { scroll-margin-top: calc(var(--navbar-height) + 1.25rem); outline: none; }
+#support-perks h2 { margin-bottom: .3rem; }
+.support-page .support-section-intro { color: var(--panel-muted-color); margin-bottom: 1.15rem; }
+.support-perks { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 1rem; }
+.support-perk:nth-last-child(-n+2) { grid-column: span 3; }
+.support-perk {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 1.15rem .55rem;
+  border: 1px solid var(--panel-border-color);
+  border-radius: .9rem;
+  background: var(--panel-bg-color);
+}
+.support-perk h3 { display: flex; align-items: center; gap: .6rem; font-size: 1.05rem; }
+.support-perk h3 svg { color: var(--field-label-color); }
+.support-perk p { color: var(--panel-muted-color); font-size: .96rem; margin-bottom: .4rem; }
+.support-perk .support-link { align-self: flex-start; margin-top: auto; }
+.support-page .support-account-features { font-size: .95rem; margin-top: 1rem; color: var(--panel-muted-color); }
+.support-account-features strong { color: var(--panel-text-color); }
+
 .support-funding { display: grid; grid-template-columns: 1fr 1.05fr; gap: 2rem; padding: 1.75rem; border-block-start: 3px solid var(--accent-color); border-radius: 0 0 12px 12px; background: var(--panel-bg-color); }
 .support-funding h2 { margin-block-start: .65rem; }
 .support-funding > div > p:not(.support-eyebrow) { color: var(--panel-muted-color); font-size: .95rem; }
@@ -168,20 +322,66 @@ export default {
 .support-funding li { border-inline-start: 2px solid var(--accent-color); padding-inline-start: 1rem; }
 .support-funding h3 { font-size: 1rem; margin-block-end: .25rem; }
 .support-funding li p { font-size: .85rem; color: var(--panel-muted-color); }
-.support-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; list-style: none; padding: 0; margin: 1.5rem 0; counter-reset: steps; }
-.support-steps li { counter-increment: steps; }
-.support-steps li::before { content: counter(steps, decimal-leading-zero); display: block; margin-block-end: .4rem; font-size: .85rem; font-weight: 800; color: var(--field-label-color); }
-.support-steps h3 { font-size: 1rem; }
-.support-steps p { font-size: .9rem; color: var(--panel-muted-color); }
-.support-account { min-block-size: 44px; border: 1px solid var(--accent-color); border-radius: 999px; background: var(--panel-bg-color); color: var(--panel-text-color); padding: .6rem 1rem; font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; }
-.support-questions details { padding-block: 1rem; border-block-end: 1px solid var(--panel-border-color); }
-.support-questions summary { font-weight: 800; cursor: pointer; line-height: 1.5; }
-.support-questions details p { margin-block-start: .75rem; font-size: .9rem; color: var(--panel-muted-color); }
-.support-questions .support-account { margin-block-start: 1rem; }
-.support-page .support-thanks { text-align: center; font-size: .95rem; color: var(--panel-muted-color); margin-block-start: 2rem; }
+
+.support-questions details { border-bottom: 1px solid var(--panel-border-color); }
+.support-questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+.support-questions summary::-webkit-details-marker { display: none; }
+.support-questions summary::after {
+  content: '';
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+  color: var(--field-label-color);
+}
+.support-questions details[open] summary::after { background-size: 100% 2px, 0 0; }
+.support-questions summary:hover, .support-questions details[open] summary { color: var(--field-label-color); }
+.support-questions details[open] { padding-bottom: 1rem; }
+.support-questions details p { max-width: 78ch; color: var(--panel-muted-color); font-size: .97rem; }
+.support-questions p + p { margin-top: .7rem; }
+.support-questions .support-link { margin-top: .35rem; }
+.support-page .support-thanks { text-align: center; font-size: .95rem; color: var(--panel-muted-color); margin-top: 2rem; }
 .support-thanks strong { color: var(--panel-text-color); }
-.support-page :is(a, button, summary):focus-visible { outline: 3px solid var(--accent-color); outline-offset: 4px; }
-@media (max-width: 800px) { .support-hero { grid-template-columns: 1fr; } .support-intro { max-inline-size: 60ch; } .support-perks { grid-template-columns: 1fr; grid-auto-rows: auto; } }
-@media (max-width: 600px) { .support-page { inline-size: calc(100% - 2rem); padding-block-start: 1.5rem; } .support-funding { grid-template-columns: 1fr; gap: 1.5rem; padding: 1.25rem; } .support-steps { grid-template-columns: 1fr; gap: 1.25rem; } .support-choice { padding: 1.25rem; } .support-section { margin-block-start: 2rem; } .support-duration-copy { min-block-size: 0; } .support-frequency button { font-size: .85rem; } }
-@media (prefers-reduced-motion: no-preference) { .support-primary { transition: box-shadow .2s ease; } }
+.support-page :is(a, button, summary):focus-visible { outline: 2px solid var(--field-label-color); outline-offset: 3px; }
+@media (max-width: 960px) {
+  .support-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .support-perks .support-perk { grid-column: auto; }
+  .support-perks .support-perk:last-child { grid-column: 1 / -1; }
+  .support-hero { gap: 1.4rem; grid-template-columns: 1fr 1fr; }
+  .support-choice { padding: 1.1rem; }
+  .support-actions .long-label { display: none; }
+}
+@media (max-width: 760px) {
+  .support-hero { grid-template-columns: 1fr; gap: 1rem; }
+  .support-intro { max-inline-size: 60ch; font-size: 1rem; }
+  .support-page { padding-block-start: 1.5rem; }
+  .support-page h1 { margin-block: 0 .75rem; }
+  .support-actions { margin-top: .8rem; gap: .2rem 1rem; }
+  .support-section { margin-top: 2rem; }
+}
+@media (max-width: 600px) {
+  .support-page { inline-size: calc(100% - 2rem); }
+  .support-funding { grid-template-columns: 1fr; gap: 1.5rem; padding: 1.25rem; }
+  .support-choice { padding: 1rem; }
+  .support-choice h2 { font-size: 1.25rem; margin-bottom: .75rem; }
+  .support-actions { justify-content: flex-start; gap: .2rem 1rem; }
+  .support-actions :is(a,button) { font-size: .9rem; gap: .3rem; }
+  .support-explore { padding-inline: .65rem; }
+  .support-description { margin-block: .85rem; }
+  .support-perks { grid-template-columns: 1fr; gap: .75rem; }
+  .support-perk { padding: 1rem 1rem .35rem; }
+  .support-perk p { margin-bottom: .12rem; }
+  #support-perks { margin-top: 1.6rem; }
+  .support-questions summary { padding-block: .85rem; }
+}
 </style>

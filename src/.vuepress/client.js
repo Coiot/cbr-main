@@ -1,14 +1,13 @@
-import {
-  ClientOnly,
-  Content,
-  defineClientConfig,
-} from "@vuepress/client";
+import { defineClientConfig } from "@vuepress/client";
 import { defineAsyncComponent } from "vue";
-import mediumZoom from "medium-zoom";
 import { legacyPages } from "@temp/legacyPages.js";
 import Layout from "./theme/Layout.vue";
+import { createSpoilers } from "./theme/components/spoilers/spoilers.js";
+import SpoilerBadge from "./theme/components/spoilers/SpoilerBadge.vue";
 import NotFound from "./theme/NotFound.vue";
 import { installChunkLoadRecovery } from "./chunkLoadRecovery";
+import { applyThemeMode } from "./theme/themeMode.mjs";
+import { safeLocalStorage } from "./theme/browserStorage.mjs";
 
 const markdownComponents = {
   "albums-Editions": () => import("./components/albums/Editions.vue"),
@@ -85,59 +84,24 @@ const installLegacyGlobals = (app, siteData) => {
   properties.$assetUrl = withAssetVersion;
 };
 
-let zoomInstance = null;
-let zoomObserver = null;
-let zoomRefreshTimer = null;
-const refreshMediumZoom = () => {
-  if (typeof document === "undefined") return;
-  if (!zoomInstance) {
-    zoomInstance = mediumZoom({
-      background: "rgba(27, 27, 27, 0.9)",
-      scrollOffset: 110,
-    });
-  }
-  const attached = new Set(zoomInstance.getImages());
-  const images = Array.from(document.querySelectorAll(".medium-zoom")).filter(
-    (image) => !attached.has(image)
-  );
-  if (images.length) zoomInstance.attach(images);
-};
-
-const queueMediumZoomRefresh = () => {
-  window.clearTimeout(zoomRefreshTimer);
-  zoomRefreshTimer = window.setTimeout(refreshMediumZoom, 0);
-};
-
-const startMediumZoomObserver = () => {
-  refreshMediumZoom();
-  if (zoomObserver || !document.body) return;
-  zoomObserver = new MutationObserver((mutations) => {
-    const hasZoomImage = mutations.some((mutation) =>
-      Array.from(mutation.addedNodes).some(
-        (node) =>
-          node.nodeType === Node.ELEMENT_NODE &&
-          (node.matches(".medium-zoom") || node.querySelector(".medium-zoom"))
-      )
-    );
-    if (hasZoomImage) queueMediumZoomRefresh();
-  });
-  zoomObserver.observe(document.body, { childList: true, subtree: true });
-};
-
 export default defineClientConfig({
   layouts: {
     Layout,
     NotFound,
     Page: Layout,
+    About: Layout,
     Other: Layout,
     CommunitySpotlight: Layout,
     CommunityTileMap: Layout,
     MapReleaseAdmin: Layout,
     StartHere: Layout,
+    SeasonArchive: Layout,
+    Civilizations: Layout,
     Support: Layout,
     Supporters: Layout,
     VotingLatest: Layout,
     SeasonVoting: Layout,
+    SeasonAwards: Layout,
     VotingHub: Layout,
     VotingAdminWorkspace: Layout,
     SupporterProfile: Layout,
@@ -148,10 +112,13 @@ export default defineClientConfig({
   },
 
   enhance({ app, router, siteData }) {
+    router.addRoute({ path: '/archive/', redirect: '/albums/' });
     installLegacyGlobals(app, siteData);
+    const spoilers = createSpoilers(legacyPages);
+    app.config.globalProperties.$spoilers = spoilers;
+    app.provide('spoilers', spoilers);
+    app.component('SpoilerBadge', SpoilerBadge);
     installChunkLoadRecovery({ app, router });
-    app.component("Content", Content);
-    app.component("ClientOnly", ClientOnly);
     Object.entries(markdownComponents).forEach(([name, loader]) => {
       app.component(name, defineAsyncComponent(loader));
     });
@@ -160,37 +127,29 @@ export default defineClientConfig({
 
     const defaultScrollBehavior = router.options.scrollBehavior;
     router.options.scrollBehavior = (to, from, savedPosition) => {
-      // The Hub's pickers update results in place. Map links use an explicit anchor.
-      if (!savedPosition && !to.hash && to.path === from.path && /^\/voting\/s\d+\/hub\/$/.test(to.path)
-        && (to.query.region !== from.query.region || to.query.week !== from.query.week)) return false;
+      // The album reader resolves scene anchors after its asynchronous scene
+      // data has rendered, including in horizontal and cinematic views.
+      if (/^\/albums\/[^/]+\/[^/]+\/$/.test(to.path) && /^#scene-\d+$/.test(to.hash)) return false;
+      // Collection entries are mounted after the collection and its album
+      // previews arrive. The reader positions both old and new entry links.
+      if ((to.path === '/collections/' || (to.path === '/spotlight/' && to.query.view === 'collections'))
+          && /^#entry-[1-9]\d*$/.test(to.hash)) return false;
+      if (to.path === '/spotlight/' && from.path === to.path && !savedPosition &&
+          (to.query.id !== from.query.id || to.query.edit !== from.query.edit)) return { top: 0 };
+      // Voting controls preserve the current scroll position. The ballot and
+      // results components focus the selected region after it has rendered.
+      if (!savedPosition && !to.hash && to.path === from.path && /^\/voting\/s\d+\/(?:hub\/)?$/.test(to.path)) return false;
       if (!savedPosition && to.path === from.path && to.path === '/collections/' && to.query.id === from.query.id) return false;
       if (!savedPosition && to.path === from.path && (to.path === '/community-tile-map/' || to.path === '/spotlight/' || to.path === '/supporters/' || /^\/albums\/(?:(?:s\d+|mk2|pr|others)\/)?$/.test(to.path))) return false;
       return defaultScrollBehavior?.(to, from, savedPosition);
     };
 
-    let storedThemeMode = "";
-    try {
-      storedThemeMode = window.localStorage.getItem("themeMode");
-    } catch (error) {
-      // Storage can be unavailable in Safari private browsing.
-    }
-    const themeMode = storedThemeMode === "light" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", themeMode);
-    document.documentElement.style.colorScheme = themeMode;
-
-    router.afterEach(() => {
-      if (zoomInstance) zoomInstance.detach();
-      queueMediumZoomRefresh();
-    });
+    applyThemeMode(safeLocalStorage.getItem("themeMode"));
 
     if (document.readyState === "complete") {
       retireLegacyServiceWorkers();
-      startMediumZoomObserver();
     } else {
       window.addEventListener("load", retireLegacyServiceWorkers, {
-        once: true,
-      });
-      window.addEventListener("load", startMediumZoomObserver, {
         once: true,
       });
     }

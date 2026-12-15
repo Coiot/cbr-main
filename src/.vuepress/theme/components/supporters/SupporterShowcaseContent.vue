@@ -13,35 +13,37 @@
         <label>Show through<select v-model="through"><option value="all">All released episodes</option><option v-for="episode in episodeOptions" :key="episode" :value="String(episode)">Episode {{ episode }}</option></select></label>
       </div>
       <p class="supporter-muted">Highlights contain spoilers. Choose the episode you’ve reached to hide later moments.</p>
-      <div v-if="visibleScenes.length" class="showcase-scenes"><SpotlightScene v-for="scene in visibleScenes" :key="scene.id" :scene="scene" /></div>
+      <div v-if="visibleScenes.length" class="showcase-scenes">
+        <SpotlightScene v-for="scene in visibleScenes" :key="scene.id" class="is-showcase" :scene="scene" />
+      </div>
       <p v-else>No selected moments through this episode. Try another season or episode limit.</p>
     </section>
     <p v-if="contentLoading" role="status">Loading public contributions…</p>
     <p v-else-if="contentError" role="status">Public contributions could not be loaded. <button @click="loadContent">Try again</button></p>
     <section v-if="publicContent?.collections?.length" class="showcase-section">
       <h2>My scene collections</h2>
-      <div class="supporter-grid"><article v-for="collection in publicContent.collections" :key="collection.id" class="supporter-panel"><h3>{{ collection.title }}</h3><p v-if="collection.description">{{ collection.description }}</p><p class="supporter-muted">{{ collection.scene_count }} scenes</p><router-link :to="collectionLink(collection.id)">Read collection →</router-link></article></div>
+      <div class="supporter-grid"><article v-for="collection in publicContent.collections" :key="collection.id" class="supporter-panel"><h3>{{ collection.title }}</h3><p v-if="collection.description">{{ collection.description }}</p><p class="supporter-muted">{{ collection.scene_count }} scenes</p><router-link :to="collectionLink(collection.id)">Read collection →<SpoilerBadge placement="text" /></router-link></article></div>
     </section>
     <section v-if="mapViews.length" class="showcase-section">
       <h2>My map views</h2>
       <article v-for="view in mapViews" :key="view.id" class="supporter-panel showcase-map">
         <h3>{{ view.title }}</h3><p v-if="view.description">{{ view.description }}</p><p class="supporter-muted">{{ savedViewLabel(view.settings) }}</p>
-        <div class="supporter-actions"><router-link :to="mapLink(view.id)" class="supporter-button">Open view</router-link><button v-if="!preview" type="button" :disabled="busy[view.id]" @click="follow(view)">{{ following[view.id] ? 'Following · Unfollow' : 'Follow' }}</button></div>
+        <div class="supporter-actions"><router-link :to="mapLink(view.id)" class="supporter-button">Open view <SpoilerBadge /></router-link><button v-if="!preview" type="button" :disabled="busy[view.id]" @click="follow(view)">{{ following[view.id] ? 'Following · Unfollow' : 'Follow' }}</button></div>
         <div v-if="signInId === view.id && !user" class="showcase-signin"><p>Follow this view with an account. After signing in, choose Follow to add it to your list.</p><EmailSignInForm :scene-number="0" /><button @click="signInId = ''">Close sign-in</button></div>
       </article>
       <p v-if="message" role="status">{{ message }}</p>
     </section>
     <section v-if="mapPins.length" class="showcase-section">
       <h2>My shared map pins</h2>
-      <div class="supporter-grid"><article v-for="pin in mapPins" :key="showcasePinKey(pin)" class="supporter-panel"><h3>{{ pin.name }}</h3><p class="supporter-muted">{{ [pin.city_name, pin.owner_name, `Tile ${pin.tile_key}`].filter(Boolean).join(' · ') }}</p><router-link :to="showcaseMapLink(pin)">Open pin on the map →</router-link></article></div>
+      <div class="supporter-grid"><article v-for="pin in mapPins" :key="showcasePinKey(pin)" class="supporter-panel"><h3>{{ pin.name }}</h3><p class="supporter-muted">{{ [pin.city_name, pin.owner_name, `Tile ${pin.tile_key}`].filter(Boolean).join(' · ') }}</p><router-link :to="showcaseMapLink(pin)">Open pin on the map →<SpoilerBadge placement="text" /></router-link></article></div>
     </section>
     <section v-if="publicContent?.map_notes?.length" class="showcase-section">
       <h2>My map notes</h2>
-      <div class="supporter-grid"><article v-for="(note,index) in publicContent.map_notes" :key="`${note.map_id}:${note.tile_key}:${index}`" class="supporter-panel"><h3>Tile {{ note.tile_key }}</h3><p class="supporter-muted">{{ note.source_label }}</p><p class="showcase-public-text">{{ note.note }}</p><router-link :to="showcaseMapLink(note)">Open location on the map →</router-link></article></div>
+      <div class="supporter-grid"><article v-for="(note,index) in publicContent.map_notes" :key="`${note.map_id}:${note.tile_key}:${index}`" class="supporter-panel"><h3>Tile {{ note.tile_key }}</h3><p class="supporter-muted">{{ note.source_label }}</p><p class="showcase-public-text">{{ note.note }}</p><router-link :to="showcaseMapLink(note)">Open location on the map →<SpoilerBadge placement="text" /></router-link></article></div>
     </section>
     <section v-if="publicContent?.comments?.length" class="showcase-section">
       <h2>Episode discussions</h2>
-      <div class="supporter-grid"><article v-for="comment in publicContent.comments" :key="comment.id" class="supporter-panel"><h3>{{ commentAlbumLabel(comment) }}</h3><p class="showcase-public-text">{{ comment.message }}</p><router-link :to="{ path: comment.page_path, hash: '#comments-title' }">Read discussion →</router-link></article></div>
+      <div class="supporter-grid"><article v-for="comment in publicContent.comments" :key="comment.id" class="supporter-panel"><h3>{{ commentAlbumLabel(comment) }}</h3><p class="showcase-public-text">{{ comment.message }}</p><router-link :to="{ path: comment.page_path, hash: '#comments-title' }">Read discussion →<SpoilerBadge placement="text" /></router-link></article></div>
     </section>
   </div>
 </template>
@@ -50,7 +52,7 @@ import { collectionLink } from '../collections/collectionModel.mjs';
 import { getShowcaseContent } from './showcaseApi.mjs';
 import SpotlightScene from '../spotlight/SpotlightScene.vue';
 import EmailSignInForm from '../account/EmailSignInForm.vue';
-import { sceneCards, civStyle, showcasePinKey, showcaseMapLink } from './showcaseModel.mjs';
+import { sceneCards, civStyle, showcasePinKey, showcaseMapLink, showcaseMapViews } from './showcaseModel.mjs';
 import { setSavedViewFollow } from '../community/map/savedViewsApi.mjs';
 import { savedViewLabel } from '../community/map/savedViewSettings.mjs';
 export default {
@@ -58,7 +60,7 @@ export default {
   props: { profile: Object, episodes: { type: Array, default: () => [] }, client: Object, user: Object, preview: Boolean },
   data: () => ({ publicContent: null, contentLoading: false, contentError: false, season: '', through: 'all', following: {}, busy: {}, message: '', signInId: '' }),
   computed: {
-    mapViews() { return this.publicContent?.map_views || (this.preview ? this.profile.map_views || [] : []); },
+    mapViews() { return showcaseMapViews(this.preview ? this.profile : null, this.publicContent); },
     mapPins() { return this.preview ? this.profile.map_pins || [] : this.publicContent?.map_pins || this.profile.map_pins || []; },
     competitors() { return [...new Set([this.profile.favorite_civ, ...(this.profile.competitors || [])].filter(Boolean))]; },
     allScenes() { return sceneCards(this.episodes, this.profile.scenes || []); },

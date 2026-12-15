@@ -1,258 +1,100 @@
 <template>
   <section class="album-comments" aria-labelledby="comments-title">
-    <div class="comments-header">
-      <h2 id="comments-title">Supporter Comments</h2>
-      <p class="comments-subtitle">
-        Supporters can leave one comment within a week of release.
-        <span v-if="commentWindowOpen && commentWindowLabel"
-          >Comments close {{ commentWindowLabel }}.</span
-        >
+    <h2 id="comments-title">
+      <button type="button" class="comments-toggle" :aria-expanded="expanded" aria-controls="comments-content" @click="expanded = !expanded">
+        <span>Supporter Comments</span>
+        <span v-if="!commentsLoading && !loadFailed" class="count">{{ comments.length }}</span>
+        <ReaderIcon :name="expanded ? 'minus' : 'plus'" />
+      </button>
+    </h2>
+    <div id="comments-content" v-show="expanded">
+      <p class="hint" v-if="!commentWindowOpen">
+        Comments closed{{ commentWindowLabel ? ' on ' + commentWindowLabel : '' }}.
       </p>
-    </div>
-    <div class="comment-form">
-      <FeatureNotice v-if="accessNotice" :notice="accessNotice" @action="handleAccessAction" />
-      <div v-else>
-        <div
-          v-if="userComment && !commentEditing"
-          class="comment-note comment-note--row"
-        >
-          <span>You already left a comment.</span>
-          <div class="comment-inline-actions" v-if="commentWindowOpen">
-            <button type="button" class="comment-link" @click="emitStartEdit">
-              Edit comment
-            </button>
-            <button
-              type="button"
-              class="comment-link comment-link--danger"
-              @click="emitDeleteComment"
-            >
-              Delete
-            </button>
-          </div>
-        </div>
-        <div v-else class="comment-editor">
-          <textarea
-            class="comment-input"
-            :value="commentDraft"
-            :maxlength="commentMaxLength"
-            rows="4"
-            placeholder="Post a comment for all posterity..."
-            @input="$emit('update:commentDraft', $event.target.value)"
-            :disabled="!canSupporterComment"
-          ></textarea>
-          <div class="comment-actions">
-            <button
-              type="button"
-              class="comment-button comment-button--ghost"
-              :disabled="commentSaving || !commentDraft.trim()"
-              @click="emitPreviewComment"
-            >
-              Preview before Posting
-            </button>
-            <button
-              type="button"
-              class="comment-button"
-              :disabled="commentSaving || !canSubmitComment"
-              :title="submitHint"
-              @click="emitSubmitComment"
-            >
-              {{ submitLabel }}
-            </button>
-            <button
-              v-if="userComment"
-              type="button"
-              class="comment-link"
-              @click="$emit('cancel-edit')"
-            >
-              Cancel
-            </button>
-            <button
-              v-if="userComment"
-              type="button"
-              class="comment-link comment-link--danger"
-              @click="emitDeleteComment"
-            >
-              Delete
-            </button>
-            <span class="comment-count">
-              {{ commentDraft.length }}/{{ commentMaxLength }}
-            </span>
-          </div>
-          <div v-if="commentPreview" class="comment-preview">
-            <div class="comment-preview-label">Preview</div>
-            <article class="comment-card comment-card--preview">
-              <div class="comment-civ" :style="commentCivStyle(commentPreview)">
-                <span class="comment-civ-tooltip">
-                  {{ commentPreview.civ_label || "No civ preference" }}
-                </span>
-              </div>
-              <div class="comment-body">
-                <div class="comment-header">
-                  <span class="comment-name">
-                    {{ commentPreview.username || "Supporter" }}
-                  </span>
-                  <span v-if="commentPreview.flair" class="comment-flair">
-                    {{ commentPreview.flair }}
-                  </span>
-                </div>
-                <p class="comment-text">{{ commentPreview.message }}</p>
-              </div>
-            </article>
-          </div>
-          <p
-            v-if="commentMessage"
-            class="comment-note"
-            :class="{
-              'comment-note--error': messageIsError,
-              'comment-note--success': messageIsSuccess,
-            }"
-            :role="messageIsError ? 'alert' : 'status'"
-            :aria-live="messageIsError ? 'assertive' : 'polite'"
-            aria-atomic="true"
-          >
-            {{ commentMessage }}
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="comment-list">
-      <p v-if="commentsLoading" class="comment-note">Loading comments...</p>
-      <p v-else-if="!comments.length" class="comment-note comment-note--empty">
-        No comments yet.
+      <p class="hint" v-else>
+        One public comment per supporter. {{ commentWindowLabel ? 'Post or edit by ' + commentWindowLabel + '.' : '' }}
       </p>
-      <div v-else class="comment-cards">
-        <article
-          v-for="comment in comments"
-          :key="comment.id"
-          class="comment-card"
-        >
-          <div class="comment-civ" :style="commentCivStyle(comment)">
-            <span class="comment-civ-tooltip">
-              {{ comment.civ_label || "No civ preference" }}
-            </span>
-          </div>
-          <div class="comment-body">
-            <div class="comment-header">
-              <span class="comment-name">
-                <SupporterName :user-id="comment.user_id" :name="comment.username || 'Supporter'" />
-              </span>
-              <span v-if="comment.flair" class="comment-flair">
-                {{ comment.flair }}
-              </span>
+      <p v-if="loadFailed" class="actions" role="alert">
+        Comments couldn’t be loaded. <button type="button" @click="$emit('retry-comments')">Try again</button>
+      </p>
+      <p v-else-if="commentsLoading" role="status" class="hint">Loading comments…</p>
+      <template v-else-if="commentWindowOpen">
+        <FeatureNotice v-if="accessNotice" :notice="accessNotice" @action="handleAccessAction" />
+        <div v-else-if="!userComment || commentEditing" class="composer">
+          <template v-if="canSubmitComment && commentPreview">
+            <strong ref="review" tabindex="-1">Preview · Only you can see this</strong>
+            <CommentCard :comment="commentPreview" :civ-style="commentCivStyle" preview />
+            <div class="actions">
+              <button type="button" :disabled="commentSaving" @click="$emit('revise-comment')">Keep writing</button>
+              <button type="button" class="primary" :disabled="commentSaving || !canSupporterComment" @click="$emit('submit-comment')">
+                {{ commentSaving ? 'Saving…' : userComment ? 'Save changes' : 'Post comment' }}
+              </button>
             </div>
-            <p class="comment-text">{{ comment.message }}</p>
-          </div>
-        </article>
-      </div>
+          </template>
+          <template v-else>
+            <label for="comment-draft">
+              {{ userComment ? 'Edit your comment' : 'Your comment' }}
+              <small>{{ commentDraft.length }} / {{ commentMaxLength }}</small>
+            </label>
+            <textarea id="comment-draft" ref="draft" :value="commentDraft" :maxlength="commentMaxLength" rows="4"
+              placeholder="Which moment stood out to you?" @input="$emit('update:commentDraft', $event.target.value)"
+              :disabled="commentSaving || !canSupporterComment"></textarea>
+            <div class="actions">
+              <button v-if="userComment" type="button" :disabled="commentSaving" @click="$emit('cancel-edit')">Cancel</button>
+              <button type="button" class="primary" :disabled="commentSaving || !commentDraft.trim() || !canSupporterComment"
+                @click="$emit('preview-comment')"><ReaderIcon name="eye" /> Preview comment</button>
+            </div>
+          </template>
+        </div>
+      </template>
+      <p v-if="commentMessage" class="result" :role="commentMessageType === 'error' ? 'alert' : 'status'">{{ commentMessage }}</p>
+      <CommentCard v-for="comment in comments" :key="comment.id" :comment="comment" :civ-style="commentCivStyle"
+        :mine="comment.id === userComment?.id">
+        <div v-if="comment.id === userComment?.id && !accessNotice && commentWindowOpen && !commentEditing && !loadFailed" class="actions own">
+          <button type="button" :disabled="commentSaving || commentsLoading" @click="$emit('start-edit')">Edit comment</button>
+          <button type="button" :disabled="commentSaving || commentsLoading" @click="$emit('delete-comment')">Delete</button>
+        </div>
+      </CommentCard>
+      <p v-if="!commentsLoading && !loadFailed && !comments.length" class="empty">
+        {{ commentWindowOpen ? 'No comments yet.' : 'No comments were posted.' }}
+      </p>
     </div>
   </section>
 </template>
 
 <script>
-import SupporterName from '../supporters/SupporterName.vue';
+import CommentCard from './CommentCard.vue';
+import ReaderIcon from './ReaderIcon.vue';
 import FeatureNotice from '../FeatureNotice.vue';
 export default {
-  name: "CommentsSection",
-  components: { FeatureNotice, SupporterName },
+  name: 'CommentsSection',
+  data: () => ({ expanded: true }),
+  components: { CommentCard, ReaderIcon, FeatureNotice },
   props: {
-    accessNotice: { type: Object, default: null },
-    authUser: {
-      type: Object,
-      default: null,
-    },
-    canSupporterComment: {
-      type: Boolean,
-      default: false,
-    },
-    commentWindowOpen: {
-      type: Boolean,
-      default: false,
-    },
-    commentWindowLabel: {
-      type: String,
-      default: "",
-    },
-    userComment: {
-      type: Object,
-      default: null,
-    },
-    commentEditing: {
-      type: Boolean,
-      default: false,
-    },
-    commentDraft: {
-      type: String,
-      default: "",
-    },
-    commentMaxLength: {
-      type: Number,
-      required: true,
-    },
-    commentSaving: {
-      type: Boolean,
-      default: false,
-    },
-    canSubmitComment: {
-      type: Boolean,
-      default: false,
-    },
-    commentPreview: {
-      type: Object,
-      default: null,
-    },
-    commentMessage: {
-      type: String,
-      default: "",
-    },
-    commentMessageType: {
-      type: String,
-      default: "info",
-    },
-    commentsLoading: {
-      type: Boolean,
-      default: false,
-    },
-    comments: {
-      type: Array,
-      default: () => [],
-    },
-    commentCivStyle: {
-      type: Function,
-      required: true,
-    },
+    loadFailed: Boolean,
+    accessNotice: Object,
+    canSupporterComment: Boolean,
+    commentWindowOpen: Boolean,
+    commentWindowLabel: String,
+    userComment: Object,
+    commentEditing: Boolean,
+    commentDraft: { type: String, default: '' },
+    commentMaxLength: { type: Number, required: true },
+    commentSaving: Boolean,
+    canSubmitComment: Boolean,
+    commentPreview: Object,
+    commentMessage: String,
+    commentMessageType: String,
+    commentsLoading: Boolean,
+    comments: { type: Array, default: () => [] },
+    commentCivStyle: { type: Function, required: true },
   },
-  computed: {
-    submitHint() {
-      if (this.commentSaving) {
-        return "Saving comment...";
-      }
-      const trimmed = String(this.commentDraft || "").trim();
-      if (!trimmed) {
-        return "Write a comment to enable posting.";
-      }
-      if (!this.commentPreview || this.commentPreview.message !== trimmed) {
-        return "Preview your comment to enable posting.";
-      }
-      return this.userComment ? "Update your comment." : "Post your comment.";
+  watch: {
+    commentPreview(value, previous) {
+      if (value || (previous && this.commentDraft)) this.$nextTick(() => (value ? this.$refs.review : this.$refs.draft)?.focus());
     },
-    submitLabel() {
-      if (this.commentSaving) {
-        return this.userComment ? "Updating..." : "Posting...";
-      }
-      const trimmed = String(this.commentDraft || "").trim();
-      if (!trimmed) {
-        return "Write a comment";
-      }
-      if (!this.commentPreview || this.commentPreview.message !== trimmed) {
-        return "Preview first";
-      }
-      return this.userComment ? "Update Comment" : "Post Comment";
-    },
-    messageIsError() {
-      return this.commentMessageType === "error";
-    },
-    messageIsSuccess() {
-      return this.commentMessageType === "success";
+    commentEditing(value) {
+      if (value) this.$nextTick(() => this.$refs.draft?.focus());
     },
   },
   methods: {
@@ -260,293 +102,47 @@ export default {
       if (action === 'retry-access') this.$emit('retry-access');
       else if (action === 'account') window.dispatchEvent(new CustomEvent('open-account-menu'));
     },
-    emitPreviewComment() {
-      if (!this.canSupporterComment) {
-        return;
-      }
-      this.$emit("preview-comment");
-    },
-    emitSubmitComment() {
-      if (!this.canSupporterComment) {
-        return;
-      }
-      this.$emit("submit-comment");
-    },
-    emitStartEdit() {
-      if (!this.canSupporterComment) {
-        return;
-      }
-      this.$emit("start-edit");
-    },
-    emitDeleteComment() {
-      if (!this.canSupporterComment) {
-        return;
-      }
-      this.$emit("delete-comment");
-    },
   },
 };
 </script>
 
 <style scoped>
 .album-comments {
-  margin-block: 0 1.5rem;
-  padding-block-start: 2rem;
-  border-block-start: 1px solid var(--border-color);
+  container:comments / inline-size; margin:1.5rem 0; padding:1rem clamp(1rem,3vw,1.6rem);
+  border:1px solid var(--panel-border-color); border-radius:1rem; background:var(--panel-bg-color);
+  color:var(--panel-text-color); overflow-wrap:anywhere; text-shadow:none;
 }
-.comments-header h2 {
-  margin: 0;
-  font-size: 1.75rem;
+.album-comments h2 { margin:0; scroll-margin-top:calc(var(--navbar-height) + 1rem); font-size:clamp(1.1rem,2.6cqi,1.45rem); line-height:1.2; color:inherit; }
+.album-comments button { cursor:pointer; color:inherit; font:inherit; min-height:44px; display:flex; align-items:center; gap:.6rem; }
+.album-comments button:disabled { opacity:.55; cursor:default; }
+.album-comments :is(button,textarea):focus-visible { outline:2px solid var(--field-label-color); outline-offset:3px; }
+.comments-toggle { width:100%; border:0; padding:0; background:none; text-align:start; }
+.comments-toggle svg { margin-left:auto; }
+.count { padding:.18rem .6rem; border-radius:2rem; background:color-mix(in srgb,var(--accent-color) 12%,transparent); font-size:.9rem; color:var(--field-label-color); }
+.album-comments .hint, .empty, small { font-size:.94rem; font-weight:400; color:var(--color-text-muted); margin:0 0 .8rem; }
+.empty { border-top:1px solid var(--panel-border-color); padding-top:1rem; margin-bottom:.25rem; }
+.composer { background:var(--panel-bg-soft-color); border-radius:.85rem; padding:1rem; margin-block:1rem; }
+.composer > strong { color:var(--color-meta); }
+.composer label { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; font-weight:700; }
+.composer textarea {
+  display:block; resize:vertical; width:100%; box-sizing:border-box; color:inherit; font:inherit; font-size:1rem; line-height:1.5;
+  border:1px solid var(--panel-border-color); padding:.75rem; border-radius:.65rem; background:var(--panel-bg-color);
 }
-.comments-subtitle {
-  color: var(--panel-muted-color);
-  font-size: 0.95rem;
-  margin: 0.5rem 0 1rem;
+.actions, .album-comments :deep(.feature-notice) { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; justify-content:space-between; }
+.album-comments :deep(.feature-notice) { border:1px solid var(--panel-border-color); box-shadow:none; }
+.album-comments :deep(.feature-notice button), .album-comments :deep(.feature-notice a), .actions button {
+  margin:0; background:var(--panel-bg-color); color:inherit; border:1px solid var(--panel-border-color);
+  padding:.55rem .9rem; border-radius:.65rem; font-size:.94rem; font-weight:700;
 }
-.comment-form {
-  position: relative;
-  padding: 1rem;
-  border: 1px solid var(--panel-border-color);
-  border-radius: 12px;
-  background: linear-gradient(
-    145deg,
-    var(--panel-bg-color) 0%,
-    var(--panel-bg-soft-color) 100%
-  );
-  margin-block-end: 1rem;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-}
-.comment-input {
-  inline-size: -webkit-fill-available;
-  min-height: 110px;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--panel-border-color);
-  border-radius: 8px;
-  background: radial-gradient(
-    circle at top,
-    var(--panel-bg-elevated-color) 0%,
-    var(--panel-bg-soft-color) 75%
-  );
-  color: var(--panel-text-color);
-  font-size: 1rem;
-  font-family: inherit;
-  resize: vertical;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03),
-    0 6px 12px rgba(0, 0, 0, 0.25);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.comment-input:focus {
-  outline: none;
-  border-color: color-mix(in srgb, var(--accent-color), white 5%);
-  box-shadow: 0 0 0 2px rgba(255, 191, 70, 0.18),
-    0 10px 18px rgba(0, 0, 0, 0.35);
-}
-.comment-input::placeholder {
-  color: var(--panel-muted-color);
-  opacity: 1;
-}
-.comment-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-block-start: 0.6rem;
-}
-.comment-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.35rem 1rem;
-  border: 1px solid #f6c55b;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #ffbf46 0%, #f7a726 100%);
-  color: #1a1a1a;
-  font-weight: 800;
-  transition: all 0.2s ease-in-out;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
-  cursor: pointer;
-}
-.comment-button:hover {
-  border-color: #ffd27a;
-  background: linear-gradient(135deg, #ffd27a 0%, #ffb13b 100%);
-  transform: translateY(-1px);
-}
-.comment-button--ghost {
-  border-color: rgba(255, 191, 70, 0.5);
-  background: color-mix(in srgb, var(--accent-color), transparent 72%);
-  color: var(--field-label-color);
-  box-shadow: none;
-}
-.comment-button--ghost:hover {
-  background: color-mix(in srgb, var(--accent-color), transparent 62%);
-  transform: translateY(-1px);
-}
-.comment-button:disabled {
-  opacity: 0.75;
-  cursor: not-allowed;
-}
-.comment-link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent-color);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.75rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.comment-count {
-  margin-inline-start: auto;
-  font-size: 0.8rem;
-  color: var(--panel-muted-color);
-}
-.comment-preview {
-  margin-block-start: 0.9rem;
-  padding: 0.85rem;
-  border-radius: 10px;
-  border: 1px dashed color-mix(in srgb, var(--accent-color), transparent 45%);
-  background: var(--panel-bg-elevated-color);
-}
-.comment-preview-label {
-  color: var(--panel-muted-color);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  margin-block-end: 0.6rem;
-}
-.comment-list {
-  display: grid;
-  gap: 0.8rem;
-}
-.comment-cards {
-  display: grid;
-  gap: 0.8rem;
-}
-.comment-card {
-  display: flex;
-  gap: 0.85rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--panel-border-color);
-  border-radius: 12px;
-  background: linear-gradient(
-    145deg,
-    var(--panel-bg-color) 0%,
-    var(--panel-bg-soft-color) 100%
-  );
-  margin-block: 0;
-}
-.comment-civ {
-  position: relative;
-  flex: 0 0 auto;
-  margin-block-start: 0.1rem;
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  border-radius: 50%;
-  border: 2px solid var(--civ-secondary);
-  background: var(--civ-primary);
-  cursor: pointer;
-}
-.comment-civ-tooltip {
-  position: absolute;
-  z-index: 10;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.375rem;
-  border: 1px solid rgba(255, 191, 70, 0.3);
-  background: var(--panel-bg-soft-color);
-  color: var(--panel-text-color);
-  white-space: nowrap;
-  font-size: 0.95rem;
-  font-weight: 500;
-  opacity: 0;
-  pointer-events: none;
-  margin-bottom: 0.5rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  inset-block-end: 100%;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  transition: opacity 0.2s ease;
-}
-.comment-civ-tooltip::after {
-  content: "";
-  position: absolute;
-  inline-size: 0;
-  block-size: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 5px solid var(--panel-bg-soft-color);
-  filter: drop-shadow(0 1px 0px rgba(255, 191, 70, 0.3));
-  inset-block-start: 100%;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-}
-.comment-civ:hover .comment-civ-tooltip {
-  opacity: 1;
-}
-.comment-body {
-  flex: 1;
-}
-.comment-header {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-block-end: 0.25rem;
-}
-.comment-name {
-  color: var(--panel-text-color);
-  font-size: 1.25rem;
-  font-weight: 800;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.comment-flair {
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--panel-border-color);
-  border-radius: 1rem;
-  background: var(--panel-bg-elevated-color);
-  color: var(--panel-text-color);
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-shadow: none;
-  white-space: nowrap;
-}
-.comment-text {
-  margin: 0;
-  line-height: 1.4;
-  color: var(--panel-text-color);
-  white-space: pre-line;
-}
-.comment-note {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--panel-muted-color);
-}
-.comment-note--error {
-  color: #f08c7a;
-  font-weight: 700;
-}
-.comment-note--success {
-  color: #9ad39f;
-  font-weight: 700;
-}
-.comment-note--row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  flex-wrap: wrap;
-}
-.comment-inline-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-}
-.comment-note--empty {
-  padding-block: 0.5rem;
-  text-align: center;
-}
-.comment-link--danger {
-  color: #f08c7a;
+.composer .actions { margin-top:.8rem; }
+.actions .primary { margin-left:auto; background:var(--accent-color); color:#191919; border-color:transparent; }
+.actions button:hover:not(:disabled) { border-color:var(--field-label-color); }
+.actions.own { justify-content:start; margin-top:.6rem; }
+.album-comments .result { color:var(--field-label-color); margin:.7rem 0; }
+.album-comments .result[role=alert] { color:color-mix(in srgb,#e85050 55%,var(--panel-text-color)); }
+#comments-content > .comment-card { border-top:1px solid var(--panel-border-color); }
+@container comments (max-width: 24rem) {
+  .composer { padding:.7rem; }
+  .composer .actions button { flex:1 0 auto; justify-content:center; }
 }
 </style>

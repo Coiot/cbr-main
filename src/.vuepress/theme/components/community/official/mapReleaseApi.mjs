@@ -1,4 +1,4 @@
-import publicConfig from '../../../../../shared/publicConfig.json';
+import publicConfig from '../../../../../shared/publicConfig.json' with { type: 'json' };
 import {fetchMapAsset} from '../../../../../shared/mapReleaseDelivery.mjs';
 async function requestMapApi(input, client, signal) {
   const {data}=client?await client.auth.getSession():{data:null};

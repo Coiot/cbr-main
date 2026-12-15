@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { normalizeMapViewSettings, mapViewSettingsFromQuery, mapViewSettingsQuery, savedViewCanChange } from '../../src/.vuepress/theme/components/community/map/savedViewSettings.mjs';
+import { normalizeMapViewSettings, mapViewSettingsFromQuery, mapViewSettingsQuery, savedViewCanChange, savedViewLocation } from '../../src/.vuepress/theme/components/community/map/savedViewSettings.mjs';
+import { signInRedirect } from '../../src/.vuepress/theme/account/signIn.mjs';
 import { mapOverlaysComputed } from '../../src/.vuepress/theme/components/community/map/mapOverlays.js';
 import { mapContrastMethods } from '../../src/.vuepress/theme/components/community/map/mapContrast.js';
 import { mapSavedViewsMethods } from '../../src/.vuepress/theme/components/community/map/mapSavedViews.js';
@@ -9,6 +10,15 @@ import { listSavedViews, saveMapView, setSavedViewFollow } from '../../src/.vuep
 
 const settings = { version: 1, x: 500, y: 300, zoom: 1.5, overlay: 'civilization', owner: 'Japan', contrast: '10010', tile: '3,4', snapshot: '', compare: '' };
 const id = '00000000-0000-4000-8000-000000000091';
+
+test('map sign-in returns to the selected saved view or keeps the current map when no view is selected', () => {
+  const page = 'http://127.0.0.1:8094/community-tile-map/';
+  const href = page + '?turn=450&tile=12,30#scene-7';
+  assert.equal(signInRedirect(savedViewLocation(href, id)), page + '?saved_view=' + id);
+  const current = new URL(signInRedirect(savedViewLocation(href)));
+  assert.deepEqual(Object.fromEntries(current.searchParams), { turn: '450', tile: '12,30' });
+  assert.equal(current.hash, '');
+});
 
 test('saved settings round trip without storing map payloads or editing state', () => {
   const input = { ...settings, payload: [{ private: true }], localEdits: true };

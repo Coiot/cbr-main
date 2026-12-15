@@ -6,7 +6,7 @@
         :key="reaction.key"
         type="button"
         class="reaction-pill"
-        :class="{ active: isActiveReaction(reaction.key) }"
+        :class="{ active: isActiveReaction(reaction.key), extra: !mobileReactions.includes(reaction) }"
         :aria-pressed="isActiveReaction(reaction.key)"
         :aria-label="reaction.label"
         :title="reaction.label"
@@ -16,9 +16,30 @@
         @click.stop="onToggleReaction(reaction.key, $event)"
       >
         <span class="reaction-emoji">{{ reaction.emoji }}</span>
-        <span class="reaction-count">{{ countFor(reaction) }}</span>
+        <span v-if="countFor(reaction)" class="reaction-count">{{ countFor(reaction) }}</span>
+      </button>
+      <button ref="more" type="button" class="reaction-pill more" aria-haspopup="dialog"
+        :aria-label="'React to Scene ' + sceneNumber" :aria-expanded="picker || (accountOpen && accountAnchorKey === 'more')" @click="openPicker">
+        <ReaderIcon name="react" :size="17" /> React
       </button>
     </div>
+    <dialog v-if="picker" ref="picker" class="reaction-picker" :aria-label="'React to Scene ' + sceneNumber"
+      @cancel.prevent="closePicker" @click.self="closePicker" @keydown.stop>
+      <div class="picker-body">
+        <div class="picker-title">React to Scene {{ sceneNumber }}
+          <button type="button" aria-label="Close reactions" @click="closePicker"><ReaderIcon name="close" /></button>
+        </div>
+        <div class="picker-grid">
+          <button v-for="item of orderedReactions" :key="item.key" type="button" :class="{ favourite: item.key === 'star' }" :aria-label="item.label"
+            :aria-pressed="isActiveReaction(item.key)" :title="item.label" @click="choose(item.key)">
+            {{ item.emoji }}
+            <span v-if="item.key === 'star'">{{ isActiveReaction('star') ? 'Remove star' : 'Star this scene' }}</span>
+            <small v-if="countFor(item)">{{ countFor(item) }}</small>
+          </button>
+        </div>
+        <p>Use ⭐ or ❤️ to save this scene to your favourites in Spotlight.</p>
+      </div>
+    </dialog>
     <div v-if="showSignupPrompt" class="reaction-signup">
       <p class="reaction-signup-title">Have a favourite moment?</p>
       <p>Create an account to react to scenes, revisit your favourites in Spotlight, and sync your reading progress.</p>
@@ -33,14 +54,17 @@
 
 <script>
 import { markRaw, useId } from 'vue';
+import ReaderIcon from './ReaderIcon.vue';
+import { visibleReactions } from './readerModel.mjs';
 import ReactionSignInPopover from './ReactionSignInPopover.vue';
 
 export default {
   name: "ReactionPanel",
-  components: { ReactionSignInPopover },
+  components: { ReactionSignInPopover, ReaderIcon },
   setup() { return { accountPopoverId: `reaction-signin-${useId()}` }; },
   data() {
     return {
+      picker: false,
       accountOpen: false,
       accountAnchor: null,
       accountAnchorKey: null,
@@ -79,6 +103,9 @@ export default {
         return this.userReactionInternal;
       }
       return this.normalizeReactionKey(this.userReaction);
+    },
+    mobileReactions() {
+      return visibleReactions(this.orderedReactions, this.effectiveUserReaction);
     },
     orderedReactions() {
       const source = [
@@ -203,6 +230,18 @@ export default {
         );
       }
     },
+    openPicker() {
+      this.picker = true;
+      this.$nextTick(() => this.$refs.picker?.showModal());
+    },
+    closePicker() {
+      this.$refs.picker?.close();
+      this.picker = false;
+    },
+    choose(key) {
+      this.closePicker();
+      this.onToggleReaction(key, { currentTarget: this.$refs.more });
+    },
     openAccount(event, key) {
       const anchor = event?.currentTarget;
       if (!anchor) return;
@@ -212,7 +251,7 @@ export default {
     },
     onToggleReaction(reactionKey, event) {
       if (!this.authUser) {
-        this.openAccount(event, reactionKey);
+        this.openAccount(event, event.currentTarget === this.$refs.more ? "more" : reactionKey);
         return;
       }
       this.$emit("toggle-reaction", this.sceneNumber, reactionKey);
@@ -222,62 +261,47 @@ export default {
 </script>
 
 <style scoped>
-.scene-reactions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin-block-start: 1.5rem;
-  padding-block: 1.5rem 0.75rem;
-  border-block-start: 1px solid var(--panel-border-color);
+.scene-reactions { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--panel-border-color); }
+.reaction-list { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.reaction-pill, .reaction-picker button {
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font: inherit;
+  gap: .32rem; border: 1px solid var(--panel-border-color); color: var(--panel-text-color);
+  background: var(--panel-bg-soft-color); border-radius: 2rem;
+  min-height: 38px; min-width: 40px; padding: .28rem .55rem; line-height: 1.1;
 }
-.reaction-list {
-  display: flex;
-  flex-wrap: wrap;
-  inline-size: 100%;
-  gap: 0.25rem;
+.reaction-pill:hover, .reaction-picker button:hover { border-color: var(--field-label-color); }
+.reaction-pill.active, .reaction-picker button[aria-pressed=true] {
+  border-color: var(--field-label-color); background: color-mix(in srgb, var(--accent-color) 14%,var(--panel-bg-color));
+  color: var(--field-label-color);
 }
-.reaction-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding-block: 0.35rem;
-  padding-inline: 0.375rem;
-  border: 1px solid rgba(255, 191, 70, 0.35);
-  border-radius: 999px;
-  background: var(--panel-bg-elevated-color);
-  font-size: 0.9rem;
-  color: var(--panel-text-color);
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
+.reaction-emoji { font-size: 1.12rem; }
+.reaction-count, .reaction-picker small { font-weight: 700; font-size: .8rem; }
+.more { display: none; }
+@container (min-width: 790px) {
+  .reaction-list { gap: .25rem; }
+  .reaction-pill { flex: 1 0 auto; min-width: 38px; padding-inline: .3rem; gap: .2rem; }
 }
-.reaction-pill:hover {
-  border-color: rgba(255, 191, 70, 0.9);
-  color: var(--panel-text-color);
-  background: var(--panel-bg-soft-color);
+:global(html:has(.reaction-picker[open])) { overflow: hidden; }
+.reaction-picker {
+  position: fixed; margin: auto 0 0; width: 100%; max-width: none; max-height: 92dvh; box-sizing: border-box;
+  border: 1px solid var(--panel-border-color); border-top: 3px solid var(--accent-color);
+  border-radius: 1rem 1rem 0 0; padding: 0; color: var(--panel-text-color); background: var(--panel-bg-color);
 }
-.reaction-pill.active {
-  border-color: #ffbf46;
-  background: #ffbf46;
-  color: #1a1a1a;
-}
-.reaction-pill.active .reaction-count {
-  color: #1a1a1a;
-}
-.reaction-pill:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-.reaction-emoji {
-  font-size: 1rem;
-  line-height: 1;
-}
-.reaction-count {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--panel-muted-color);
+.reaction-picker::backdrop { background: #0009; backdrop-filter: blur(2px); }
+.picker-body { max-width: 26rem; margin: auto; padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); }
+.picker-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; font-weight: 700; font-size: 1.25rem; }
+.picker-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .4rem; }
+.picker-grid .favourite { order: 1; grid-column: 1/-1; }
+.picker-grid .favourite span { font-size: .95rem; font-weight: 700; }
+.picker-grid button { padding: 0; min-height: 48px; border-radius: .6rem; font-size: 1.35rem; }
+.reaction-picker p { margin: 1rem 0 0; font-size: .9rem; }
+@media(max-width: 700px) {
+  .reaction-pill.extra { display: none; }
+  .reaction-pill { flex: 1; padding-inline: .3rem; min-height: 42px; }
+  .reaction-pill.more { display: inline-flex; flex: 1.5; min-width: 5rem; background: transparent; font-size: .89rem; font-weight: 700; }
 }
 .reaction-signup {
+  margin-top: .85rem;
   flex-basis: 100%;
   padding: 0.9rem 1rem;
   background: var(--panel-bg-soft-color);

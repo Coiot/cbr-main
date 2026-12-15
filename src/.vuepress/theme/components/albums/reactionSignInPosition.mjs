@@ -5,7 +5,8 @@ export function reactionSignInPosition(anchor, panel, viewport) {
   const above = Math.max(0, anchor.top - top - gutter - gap);
   const below = Math.max(0, bottom - anchor.bottom - gutter - gap);
   const placeBelow = below >= panel.height || below >= above;
-  const maxHeight = Math.max(0, Math.min(viewport.height - 2 * gutter, placeBelow ? below : above));
+  // If neither side is tall enough, shift into the viewport before clipping the form.
+  const maxHeight = Math.max(0, viewport.height - 2 * gutter);
   const height = Math.min(panel.height, maxHeight);
   return {
     left: Math.max(left + gutter, Math.min(anchor.left, left + viewport.width - gutter - panel.width)),

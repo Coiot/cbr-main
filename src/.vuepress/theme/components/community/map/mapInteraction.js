@@ -371,7 +371,10 @@ export const mapInteractionMethods = {
       const tile = this.getTileAtPointer(event);
       if (tile) {
         this.selectedTile = tile;
-        if (this.lastPointerType === "touch") {
+        if (this.explore) {
+          this.hideHoverTooltip();
+          if (!['edit','notes'].includes(this.editPanelTab)) this.$emit('inspect',tile);
+        } else if (this.lastPointerType === "touch") {
           this.showSelectedTooltip(tile, this._pointerWorldX);
         }
         return;

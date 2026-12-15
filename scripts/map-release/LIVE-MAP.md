@@ -11,10 +11,10 @@ only at the exact turn where you made them. Population and religion controls
 and overlays are hidden on the timeline map.
 
 Anyone can experiment locally. Drafts are stored on the current device, separated
-by account, game history, and view. Current supporters and existing map
-administrators can save private views or publish them for others to open and
-follow. New views default to private. Updating a published view requires an
-explicit save; a viewer’s experiments never change someone else’s saved view.
+by account, game history, and view. With `showSavedViews` disabled, readers can
+still open existing links. The site hides the gallery and the controls for
+saving, sharing and following views. Existing records retain their visibility
+and access rules.
 
 A view includes its framing, turn-specific tile edits, and personal tile notes.
 Personal notes stay on their tile across every timeline turn. Resetting a tile’s

@@ -10,8 +10,7 @@
 </template>
 <script setup>
 import { ref } from 'vue';
-import { rosterEmblem } from './rosterEmblem.js';
-const props = defineProps({ src:String, artwork:Object, icons:Array, alt:String, overview:Boolean });
+const props = defineProps({ src:String, emblem:Function, artwork:Object, icons:Array, alt:String, overview:Boolean });
 const loaded = ref('');
 function iconStyle({ x, y, number, id, diameter, light, saturation, picked }) {
   const { width, height } = props.artwork;
@@ -19,7 +18,7 @@ function iconStyle({ x, y, number, id, diameter, light, saturation, picked }) {
   return {
     left: left / width * 100 + '%', top: top / height * 100 + '%',
     width: diameter / width * 100 + '%', height: diameter / height * 100 + '%',
-    ...rosterEmblem(number, id),
+    ...props.emblem(number, id),
     filter: `brightness(${light}) saturate(${saturation})`,
     zIndex: picked ? height + y : y,
   };

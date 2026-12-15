@@ -1,5 +1,5 @@
 <template>
-  <div class="theme-container" :class="pageClasses">
+  <div class="theme-container" :class="[pageClasses, { 'spoilers-ready': $spoilers.ready }]">
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <Navbar ref="navbar" v-if="shouldShowNavbar" :sidebar-open="isSidebarOpen" @toggle-sidebar="toggleSidebar" />
 
@@ -11,7 +11,8 @@
       id="site-navigation"
       :inert="isMobileNavigation && !isSidebarOpen"
       :items="sidebarItems"
-      @toggle-sidebar="toggleSidebar"
+      :open="isSidebarOpen"
+      @close="closeSidebar(true)"
       @transitionend.self="focusSidebar"
     >
       <template #top>
@@ -22,30 +23,38 @@
       </template>
     </Sidebar>
 
-    <main id="main-content" tabindex="-1">
-      <slot>
-      <Albums v-if="$page.frontmatter.edition || $page.frontmatter.pr" />
+    <!-- Apply the stored preference after async page components hydrate their static markup. -->
+    <Suspense @resolve="startSpoilers">
+      <main id="main-content" tabindex="-1" :inert="isMobileNavigation && isSidebarOpen" :class="{ 'album-archive': isAlbumArchive }">
+        <slot>
+          <Albums v-if="isAlbumReader" />
 
-      <div v-else-if="$page.frontmatter.layout">
-        <component :is="$page.frontmatter.layout" :key="$page.frontmatter.election" />
-      </div>
+          <div v-else-if="$page.frontmatter.layout === 'SeasonArchive'" class="page">
+            <EditionList :key="$page.frontmatter.archiveEdition" :edition-id="$page.frontmatter.archiveEdition" />
+          </div>
 
-      <Home v-else-if="$page.frontmatter.home" />
+          <div v-else-if="$page.frontmatter.layout">
+            <component :is="$page.frontmatter.layout" :key="$page.frontmatter.election" />
+          </div>
 
-      <Page v-else> </Page>
-      </slot>
-    </main>
+          <Home v-else-if="$page.frontmatter.home" />
 
-    <SiteFooter :footer="$page.frontmatter.footer" />
+          <Page v-else> </Page>
+        </slot>
+      </main>
+    </Suspense>
 
-    <router-link v-if="$route.path !== '/support/'" class="site-support-link" to="/support/">
+    <router-link v-if="!$page.frontmatter.home && !isAlbumReader && !isAlbumArchive && $route.path !== '/support/' && !['About', 'StartHere', 'CommunityTileMap'].includes($page.frontmatter.layout)"
+      class="site-support-link" :class="{ 'in-flow': ['CommunitySpotlight', 'SupporterProfile', 'VotingHub', 'SeasonVoting', 'SeasonAwards', 'VotingAdminWorkspace', 'MyPowerRankings', 'CommunitySeason', 'PredictionMarket'].includes($page.frontmatter.layout) }" to="/support/">
       Keep the Show Going!
     </router-link>
+    <SiteFooter :footer="$page.frontmatter.footer" />
   </div>
 </template>
 
 <script>
 import { defineAsyncComponent } from "vue";
+import { installMapNavigation } from './components/community/official/mapEntry.mjs';
 import nprogress from "nprogress";
 import Navbar from "./components/nav/Navbar.vue";
 import Sidebar from "./components/sidebar/Sidebar.vue";
@@ -55,7 +64,6 @@ import { resolveSidebarItems } from "./util";
 const Albums = defineAsyncComponent(() => import("./layout/Albums.vue"));
 const Home = defineAsyncComponent(() => import("./layout/Home.vue"));
 const StartHere = defineAsyncComponent(() => import("./layout/StartHere.vue"));
-const SceneCollections = defineAsyncComponent(() => import("./layout/SceneCollections.vue"));
 const VotingLatest = defineAsyncComponent(() => import("./layout/VotingLatest.vue"));
 const VotingHub = defineAsyncComponent(() => import("./layout/VotingHub.vue"));
 const SeasonVoting = defineAsyncComponent(() => import("./layout/SeasonVoting.vue"));
@@ -83,17 +91,20 @@ export default {
           PredictionMarket: defineAsyncComponent(() => import("./layout/PredictionMarket.vue")),
         }
       : {}),
+    EditionList: defineAsyncComponent(() => import("./components/albums/EditionList.vue")),
+    About: defineAsyncComponent(() => import("./layout/About.vue")),
+    Civilizations: defineAsyncComponent(() => import("./layout/Civilizations.vue")),
     Albums,
     Home,
     StartHere,
     Support,
     Supporters,
     SeasonVoting,
+    SeasonAwards: defineAsyncComponent(() => import("./layout/SeasonAwards.vue")),
     VotingHub,
     VotingLatest,
     VotingAdminWorkspace,
     SupporterProfile,
-    SceneCollections,
     Page,
     Other,
     CommunityTileMap,
@@ -112,6 +123,12 @@ export default {
   },
 
   computed: {
+    isAlbumReader() {
+      return Boolean(this.$page.frontmatter.edition || this.$page.frontmatter.pr);
+    },
+    isAlbumArchive() {
+      return /^\/albums\/(?:(?:s\d+|mk2|pr|others)\/)?$/.test(this.$page.path);
+    },
     shouldShowNavbar() {
       const site = this.$site || {};
       const themeConfig = site.themeConfig || this.$themeConfig || {};
@@ -180,6 +197,7 @@ export default {
     this._navigationMedia.addEventListener("change", this._navigationChange);
     document.addEventListener("keydown", this.handleNavigationKeydown);
     document.addEventListener("focusin", this.handleNavigationFocus);
+    this._stopMapNavigation = installMapNavigation(this.$router);
     // configure progress bar
     nprogress.configure({
       showSpinner: false,
@@ -205,6 +223,8 @@ export default {
   },
 
   beforeUnmount() {
+    this._stopMapNavigation?.();
+    this._stopSpoilers?.();
     window.cancelAnimationFrame(this._navigationFocusFrame);
     this._navigationMedia?.removeEventListener("change", this._navigationChange);
     document.removeEventListener("keydown", this.handleNavigationKeydown);
@@ -220,12 +240,20 @@ export default {
   },
 
   methods: {
+    startSpoilers() {
+      if (typeof window !== 'undefined' && !this._stopSpoilers) this._stopSpoilers = this.$spoilers.start();
+    },
     toggleSidebar(to) {
       this.isSidebarOpen = typeof to === "boolean" ? to : !this.isSidebarOpen;
       if (this.isSidebarOpen && this.isMobileNavigation) {
         this.$nextTick(() => {
           this._navigationFocusFrame = window.requestAnimationFrame(() => {
-            if (this.isSidebarOpen) this.$refs.sidebar?.$el.querySelector("a[href]")?.focus({ preventScroll: true });
+            if (!this.isSidebarOpen) return;
+            const drawer = this.$refs.sidebar?.$el;
+            if (drawer) {
+              drawer.scrollTop = 0;
+              drawer.querySelector("a[href]")?.focus({ preventScroll: true });
+            }
           });
         });
       }
@@ -309,6 +337,16 @@ export default {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Keep archive controls unobstructed. */
+.theme-container .album-archive .page { padding: 0; }
+
+.site-support-link.in-flow {
+  position: static;
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 2rem;
+}
+
 .site-support-link:hover,
 .site-support-link:focus-visible {
   color: #1f242b;
@@ -316,12 +354,13 @@ export default {
   transform: translateY(-1px);
 }
 
-.theme-container.sidebar-open .mobile-album-bar {
-  display: none;
+/* Keep the reader's space reserved while the drawer covers the page. */
+.theme-container.sidebar-open .reader-bar {
+  visibility: hidden;
 }
 
 @media (max-width: 600px) {
-  .site-support-link {
+  .site-support-link, .site-support-link.in-flow {
     display: none;
   }
 }

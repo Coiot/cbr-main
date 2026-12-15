@@ -1,4 +1,4 @@
-import publicConfig from "../../../../../shared/publicConfig.json";
+import publicConfig from "../../../../../shared/publicConfig.json" with { type: 'json' };
 
 export const SUPABASE_MAP_ID = publicConfig.MAP_ID;
 

@@ -7,7 +7,10 @@
       <div class="count">
         <template v-if="count">
           <p v-if="!count.total">Waiting for the first ballot.</p>
+          <VoteOutcome v-if="count.total" :region="region" :count="count" />
+          <details v-if="count.total"><summary>Vote breakdown</summary>
           <VotingRoundCounts :region-name="region.name" :candidates="candidates" :seats="region.seats" :count="count" :historical="historical" />
+          </details>
         </template>
         <p v-else-if="!error" role="status">Counting ballots…</p>
       </div>
@@ -19,6 +22,7 @@
 </template>
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import VoteOutcome from './VoteOutcome.vue';
 import VotingRoundCounts from './VotingRoundCounts.vue';
 import VoteRevealStudio from './VoteRevealStudio.vue';
 import BallotRegionMap from './BallotRegionMap.vue';
@@ -104,6 +108,7 @@ onBeforeUnmount(() => {
 });
 </script>
 <style scoped>
+.vote-results summary { cursor:pointer; padding:.8rem 0; color:var(--field-label-color); font-weight:700; }
 .vote-results header { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; }
 .vote-results h2 { margin:0; }
 .vote-results, .count { min-width:0; }

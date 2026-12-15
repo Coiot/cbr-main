@@ -1,5 +1,6 @@
 import { SUPABASE_MAP_ID, QUICK_JUMP_FOCUS_SCALE } from "./mapSettings.js";
 import { resolveOwnerInput } from "./mapModel.js";
+import { parseTileQuery } from "./mapCoordinates.mjs";
 
 // map Navigation. Methods run on the owning Vue component instance.
 
@@ -9,6 +10,7 @@ export const mapNavigationMethods = {
       return false;
     }
     return !!(
+      this.returnView ||
       this.$route?.query?.saved_view ||
       this.resolveRouteMapView() ||
       this.resolveRouteTileKey() ||
@@ -31,8 +33,10 @@ export const mapNavigationMethods = {
         return;
       }
       this.$nextTick(() => {
+        if(this.hasUserViewportInteraction)return;
         this.updateViewportSize();
         this.fitToView();
+        this.fitMobileMap?.();
       });
       if (this.initialFitAttempts >= 6) {
         this.initialFitTimer = null;
@@ -44,22 +48,7 @@ export const mapNavigationMethods = {
     runAttempt();
   },
   parseTileKeyFromInput(value) {
-    const input = String(value || "").trim();
-    if (!input) {
-      return "";
-    }
-    const match = input.match(
-      /(?:tile[\s#:,-]*)?(-?\d{1,3})\s*[, ]\s*(-?\d{1,3})/i
-    );
-    if (!match) {
-      return "";
-    }
-    const x = parseInt(match[1], 10);
-    const y = parseInt(match[2], 10);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) {
-      return "";
-    }
-    return `${x},${y}`;
+    return parseTileQuery(value)?.key || "";
   },
   normalizeMapCityName(value) {
     return String(value || "")
@@ -299,6 +288,10 @@ export const mapNavigationMethods = {
     }
     this.pendingRouteTileKey = "";
     this.selectedTile = tile;
+    if (this.explore && enforceSearchZoom) {
+      this.hasUserViewportInteraction = true;
+      this.$emit('inspect',tile,normalizedOptions.ownerId);
+    }
     this.syncEditFieldsFromTile(tile);
     if (this.isMobileView && this.editPanelCollapsed) {
       this.editPanelCollapsed = false;
@@ -344,12 +337,10 @@ export const mapNavigationMethods = {
     if (!needle || !Array.isArray(this.tiles) || !this.tiles.length) {
       return false;
     }
-    const match = this.tiles.find((tile) => {
-      if (!tile || !tile.city || !tile.city.name) {
-        return false;
-      }
-      return this.normalizeMapCityName(tile.city.name) === needle;
-    });
+    // Different cities can have the same name. Use the tile from the chosen result first.
+    const named = tile => this.normalizeMapCityName(tile?.city?.name) === needle;
+    const requested = options.tileKey && this.tileLookup?.get(options.tileKey);
+    const match = named(requested) ? requested : this.tiles.find(named);
     if (!match || !match.key) {
       return false;
     }
@@ -417,6 +408,18 @@ export const mapNavigationMethods = {
     }
     const targets = this.buildOwnerFocusTargets(ownerId);
     if (!targets.length) {
+      // A civilization can have no remaining land at the reader's current
+      // turn. Locate its original capital using only this frame's data.
+      const capital = this.officialSource && this.tiles.find(tile =>
+        tile.city?.isOriginalCapital && tile.city.originalOwner === ownerId
+      );
+      if (capital) return this.focusTileByKey(capital.key, { forceCenter, enforceSearchZoom, ownerId });
+      if (this.explore && enforceSearchZoom) {
+        // The capital may itself have been destroyed. The timeline still
+        // knows the original site even when it is empty at this turn.
+        this.$emit('locate-former-owner', ownerId);
+        return true;
+      }
       return false;
     }
     let nextIndex = 0;
@@ -435,7 +438,7 @@ export const mapNavigationMethods = {
       return false;
     }
     return this.focusTileByKey(target.key, {
-      forceCenter,
+      ownerId, forceCenter,
       enforceSearchZoom,
     });
   },
@@ -498,6 +501,7 @@ export const mapNavigationMethods = {
     this.quickJumpRequestedCityName = cityName;
     if (cityName) {
       const focusedCity = this.focusTileByCityName(cityName, {
+        tileKey,
         forceCenter: true,
         enforceSearchZoom: true,
       });
@@ -524,10 +528,16 @@ export const mapNavigationMethods = {
       this.quickJumpRequestedSnapshotId = "";
       return;
     }
-    if (Object.prototype.hasOwnProperty.call(route.query || {}, 'saved_view')) {
-      await this.applySavedMapViewFromRoute(requestId);
+    const saved = Object.prototype.hasOwnProperty.call(route.query || {}, 'saved_view');
+    if (saved) await this.applySavedMapViewFromRoute(requestId);
+    if (this._mapDisposed || requestId !== this._routeViewRequestId) return;
+    if (this.returnView && this.returnView.snapshot === this.officialSource?.source && !this.officialSource.preview) {
+      this.applyMapViewSettings(this.returnView);
+      this.editPanelTab = 'extra';
+      if(this.explore)this.$emit('restored-view',this.selectedTile);
       return;
     }
+    if (saved) return;
     this.activeSavedView = null;
     this.savedViewError = '';
     const snapshotId = this.resolveRouteSnapshotId();
@@ -587,6 +597,7 @@ export const mapNavigationMethods = {
         this.quickJumpRequestedTileKey = "";
       }
       const focusedCity = this.focusTileByCityName(cityName, {
+        tileKey: this.resolveRouteTileKey(),
         forceCenter: true,
         enforceSearchZoom,
       });

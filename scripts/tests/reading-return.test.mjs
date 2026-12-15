@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cloudReadingReturn, localReadingReturn } from '../../src/.vuepress/theme/components/albums/library/readingReturn.js';
 import { latestEpisode } from '../../src/.vuepress/theme/components/home/latestEpisode.js';
+import { activeEditionId } from '../../src/shared/seasons.mjs';
 
-const episode = (number, frontmatter = {}) => ({ path: `/albums/s5/Episode${number}/`,
+const episode = (number, frontmatter = {}) => ({ path: `/albums/${activeEditionId}/Episode${number}/`,
   frontmatter: { title: `Episode ${number}`, scene_count: 80, date: `2026-10-${number}`, ...frontmatter } });
 const pages = [episode(12), episode(13), episode(14), episode(15, { exclude: true })];
 
@@ -13,7 +14,7 @@ test('homepage chooses recent account progress, skipping finished, reset, exclud
     { page_path: pages[1].path, resume_scene: 80, reading_status: 'finished', updated_at: '2026-10-18T10:00:00Z' },
     { page_path: pages[2].path, bookmark_scene: 7, reading_status: 'not_started', updated_at: '2026-10-18T10:00:00Z' },
     { page_path: pages[3].path, resume_scene: 8, updated_at: '2026-10-18T10:00:00Z' },
-    { page_path: '/albums/s5/Episode999/', resume_scene: 8, updated_at: '2026-10-18T10:00:00Z' },
+    { page_path: `/albums/${activeEditionId}/Episode999/`, resume_scene: 8, updated_at: '2026-10-18T10:00:00Z' },
   ];
   const result = cloudReadingReturn(pages, Object.fromEntries(rows.map(row => [row.page_path, row])));
   assert.deepEqual(result.to, { path: pages[0].path, hash: '#scene-24' });
@@ -45,8 +46,9 @@ test('guest reading preserves resume and deliberate bookmarks, ignoring invalid 
 
 test('latest recovery link uses the same real episode selection as the homepage', () => {
   assert.equal(latestEpisode([...pages,
-    { path: '/albums/s5/', frontmatter: { date: '2030-01-01' } },
-    { path: '/albums/pr/s5pr99/', frontmatter: { date: '2030-01-01' } },
+    { path: `/albums/${activeEditionId}/`, frontmatter: { date: '2030-01-01' } },
+    { path: `/albums/pr/${activeEditionId}pr99/`, frontmatter: { date: '2030-01-01' } },
+    { path: '/albums/s1/Episode99/', frontmatter: { date: '2030-01-01' } },
     episode(16, { date: 'invalid' }),
   ]).path, pages[2].path);
   assert.equal(latestEpisode([]), null);

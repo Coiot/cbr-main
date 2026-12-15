@@ -1,41 +1,76 @@
 <template>
-  <CommunityTileMapGrid v-if="ready" ref="map" embedded :official-source="source" />
-  <p v-else-if="error" role="status">Map preview unavailable. <button @click="load">Retry</button></p>
+  <CommunityTileMapGrid v-if="ready" ref="map" embedded :embedded-mode="episode ? 'snapshot' : 'live'" :official-source="source" />
+  <p v-else-if="error" role="status">{{ error }} <button type="button" @click="load">Retry</button></p>
   <p v-else role="status">Loading the released map…</p>
 </template>
+
 <script>
-import {markRaw} from 'vue';
+import { markRaw } from 'vue';
 import CommunityTileMapGrid from '../CommunityTileMapGrid.vue';
-import config from '../../../../../shared/officialMapConfig.json';
-import {validateRelease} from '../../../../../shared/mapRelease.mjs';
-import {mergeDetails} from '../../../../../shared/mapDetails.mjs';
-import {baseIdentity} from '../replay/replayModel.mjs';
-import {mapReleaseRequest,timelineSource} from './mapReleaseApi.mjs';
+import config from '../../../../../shared/officialMapConfig.json' with { type: 'json' };
+import { episodeMapTurn } from '../../../../../shared/episodeMap.mjs';
+import { mergeDetails } from '../../../../../shared/mapDetails.mjs';
+import { mapReleaseRequest, timelineSource } from './mapReleaseApi.mjs';
+import { loadOfficialMap } from './loadOfficialMap.mjs';
+
 export default {
-  components:{CommunityTileMapGrid},
-  data:()=>({source:null,ready:!config.enabled,error:''}),
-  mounted(){this._alive=true;if(config.enabled)this.load();},
-  beforeUnmount(){this._alive=false;this._worker?.terminate();this._abort?.abort();},
-  methods:{
-    zoomIn(){this.$refs.map?.zoomIn();},zoomOut(){this.$refs.map?.zoomOut();},fitToView(){this.$refs.map?.fitToView();},
-    async load(){
-      this.error='';this._abort?.abort();this._abort=new AbortController();
+  components: { CommunityTileMapGrid },
+  props: { episode: { type: String, default: '' } },
+  emits: ['ready', 'unavailable'],
+  data: () => ({ source: null, ready: false, error: '' }),
+  mounted() { this.load(); },
+  beforeUnmount() {
+    this._abort?.abort();
+    this._worker?.terminate();
+  },
+  methods: {
+    zoomIn() { this.$refs.map?.zoomIn(); },
+    zoomOut() { this.$refs.map?.zoomOut(); },
+    fitToView() { this.$refs.map?.fitToView(); },
+    async load() {
+      this.error = '';
+      this._abort?.abort();
+      const { signal } = this._abort = new AbortController();
       try {
-        const {active}=await mapReleaseRequest({action:'manifest'},null,this._abort.signal);
-        if(!active){this.ready=true;return;}
-        const [{release},response]=await Promise.all([mapReleaseRequest({action:'release',id:active.id},null,this._abort.signal),fetch(this.$withBase('/community/CBRXMapOct62025_V2.base.json'),{signal:this._abort.signal})]);
-        if(!response.ok)throw new Error('Base unavailable.');const base=await response.json();validateRelease(release);
-        if(baseIdentity(base).fingerprint!==release.map.fingerprint)throw new Error('Map geography differs.');
-        const frame=await new Promise((resolve,reject)=>{
-          this._worker=new Worker(new URL('./timelineWorker.mjs',import.meta.url),{type:'module'});
-          this._worker.onmessage=({data})=>{this._worker.terminate();data.error?reject(new Error(data.error)):resolve(data.frame);};
-          this._worker.onerror=()=>{this._worker.terminate();reject(new Error('Map reader failed.'));};
-          this._worker.postMessage({request:1,release,turn:release.lastTurn});
+        const { active } = config.enabled ? await mapReleaseRequest({ action: 'manifest' }, null, signal) : {};
+        if (signal.aborted) return;
+        if (this.episode && episodeMapTurn(this.episode, active) === null) {
+          this.error = 'No map has been published for this episode.';
+          this.$emit('unavailable');
+          return;
+        }
+        if (!active) { this.ready = true; return; }
+        const { base, release } = await loadOfficialMap(active, this.$withBase, signal);
+        if (signal.aborted) return;
+        const turn = this.episode ? episodeMapTurn(this.episode, active, release) : release.lastTurn;
+        if (turn === null) {
+          this.error = 'The episode map could not be verified.';
+          this.$emit('unavailable');
+          return;
+        }
+        let frame = await new Promise((resolve, reject) => {
+          const worker = this._worker = new Worker(new URL('./timelineWorker.mjs', import.meta.url), { type: 'module' });
+          worker.onmessage = ({ data }) => {
+            worker.terminate();
+            data.error ? reject(new Error(data.error)) : resolve(data.frame);
+          };
+          worker.onerror = () => { worker.terminate(); reject(new Error('Map reader failed.')); };
+          worker.postMessage({ request: 1, release, turn });
         });
-        const details=await mapReleaseRequest({action:'details',id:active.id,turn:release.lastTurn},null,this._abort.signal);
-        if(!this._alive)return;this.source=markRaw({base,frame:mergeDetails(frame,details.rows.map(r=>r.record)),source:timelineSource(release.history,release.lastTurn),preview:true});this.ready=true;
-      }catch(error){if(this._alive&&error.name!=='AbortError')this.error=error.message;}
-    }
-  }
+        if (signal.aborted || frame.turn !== turn) throw new Error('Unexpected map turn.');
+        // The public frame contains only events through this turn. Live edits can include later events.
+        if (!this.episode && config.editorDetailsEnabled) {
+          const details = await mapReleaseRequest({ action: 'details', id: active.id, turn }, null, signal);
+          if (signal.aborted) return;
+          frame = mergeDetails(frame, details.rows.map(row => row.record));
+        }
+        this.source = markRaw({ base, frame, source: timelineSource(release.history, turn), preview: true });
+        this.ready = true;
+        this.$emit('ready', turn);
+      } catch {
+        if (!signal.aborted) this.error = 'Map preview unavailable.';
+      }
+    },
+  },
 };
 </script>

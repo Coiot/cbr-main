@@ -46,3 +46,17 @@
   for = "/data/albums/search-manifest.json"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/data/albums/spotlight/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/data/albums/index.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Resize only screenshots from the CBR archive for Spotlight's gallery.
+[images]
+  remote_images = ['^https://cdn\.civbattleroyale\.tv/.*$']

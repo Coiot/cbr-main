@@ -1,62 +1,43 @@
 <template>
-  <div v-if="library.userId && library.loaded" class="library-episode-state">
-    <span class="reading-badge" :class="`reading-badge--${status}`"><span v-if="status === 'finished'" aria-hidden="true">✓ </span>{{ statusLabel }}</span>
-    <router-link class="reading-action" :to="target" @click="$emit('open')">{{ actionLabel }}</router-link>
-    <label class="reading-status-control">
-      <span class="reading-sr">Reading status for {{ post.frontmatter?.title || post.title }}</span>
-      <select :value="status" :disabled="library.pending[post.path]" @change="changeStatus">
-        <option value="not_started">Not started</option>
-        <option value="in_progress">In progress</option>
-        <option value="finished">Finished</option>
-      </select>
-    </label>
+  <div class="reading-control">
+    <select :value="status" :disabled="library.pending[post.path]" :class="{ marked: status !== 'not_started' }"
+      :aria-label="'Reading status for ' + (label || post.frontmatter.title || post.title)" @change="changeStatus">
+      <option value="not_started">Not started</option>
+      <option value="in_progress">In progress</option>
+      <option value="finished">✓ Finished</option>
+    </select>
     <span v-if="library.pending[post.path]" role="status">Saving…</span>
-    <p v-if="library.errors[post.path]" class="reading-error" role="alert">{{ library.errors[post.path] }}</p>
+    <span v-if="library.errors[post.path]" role="alert">{{ library.errors[post.path] }}</span>
   </div>
 </template>
-<script>
-import { readingLibrary, readingStatus, readingTarget } from './readingLibrary.js';
-export default {
-  props: { post: { type: Object, required: true } },
-  emits: ['open'],
-  data: () => ({ library: readingLibrary.state }),
-  computed: {
-    row() { return this.library.records[this.post.path]; },
-    status() { return readingStatus(this.row); },
-    statusLabel() { return { not_started: 'Not started', in_progress: 'In progress', finished: 'Finished' }[this.status]; },
-    target() { return readingTarget(this.post, this.row); },
-    actionLabel() {
-      if (this.status === 'finished') return 'Read again';
-      if (this.status === 'not_started') return 'Start episode';
-      const scene = this.target.hash.replace('#scene-', '');
-      const count = this.post.frontmatter?.scene_count || this.post.frontmatter?.scenes?.length;
-      return `Resume at Scene ${scene}${count ? ` of ${count}` : ''}`;
-    },
-  },
-  methods: { async changeStatus(event) {
-    const select = event.target;
-    await readingLibrary.setStatus(this.post.path, select.value);
-    select.value = this.status;
-  } },
-};
+
+<script setup>
+import { computed } from 'vue';
+import { readingLibrary, readingStatus } from './readingLibrary.js';
+
+const props = defineProps({ label: String, post: { type: Object, required: true } });
+const library = readingLibrary.state;
+const status = computed(() => readingStatus(library.records[props.post.path]));
+async function changeStatus(event) {
+  const select = event.target;
+  await readingLibrary.setStatus(props.post.path, select.value);
+  select.value = status.value;
+}
 </script>
+
 <style scoped>
-.library-episode-state {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.85rem;
-  padding: 0.7rem 0.9rem; margin-block: -0.35rem 1.25rem;
-  color: var(--panel-text-color); background: var(--panel-bg-soft-color);
-  border: 1px solid var(--panel-border-color); border-radius: 0 0 12px 12px;
-  font-size: 0.85rem;
-}
-.reading-badge { font-weight: 800; color: var(--panel-muted-color); }
-.reading-badge--finished, .reading-badge--in_progress { color: var(--accent-color); }
-.reading-action { color: var(--accent-color); text-underline-offset: 0.2em; }
-.reading-status-control { margin-inline-start: auto; }
+.reading-control { display: grid; gap: .2rem; font-size: .88rem; max-width: 9rem; }
 select {
-  max-width: 100%; min-height: 2.5rem; font: inherit; color: var(--panel-text-color);
-  background: var(--panel-bg-elevated-color); border: 1px solid var(--panel-border-color); border-radius: 8px; padding: 0.35rem 0.5rem;
+  min-height: 2.5rem;
+  width: 100%;
+  padding: .35rem .65rem;
+  color: var(--archive-muted);
+  background: var(--panel-bg-soft-color);
+  border: 1px solid var(--panel-border-color);
+  border-radius: .55rem;
+  font: inherit;
+  cursor: pointer;
 }
-a:focus-visible, select:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 3px; }
-.reading-error { flex-basis: 100%; margin: 0; color: var(--accent-color); }
-.reading-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+select:hover { border-color: var(--archive-accent); }
+.marked, [role="alert"] { color: var(--archive-accent); }
 </style>

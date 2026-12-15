@@ -108,7 +108,7 @@ export const mapSnapshotsMethods = {
     };
   },
   readSnapshotListFromStorage() {
-    if (typeof window === "undefined" || !window.localStorage) {
+    if (typeof window === "undefined") {
       return null;
     }
     const key = this.snapshotListStorageKey();
@@ -142,7 +142,7 @@ export const mapSnapshotsMethods = {
     }
   },
   writeSnapshotListToStorage(rows) {
-    if (typeof window === "undefined" || !window.localStorage) {
+    if (typeof window === "undefined") {
       return false;
     }
     const key = this.snapshotListStorageKey();
@@ -171,7 +171,7 @@ export const mapSnapshotsMethods = {
     if (this.isMobileSafari) {
       return null;
     }
-    if (typeof window === "undefined" || !window.localStorage) {
+    if (typeof window === "undefined") {
       return null;
     }
     const key = this.snapshotPayloadStorageKey();
@@ -215,7 +215,7 @@ export const mapSnapshotsMethods = {
     if (this.isMobileSafari) {
       return false;
     }
-    if (typeof window === "undefined" || !window.localStorage) {
+    if (typeof window === "undefined") {
       return false;
     }
     const key = this.snapshotPayloadStorageKey();

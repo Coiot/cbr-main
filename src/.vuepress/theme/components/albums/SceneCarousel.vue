@@ -12,22 +12,24 @@
       v-if="showThumbnails && scenes.length > 1"
       ref="thumbnailTrack"
       class="scene-carousel-thumbnails"
+      role="group"
       aria-label="Scene thumbnails"
     >
       <button
         v-for="(scene, index) in scenes"
         :key="`thumbnail-${sceneKey(scene, index)}`"
-        ref="thumbnailButtons"
         type="button"
         class="scene-carousel-thumbnail"
         :class="{ 'is-active': index === normalizedActiveIndex }"
+        :tabindex="index === normalizedActiveIndex ? 0 : -1"
         :aria-current="index === normalizedActiveIndex ? 'true' : null"
-        :aria-label="`Show ${sceneLabel(scene, index)}`"
+        :aria-label="index < visibleThrough ? `Show ${sceneLabel(scene, index)}` : `Show Scene ${index + 1}`"
         @click="goToSlide(index)"
       >
-        <img
+        <span v-if="index >= visibleThrough" class="concealed"><SpoilerBadge concealed placement="inline" label="Unread scene" /> {{ index + 1 }}</span>
+        <img v-else
           :src="sceneImage(scene)"
-          :alt="sceneLabel(scene, index)"
+          alt=""
           loading="lazy"
           decoding="async"
           draggable="false"
@@ -37,15 +39,18 @@
 
     <div
       class="scene-carousel-stage"
-      :class="{ civdeathBorder: activeScene && activeScene.death }"
+      :class="{ civdeathBorder: activeScene?.death, 'credits-stage': activeScene?.supporter_credits,
+        'credits-arrows': activeScene?.supporter_credits && showArrows && scenes.length > 1 }"
       @pointerdown="onPointerDown"
       @pointerup="onPointerUp"
       @pointercancel="clearPointer"
+      @click.capture="ignoreSwipeClick"
     >
       <button
         v-if="showArrows && scenes.length > 1"
         type="button"
         class="scene-carousel-arrow scene-carousel-arrow--previous"
+        :disabled="!loop && normalizedActiveIndex === 0"
         aria-label="Previous scene"
         @click="previous"
       >
@@ -60,25 +65,21 @@
           :key="sceneKey(activeScene, normalizedActiveIndex)"
           class="scene-carousel-active"
         >
-          <slot
+          <SupporterRecognition v-if="activeScene.supporter_credits" v-bind="activeScene.supporter_credits"
+            class="scene-credits" />
+          <slot v-else
             name="media"
             :scene="activeScene"
             :index="normalizedActiveIndex"
           >
-            <img
-              class="scene-carousel-image medium-zoom"
-              :src="sceneImage(activeScene)"
-              :alt="sceneLabel(activeScene, normalizedActiveIndex)"
-              loading="eager"
-              decoding="async"
-              draggable="false"
-            />
+            <SceneImage class="scene-carousel-image" :src="sceneImage(activeScene)"
+              :alt="sceneLabel(activeScene, normalizedActiveIndex)" zoom eager />
           </slot>
         </div>
       </Transition>
 
       <span
-        v-if="showFraction && scenes.length"
+        v-if="showFraction && scenes.length && !activeScene?.supporter_credits"
         class="scene-carousel-fraction"
         aria-live="polite"
       >
@@ -89,6 +90,7 @@
         v-if="showArrows && scenes.length > 1"
         type="button"
         class="scene-carousel-arrow scene-carousel-arrow--next"
+        :disabled="!loop && normalizedActiveIndex === scenes.length - 1"
         aria-label="Next scene"
         @click="next"
       >
@@ -109,8 +111,13 @@
 </template>
 
 <script>
+import SceneImage from "./SceneImage.vue";
+import SupporterRecognition from "../supporters/SupporterRecognition.vue";
+import { sceneLabel } from "../../../../shared/episode.mjs";
+
 export default {
   name: "SceneCarousel",
+  components: { SceneImage, SupporterRecognition },
   emits: ["change"],
   props: {
     scenes: {
@@ -121,6 +128,7 @@ export default {
       type: Number,
       default: 0,
     },
+    visibleThrough: { type: Number, default: Infinity },
     showThumbnails: {
       type: Boolean,
       default: false,
@@ -179,6 +187,7 @@ export default {
     },
   },
   watch: {
+    showThumbnails() { this.$nextTick(this.scrollActiveThumbnailIntoView); },
     normalizedActiveIndex() {
       this.$nextTick(this.scrollActiveThumbnailIntoView);
     },
@@ -194,10 +203,7 @@ export default {
       const url = scene && (scene.slide_svg || scene.slide_url);
       return this.$assetUrl ? this.$assetUrl(url) : url;
     },
-    sceneLabel(scene, index) {
-      const title = String((scene && scene.scene_title) || "").trim();
-      return title ? `Scene ${index + 1}: ${title}` : `Scene ${index + 1}`;
-    },
+    sceneLabel,
     normalizeTarget(index) {
       const count = this.scenes.length;
       if (!count) {
@@ -234,8 +240,9 @@ export default {
       this.goToSlide(this.normalizedActiveIndex + 1);
     },
     onPointerDown(event) {
+      this._swiped = false;
       if (
-        !this.touchable ||
+        !this.touchable || !event.isPrimary ||
         (event.pointerType === "mouse" && event.button !== 0)
       ) {
         return;
@@ -262,25 +269,29 @@ export default {
         Math.abs(deltaX) >= 48 &&
         Math.abs(deltaX) > Math.abs(deltaY) * 1.25
       ) {
+        this._swiped = true;
         deltaX < 0 ? this.next() : this.previous();
+      }
+    },
+    ignoreSwipeClick(event) {
+      // A swipe that ends on the image can also dispatch a click to enlarge it.
+      if (this._swiped && event.detail) {
+        event.preventDefault();
+        event.stopPropagation();
+        this._swiped = false;
       }
     },
     clearPointer() {
       this.pointerStart = null;
     },
     scrollActiveThumbnailIntoView() {
-      const buttons = this.$refs.thumbnailButtons;
-      const target = Array.isArray(buttons)
-        ? buttons[this.normalizedActiveIndex]
-        : buttons;
-      if (!target || typeof target.scrollIntoView !== "function") {
-        return;
-      }
-      target.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
+      const track = this.$refs.thumbnailTrack;
+      const target = track?.children[this.normalizedActiveIndex];
+      if (!target) return;
+      if (track.contains(document.activeElement)) target.focus({ preventScroll: true });
+      const bounds = track.getBoundingClientRect(), rect = target.getBoundingClientRect();
+      // Only move the filmstrip. scrollIntoView also shifts the reading page.
+      track.scrollLeft += (rect.left + rect.right - bounds.left - bounds.right) / 2;
     },
   },
 };
@@ -359,7 +370,7 @@ export default {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #050505;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .scene-carousel--fill .scene-carousel-stage,
@@ -373,6 +384,15 @@ export default {
   inline-size: 100%;
   block-size: 100%;
 }
+
+/* Credits replace the image slot, including the fullscreen zoom surface. */
+.credits-stage { aspect-ratio: auto; background: var(--panel-bg-color); }
+.credits-arrows { box-sizing: border-box; padding-inline: 2.6rem; }
+.credits-arrows .scene-carousel-arrow { inline-size: 2.6rem; color: var(--panel-text-color); }
+.credits-arrows .scene-carousel-arrow svg { inline-size: 1.7rem; }
+.credits-stage .scene-credits { border: 0; border-radius: 0; border-bottom: 1px solid var(--panel-border-color); }
+.scene-carousel--fill .scene-credits { block-size: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.scene-carousel:not(.scene-carousel--fill) .credits-stage .scene-carousel-active { block-size: auto; }
 
 .scene-carousel-image {
   display: block;
@@ -503,5 +523,20 @@ export default {
   .scene-carousel-previous-leave-active {
     transition: none;
   }
+}
+.concealed { display: flex; align-items: center; justify-content: center; gap: .45rem; color: #ddd; font: 700 .88rem Futura,sans-serif; }
+.scene-carousel-arrow:disabled { visibility: hidden; }
+.scene-carousel--fill { display: flex; flex-direction: column; }
+.scene-carousel--fill .scene-carousel-stage { flex: 1; }
+.scene-carousel--fill .scene-carousel-thumbnails { flex: none; order: 2; grid-auto-columns: 5.6rem; padding: .55rem; margin: 0; }
+@media (max-height: 560px), (max-width: 700px) {
+  .scene-carousel--fill .scene-carousel-thumbnails {
+    grid-auto-columns: 4.5rem;
+    gap: .4rem;
+    padding: .3rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-carousel-active { transition: none !important; animation: none !important; }
 }
 </style>

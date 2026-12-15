@@ -19,7 +19,9 @@
         </router-link>
         <router-link v-if="latest" :to="latest.path" class="recovery-card">
           <strong>Read the latest <span aria-hidden="true">→</span></strong>
-          <span>{{ latest.frontmatter.title }}</span>
+          <span v-if="$spoilers.warns(latest.path)">May contain spoilers</span>
+          <span v-else class="spoiler-preview">{{ latest.frontmatter.title }}</span>
+          <SpoilerBadge :to="latest.path" />
         </router-link>
         <router-link to="/start-here/" class="recovery-card">
           <strong>New? Start here <span aria-hidden="true">→</span></strong>

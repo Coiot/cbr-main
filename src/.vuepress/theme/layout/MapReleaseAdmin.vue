@@ -44,7 +44,7 @@ import OfficialTimeline from '../components/community/official/OfficialTimeline.
 import {mapReleaseRequest} from '../components/community/official/mapReleaseApi.mjs';
 import {baseIdentity} from '../components/community/replay/replayModel.mjs';
 import {MAP_PUBLISHER_ID,MAX_RELEASE_BYTES,validateRelease,auditRelease} from '../../../shared/mapRelease.mjs';
-import config from '../../../shared/officialMapConfig.json';
+import config from '../../../shared/officialMapConfig.json' with { type: 'json' };
 import {getSupabaseClient} from '../supabaseClient';
 import {subscribeAccountAuth} from '../account/accountSync.js';
 export default {

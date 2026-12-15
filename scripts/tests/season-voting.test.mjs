@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { buildVoteReveal, releasedVoteBreakdown } from '../../src/shared/seasonVoteReveal.mjs';
 import { countRegionalVote, releasedVotingWeeks, trialWeeks } from '../../src/shared/seasonVoting.mjs';
 import { regionalAdminStatus } from '../../src/shared/seasonVoteAdmin.mjs';
-import { latestVotingTarget, votingPath, votingSeasons } from '../../src/shared/votingSeasons.mjs';
+import { filterResults, resultEntries, roundStops, seatResults } from '../../src/.vuepress/theme/components/voting/votingResults.mjs';
+import { activeVoting, publicVoting, votingRegionLink, latestVotingTarget, votingPath, votingSeasons } from '../../src/shared/votingSeasons.mjs';
 
 import { regionEmblems, weekEmblems } from '../../src/.vuepress/theme/components/voting/mapEmblems.mjs';
 
@@ -450,4 +451,62 @@ test('an unresolved live tie shows weighted head-to-head preferences and leaves 
     [ballot(3,1,2,3),ballot(3,2,3,1),ballot(3,3,2,1),ballot(1,3)]);
   assert.deepEqual(result.seats[0].at(-1).comparisons,[{ a:1, b:2, aVotes:3, bVotes:6 }]);
   assert.deepEqual(result.winners,[]);
+});
+
+test('the results browser compares each published seat before the final transfer', async () => {
+  const { regions, historicalCount } = await import('../../src/.vuepress/theme/components/voting/s5TrialSamples.js');
+  const rows = regions.map(r => ({ ...r, breakdown:historicalCount(r) }));
+  const results = resultEntries(rows, releasedVotingWeeks(rows, trialWeeks));
+  const seats = results.flatMap(r => r.results);
+  assert.equal(seats.length,61);
+  assert.equal(seats.filter(s => s.margin <= 4).length,17);
+  assert.equal(seats.filter(s => s.deficit > 0).length,16);
+  const scotland = results[0].results[0];
+  assert.deepEqual([scotland.votes,scotland.second,scotland.margin,scotland.share.toFixed(1)], [90,69,21,'56.6']);
+  assert.equal(results.find(r => r.name === 'Balkans').results[0].deciding,8);
+  const draws = filterResults(results,'','','closest').slice(0,2);
+  assert.deepEqual(draws.map(r => r.name),['Indus Valley','Brazil']);
+  assert.equal(draws[1].results[1].margin,0);
+  assert.equal(draws[1].results[1].winner,6);
+  assert.equal(filterResults(results,'','','biggest')[0].name,'Lower Nile');
+  assert.equal(filterResults(results,'','','comeback')[0].name,'North China');
+  assert.equal(filterResults(results,'','','total')[0].total,159);
+  assert.equal(filterResults(results,'Mary Queen','1','')[0].name,'North Atlantic');
+  assert.equal(filterResults(results,'Dal Riata','1','')[0].name,'North Atlantic');
+  assert.equal(filterResults(results,'Mary Queen','2','').length,0);
+});
+
+test('incomplete releases do not invent winning margins or winners', () => {
+  assert.deepEqual(seatResults(null),[]);
+  const tied = countRegionalVote(region,[ballot(1,1,2),ballot(1,2,1)]);
+  const [race] = seatResults(tied);
+  assert.equal(race.winner,undefined);
+  assert.equal(race.margin,undefined);
+  const [solo] = seatResults({seats:[[{winner:2,counts:{2:10}}]]});
+  assert.equal(solo.winner,2);
+  assert.equal(solo.margin,undefined);
+});
+
+test('round navigation follows the published and live counts at their original timing', async () => {
+  const { regions, historicalReplay } = await import('../../src/.vuepress/theme/components/voting/s5TrialSamples.js');
+  const archive = regions.map(historicalReplay);
+  const live = buildVoteReveal({ ...region, number:1, id:'test' }, {
+    ballots:[ballot(2,1,2),ballot(1,2,1)], sampleFirst:{}, arrivals:[[null,1],[null,1],[null,2]], samples:0,
+  });
+  for (const replay of [...archive,live]) {
+    const stops = roundStops(replay);
+    assert.equal(stops[0],0);
+    assert.equal(stops.at(-1),replay.duration);
+    assert.ok(stops.length > 2 && stops.length < 30);
+    assert.ok(stops.every((time,i) => i === 0 || time > stops[i-1]));
+    assert.ok(stops.slice(1).every(t => replay.frames.findLast(f => f.at <= t).phase !== 'recorded'));
+  }
+});
+
+test('voting entry points and history links respect publication status', () => {
+  assert.ok(!publicVoting.some(season => season.adminOnly));
+  assert.ok(!activeVoting?.adminOnly);
+  assert.equal(votingRegionLink('s6',[1,3]),null);
+  assert.equal(votingRegionLink('s5',undefined),null);
+  assert.deepEqual(votingRegionLink('s5',[1,3]),{ path:'/voting/s5/hub/',query:{view:'archive',region:'s5-trial-01'} });
 });

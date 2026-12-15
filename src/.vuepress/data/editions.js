@@ -1,3 +1,5 @@
+import { activeEditionId, publishedEditions } from '../../shared/seasons.mjs';
+
 const s1Competitors = [
   {
     name: "Algeria",
@@ -1846,7 +1848,18 @@ const mk2Competitors = [
   },
 ];
 
-export const editions = [
+export const editions = publishedEditions([
+  // Prepared for the next season. Hidden until it has a roster and is active.
+  {
+    id: "s6",
+    navLabel: "CBRX Season 6",
+    title: "Season Six",
+    pathPrefixes: ["/albums/s6"],
+    sortOrder: "asc",
+    featuredCount: 1,
+    competitors: [],
+    listMeta: { showStartingTurn: false },
+  },
   {
     id: "s5",
     navLabel: "CBRX Season 5",
@@ -2124,7 +2137,7 @@ export const editions = [
     featuredCount: 2,
     listSuffixPrefix: "\u2013 ",
   },
-];
+]);
 
 export const editionsById = editions.reduce((acc, edition) => {
   acc[edition.id] = edition;
@@ -2136,3 +2149,8 @@ export const editionNavItems = editions.filter(
 );
 
 export const getEdition = (id) => editionsById[id];
+
+export function favoriteCivilizations(...saved) {
+  const names = getEdition(activeEditionId).competitors.map(civ => civ.name.trim());
+  return [...new Set([...names, 'Babylon', ...saved].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en'));
+}

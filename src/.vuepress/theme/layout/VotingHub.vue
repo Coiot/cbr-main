@@ -1,87 +1,189 @@
 <template>
-  <div class="supporter-page voting-hub">
-    <AlbumsNav v-if="!$page.frontmatter.votingArchived" compact label="Voting navigation"
-      :archive="{ to:$page.frontmatter.votingBase, label:'Back to voting' }" />
-    <VotingSeasonNav />
-    <h1>Voting Hub</h1>
+  <div class="supporter-page voting-ui voting-hub">
+    <AlbumsNav compact label="Voting navigation" :archive="backLink" />
+    <header class="vote-heading">
+      <div>
+        <VotingSeasonNav />
+        <h1>Voting Results</h1>
+        <p v-if="ready && entries.length">{{ entries.length }} {{ entries.length === 1 ? 'region' : 'regions' }} · {{ totalWinners }} elected<template v-if="weeks.length"> · {{ weeks.length }} {{ weeks.length === 1 ? 'week' : 'weeks' }}</template></p>
+      </div>
+      <div class="supporter-actions">
+        <router-link v-if="backLink.to.split('?')[0] !== frontmatter.votingBase" class="supporter-button" :to="ballotLink">
+          {{ frontmatter.votingArchived ? 'My ballots' : 'Go to ballot' }}
+        </router-link>
+        <button v-if="entries.length > 1" type="button" @click="randomReplay">Random replay</button>
+      </div>
+    </header>
     <p v-if="listError" role="alert">Couldn’t load released results. <button @click="refresh">Retry</button></p>
     <p v-else-if="!ready" role="status">Loading results…</p>
     <template v-else-if="entries.length">
-      <FinalVotingMap v-if="progress" :key="mapVersion" :progress="progress" />
-      <div class="results-controls">
-        <div v-if="weeks.length" class="results-view" role="group" aria-label="Results view">
-          <button type="button" :aria-pressed="!week" @click="showRegion">By Region</button>
-          <button type="button" :aria-pressed="!!week" @click="showWeek">By Week</button>
+      <div class="vote-row hub-nav">
+        <div class="vote-tabs" role="group" aria-label="Results view">
+          <button type="button" :aria-pressed="!week && !map" @click="showRegion"><ReaderIcon name="list"/>By Region</button>
+          <button v-if="weeks.length" type="button" :aria-pressed="!!week" @click="showWeek"><ReaderIcon name="calendar"/>By Week</button>
+          <button v-if="progress" type="button" :aria-pressed="map" @click="showMap"><ReaderIcon name="map"/>Lineup Map</button>
         </div>
-        <label v-if="week" for="released-week">Voting Week
-          <select id="released-week" :value="week.number" @change="chooseWeek($event.target.value)">
+        <label v-if="week" class="switcher">
+          <select aria-label="Voting week" :value="week.number" @change="chooseWeek($event.target.value)">
             <option v-for="group in weeks" :key="group.number" :value="group.number">Week {{ group.number }} · {{ group.name }}</option>
           </select>
         </label>
-        <label v-else for="released-region">Released Results
-          <select id="released-region" :value="selected?.id ?? ''" @change="chooseRegion($event.target.value)">
-            <option v-if="!selected" value="" disabled>Select a region</option>
-            <option v-for="entry in entries" :key="entry.id" :value="entry.id">{{ entry.number }} · {{ entry.name }}</option>
+        <label v-else-if="selected && !map" class="switcher">
+          <select aria-label="Released region" :value="selected.id" @change="chooseRegion($event.target.value)">
+            <option v-for="row in results" :key="row.id" :value="row.id">{{ row.number }} · {{ row.name }}</option>
           </select>
         </label>
+        <button v-else-if="!map && recent" type="button" class="recent" @click="chooseRegion(recent.id)">Last viewed · {{ recent.name }} →</button>
       </div>
-      <VotingWeekOverview v-if="week" :key="week.number" :week="week.number" :name="week.name" :regions="week.regions" :outcomes="weekOutcomes"
-        :trial="isTrial" results released>
+      <FinalVotingMap v-if="map" :key="mapVersion" :progress="progress" :entries="results" :art="art"
+        :selected="route.query.pin" :initial-zoom="mapZoom" @zoom="mapZoom = $event" @pick="change({pin:$event || undefined})" @watch="chooseRegion" />
+      <VotingWeekOverview v-else-if="week" :key="week.number" :week="week.number" :name="week.name" :regions="week.regions" :outcomes="weekOutcomes"
+        :replay-id="route.query.replay" @replay="toggleWeekReplay" results released>
         <template #region-replay="{ region }">
           <VotingHubReplay :entry="region" :fetch-replay="fetchReplay" embedded />
         </template>
       </VotingWeekOverview>
-      <VotingHubReplay v-else-if="selected" :entry="selected" :fetch-replay="fetchReplay" />
-      <p v-else class="supporter-panel">This region has no released replay.</p>
+      <section v-else-if="route.query.region" id="released-region" class="vote-target" tabindex="-1" aria-label="Regional replay">
+        <div class="vote-row region-nav">
+          <button type="button" @click="closeRegion">← {{ route.query.mode === 'map' ? 'Back to map' : 'All results' }}</button>
+          <div v-if="selected" class="vote-row">
+            <button type="button" class="vote-icon" :disabled="position <= 0" aria-label="Previous region" @click="chooseRegion(sequence[position-1].id)"><ReaderIcon name="left"/></button>
+            <span>{{ position + 1 }} / {{ sequence.length }}</span>
+            <button type="button" class="vote-icon" :disabled="position >= sequence.length-1" aria-label="Next region" @click="chooseRegion(sequence[position+1].id)"><ReaderIcon name="right"/></button>
+          </div>
+        </div>
+        <VotingHubReplay v-if="selected" :entry="selected" :fetch-replay="fetchReplay" />
+        <p v-else class="supporter-panel">This region has no released replay.</p>
+      </section>
+      <VotingResultsBrowser v-else :entries="results" :rows="filtered" :query="route.query" :weeks="weeks" :art="art"
+        @watch="chooseRegion" @change="change" />
     </template>
-    <p v-else class="supporter-panel">No results have been released yet.</p>
+    <p v-else class="supporter-panel">Results will appear here as each region is released.</p>
   </div>
 </template>
 <script setup>
 import VotingSeasonNav from '../components/voting/VotingSeasonNav.vue';
-import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { electionArt } from '../components/voting/votingArtwork.js';
+import { filterResults, resultEntries, resultsPerPage } from '../components/voting/votingResults.mjs';
+import { releasedVoteBreakdown } from '../../../shared/seasonVoteReveal.mjs';
+import VotingResultsBrowser from '../components/voting/VotingResultsBrowser.vue';
+import ReaderIcon from '../components/albums/ReaderIcon.vue';
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { usePageFrontmatter } from 'vuepress/client';
 import { useRoute, useRouter } from 'vue-router';
 import AlbumsNav from '../components/albums/AlbumsNav.vue';
+import { archivedVotingBackLink } from '../../../shared/votingSeasons.mjs';
 import FinalVotingMap from '../components/voting/FinalVotingMap.vue';
-import { releasedVotingWeeks, trialWeeks } from '../../../shared/seasonVoting.mjs';
+import { releasedVotingWeeks } from '../../../shared/seasonVoting.mjs';
 import { lineupProgress } from '../../../shared/seasonVoteFinalMap.mjs';
 import VotingHubReplay from '../components/voting/VotingHubReplay.vue';
 import VotingWeekOverview from '../components/voting/VotingWeekOverview.vue';
+import { safeSessionStorage } from '../browserStorage.mjs';
 import { getSupabaseClient } from '../supabaseClient.js';
 import '../components/supporters/supporterPages.css';
+import '../components/voting/voting.css';
 const frontmatter = usePageFrontmatter(), route = useRoute(), router = useRouter();
+const origin = ref('');
+const backLink = computed(() => {
+  const { votingArchived, votingBase, seasonNumber } = frontmatter.value;
+  return votingArchived ? archivedVotingBackLink(seasonNumber, origin.value) : { to: votingBase, label: 'Back to voting' };
+});
+const votingState = computed(() => frontmatter.value.votingArchived ? { cbrVotingOrigin: backLink.value.to } : undefined);
 const entries = shallowRef([]), ready = ref(false), listError = ref(false);
-const initial = ref('');
+const art = computed(() => electionArt(frontmatter.value.election));
+const totalWinners = computed(() => entries.value.reduce((n,row) => n + row.elected.length,0));
+const ballotLink = computed(() => ({ path:frontmatter.value.votingBase, query:{ week:route.query.week || (selected.value && String(selected.value.week_number)) } }));
+const last = ref(''), mapZoom = ref(1);
+const recent = computed(() => results.value.find(row => row.id === last.value));
+const recentKey = () => 'cbr.voting.last.' + frontmatter.value.election + '.' + (route.query.view === 'archive' ? 'archive' : 'released');
 const isTrial = computed(() => frontmatter.value.election === 's5-trial');
-const selected = computed(() => entries.value.find(row => row.id === (route.query.region || initial.value)));
-const weeks = computed(() => releasedVotingWeeks(entries.value, isTrial.value ? trialWeeks : []));
+const groups = computed(() => releasedVotingWeeks(entries.value, art.value?.schedule));
+const results = computed(() => resultEntries(entries.value, groups.value));
+const weeks = computed(() => releasedVotingWeeks(results.value, art.value?.schedule));
+const selected = computed(() => results.value.find(row => row.id === route.query.region));
 const week = computed(() => route.query.region ? undefined : weeks.value.find(group => String(group.number) === route.query.week));
+const filtered = computed(() => filterResults(results.value, route.query.q, route.query.filter, route.query.sort));
+const sequence = computed(() => !route.query.mode && filtered.value.some(r => r.id === selected.value?.id) ? filtered.value : results.value);
+const position = computed(() => sequence.value.findIndex(r => r.id === selected.value?.id));
 const weekOutcomes = computed(() => Object.fromEntries((week.value?.regions ?? []).map(region => {
   const winners = (region.elected ?? []).filter(id => region.candidates?.[id - 1]);
   let status = '';
   if (!winners.length) status = 'No winner released';
   else if (winners.length < region.seats) status = winners.length + ' of ' + region.seats + ' seats decided';
-  return [region.id, { winners, status }];
+  return [region.id, { winners, status, results:region.results, total:region.total }];
 })));
-const progress = computed(() => isTrial.value ? lineupProgress(entries.value) : null);
+const progress = computed(() => art.value?.world ? lineupProgress(entries.value, frontmatter.value.election, art.value.schedule) : null);
+const map = computed(() => !!progress.value && !week.value && !route.query.region && route.query.mode === 'map');
 const mapVersion = computed(() => JSON.stringify(entries.value.map(row => [row.id,row.version,row.accepting_votes])));
 const localVersions = new Map();
 let localRevision = 0, clearedAt = 0;
 let samples, client, trial, poll, active = true, listRun = 0;
 
-function chooseRegion(id) {
-  router.push({ path:route.path, query:{ ...route.query, week:undefined, region:id } });
+function navigate(updates, replace = false) {
+  const target = { path:route.path, query:{ ...route.query, ...updates }, state:votingState.value };
+  return replace ? router.replace(target) : router.push(target);
+}
+async function change(updates, page = false) {
+  await navigate(updates, !page);
+  if (page) document.querySelector('.result-list')?.scrollIntoView({ block:'start' });
+}
+async function chooseRegion(id) {
+  if (!id) return;
+  await navigate({ week:undefined, region:id, replay:undefined }, !!route.query.region);
+  await nextTick();
+  const target = document.getElementById('released-region');
+  target?.focus({ preventScroll:true });
+  target?.scrollIntoView({ block:'start' });
 }
 function chooseWeek(number) {
-  router.push({ path:route.path, query:{ ...route.query, region:undefined, week:String(number) } });
+  navigate({ region:undefined, week:String(number), replay:undefined, mode:undefined });
 }
 function showWeek() {
-  if (!week.value) chooseWeek(weeks.value.find(group => group.number === selected.value?.week_number)?.number ?? weeks.value[0].number);
+  if (!week.value) chooseWeek((selected.value ?? recent.value)?.week_number ?? weeks.value[0].number);
 }
 function showRegion() {
-  if (week.value) chooseRegion(week.value.regions[0].id);
+  if (week.value) {
+    const id = route.query.replay || week.value.regions.find(r => r.id === last.value)?.id;
+    if (id) return chooseRegion(id);
+  }
+  navigate({ week:undefined, region:undefined, mode:undefined, replay:undefined });
 }
+function showMap() {
+  const id = selected.value?.elected[0];
+  navigate({ week:undefined, region:undefined, mode:'map', replay:undefined, pin:id ? selected.value.number + '-' + id : route.query.pin });
+}
+async function closeRegion() {
+  const id = selected.value?.id;
+  const index = filtered.value.findIndex(r => r.id === id);
+  await navigate({ region:undefined, page:index < 0 || route.query.mode ? route.query.page : String(Math.floor(index / resultsPerPage) + 1) });
+  await nextTick();
+  const row = document.getElementById('row-'+id);
+  if (map.value) document.querySelector('.map-viewport')?.scrollIntoView({ block:'nearest' });
+  row?.scrollIntoView({ block:'center' });
+  row?.querySelector('button')?.focus({ preventScroll:true });
+}
+function randomReplay() {
+  const source = week.value?.regions || (!map.value && filtered.value.length > 1 ? filtered.value : results.value);
+  const pool = source.filter(r => r.id !== selected.value?.id && r.id !== route.query.replay);
+  if (!pool.length) return;
+  const region = pool[Math.floor(Math.random() * pool.length)];
+  if (week.value) toggleWeekReplay(region.id);
+  else chooseRegion(region.id);
+}
+function toggleWeekReplay(id) {
+  navigate({ replay:id || undefined }, true);
+}
+watch(() => selected.value?.id || week.value?.regions.find(r => r.id === route.query.replay)?.id, async id => {
+  if (!id) return;
+  last.value = id;
+  safeSessionStorage.setItem(recentKey(), id);
+  await nextTick();
+  if (route.query.replay === id) {
+    const panel = document.getElementById('week-replay-'+id);
+    panel?.scrollIntoView({ block:'start' });
+    panel?.querySelector('.play')?.focus({ preventScroll:true });
+  }
+});
 async function refresh() {
   const run = ++listRun;
   try {
@@ -91,27 +193,33 @@ async function refresh() {
       const key = trial.releaseKey(region.id);
       const release = trial.releasedReplay(region.id);
       if (!release || release.samples) return [];
-      return [{ ...region, candidates:release.candidates, elected:release.frames?.at(-1)?.elected, version:localVersions.get(key) ?? clearedAt }];
+      return [{ ...region, candidates:release.candidates, elected:release.frames?.at(-1)?.elected, breakdown:releasedVoteBreakdown(release), version:localVersions.get(key) ?? clearedAt }];
     });
     else {
       const result = await client.from('season_vote_releases')
-        .select('region_id,released_at,samples:replay->samples,candidates:replay->candidates,elected:replay->frames->-1->elected,region:season_vote_regions!inner(number,name,seats,election,week_number,accepting_votes,week:season_vote_weeks!season_vote_region_week(name))')
+        .select('region_id,released_at,samples:replay->samples,candidates:replay->candidates,total:replay->total,breakdown:replay->breakdown,elected:replay->frames->-1->elected,region:season_vote_regions!inner(number,name,seats,election,week_number,accepting_votes,week:season_vote_weeks!season_vote_region_week(name))')
         .eq('region.election', frontmatter.value.election).order('released_at', { ascending:false });
       if (result.error && (!samples || ready.value)) throw result.error;
       rows = (result.data ?? []).filter(r => !samples || !r.samples)
-        .map(r => ({ ...r.region, id:r.region_id, version:r.released_at, candidates:r.candidates, elected:r.elected }));
+        .map(r => ({ ...r.region, id:r.region_id, version:r.released_at, candidates:r.candidates, total:r.total, breakdown:r.breakdown, elected:r.elected }));
     }
     if (samples) {
       const released = new Map(rows.map(row => [row.id,row]));
       rows = samples.regions.map(region => {
         const release = released.get(region.id);
         if (release) return { ...region, ...release, week_number:region.week_number };
-        return { ...region, sample:true, version:'sample', candidates:samples.historicalCandidates(region),
-          elected:samples.historicalCount(region).winners };
+        const breakdown = samples.historicalCount(region);
+        return { ...region, breakdown, sample:true, version:'sample', candidates:samples.historicalCandidates(region),
+          elected:breakdown.winners };
       });
     }
     if (active && run === listRun) {
-      if (!rows.some(row => row.id === initial.value)) initial.value = rows[0]?.id ?? '';
+      const previous = new Map(entries.value.map(row => [row.id,row]));
+      for (const row of rows) {
+        const old = previous.get(row.id);
+        if (!row.breakdown && old?.version === row.version && !old?.sample) row.breakdown = old?.breakdown;
+        row.elected = (row.elected ?? []).filter(id => row.candidates?.[id-1]);
+      }
       entries.value = rows; listError.value = false; ready.value = true;
     }
   } catch { if (active && run === listRun && !ready.value) listError.value = true; }
@@ -124,10 +232,20 @@ async function fetchReplay(entry) {
   }
   const result = await client.from('season_vote_releases').select('replay,released_at').eq('region_id',entry.id).single();
   if (result.error) throw result.error;
-  return { replay:result.data.replay, version:result.data.released_at };
+  const { replay, released_at:version } = result.data;
+  // Older public releases have only frames. Backfill the browser as a
+  // reader opens them without downloading the entire season's replays.
+  if (active && !entry.breakdown && replay?.regionId === entry.id && version === entry.version) {
+    const breakdown = releasedVoteBreakdown(replay);
+    entries.value = entries.value.map(row => row.id === entry.id && row.version === version ? { ...row,breakdown } : row);
+  }
+  return { replay,version };
 }
 
-watch(() => route.query.view, () => { if (ready.value) refresh(); });
+watch(() => route.query.view, () => {
+  last.value = safeSessionStorage.getItem(recentKey()) || '';
+  if (ready.value) refresh();
+});
 function visibility() { if (!document.hidden) refresh(); }
 function onStorage(event) {
   if (!event.key || event.key.startsWith('cbr.voting.reveal.v1.')) {
@@ -138,6 +256,9 @@ function onStorage(event) {
   }
 }
 onMounted(async () => {
+  last.value = safeSessionStorage.getItem(recentKey()) || '';
+  const state = window.history.state;
+  origin.value = state?.cbrVotingOrigin || state?.back || '';
   if (isTrial.value) {
     samples = await import('../components/voting/s5TrialSamples.js');
     if (!active) return;
@@ -157,11 +278,15 @@ onMounted(async () => {
 onBeforeUnmount(() => { active = false; clearInterval(poll); window.removeEventListener('storage', onStorage); document.removeEventListener('visibilitychange', visibility); });
 </script>
 <style scoped>
-.voting-hub h1 { margin-block:0 1.4rem; }
-.results-controls { display:flex; align-items:end; flex-wrap:wrap; gap:.75rem 1rem; margin-block:1rem; }
-.results-controls label { flex:1 1 14rem; max-width:25rem; }
-.results-view { display:inline-flex; border:1px solid var(--panel-border-color); border-radius:8px; }
-.results-view button { border:0; border-radius:7px; padding-inline:.9rem; }
-.results-view button[aria-pressed="true"] { background:var(--accent-color); color:#171717; }
-.results-view button:focus-visible { outline-offset:-3px; }
+.hub-nav,.region-nav { margin-bottom:1rem; }
+@container voting (max-width:34rem) {
+  .hub-nav { margin-bottom:.4rem; }
+  .hub-nav .recent { font-size:.85rem; min-height:36px; padding-block:.3rem; }
+}
+.switcher { width:min(100%,23rem); }
+.voting-hub .recent { font-size:.9rem; background:transparent; border:0; color:var(--field-label-color); }
+.voting-hub :deep(.result-list),.voting-hub :deep(.week-replay) { scroll-margin-top:calc(var(--navbar-height,4rem) + 1rem); }
+.region-nav span { font-size:.9rem; color:var(--color-text-muted); font-variant-numeric:tabular-nums; }
+@container voting (max-width:48rem) { .switcher { width:100%; } }
+@container voting (max-width:22rem) { .region-nav { font-size:.9rem; } .region-nav button { padding-inline:.5rem; } }
 </style>

@@ -1,9 +1,5 @@
 import { readingStatus, readingTarget } from './readingLibrary.js';
-
-const localKeys = [
-  { prefix: 'albumsResume:', updated: 'albumsResumeUpdated:', label: 'Continue Reading' },
-  { prefix: 'albumsBookmark:', updated: 'albumsBookmarkUpdated:', label: 'Return to Bookmark' },
-];
+import { guestProgress } from './readingStorage.js';
 
 function albumPages(pages) {
   return new Map(pages.filter(page => page?.path?.startsWith('/albums/') &&
@@ -26,18 +22,60 @@ export function cloudReadingReturn(pages, records) {
     .sort((a, b) => b.score - a.score)[0] || null;
 }
 
-export function localReadingReturn(pages, storage) {
-  const albums = albumPages(pages), candidates = [];
-  try {
-    for (const type of localKeys) for (const key of Object.keys(storage || {})) {
-      if (!key.startsWith(type.prefix)) continue;
-      const page = albums.get(key.slice(type.prefix.length));
-      const scene = Number(storage.getItem(key));
-      if (!page || !Number.isInteger(scene) || scene < 1) continue;
-      const updated = Number(storage.getItem(`${type.updated}${page.path}`));
-      const date = Date.parse(page.frontmatter.date || page.frontmatter.release_date || '');
-      candidates.push(candidate(page, { resume_scene: scene }, type.label, updated || date));
+// Continue Reading can point to an unread episode or a recent reread.
+// The map should only advance as far as the reader has actually reached.
+export function furthestEpisode(entries, records) {
+  let furthest = null;
+  for (const entry of entries) {
+    if (entry.number != null && (furthest === null || entry.number > furthest) && readingStatus(records[entry.path]) !== 'not_started') {
+      furthest = entry.number;
     }
-  } catch { /* Reading remains available when browser storage is restricted. */ }
+  }
+  return furthest;
+}
+
+export function readingMarker(markers, reached) {
+  const limit = Math.max(1, reached ?? 0);
+  return markers.findLast(marker => Number(marker.episode) <= limit);
+}
+
+export function archiveMapEpisode(entries, records, markers) {
+  return readingMarker(markers, furthestEpisode(entries, records))?.episode || '1';
+}
+
+// For a sequential archive, a reader who finished the opening installments
+// should land on the first gap, even if they also read ahead.
+export function archiveReadingReturn(entries, records) {
+  const inProgress = cloudReadingReturn(entries.map(entry => entry.post), records);
+  if (inProgress) return inProgress;
+  const series = entries.filter(entry => !entry.intro && /^\/albums\/(?:s\d+|mk2)\//.test(entry.path));
+  const first = series[0];
+  if (!first || readingStatus(records[first.path]) !== 'finished') return null;
+  const next = series.find(entry => readingStatus(records[entry.path]) !== 'finished');
+  return {
+    label: next ? 'Continue Reading' : 'Read again',
+    to: readingTarget((next || first).post, null),
+    fromStart: true,
+  };
+}
+
+export function guestReadingReturn(pages, records) {
+  const candidates = [];
+  for (const [path, page] of albumPages(pages)) {
+    const row = records[path];
+    if (!row) continue;
+    const date = Date.parse(page.frontmatter.date || page.frontmatter.release_date || '');
+    if (row.resume_scene) candidates.push(candidate(page, row, 'Continue Reading', row.resumeTime || date));
+    if (row.bookmark_scene) candidates.push(candidate(page, { bookmark_scene: row.bookmark_scene },
+      'Return to Bookmark', row.bookmarkTime || date));
+  }
   return candidates.sort((a, b) => b.score - a.score)[0] || null;
+}
+
+export function localReadingReturn(pages, storage) {
+  try {
+    return guestReadingReturn(pages, guestProgress(storage));
+  } catch {
+    return null;
+  }
 }

@@ -15,7 +15,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cdn import uploader
 from automation_files import atomic_json, write_text
-from validation import album_data, has_conflict_markers, validate_structure
+from validation import (CREDITS_PREVIEW, album_data, has_conflict_markers, uses_episode_credits,
+                        saved_credits, validate_structure)
 
 MEGATHREADS = {"5": "https://www.reddit.com/r/civbattleroyale/comments/1jalax7/cbrx_season_5_megathread/"}
 
@@ -101,6 +102,11 @@ def check(source, directory, config, record=None):
         structural_errors, structural_warnings, scene_count = validate_structure(data)
         errors.extend(structural_errors)
         warnings.extend(structural_warnings)
+        if not errors and uses_episode_credits(season, episode, ranking):
+            saved_credits(data, season)
+            scene = data["scenes"][3]
+            if scene.get("slide_url") != CREDITS_PREVIEW or scene.get("slide_svg"):
+                errors.append("Scene 4 needs the local supporter credits thumbnail.")
         expected = f"Power Rankings: Episode {episode}" if ranking else f"Episode {episode}"
         if not re.match(re.escape(expected) + r"(?:\s*:|$)", str(data.get("title", ""))):
             errors.append("Episode number in title does not match the album filename.")

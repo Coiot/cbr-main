@@ -5,12 +5,15 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from bs4 import BeautifulSoup, NavigableString, Tag
+
+from validation import CREDITS_PREVIEW, album_data, saved_credits, uses_episode_credits, validate_credits
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -316,7 +319,35 @@ def album_title(raw_title, episode, is_power_ranking):
     return f"Episode {episode}: {cleaned}" if cleaned else f"Episode {episode}"
 
 
-def build_album(soup, season, episode, is_power_ranking, released):
+def fetch_public_credits(node):
+    try:
+        result = subprocess.run([node, str(SCRIPT_DIR / "snapshot-supporters.mjs")],
+                                capture_output=True, text=True, encoding="utf-8", timeout=60, check=True)
+        return json.loads(result.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        raise ValueError("Could not capture public supporter credits. Check Node and network "
+                         "access, then retry. No album was written.") from None
+
+
+def supporter_media(season, episode, destination, node):
+    if not uses_episode_credits(season, episode):
+        return f"  slide_svg: https://cdn.civbattleroyale.tv/s{season}ep{episode}-supporters.svg"
+
+    # A revised narration must never refresh the credits, even when offline.
+    if destination.exists():
+        snapshot = saved_credits(album_data(destination.read_text(encoding="utf-8")), season)
+    else:
+        snapshot = {"edition": f"s{season}", "entries": fetch_public_credits(node)}
+        validate_credits(snapshot, season)
+    lines = [f"  slide_url: {CREDITS_PREVIEW}", "  supporter_credits:",
+             f"    edition: s{season}", "    entries:"]
+    # One JSON mapping per row keeps the YAML readable and safely quotes names.
+    for entry in snapshot["entries"]:
+        lines.append("      - " + json.dumps(entry, ensure_ascii=False))
+    return "\n".join(lines)
+
+
+def build_album(soup, season, episode, is_power_ranking, released, *, destination=None, node="node"):
     title = album_title(labeled_heading(soup, "Title", "h3"), episode, is_power_ranking)
     narrator = labeled_heading(soup, "Narrated by", "h2")
     if is_power_ranking and not narrator:
@@ -348,10 +379,8 @@ def build_album(soup, season, episode, is_power_ranking, released):
     for index, scene_data in enumerate(scenes, start=1):
         scene = f"{index:02d}"
         if not is_power_ranking and index == 4:
-            media_line = (
-                "  slide_svg: https://cdn.civbattleroyale.tv/"
-                f"s{season}ep{episode}-supporters.svg"
-            )
+            target = destination or output_path(DEFAULT_SITE_ROOT, season, episode, False)
+            media_line = supporter_media(season, episode, target, node)
         else:
             media_line = (
                 "  slide_url: https://cdn.civbattleroyale.tv/"
@@ -404,11 +433,13 @@ def main():
             else detect_episode(soup, input_path, is_power_ranking)
         )
         released = parse_release_date(args.release_date)
-        markdown = build_album(
-            soup, season, episode, is_power_ranking, released
-        )
         destination = output_path(
             site_root, season, episode, is_power_ranking, args.output
+        )
+        original = output_path(site_root, season, episode, is_power_ranking)
+        markdown = build_album(
+            soup, season, episode, is_power_ranking, released,
+            destination=original if original.exists() else destination,
         )
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(markdown, encoding="utf-8")

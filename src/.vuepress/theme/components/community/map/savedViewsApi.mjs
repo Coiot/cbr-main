@@ -2,7 +2,7 @@ import { normalizeMapViewSettings } from './savedViewSettings.mjs';
 
 const FIELDS = 'id,user_id,map_id,title,description,visibility,settings,is_hidden,created_at,updated_at';
 export const MAP_VIEW_PAGE_SIZE = 20;
-export const savedViewsUnavailable = 'Community views could not be loaded. Please try again. The map and regular sharing links are still available.';
+export const savedViewsUnavailable = 'This map link could not be loaded. Please try again.';
 
 function checked(result, reading = false) {
   if (result.error && reading) throw new Error(savedViewsUnavailable);

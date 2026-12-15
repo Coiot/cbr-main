@@ -2,6 +2,7 @@ import { SUPABASE_ALBUM_PROGRESS_TABLE } from "../../../supabaseClient";
 import { readingLibrary, LIBRARY_FIELDS } from "../library/readingLibrary.js";
 import { readingStoragePrefix } from "../library/readingStorage.js";
 import { RESUME_SYNC_DEBOUNCE } from "./albumSettings.js";
+import { safeLocalStorage, safeSessionStorage } from "../../../browserStorage.mjs";
 
 // album Progress. Methods run on the owning Vue component instance.
 
@@ -13,7 +14,8 @@ export const albumProgressComputed = {
     return readingStoragePrefix("albumsResume:", this.authUser?.id) + this.$page.path;
   },
   resumeScene() {
-    return this.bookmarkedScene || this.lastSeenScene;
+    return this.lastSeenScene > 1 && this.lastSeenScene <= this.sceneCount
+      ? this.lastSeenScene : null;
   },
   useCloud() {
     return Boolean(this.supabase && this.authUser);
@@ -25,7 +27,7 @@ export const albumProgressMethods = {
     if (typeof window === "undefined") {
       return null;
     }
-    const stored = window.localStorage.getItem(key);
+    const stored = safeLocalStorage.getItem(key);
     if (!stored) {
       return null;
     }
@@ -39,7 +41,7 @@ export const albumProgressMethods = {
     if (typeof window === "undefined") {
       return null;
     }
-    const stored = window.sessionStorage.getItem(key);
+    const stored = safeSessionStorage.getItem(key);
     if (!stored) {
       return null;
     }
@@ -53,19 +55,28 @@ export const albumProgressMethods = {
     if (typeof window === "undefined") {
       return;
     }
+    // A guest can reread an earlier scene without losing previews already unlocked.
+    if (key.startsWith("albumsResume:")) {
+      const completedKey = key.replace("albumsResume:", "albumsCompletedCount:");
+      if (!Number.isFinite(sceneNumber)) safeLocalStorage.removeItem(completedKey);
+      else if (this.sceneCount && (sceneNumber === this.sceneCount ||
+        Number(safeLocalStorage.getItem(key)) === this.sceneCount)) {
+        safeLocalStorage.setItem(completedKey, String(this.sceneCount));
+      }
+    }
     const updatedKey = key
       .replace(/^albumsBookmark:/, "albumsBookmarkUpdated:")
       .replace(/^albumsResume:/, "albumsResumeUpdated:");
     if (!Number.isFinite(sceneNumber)) {
-      window.localStorage.removeItem(key);
+      safeLocalStorage.removeItem(key);
       if (updatedKey !== key) {
-        window.localStorage.removeItem(updatedKey);
+        safeLocalStorage.removeItem(updatedKey);
       }
       return;
     }
-    window.localStorage.setItem(key, String(sceneNumber));
+    safeLocalStorage.setItem(key, String(sceneNumber));
     if (updatedKey !== key) {
-      window.localStorage.setItem(updatedKey, String(Date.now()));
+      safeLocalStorage.setItem(updatedKey, String(Date.now()));
     }
   },
   setSessionSceneNumber(key, sceneNumber) {
@@ -73,10 +84,10 @@ export const albumProgressMethods = {
       return;
     }
     if (!Number.isFinite(sceneNumber)) {
-      window.sessionStorage.removeItem(key);
+      safeSessionStorage.removeItem(key);
       return;
     }
-    window.sessionStorage.setItem(key, String(sceneNumber));
+    safeSessionStorage.setItem(key, String(sceneNumber));
   },
   async loadCloudState() {
     if (!this.useCloud) {
@@ -117,22 +128,15 @@ export const albumProgressMethods = {
           : hasCloudRow
           ? null
           : localResume;
-        this.bookmarkedScene = Number.isFinite(mergedBookmark)
-          ? mergedBookmark
-          : null;
-        this.lastSeenScene = Number.isFinite(mergedResume)
-          ? mergedResume
-          : null;
-        this.setLocalSceneNumber(this.bookmarkKey, mergedBookmark);
-        this.setLocalSceneNumber(this.resumeKey, mergedResume);
-        this._lastCloudResumeScene = Number.isFinite(mergedResume)
-          ? mergedResume
-          : null;
-        if (this.bookmarkedScene && !this.getHashSceneNumber()) {
-          this.jumpToScene = this.bookmarkedScene;
-          this.$nextTick(() => {
-            if (isCurrent()) this.goToScene();
-          });
+        // A scene jump and a bookmark can change independently during a request.
+        if (this.getLocalSceneNumber(this.bookmarkKey) === localBookmark) {
+          this.bookmarkedScene = Number.isFinite(mergedBookmark) ? mergedBookmark : null;
+          this.setLocalSceneNumber(this.bookmarkKey, this.bookmarkedScene);
+        }
+        if (this.getLocalSceneNumber(this.resumeKey) === localResume) {
+          this.lastSeenScene = Number.isFinite(mergedResume) ? mergedResume : null;
+          this.setLocalSceneNumber(this.resumeKey, this.lastSeenScene);
+          this._lastCloudResumeScene = this.lastSeenScene;
         }
       } catch (error) {
         if (!isCurrent()) return;
@@ -220,7 +224,12 @@ export const albumProgressMethods = {
     await this.flushPendingResume(true);
     if (this.$page.path !== path || this.authUser?.id !== userId) return;
     this.clearPendingResume();
-    if (status === 'not_started') this.setLocalSceneNumber(this.resumeKey, null);
+  },
+  resetReadingPosition(path) {
+    if (this.$page.path !== path) return;
+    this.lastSeenScene = null;
+    this.furthestRead = 1;
+    this.setLocalSceneNumber(this.resumeKey, null);
   },
   queueCloudResumeUpdate(sceneNumber) {
     if (!this.useCloud) {
@@ -262,20 +271,47 @@ export const albumProgressMethods = {
       if (this.getSessionSceneNumber(target.key) === pending) this.setSessionSceneNumber(target.key, null);
     }
   },
-  async bookmarkScene(index) {
-    if (typeof window === "undefined") {
-      return;
-    }
-    const sceneNumber = this.bookmarkedScene === index + 1 ? null : index + 1;
+  bookmarkScene(index) {
+    if (typeof window === "undefined" || !Number.isInteger(index) || index < 0 || index >= this.sceneCount) return;
+    const previous = this.bookmarkedScene;
+    const number = previous === index + 1 ? null : index + 1;
+    this.saveBookmark(number);
+    const message = !number ? "Bookmark removed" :
+      (previous ? "Bookmark moved to Scene " : "Bookmarked Scene ") + number;
+    this.notifyReader(message, { previous, number, key: this.bookmarkKey });
+  },
+  undoBookmark() {
+    const change = this.readerNotice?.change;
+    if (!change || this.bookmarkKey !== change.key || this.bookmarkedScene !== change.number) return;
+    this.saveBookmark(change.previous);
+    this.notifyReader(change.previous ? "Restored bookmark at Scene " + change.previous : "Bookmark removed");
+  },
+  async saveBookmark(sceneNumber) {
     const key = this.bookmarkKey, path = this.$page.path, userId = this.authUser?.id;
     this.bookmarkedScene = sceneNumber;
-    if (this.useCloud) {
-      await this.upsertCloudState({ bookmark_scene: sceneNumber }, { path, userId });
-    }
     this.setLocalSceneNumber(key, sceneNumber);
-    if (this.$page.path !== path || this.authUser?.id !== userId) return;
-    window.dispatchEvent(new CustomEvent("albums-bookmark-updated"));
-    if (sceneNumber === null) this.saveResumeScene(this.activeSceneIndex + 1);
+    // Account keys have a user prefix. Stamp deliberate saves only, never a
+    // cloud read of a previously bookmarked page.
+    if (userId) {
+      const timeKey = readingStoragePrefix("albumsBookmarkUpdated:", userId) + path;
+      if (sceneNumber) safeLocalStorage.setItem(timeKey, String(Date.now()));
+      else safeLocalStorage.removeItem(timeKey);
+    }
+    // A quick Undo must reach the server after the original change.
+    if (this.useCloud) {
+      const save = (this._bookmarkSave || Promise.resolve()).then(() =>
+        this.upsertCloudState({ bookmark_scene: sceneNumber }, { path, userId }));
+      this._bookmarkSave = save;
+      const saved = await save;
+      if (this._bookmarkSave !== save) return;
+      this._bookmarkSave = null;
+      if (this.$page.path !== path || this.authUser?.id !== userId) return;
+      if (!saved) {
+        this.notifyReader("Bookmark changed on this device. Account sync failed.");
+        return;
+      }
+    }
+    window.dispatchEvent(new CustomEvent("albums-bookmark-updated", { detail: { savedKey: key } }));
   },
   loadResume() {
     if (this.useCloud) {
@@ -324,26 +360,16 @@ export const albumProgressMethods = {
     this.loadBookmarkLocal();
   },
   loadBookmarkLocal() {
-    const hashScene = this.getHashSceneNumber();
     const sceneNumber = this.getLocalSceneNumber(this.bookmarkKey);
     if (!Number.isFinite(sceneNumber)) {
       this.bookmarkedScene = null;
       return;
     }
     this.bookmarkedScene = sceneNumber;
-    if (!hashScene) {
-      this.jumpToScene = sceneNumber;
-      this.$nextTick(() => {
-        this.goToScene();
-      });
-    }
   },
   resumeToScene() {
-    if (!this.resumeScene) {
-      return;
-    }
-    this.jumpToScene = this.resumeScene;
-    this.goToScene();
+    const scene = this.resumeScene || this.bookmarkedScene;
+    if (scene) this.goToScene(scene);
   },
   isBookmarked(index) {
     return this.bookmarkedScene === index + 1;

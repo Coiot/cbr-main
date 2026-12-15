@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { reactive, isReactive } from 'vue';
 import { readFileSync } from 'node:fs';
+import { mapReturnLink, mapVisit, plainClick } from '../../src/.vuepress/theme/components/community/official/mapReturn.mjs';
+import { mapOverlaysComputed } from '../../src/.vuepress/theme/components/community/map/mapOverlays.js';
 import { mapViewMethods, parseMapView } from '../../src/.vuepress/theme/components/community/map/mapView.js';
 import { mapNavigationMethods } from '../../src/.vuepress/theme/components/community/map/mapNavigation.js';
 import { mapInteractionMethods } from '../../src/.vuepress/theme/components/community/map/mapInteraction.js';
@@ -35,6 +37,28 @@ function viewContext() {
   ctx.clampTranslate = value => value;
   return ctx;
 }
+
+test('the explorer restores legacy owner links as isolation and opens contrast directly', () => {
+  const target = Object.assign(viewContext(), {
+    explore:true, overlayView:'contrast', isOverlayTabActive:false,
+    $emit(event, value) {
+      if(event==='restore-isolation') this.isolatedOwner=value;
+      if(event==='overlay-selected') this.section=value;
+    },
+  });
+  Object.defineProperty(target,'activeOverlayOwnerId',{get:mapOverlaysComputed.activeOverlayOwnerId});
+  const settings=viewContext().captureMapViewSettings();
+  target.applyMapViewSettings(settings);
+  assert.equal(target.section,'Civilizations');
+  assert.equal(target.overlayView,'contrast');
+  assert.ok(Number.isInteger(target.isolatedOwner));
+  target.ownerLegend=[{id:target.isolatedOwner,label:'Babylon'}];
+  assert.equal(target.captureMapViewSettings().owner,'Babylon');
+  target.applyMapViewSettings({...settings,overlay:'contrast',owner:''});
+  assert.equal(target.section,'Contrast');
+  assert.equal(target.isolatedOwner,null);
+  assert.equal(target.contrastHideDecorations,true);
+});
 
 test('shared view round trips across viewport sizes with snapshot, tile, owner, and contrast settings', t => {
   replaceGlobal(t, 'window', { location: { origin: 'https://civbattleroyale.tv' } });
@@ -189,4 +213,66 @@ test('older shared links keep existing contrast and default comparison when thos
   assert.equal(target.contrastHideDecorations, true);
   assert.equal(target.snapshotCompareId, 's5-episode-33');
   assert.equal(target.scale, 1.4);
+});
+
+
+test('returning from a civilization keeps the displayed turn, camera, selection, and replay panel', async () => {
+  const original = viewContext();
+  const origin = '/community-tile-map/?episode=15&owner=New+South+Wales';
+  const profile = '/civilizations/s5/ryukyu/';
+  const history = '00000000-0000-4000-8000-000000000001';
+  original.officialSource = { source: 'timeline:' + history + ':206', compareSource: 'timeline:' + history + ':100' };
+  const view = original.captureMapViewSettings();
+  const state = { cbrMapVisit: { profile, origin, view, metric:'land', tableTop:1700, pageTop:300 } };
+  const link = mapReturnLink({ path:profile }, state);
+  assert.equal(link.turn,206);
+  assert.equal(link.to.path,'/community-tile-map/');
+  assert.equal(link.to.query.snapshot,view.snapshot);
+  assert.equal(link.to.query.compare,view.compare);
+  assert.equal(link.to.query.tile,'3,4');
+  const target = viewContext();
+  target.$route.fullPath = origin;
+  target.$route.query = { episode:'15', owner:'New South Wales' };
+  target.officialSource = original.officialSource;
+  const visit = mapVisit(target.$route,state);
+  assert.equal(visit.metric,'land');
+  assert.equal(visit.tableTop,1700);
+  assert.equal(visit.pageTop,300);
+  target.returnView = visit.view;
+  target.scale = 0.4;
+  target.translate = { x:0, y:0 };
+  target.selectedTile = null;
+  target.overlayEnabled = false;
+  target.focusOwnerByName = () => assert.fail('The original owner search must not override the returned camera');
+  await target.applyRequestedTileFromRoute();
+  assert.equal(target.editPanelTab,'extra');
+  assert.equal(target.overlayEnabled,true);
+  assert.equal(target.scale,original.scale);
+  assert.deepEqual(target.translate,original.translate);
+  assert.equal(target.selectedTile.key,original.selectedTile.key);
+});
+
+test('map return context stays scoped to the map entry and the profile it opened', () => {
+  const origin = '/community-tile-map/';
+  const profile = '/civilizations/s5/anishinaabe/';
+  const snapshot = 'timeline:00000000-0000-4000-8000-000000000001:0';
+  const view = { ...viewContext().captureMapViewSettings(), snapshot, compare:'' };
+  const state = { cbrMapVisit:{profile,origin,view,metric:'unavailable',tableTop:-1} };
+  assert.equal(mapVisit({path:origin,fullPath:origin+'?episode=1'},state),null);
+  assert.equal(mapReturnLink({path:profile},null),null);
+  assert.equal(mapReturnLink({path:'/civilizations/s5/tang/'},state),null);
+  assert.equal(mapReturnLink({path:profile},state).turn,0);
+  assert.equal(mapVisit({path:profile},state).metric,'');
+  assert.equal(mapVisit({path:profile},state).tableTop,0);
+  assert.deepEqual(mapReturnLink({path:profile,query:{fromMap:snapshot}},null),
+    {turn:0,to:{path:origin,query:{snapshot}}});
+  for (const fromMap of ['https://example.org/', 's5-episode-2', [snapshot], 'timeline:bad:3']) {
+    assert.equal(mapReturnLink({path:profile,query:{fromMap}},null),null);
+  }
+  assert.equal(mapReturnLink({path:'/civilizations/s4/france/',query:{fromMap:snapshot}},null),null);
+  assert.equal(plainClick({button:0}),true);
+  for (const key of ['metaKey','altKey','shiftKey','ctrlKey','defaultPrevented']) {
+    assert.equal(plainClick({button:0,[key]:true}),false);
+  }
+  assert.equal(plainClick({button:1}),false);
 });

@@ -3,6 +3,16 @@ export const CONTRAST_FIELDS = ['contrastHideDecorations', 'contrastFlattenLandW
 export const MAP_OVERLAYS = ['none', 'civilization', 'population', 'religion', 'contrast'];
 export const SAVED_VIEW_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function savedViewLocation(href, id) {
+  const url = new URL(href);
+  url.hash = '';
+  if (id) {
+    url.search = '';
+    url.searchParams.set('saved_view', id);
+  }
+  return url;
+}
+
 export function normalizeMapViewSettings(value) {
   if (!value || value.version !== MAP_VIEW_VERSION) return null;
   const { x, y, zoom } = value;

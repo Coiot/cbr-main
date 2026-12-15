@@ -26,12 +26,15 @@ export default {
 <style>
 .community-tile-map {
   box-sizing: border-box;
-  max-width: 1200px;
+  max-width: 1680px;
   width: 100%;
   padding: 1rem 1rem 0;
   margin: 0 auto;
 }
 .community-tile-map .map-intro {
   max-width: 70ch;
+}
+@media (max-width: 900px) {
+  .community-tile-map { padding: .65rem .6rem 0; }
 }
 </style>

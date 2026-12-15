@@ -1,3 +1,4 @@
+import officialMapConfig from '../../../../shared/officialMapConfig.json' with { type: 'json' };
 import { OWNER_COLOR_MAP, normalizeOwnerKey } from '../../../data/civColors.mjs';
 import { normalizePath } from '../spotlight/spotlightModel.mjs';
 export const DIRECTORY_PAGE_SIZE = 24;
@@ -6,7 +7,12 @@ export const MAX_ADDITIONAL_COMPETITORS = MAX_SHOWCASE_COMPETITORS - 1;
 export const MAX_SHOWCASE_PINS = 100;
 export const validPublicId = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || ''));
 export const showcaseLink = id => validPublicId(id) ? `/supporters/profile/?id=${encodeURIComponent(id)}` : '';
-export const isSupportersScene = scene => /(?:^|\/)s\d+ep\d+(?:\.\d+)?-supporters\.svg(?:[?#].*)?$/i.test(String(scene?.slide_svg || ''));
+export const isSupportersScene = scene => Boolean(scene?.supporter_credits) ||
+  /(?:^|\/)s\d+ep\d+(?:\.\d+)?-supporters\.svg(?:[?#].*)?$/i.test(String(scene?.slide_svg || ''));
+export function showcaseMapViews(profile, publicContent) {
+  if (officialMapConfig.showSavedViews !== true) return [];
+  return publicContent?.map_views || profile?.map_views || [];
+}
 export function civStyle(name) {
   const colors = OWNER_COLOR_MAP[normalizeOwnerKey(name)] || { primary: '#51452f', secondary: '#f4c35e' };
   return { backgroundColor: colors.primary, borderColor: colors.secondary };
@@ -64,6 +70,6 @@ export function normalizeShowcaseDraft(draft) {
   const map_pins = normalizeShowcasePins(draft.map_pins);
   if (introduction.length > 400 || competitors.length > MAX_ADDITIONAL_COMPETITORS || competitors.some(c => c.length > 80) || scenes.length > 6 || map_views.length > 3 || map_views.some(id => !validPublicId(id))
     || scenes.some(s => !/^\/albums\/s\d+\/[A-Za-z0-9._-]+\/$/.test(s.path) || !Number.isInteger(s.number) || s.number < 1 || s.number > 99999)
-    || new Set(scenes.map(sceneKey)).size !== scenes.length) throw new Error('Choose up to six different favourite scenes, three public map views, and nine additional competitors. Your introduction can have up to 400 characters.');
+    || new Set(scenes.map(sceneKey)).size !== scenes.length) throw new Error('Choose up to six different favourite scenes and nine additional competitors. Your introduction can have up to 400 characters.');
   return { introduction, competitors, scenes, map_views, map_pins, published: draft.published === true };
 }

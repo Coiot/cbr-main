@@ -7,6 +7,14 @@ import { votingPath, votingSeasons } from "../shared/votingSeasons.mjs";
 import { defineUserConfig } from "vuepress";
 import { viteBundler } from "@vuepress/bundler-vite";
 import { localTheme } from "./theme/index.mjs";
+import { themeHeadScript } from "./theme/themeMode.mjs";
+import { spoilerHeadScript } from "./theme/components/spoilers/preferences.mjs";
+import { albumDescription } from './data/socialMetadata.mjs';
+import { reactions } from './data/reactions.mjs';
+import { editions } from './data/editions.js';
+import { activeSeasonLabel, openingEpisodeNumber, openingEpisodePath, isPublishedAlbum } from '../shared/seasons.mjs';
+import { civilizationPages } from './civilizationPages.mjs';
+import { indexEpisode } from "./theme/components/albums/readerModel.mjs";
 import { validatePicks } from "./theme/components/spotlight/spotlightModel.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -50,18 +58,16 @@ const viteManualChunks = (id) => {
   ) {
     return "vendor-supabase";
   }
+  // Keep the Vue runtime cacheable across archive updates. The VuePress
+  // client imports generated routes and must stay with the application.
   if (
     normalized.includes("/node_modules/vue/") ||
     normalized.includes("/node_modules/@vue/") ||
-    normalized.includes("/node_modules/vue-router/") ||
-    normalized.includes("/node_modules/@vuepress/client/")
+    normalized.includes("/node_modules/vue-router/")
   ) {
     return "vendor-vue";
   }
-  if (
-    normalized.includes("/node_modules/medium-zoom/") ||
-    normalized.includes("/node_modules/nprogress/")
-  ) {
+  if (normalized.includes("/node_modules/nprogress/")) {
     return "vendor-interactions";
   }
 };
@@ -177,7 +183,7 @@ const humanizeSegment = (segment) => {
 
 const buildBreadcrumbJsonLd = ($page, frontmatter) => {
   const pagePath = normalizePagePath($page.path);
-  if (pagePath === "/" || pagePath === "/404.html/") return null;
+  if (pagePath === "/" || pagePath === "/404/") return null;
   const segments = pagePath.split("/").filter(Boolean);
   const items = [{ name: "Home", item: `${SITE_URL}/` }];
   let runningPath = "";
@@ -300,24 +306,12 @@ const upsertStructuredData = (items, id, payload) => {
   return nextItems;
 };
 
-const buildEpisodeDescription = (frontmatter) => {
-  const parts = [];
-  parts.push("The newest episode, ready to watch");
-  if (frontmatter.narrated_by) {
-    parts.push(`Narrated by ${frontmatter.narrated_by}`);
-  }
-  if (Array.isArray(frontmatter.scenes) && frontmatter.scenes.length) {
-    parts.push(`${frontmatter.scenes.length} scenes`);
-  }
-  return parts.join(" • ");
-};
-
 const buildFallbackDescription = (frontmatter) => {
   const isEpisode =
     Boolean(frontmatter.scenes) ||
     (frontmatter.title && /episode/i.test(frontmatter.title));
   if (isEpisode) {
-    const episodeDescription = buildEpisodeDescription(frontmatter);
+    const episodeDescription = albumDescription(frontmatter);
     if (episodeDescription) return episodeDescription;
   }
   return siteDescription;
@@ -376,6 +370,10 @@ const socialMetaEnhancer = () => ({
   extendsPage($page) {
     const frontmatter = $page.frontmatter || {};
     if (frontmatter.votingAdminOnly) return;
+    if ($page.path === '/404.html') {
+      frontmatter.head = [['meta', { name: 'robots', content: 'noindex' }]];
+      return;
+    }
 
     const pagePath = normalizePagePath($page.path);
     const isHome = frontmatter.home || pagePath === "/";
@@ -443,7 +441,7 @@ const socialMetaEnhancer = () => ({
       (frontmatter.description && String(frontmatter.description).trim()) ||
       siteDescription;
     const socialTitle =
-      frontmatter.title || $page.title || (isHome ? SITE_NAME : "Civ Battle Royale");
+      isHome ? SITE_NAME : frontmatter.title || $page.title || SITE_NAME;
 
     addMetaOnce(meta, { property: "og:locale", content: OG_LOCALE }, "property");
     addMetaOnce(
@@ -799,7 +797,7 @@ const spotlightPickValidation = () => {
     extendsPage(page) {
       const scenes = page.frontmatter?.scenes;
       if (!Array.isArray(scenes) || page.frontmatter.pr || page.frontmatter.exclude) return;
-      albums.set(page.path, { path: page.path, scenes: scenes.map((scene, index) => ({ number: Number.parseInt(scene.scene_number, 10) || index + 1 })) });
+      albums.set(page.path, { path: page.path, scenes: scenes.map((_, index) => ({ number: index + 1 })) });
     },
     onPrepared() {
       const picks = JSON.parse(fs.readFileSync(path.join(__dirname, "data/spotlightPicks.json"), "utf8"));
@@ -819,6 +817,10 @@ const albumSceneDataExtractor = () => ({
       .replace(/^\/albums\//, "")
       .replace(/\/$/, "");
     if (!relativePath) return;
+    // Start Here can display the reader's estimate without downloading the album.
+    if ($page.path === openingEpisodePath) {
+      frontmatter.reading_minutes = indexEpisode(frontmatter.scenes).minutes;
+    }
     frontmatter.scene_count = frontmatter.scenes.length;
     frontmatter.scene_data_url = `/data/albums/${relativePath}.json`;
     delete frontmatter.scenes;
@@ -859,12 +861,14 @@ const legacyPageIndex = () => ({
       "narrated_by",
       "pr",
       "release_date",
+      "reading_minutes",
       "scene_count",
       "scene_data_url",
       "starting_turn",
       "title",
     ];
-    const pages = app.pages.map((page) => ({
+    // Civilization histories have their own directory and are loaded per route.
+    const pages = app.pages.filter(page => !page.path.startsWith('/civilizations/')).map((page) => ({
       path: page.path,
       title: page.title,
       frontmatter: Object.fromEntries(
@@ -882,7 +886,15 @@ const legacyPageIndex = () => ({
   },
 });
 
+// Stage future albums without including them in routes or the sitemap.
+const albumRoot = path.join(__dirname, '../albums');
+const unpublishedAlbums = [
+  ...fs.readdirSync(albumRoot).map(name => 'albums/' + name),
+  ...fs.readdirSync(path.join(albumRoot, 'pr')).map(name => 'albums/pr/' + name),
+].filter(file => !isPublishedAlbum('/' + file + '/')).map(file => '!' + file);
+
 export default defineUserConfig({
+  pagePatterns: ['**/*.md', '!.vuepress', '!node_modules', ...unpublishedAlbums],
   title: "Civ Battle Royale",
   description: siteDescription,
   // Keep stable, separate workspaces for development and production builds.
@@ -940,25 +952,7 @@ export default defineUserConfig({
     socialImageAlt: DEFAULT_SOCIAL_ALT,
     docsDir: "src",
     serviceWorker: false,
-    reactions: [
-      { key: "smart", label: "Smart", emoji: "🧠" },
-      { key: "clap", label: "Clap", emoji: "👏" },
-      { key: "mindblown", label: "MindBlown", emoji: "🤯" },
-      { key: "pray", label: "Pray", emoji: "🙏" },
-      { key: "fire", label: "Fire", emoji: "🔥" },
-      { key: "facepalm", label: "FacePalm", emoji: "🤦" },
-      { key: "popcorn", label: "Popcorn", emoji: "🍿" },
-      { key: "star", label: "Star", emoji: "⭐" },
-      { key: "salt", label: "Salt", emoji: "🧂" },
-      { key: "hype", label: "Hype", emoji: "🚀" },
-      { key: "heart", label: "Heart", emoji: "❤️" },
-      { key: "laugh", label: "Laugh", emoji: "😂" },
-      { key: "stress", label: "Stress", emoji: "😰" },
-      { key: "scared", label: "Scared", emoji: "😱" },
-      { key: "tears", label: "Tears", emoji: "😭" },
-      { key: "rage", label: "Rage", emoji: "😡" },
-      { key: "rip", label: "RIP", emoji: "🪦" },
-    ],
+    reactions,
   }),
   plugins: [
     cleanUrls(),
@@ -1002,6 +996,33 @@ export default defineUserConfig({
         }
       },
     },
+    {
+      name: 'current-show-season',
+      extendsPage(page) {
+        if (page.frontmatter.layout === 'StartHere') {
+          Object.assign(page.frontmatter, {
+            image_alt: 'The opening world of Civ Battle Royale ' + activeSeasonLabel,
+            description: page.frontmatter.description + ' Start with ' + activeSeasonLabel + ', Episode ' + openingEpisodeNumber + '.',
+          });
+        }
+      },
+      async onInitialized(app) {
+        const opening = app.pages.find(page => page.path === openingEpisodePath);
+        if (!opening?.frontmatter.scene_count || opening.frontmatter.exclude) {
+          throw new Error('Missing opening episode: ' + openingEpisodePath);
+        }
+        for (const { id, title } of editions.filter(e => /^s\d+$/.test(e.id))) {
+          const path = '/albums/' + id + '/';
+          if (app.pages.some(page => page.path === path)) continue;
+          app.pages.push(await createPage(app, { path, frontmatter: {
+            title, layout: 'SeasonArchive', archiveEdition: id,
+            description: 'Episodes and competitors from ' + title + ' of Civ Battle Royale.',
+            exclude: true, sidebar: false,
+          } }));
+        }
+      },
+    },
+    civilizationPages(),
     socialMetaEnhancer(),
     spotlightPickValidation(),
     albumSceneDataExtractor(),
@@ -1009,11 +1030,8 @@ export default defineUserConfig({
     sitemapEnhancer(),
   ],
   head: [
-    [
-      "script",
-      {},
-      `(function(){var mode="dark";try{if(window.localStorage.getItem("themeMode")==="light")mode="light"}catch(error){}document.documentElement.setAttribute("data-theme",mode);document.documentElement.style.colorScheme=mode})()`,
-    ],
+    ["script", {}, themeHeadScript],
+    ["script", {}, spoilerHeadScript],
     [
       "link",
       {

@@ -299,17 +299,24 @@ const buildSnapshots = async () => {
     // Fail closed if publication state cannot be checked. Never create a new
     // community snapshot from stale overrides after the official cutover.
     automaticSnapshotRequired = true;
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/map-release`, {
-      method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY },
-      body: JSON.stringify({ action: "manifest" }),
-    });
-    if (!response.ok) throw new Error("Cannot verify official map publication state.");
-    const result = await response.json();
-    if (result.error) throw new Error("Cannot verify official map publication state.");
-    if (result.active) {
-      console.log("Official timeline active; preserving community archives without generating live-edit snapshots.");
+    const { mapReleaseRequest } = require("../src/.vuepress/theme/components/community/official/mapReleaseApi.mjs");
+    const { active } = await mapReleaseRequest({ action: "manifest" });
+    const cache = path.join(ROOT_DIR, "src/.vuepress/.cache/s5-territory.json");
+    if (active) {
+      const { territoryByOwner } = require("../src/.vuepress/theme/components/history/territory.mjs");
+      const { release } = await mapReleaseRequest({ action: "release", id: active.id });
+      const series = territoryByOwner(active, release);
+      const count = Object.values(series)[0].length;
+      if (!count || count !== active.bookmarks.length) {
+        throw new Error("Season 5 territory could not be matched to every published episode.");
+      }
+      // VuePress includes only each profile's measurements in its page data.
+      fs.mkdirSync(path.dirname(cache), { recursive: true });
+      fs.writeFileSync(cache, JSON.stringify({ id: active.id, series }));
+      console.log(`Generated territory for ${count} official episode maps. Community snapshots preserved.`);
       return;
     }
+    fs.rmSync(cache, { force: true });
     automaticSnapshotRequired = false;
   }
   const episodes = getSeasonFiveEpisodes();
@@ -450,7 +457,7 @@ buildSnapshots().catch((error) => {
   console.error(error);
   if (automaticSnapshotRequired) {
     console.error(
-      "Unable to create the required snapshot for the newly added Power Ranking."
+      "Unable to generate the required episode map data."
     );
     process.exit(1);
   }

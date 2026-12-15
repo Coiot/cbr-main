@@ -18,7 +18,7 @@ test('categories filter before the result cap and keep existing ranking order', 
   assert.deepEqual(filterPaletteResults(items, 'episodes', 40), episodes.slice(0, 40));
   assert.deepEqual(filterPaletteResults(items, 'competitors', 40), [{ id: 'civ', type: 'competitor' }]);
   assert.equal(filterPaletteResults(items, 'map', 40).length, 0);
-  assert.deepEqual(SEARCH_CATEGORIES.map(item => item.label), ['All', 'Episodes', 'Scenes', 'Competitors', 'Map']);
+  assert.deepEqual(SEARCH_CATEGORIES.map(item => item.label), ['All', 'Episodes', 'Power Rankings', 'Scenes', 'Civilizations', 'Map']);
 });
 
 test('Map covers every map destination while competitor and scene results stay separate', () => {

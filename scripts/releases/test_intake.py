@@ -11,6 +11,7 @@ import zipfile
 
 import converter
 from intake import Intake, publish_file
+from validation import CREDITS_PREVIEW, album_data, uses_episode_credits
 
 SITE = Path(__file__).resolve().parents[2]
 
@@ -78,6 +79,73 @@ class IntakeTest(unittest.TestCase):
         self.assertEqual(len(list(folder.glob("checks/*/reddit.md"))), 1)
         self.supporters.assert_called_once()
         self.assertEqual(len(list(self.intake.archive.iterdir())), 1)
+
+    def test_episode_credits_cutover(self):
+        self.assertFalse(uses_episode_credits(4, "82", False))
+        self.assertFalse(uses_episode_credits(5, "41.5", False))
+        self.assertTrue(uses_episode_credits(5, "42", False))
+        self.assertTrue(uses_episode_credits(5, "42.5", False))
+        self.assertTrue(uses_episode_credits(6, "0", False))
+        self.assertFalse(uses_episode_credits(6, "1", True))
+
+    @patch("workspace.upload_supporters")
+    @patch("converter.fetch_public_credits")
+    def test_episode_credits_saved_once_in_scene_four(self, fetch, upload):
+        fetch.return_value = [
+            {"name": 'Reader "One": #1', "civ": "Pomo", "showcase": None},
+            {"name": "Café", "civ": "New South Wales", "showcase": "5f64a2fc-b123-4615-aa75-65029616973d"},
+        ]
+        source = self.put("Episode 42 Narration.html", html(42))
+        with self.intake.locked():
+            result = self.intake.process(source)
+        self.assertEqual(result["status"], "ready", result.get("error"))
+        self.assertFalse(result["check"]["errors"])
+        path = Path(result["markdown"])
+        original = path.read_text()
+        self.assertNotIn("-supporters.svg", original)
+        scenes = album_data(original)["scenes"]
+        self.assertEqual([i for i, s in enumerate(scenes, 1) if "supporter_credits" in s], [4])
+        self.assertEqual(scenes[3]["slide_url"], CREDITS_PREVIEW)
+        self.assertEqual(scenes[3]["supporter_credits"], {"edition": "s5", "entries": fetch.return_value})
+        self.assertIn("episode42-scene05.jpeg", scenes[4]["slide_url"])
+        self.assertIn("Bold", scenes[3]["narration"])
+
+        fetch.side_effect = AssertionError("A revision must use the original list")
+        revision = self.put("Episode 42 Narration.html", html(42).replace(b'Bold', b'Revised'))
+        with self.intake.locked():
+            candidate = self.intake.process(revision)
+        self.assertEqual(candidate["status"], "review", candidate.get("error"))
+        changed = album_data(Path(candidate["markdown"]).read_text())["scenes"][3]
+        self.assertEqual(changed["supporter_credits"], scenes[3]["supporter_credits"])
+        self.assertIn("Revised", changed["narration"])
+        self.assertEqual(path.read_text(), original)
+        fetch.assert_called_once_with("node")
+        self.supporters.assert_not_called()
+        upload.assert_not_called()
+
+    @patch("converter.fetch_public_credits")
+    def test_incomplete_credits_block_release_without_svg_fallback(self, fetch):
+        source = self.put("Episode 42 Narration.html", html(42))
+        fetch.return_value = []
+        with self.intake.locked():
+            result = self.intake.process(source)
+        self.assertEqual(result["status"], "error")
+        self.assertTrue(source.exists())
+        self.assertFalse((self.intake.site / "src/albums/s5/Episode42.md").exists())
+        self.supporters.assert_not_called()
+
+    @patch("converter.fetch_public_credits")
+    def test_damaged_snapshot_does_not_refresh_on_revision(self, fetch):
+        source = self.put("Episode 42 Narration.html", html(42))
+        target = self.intake.site / "src/albums/s5/Episode42.md"
+        original = "---\nedition: S5\nscenes: []\n---\n"
+        target.write_text(original)
+        with self.intake.locked():
+            result = self.intake.process(source)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("original supporter credits", result["error"])
+        self.assertEqual(target.read_text(), original)
+        fetch.assert_not_called()
 
     def test_duplicate_and_revision(self):
         self.put()

@@ -11,14 +11,35 @@
     <div
       ref="cinematicStage"
       class="cinematic-stage"
-      role="region"
+      :role="episodeContext && isFullscreen ? 'dialog' : 'region'"
+      :aria-modal="episodeContext && isFullscreen ? 'true' : undefined"
       :aria-label="label"
       :class="{
         'cinematic-stage--bottom': narrationLayout === 'bottom',
         'has-custom-narration': !!$slots.narration,
+        'reader-stage': !!episodeContext,
       }"
     >
-      <div class="cinematic-slides">
+      <div class="cinematic-toolbar" v-if="episodeContext && isFullscreen">
+        <strong>{{ episodeContext }}</strong>
+        <div class="steps">
+          <button type="button" aria-label="Previous scene" :disabled="activeSceneIndex === 0" @click="goToAdjacentScene(-1)"><ReaderIcon name="left" /></button>
+          <button type="button" title="Jump to scene" :aria-label="`Jump to scene, currently Scene ${activeSceneIndex + 1} of ${scenes.length}`" aria-haspopup="dialog" @click="$emit('panel','jump')">
+            <ReaderIcon name="list" /> <span>Scene</span> {{ activeSceneIndex + 1 }} / {{ scenes.length }}
+          </button>
+          <button type="button" aria-label="Next scene" :disabled="activeSceneIndex === scenes.length - 1" @click="goToAdjacentScene(1)"><ReaderIcon name="right" /></button>
+        </div>
+        <div class="tools">
+          <template v-if="!activeScene?.supporter_credits">
+            <button class="scale" type="button" aria-label="Zoom out" :disabled="zoomScale <= 1" @click="zoomBy(-0.5)">−</button>
+            <button class="scale" type="button" aria-label="Reset slide zoom" @click="resetZoom">{{ Math.round(zoomScale * 100) }}%</button>
+            <button class="scale" type="button" aria-label="Zoom in" :disabled="zoomScale >= 4" @click="zoomBy(0.5)">+</button>
+          </template>
+          <button type="button" aria-label="Reading settings" aria-haspopup="dialog" @click="$emit('panel','settings')">Aa</button>
+          <button ref="exitButton" type="button" aria-label="Exit fullscreen" @click="toggleFullscreen"><ReaderIcon name="minimize" /><span> Exit fullscreen</span></button>
+        </div>
+      </div>
+      <div v-if="isFullscreen" class="cinematic-slides">
         <SceneCarousel
           ref="cinematicSlides"
           class="cbr-media cinematic-primary"
@@ -27,7 +48,11 @@
           :scene-key="sceneKey"
           :touchable="false"
           fill-height
-          show-fraction
+          :show-fraction="!episodeContext"
+          :show-arrows="!episodeContext"
+          :show-thumbnails="showThumbnails"
+          :visible-through="visibleThrough"
+          :loop="!episodeContext"
           :label="label"
           @change="handlePrimarySlide"
         >
@@ -40,19 +65,12 @@
               @pointercancel="onZoomPointerEnd"
               @dblclick="toggleZoom"
             >
-              <img
-                class="scene-slide-image"
-                :src="$assetUrl(scene.slide_svg || scene.slide_url)"
-                :alt="String(scene.scene_title || `Scene ${index + 1}`)"
-                :style="zoomTransformStyle"
-                loading="eager"
-                decoding="async"
-                draggable="false"
-              />
+              <SceneImage class="scene-slide-image" :src="$assetUrl(scene.slide_svg || scene.slide_url)"
+                :alt="sceneLabel(scene, index)" :style="zoomTransformStyle" eager />
             </div>
           </template>
         </SceneCarousel>
-        <div class="cinematic-zoom-controls" aria-label="Slide zoom controls">
+        <div v-if="!episodeContext && !activeScene?.supporter_credits" class="cinematic-zoom-controls" aria-label="Slide zoom controls">
           <button
             type="button"
             :disabled="zoomScale <= 1"
@@ -79,13 +97,15 @@
           </button>
         </div>
       </div>
-      <aside class="cinematic-narration" v-if="activeScene">
+      <aside class="cinematic-narration" v-if="isFullscreen && activeScene">
         <div class="cinematic-narration-controls">
+          <strong v-if="episodeContext">Narration</strong>
           <div class="layout-toggle-group">
             <button
               type="button"
               class="cinematic-control-button layout-toggle"
               :class="{ 'is-active': narrationLayout === 'side' }"
+              :aria-pressed="narrationLayout === 'side'"
               @click="$emit('set-layout', 'side')"
             >
               Side
@@ -94,12 +114,13 @@
               type="button"
               class="cinematic-control-button layout-toggle"
               :class="{ 'is-active': narrationLayout === 'bottom' }"
+              :aria-pressed="narrationLayout === 'bottom'"
               @click="$emit('set-layout', 'bottom')"
             >
               Bottom
             </button>
           </div>
-          <button
+          <button v-if="!episodeContext"
             type="button"
             class="cinematic-control-button"
             :class="{ 'is-active': isFullscreen }"
@@ -108,7 +129,7 @@
             Exit
           </button>
         </div>
-        <div ref="narrationContent" class="cinematic-narration-content">
+        <div ref="narrationContent" class="cinematic-narration-content" tabindex="0" role="region" aria-label="Scene narration">
           <slot name="narration" :scene="activeScene" :index="activeSceneIndex">
             <SceneSlideContent
               :key="`cinematic-scene-${activeSceneNumber}`"
@@ -133,13 +154,16 @@
 </template>
 
 <script>
+import ReaderIcon from "./ReaderIcon.vue";
+import SceneImage from "./SceneImage.vue";
 import SceneCarousel from "./SceneCarousel.vue";
+import { sceneLabel } from "../../../../shared/episode.mjs";
 import SceneSlideContent from "./SceneSlideContent.vue";
 
 export default {
   name: "CinematicFullscreen",
   components: {
-    SceneCarousel,
+    SceneCarousel, ReaderIcon, SceneImage,
     SceneSlideContent,
   },
   data() {
@@ -154,6 +178,9 @@ export default {
     };
   },
   props: {
+    episodeContext: String,
+    visibleThrough: { type: Number, default: Infinity },
+    showThumbnails: Boolean,
     label: { type: String, default: "Fullscreen episode scenes" },
     scenes: {
       type: Array,
@@ -238,6 +265,7 @@ export default {
       this.$nextTick(() => {
         this.syncToIndex(this.activeSceneIndex);
         this.resetNarrationScroll();
+        this.$refs.exitButton?.focus({ preventScroll: true });
       });
       if (this.shouldUsePseudoFullscreen()) {
         this.lockBodyScroll();
@@ -280,6 +308,10 @@ export default {
     );
   },
   methods: {
+    sceneLabel,
+    focusSlide() {
+      this.$refs.cinematicSlides?.$el.focus({ preventScroll: true });
+    },
     clampZoomValue(value, min, max) {
       return Math.min(Math.max(value, min), max);
     },
@@ -501,6 +533,7 @@ export default {
       if (!this.scenes.length || !this.$refs.cinematicSlides) {
         return;
       }
+      if (this.episodeContext && (this.activeSceneIndex + direction < 0 || this.activeSceneIndex + direction >= this.scenes.length)) return;
       const nextIndex =
         (this.activeSceneIndex + direction + this.scenes.length) %
         this.scenes.length;
@@ -582,7 +615,8 @@ export default {
       if (!stage) {
         return;
       }
-      if (this.shouldUsePseudoFullscreen()) {
+      if (this.pseudoFullscreen || this.shouldUsePseudoFullscreen() ||
+          !(stage.requestFullscreen || stage.webkitRequestFullscreen)) {
         const next = !this.isFullscreen;
         this.pseudoFullscreen = next;
         if (next) {
@@ -620,8 +654,9 @@ export default {
         try {
           await request.call(stage);
         } catch (error) {
-          this.setFullscreenBodyClass(false);
-          this.$emit("fullscreen-change", false);
+          // Embedded browsers may reject the fullscreen request.
+          this.pseudoFullscreen = true;
+          this.lockBodyScroll();
         }
       }
     },
@@ -630,12 +665,6 @@ export default {
         return;
       }
       this.$refs.cinematicSlides.goToSlide(index, { emit: false });
-    },
-    goToIndex(index) {
-      if (!this.$refs.cinematicSlides) {
-        return;
-      }
-      this.$refs.cinematicSlides.goToSlide(index);
     },
     resetNarrationScroll() {
       const panel = this.$refs.narrationContent;
@@ -994,9 +1023,71 @@ export default {
   }
 }
 
+/* Keep the episode in place while the fullscreen request is pending and
+   keep the background out of the tab order on phones without native fullscreen. */
+.cinematic-mode.is-active:has(.reader-stage) { position: fixed; inset: 0; z-index: 2000; }
+:global(body.cinematic-fullscreen-active .theme-container:has(.reader-stage)) { visibility: hidden; }
 :global(body.cinematic-fullscreen-active iframe) {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
+}
+.cinematic-mode.is-active .cinematic-stage.reader-stage {
+  visibility: visible;
+  box-sizing: border-box;
+  min-height: 0;
+  width: 100%;
+  height: 100dvh;
+  grid-template-columns: minmax(0,1fr) clamp(19rem,28vw,29rem);
+  grid-template-rows: auto minmax(0,1fr);
+  padding: .6rem 1.1rem 1rem;
+  background: var(--panel-bg-soft-color);
+  color: var(--panel-text-color);
+}
+.cinematic-mode.is-pseudo-fullscreen:has(.reader-stage) { padding: 0; }
+.cinematic-toolbar { grid-column: 1/-1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.cinematic-toolbar div, .cinematic-toolbar button { display: flex; align-items: center; gap: .3rem; }
+.tools { justify-content: end; }
+.cinematic-toolbar button {
+  min-height: 39px; min-width: 36px; padding-inline: .55rem; border: 1px solid var(--panel-border-color); border-radius: .55rem;
+  font: inherit; font-size: .9rem; justify-content: center; font-weight: 700; color: inherit; background: var(--panel-bg-color); cursor: pointer;
+}
+.cinematic-toolbar button:hover { border-color: var(--field-label-color); }
+.cinematic-toolbar button:disabled { opacity: .45; cursor: default; }
+.reader-stage .cinematic-narration { border-color: var(--panel-border-color); background: var(--panel-bg-color); max-block-size: none; }
+.reader-stage .cinematic-narration-controls { background: transparent; border-color: var(--panel-border-color); align-items: center; padding: .75rem 1rem; }
+.reader-stage .cinematic-narration-controls strong { margin-inline-end: auto; font-size: .9rem; }
+.reader-stage .cinematic-control-button { border-color: var(--panel-border-color); font-size: .86rem; min-height: 35px; }
+.reader-stage .cinematic-slides { min-block-size: 0; }
+.reader-stage :deep(.h-narration) { width: min(var(--reader-width), calc(100% - 2.2rem)); padding-block: 1rem; }
+.reader-stage:not(.cinematic-stage--bottom) :deep(.scene-heading) { flex-direction: column; align-items: start; }
+.reader-stage .cinematic-primary { min-inline-size: 0; }
+.reader-stage .cinematic-control-button:not(.is-active):not(:hover) { background: var(--panel-bg-soft-color); color: var(--panel-text-color); }
+.reader-stage :deep(.scene-actions .bookmark-button) { display: inline-flex; }
+.reader-stage :deep(.cinematic-primary .scene-carousel-thumbnail:focus-visible) { outline-offset: -3px; }
+.cinematic-mode.is-active .reader-stage.cinematic-stage--bottom {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto minmax(0,1fr) 30dvh;
+}
+@media(max-width: 1020px) {
+  .cinematic-toolbar { display: flex; justify-content: space-between; }
+  .cinematic-toolbar strong { display: none; }
+}
+@media(max-width: 700px), (max-height: 560px) {
+  .cinematic-toolbar button span, .cinematic-toolbar .scale { display: none; }
+  .cinematic-toolbar button { padding-inline: .4rem; min-width: 44px; min-height: 44px; }
+  .cinematic-toolbar .steps button[aria-haspopup] { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cinematic-mode.is-active .cinematic-stage.reader-stage {
+    padding: max(.35rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) max(.35rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left));
+    gap: .35rem; grid-template-columns: minmax(0,1fr) minmax(240px,35%);
+  }
+  .reader-stage .cinematic-narration-controls { padding: .35rem .6rem; }
+}
+@media (orientation:portrait) and (max-width: 850px) {
+  .cinematic-mode.is-active .cinematic-stage.reader-stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, .85fr) minmax(0,1fr);
+  }
+  .reader-stage .cinematic-narration-controls { display: none; }
 }
 </style>

@@ -1,15 +1,18 @@
 <template>
-  <nav v-if="prev || next || (compact && archive)" class="page-nav" :class="{ 'page-nav--compact': compact }" :aria-label="label">
+  <nav v-if="prev || next || (compact && (archive || related))" class="page-nav" :class="{ 'page-nav--compact': compact }" :aria-label="label">
     <template v-if="compact">
-      <router-link v-if="archive" class="archive-link" :to="archive.to">
-        <span aria-hidden="true">←</span> {{ archive.label }}
+      <router-link v-if="archive" class="archive-link" :to="archive.to" @click.capture="archive.onClick?.($event)">
+        <span aria-hidden="true">←</span> {{ archive.label }} <SpoilerBadge v-if="!archive.protectedMap" :to="archive.to" />
       </router-link>
-      <div v-if="prev || next" class="compact-neighbors">
-        <router-link v-if="prev" :to="prev.path" :aria-label="`Previous: ${prev.title || prev.path}`" :title="prev.title || prev.path">
-          <span aria-hidden="true">←</span> Previous
+      <div v-if="prev || next || related" class="compact-neighbors">
+        <router-link v-if="related" :to="related.to">
+          {{ related.label }} <SpoilerBadge :to="related.to" /> <span aria-hidden="true">→</span>
         </router-link>
-        <router-link v-if="next" :to="next.path" :aria-label="`Next: ${next.title || next.path}`" :title="next.title || next.path">
-          Next <span aria-hidden="true">→</span>
+        <router-link v-if="prev" :to="prev.path" :aria-label="linkLabel(prev, 'Previous')" :title="$spoilers.warns(prev.path) ? null : prev.title || prev.path">
+          <span aria-hidden="true">←</span> {{ neighbor(prev, 'Previous') }} <SpoilerBadge :to="prev.path" />
+        </router-link>
+        <router-link v-if="next" :to="next.path" :aria-label="linkLabel(next, 'Next')" :title="episodeLinks || $spoilers.warns(next.path) ? null : next.title || next.path">
+          {{ neighbor(next, 'Next') }} <SpoilerBadge :to="next.path" /> <span aria-hidden="true">→</span>
         </router-link>
       </div>
     </template>
@@ -25,11 +28,13 @@
       <router-link v-if="prev" class="nav-card prev" :to="prev.path">
         <span class="nav-arrow" aria-hidden="true">←</span>
         <span class="nav-kicker">Previous</span>
-        <span class="nav-title">{{ prev.title || prev.path }}</span>
+        <span class="nav-title spoiler-preview">{{ $spoilers.warns(prev.path) ? 'Album' : prev.title || prev.path }}</span>
+        <SpoilerBadge :to="prev.path" />
       </router-link>
       <router-link v-if="next" class="nav-card next" :to="next.path">
         <span class="nav-kicker">Next</span>
-        <span class="nav-title">{{ next.title || next.path }}</span>
+        <span class="nav-title spoiler-preview">{{ $spoilers.warns(next.path) ? 'Album' : next.title || next.path }}</span>
+        <SpoilerBadge :to="next.path" />
         <span class="nav-arrow" aria-hidden="true">→</span>
       </router-link>
     </div>
@@ -37,15 +42,21 @@
 </template>
 
 <script>
+import { episodeHeading } from './readerModel.mjs';
 export default {
   name: "AlbumsNav",
   props: {
+    episodeLinks: Boolean,
     label: { type: String, default: "Episode navigation" },
     compact: {
       type: Boolean,
       default: false,
     },
     archive: {
+      type: Object,
+      default: null,
+    },
+    related: {
       type: Object,
       default: null,
     },
@@ -56,6 +67,16 @@ export default {
     next: {
       type: Object,
       default: null,
+    },
+  },
+  methods: {
+    linkLabel(page, direction) {
+      if (this.$spoilers.warns(page.path)) return direction + ' album, may contain spoilers';
+      return this.episodeLinks ? direction + ' episode' : direction + ': ' + (page.title || page.path);
+    },
+    neighbor(page, fallback) {
+      if (!this.episodeLinks) return fallback;
+      return episodeHeading(page).label.replace(/^Episode /, "Ep. ") || fallback;
     },
   },
 };

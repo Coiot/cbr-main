@@ -190,6 +190,8 @@ export const mapViewportMethods = {
     this.translate = this.clampTranslate(nextTranslate, this.scale);
   },
   onWheel(event) {
+    // Ordinary scrolling must still reach the comments and next episode.
+    if (this.embedded && !event.ctrlKey) return;
     if (!this.gridWidth || !this.gridHeight) {
       return;
     }
@@ -197,6 +199,7 @@ export const mapViewportMethods = {
     if (!viewport) {
       return;
     }
+    event.preventDefault();
     this.hasUserViewportInteraction = true;
     this.lockZoomRenderer();
     const rect = viewport.getBoundingClientRect();

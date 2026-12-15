@@ -17,6 +17,7 @@ import {timelineLastTurn,timelineBookmarks,isLoopbackTimeline,defaultEpisodeMark
 
 import {upsertEpisodeMarker,validateEpisodeMarkers,releaseThroughEpisodes} from '../../src/shared/mapEpisodeMarkers.mjs';
 import {createMarkerScrubber} from '../../src/.vuepress/theme/components/community/official/markerScrub.mjs';
+import {civilizationHistoryPath} from '../../src/.vuepress/theme/components/community/official/civilizationDisplay.mjs';
 import {timelineSummary,timelineEvents,timelineEventHistory,filterTimelineEvents,cleanEventText,eventCategories} from '../../src/.vuepress/theme/components/community/official/timelineSummary.mjs';
 import {validateStatistics,statisticsAtTurn,statisticsRows,formatStatistic} from '../../src/shared/mapStatistics.mjs';
 import {prepareStatistics} from '../map-release/statistics.mjs';
@@ -43,6 +44,13 @@ function statisticsFixture(){return {version:1,firstTurn:0,lastTurn:4,players:[
   {owner:0,values:{score:[1,2,null,4,999],research:[null,'TECH_POTTERY',null,'TECH_WRITING','TECH_FUTURE_RESEARCH']}},
   {owner:1,values:{score:[2,1,null,null,null],research:[null,'TECH_MINING',null,null,null]}}
 ]};}
+test('Season 5 map profiles use the published owner IDs, independent of save aliases and row order',()=>{
+  assert.equal(civilizationHistoryPath(15),'/civilizations/s5/hanseatic-league/');
+  assert.equal(civilizationHistoryPath(4),'/civilizations/s5/bjarmians/');
+  assert.equal(civilizationHistoryPath(26),'/civilizations/s5/main/');
+  assert.equal(civilizationHistoryPath(61),null,'Babylon has no public profile');
+  assert.equal(civilizationHistoryPath(-1),null);
+});
 test('Season 5 observed events use only consecutive records, preserve attribution and filter by turn',()=>{
   const release=fixture();release.civilizations=[{name:'Japan',ownerId:9},{name:'Hyksos',ownerId:2}];
   const input={sourceSha256:SEASON5_EVENT_SOURCE,players:[{name:'Japan',alive:[1,1,1,0,0],values:{

@@ -3,7 +3,7 @@
     role="dialog" :aria-labelledby="`${popoverId}-title`" :style="positionStyle" @toggle="handleToggle"
     @keydown.esc.stop.prevent="close()" @keydown.stop @click.stop @pointerdown.stop @pointerup.stop>
     <div class="reaction-login-header">
-      <h4 :id="`${popoverId}-title`">Sign in to react to Scene {{ sceneNumber }}</h4>
+      <h3 :id="`${popoverId}-title`">Sign in to react to Scene {{ sceneNumber }}</h3>
       <button type="button" class="reaction-login-close" aria-label="Close sign-in" @click="close()">×</button>
     </div>
     <p class="reaction-login-intro">Anyone with an account can react to scenes. Save favourites and sync your reading progress, too.</p>
@@ -59,7 +59,7 @@ export default {
         width: viewport?.width || document.documentElement.clientWidth,
         height: viewport?.height || window.innerHeight };
       if ((bounds.bottom < screen.top || bounds.top > screen.top + screen.height) && !panel.contains(document.activeElement)) return this.close(false);
-      const position = reactionSignInPosition(bounds, { width: panel.offsetWidth, height: panel.scrollHeight + 2 }, screen);
+      const position = reactionSignInPosition(bounds, { width: panel.offsetWidth, height: panel.scrollHeight + panel.offsetHeight - panel.clientHeight }, screen);
       this.positionStyle = { visibility: 'visible', left: `${position.left}px`, top: `${position.top}px`, maxHeight: `${position.maxHeight}px`, maxInlineSize: `${Math.max(0, screen.width - 24)}px` };
     },
     close(restoreFocus = true) {
@@ -77,8 +77,8 @@ export default {
 <style scoped>
 .reaction-login-popover { position: fixed; inset: auto; margin: 0; z-index: 1000; box-sizing: border-box; inline-size: min(22rem, calc(100vw - 24px)); min-inline-size: 0; padding: 1rem; border: 1px solid var(--field-label-color); border-block-start: 3px solid var(--accent-color); border-radius: 12px; background: var(--panel-bg-color); color: var(--panel-text-color); box-shadow: 0 8px 28px rgb(0 0 0 / .25); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; white-space: normal; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.5; text-align: start; text-shadow: none; }
 .reaction-login-header { display: flex; align-items: start; gap: .5rem; margin-block-end: .5rem; }
-.reaction-login-header h4 { flex: 1; min-inline-size: 0; margin: 0; font-size: 1rem; line-height: 1.4; color: var(--panel-text-color); }
-.reaction-login-close { flex: 0 0 36px; min-block-size: 36px; border: 1px solid var(--panel-border-color); border-radius: 50%; padding: 0; background: var(--panel-bg-soft-color); color: var(--panel-text-color); font: inherit; font-size: 1.3rem; cursor: pointer; }
+.reaction-login-header h3 { flex: 1; min-inline-size: 0; margin: 0; font-size: 1rem; line-height: 1.4; color: var(--panel-text-color); }
+.reaction-login-close { flex: 0 0 44px; min-block-size: 44px; border: 1px solid var(--panel-border-color); border-radius: 50%; padding: 0; background: var(--panel-bg-soft-color); color: var(--panel-text-color); font: inherit; font-size: 1.3rem; cursor: pointer; }
 .reaction-login-intro { margin: 0 0 .85rem; color: var(--panel-muted-color); font-size: .85rem; line-height: 1.5; }
 .reaction-login-close:focus-visible { outline: 3px solid var(--field-label-color); outline-offset: 3px; }
 </style>

@@ -5,6 +5,7 @@ node_modules
 .vuepress-temp/
 # Build directory
 /public/albums
+/public/civilizations
 /public/assets
 /public/data/albums
 /src/.vuepress/public/data/albums

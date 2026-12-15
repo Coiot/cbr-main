@@ -42,7 +42,7 @@ export function createCollectionSceneLoader(fetchAlbum, concurrency = 3) {
         cache.set(album.path, promise); pump();
       }
       const data = await cache.get(album.path);
-      const scene = data.scenes.find((scene, index) => (Number.parseInt(scene.scene_number, 10) || index + 1) === number);
+      const scene = Number.isInteger(number) ? data.scenes[number - 1] : null;
       if (!scene) throw new Error('Scene unavailable.');
       return scene;
     },

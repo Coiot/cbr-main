@@ -1,56 +1,69 @@
-# Archive scene search
+# Search and Quick Jump
 
-The palette keeps its small episode, competitor, map and snapshot indexes on the
-UI thread. `sceneSearch.worker.js` owns the full archive index; only the top 40
-scene matches return to Vue. Both use the same score/date/title ordering.
-Substring matching, multi-term matching, narrator metadata and scene deep links
-retain their original behavior. The worker retains only the best matches while
-scanning, instead of sorting all matching scenes.
+Open Search with Cmd+K or Ctrl+K. From the input, use the up and down arrows
+to select a result, Enter to open it, Cmd/Ctrl+Enter to open a destination in a
+new tab, and Escape to close. The initial view offers a reading shortcut when
+progress is available, recent destinations and the latest releases.
 
-`sceneSearchClient.mjs` creates the worker on the first nonempty query, after a
-150 ms typing delay. Request IDs discard obsolete responses. Closing the palette
-cancels pending queries; unmounting terminates the worker. A failed worker or
-index fetch leaves local results available and can be retried. The full index is
-never inserted into Vue's reactive state. A later query reuses the worker's index.
+| Search | Destination |
+| --- | --- |
+| `Episode 15` | Matching episodes across the selected seasons |
+| `S5E15` | Season 5 Episode 15, followed by its scenes in reader order |
+| `S5E15 #6`, `S5E15:6`, `S5E15 scene 6` | Scene 6 of that episode |
+| `S4E41.5`, `S2E20 part 2` | A decimal episode or one part of a split episode |
+| `S5PR15` | The corresponding Power Rankings album |
+| `NSW` | New South Wales, using the Civilization Histories aliases |
+| `S5E15 map`, `turn 205` | An official Season 5 map frame |
+| `tile 72,32`, `owner: Tang` | A tile or owner in the current map scope |
 
-`npm run build:album-data` also generates:
+## Results and scope
 
-- `data/albums/search-manifest.json`: a small manifest that is revalidated.
-- `data/albums/search/<content-hash>.json`: an immutable search payload without
-  image URLs. Changes to scene metadata automatically produce a new hash.
+`QuickJumpPalette.vue` manages the dialog, keyboard selection and navigation.
+`paletteResults.mjs` builds local results and groups matches by category.
+The best match determines the first section. Each matching group gets space
+on the first page. More results expands the 40-item limit. Name matching folds
+accents and apostrophes, and `typo.mjs` checks for a single spelling error.
+`searchHighlights` returns plain text chunks so Vue can mark matching words
+without interpreting search input or archive titles as HTML.
 
-Netlify cache headers allow the hashed payload to be reused across visits and
-builds when its contents are unchanged. The existing `scene-index.json` remains
-available to Community Spotlight, which needs image previews. The worker fetches,
-parses and prepares its own compact payload; merely opening the palette does not
-fetch the scene index. No word index or search service is required.
+`paletteFilters.mjs` handles categories, retry actions and scene requests.
+All and Scenes can include narration. Choose a season, Rankings only, or This episode
+while reading an album. Enabling narration with no season selected searches
+the current or active edition. The worker searches the selected scope and
+returns short excerpts containing matching text. Scene links use positions
+in the reader, including albums with missing or duplicate source numbers.
 
-Run `npm run test:site` for ranking, debounce, cancellation, error recovery and
-concurrent index-loading regressions. The production VuePress build also checks
-that Vite emits the worker as a separate asset.
+`readingSearch.mjs` combines the reading library or guest progress with
+recent internal album and civilization links stored on the device. Recent
+destinations are account-specific and exclude search queries and map state.
+Hide spoilers is a local preference. Quick Jump limits album and scene results
+to reading progress and hides map results while keeping civilization links.
+The worker applies the per-album scene limits before ranking and pagination.
+The palette checks visibility again when combining results. This setting
+applies to search results only.
 
-The palette offers All, Episodes, Scenes, Competitors, and Map filters. Categories
-filter the full ranked local result set before the 40-item cap; Map includes
-cities, owners, tiles, pins, snapshots, and the overview. Empty-query category
-suggestions also filter before limiting, so competitors and map items remain
-available even when recent episodes occupy the default list.
+`mapSearch.mjs` handles direct map commands and return links to the displayed
+timeline. `paletteMap.mjs` handles pins, owners, cities and snapshot selection.
+Choosing a snapshot changes the scope for map destinations. Explicit turn and
+episode map commands select their own frame. Exact archive shortcuts skip
+city lookups. Official city results are cached by release ID and public end turn.
 
-`paletteFilters.mjs` owns category membership, empty-state recovery, and scene
-request gating. Only All and Scenes start scene work; changing to another
-category cancels pending responses. Switching categories keeps the query and
-resets the active result. Closing search resets the category to All.
+## Scene index and verification
 
-Map snapshot scope affects only map destinations. The scope chip and live-map
-recovery appear only in All and Map. Clearing scope invalidates pending scope
-selection so a late request cannot restore it. Pending scene or snapshot-index
-loads suppress premature empty results. Empty states provide shorter-query
-suggestions and actions to search all categories, clear the query, or use the
-live map when applicable. Keyboard navigation handles search-input arrows and
-Enter; filter, retry, recovery, and result buttons retain native activation.
+Run `npm run build:album-data` after updating the albums. It writes
+`data/albums/search-manifest.json` and immutable, content-hashed JSON files
+under `data/albums/search/`. The default index contains scene titles and
+metadata. Each season's narration index includes its Power Rankings so a
+single search only needs one download. The separate rankings index is still
+available for rankings-only searches.
 
-Name matching folds accents and apostrophes. Episode references such as
-`S5E39 scene 6` resolve to the numbered scene. In Scenes, choosing an edition
-loads its hashed narration index in the worker and searches its titles and text.
-The default All search and all-edition title search use only the compact index.
-Map data loads on Map selection or a nonempty All query. The palette reuses
-official city results for the same release ID and public end turn.
+`sceneSearchClient.mjs` starts the worker after a 150 ms typing delay on the
+first eligible query. Closing search cancels pending requests. Request IDs
+prevent stale responses from replacing newer results. Unmounting terminates
+the worker. A failed download can be retried while local results remain usable.
+`sceneSearch.worker.js` loads each requested index once and shares pending
+downloads. `sceneSearch.mjs` retains one extra match to indicate whether more
+results are available. Full narration and the search index stay in the worker.
+
+Run `npm run test:site` for search and navigation regressions. The production
+VuePress build bundles the worker as a separate asset.

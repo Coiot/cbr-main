@@ -26,13 +26,16 @@ export const mapViewMethods = {
   captureMapViewSettings() {
     const round = value => Number(value.toFixed(4));
     const centerX = (this.viewportSize.width / 2 - this.translate.x) / this.scale;
+    const isolated = this.explore && this.isolatedOwner!=null
+      ? this.ownerLegend.find(owner=>owner.id===this.isolatedOwner)?.label : '';
     return {
       version: 1,
       x: round(this.wrappingEnabled ? wrapValue(centerX, this.worldPeriod) : centerX),
       y: round((this.viewportSize.height / 2 - this.translate.y) / this.scale),
       zoom: round(this.scale),
-      overlay: this.isOverlayTabActive ? this.overlayView : 'none',
-      owner: this.isOverlayTabActive && this.overlayView === 'civilization' ? this.overlayOwnerName || '' : '',
+      overlay: isolated ? 'civilization' : this.explore && this.editPanelTab==='overlays' ? 'contrast' :
+        this.isOverlayTabActive ? this.overlayView : 'none',
+      owner: isolated || (this.isOverlayTabActive && this.overlayView === 'civilization' ? this.overlayOwnerName || '' : ''),
       contrast: CONTRAST_FIELDS.map(key => this[key] ? '1' : '0').join(''),
       tile: this.selectedTile?.key || '', snapshot: this.officialSource?.source || this.snapshotViewId || '',
       compare: this.officialSource?.compareSource || (this.snapshotViewId ? this.snapshotCompareId || '' : ''),
@@ -40,11 +43,19 @@ export const mapViewMethods = {
   },
   applyMapViewSettings(settings, isCurrent = () => !this._mapDisposed) {
     if (!this.tiles.length || !this.gridWidth || !this.gridHeight) return;
-    const supported=!(this.officialSource&&['population','religion'].includes(settings.overlay));
-    this.overlayView = !supported||settings.overlay === 'none' ? 'civilization' : settings.overlay;
-    this.overlayEnabled = supported&&settings.overlay !== 'none';
-    this.overlayOwnerName = settings.owner;
-    if (this.overlayEnabled) this.editPanelTab = 'overlays';
+    if (this.explore) {
+      // Older links encode an isolated civilization as an overlay.
+      this.overlayOwnerName = settings.overlay==='civilization' ? settings.owner : '';
+      this.$emit('restore-isolation', this.activeOverlayOwnerId);
+      if (settings.overlay==='civilization') this.$emit('overlay-selected','Civilizations');
+      if (settings.overlay==='contrast') this.$emit('overlay-selected','Contrast');
+    } else {
+      const supported=!(this.officialSource&&['population','religion'].includes(settings.overlay));
+      this.overlayView = !supported||settings.overlay === 'none' ? 'civilization' : settings.overlay;
+      this.overlayEnabled = supported&&settings.overlay !== 'none';
+      this.overlayOwnerName = settings.owner;
+      if (this.overlayEnabled) this.editPanelTab = 'overlays';
+    }
     const contrast = Object.fromEntries(CONTRAST_FIELDS.map((key, index) => [key, settings.contrast[index] === '1']));
     // Shared display settings belong to this session, not the reader's preferences.
     if (this.applyContrastSettings) this.applyContrastSettings(contrast);
@@ -116,7 +127,10 @@ export const mapViewMethods = {
     this.hasUserViewportInteraction = true;
     this.selectedTile = tile;
     this.ensureTileInViewport(tile);
-    if (key === 'Enter') this.showSelectedTooltip(tile);
+    if (key === 'Enter') {
+      if (this.explore) this.$emit('inspect',tile);
+      else this.showSelectedTooltip(tile);
+    }
   },
   resizeFullscreenView(focusTarget) {
     this.$nextTick(() => {

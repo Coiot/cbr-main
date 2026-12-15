@@ -1,14 +1,15 @@
 <template>
   <section class="region-map" :class="{ 'supporter-panel': !results }" :aria-label="region.name + ' map'">
-    <h2 v-if="!results">{{ region.name }} Map</h2>
+    <h2 v-if="!results">Candidate map</h2>
     <a v-if="mapUrl" class="map-image" :href="mapUrl" :style="{ maxWidth: (20 * artwork.width / artwork.height) + 'rem' }" target="_blank" rel="noopener" :aria-label="'Open full-size ' + region.name + ' map in a new tab'">
-      <VotingMapImage :src="mapUrl" :artwork="artwork" :icons="icons" :alt="region.name + ' candidate starting locations'" />
+      <VotingMapImage :emblem="art.emblem" :src="mapUrl" :artwork="artwork" :icons="icons" :alt="region.name + ' candidate starting locations'" />
     </a>
     <p v-else class="supporter-muted">Region map coming soon.</p>
     <ul v-if="!results" class="map-preview" aria-label="Candidate ranks">
       <li v-for="(candidate, i) in region.candidates" :key="region.id + '-' + i"
         :class="{ chosen: ranks.has(i+1) }">
         <span class="marker" aria-hidden="true">{{ ranks.get(i+1) ?? '–' }}</span>
+        <span v-if="art" class="vote-crest" aria-hidden="true" :style="art.emblem(region.number, i+1)"></span>
         <span><span class="sr-only">{{ ranks.has(i+1) ? 'Rank ' + ranks.get(i+1) : 'Unranked' }}. </span>{{ candidate.name }}
           <small v-if="repeated.has(candidate.name)">{{ candidate.leader }}</small>
         </span>
@@ -20,19 +21,16 @@
 import { computed } from 'vue';
 import VotingMapImage from './VotingMapImage.vue';
 import { regionEmblems } from './mapEmblems.mjs';
-import seasonMaps from './s5MapIcons.json';
-import { withBase } from 'vuepress/client';
+import { regionArt } from './votingArtwork.js';
 const props = defineProps({
-  region:Object, ranking:{ type:Array, default:() => [] }, results:Boolean,
+  region:Object, highlight:Number, ranking:{ type:Array, default:() => [] }, results:Boolean,
   winners:{ type:Array, default:() => [] }, runnersUp:{ type:Array, default:() => [] },
 });
-const artwork = computed(() => {
-  const { id, number } = props.region;
-  return id === 's5-trial-' + String(number).padStart(2, '0') ? seasonMaps[number] : null;
-});
-const mapUrl = computed(() => artwork.value ? withBase('/voting/s5/region-' + props.region.number + '.webp') : '');
+const art = computed(() => regionArt(props.region.id));
+const artwork = computed(() => art.value?.regions[props.region.number]);
+const mapUrl = computed(() => artwork.value ? art.value.url('region-' + props.region.number + '.webp') : '');
 const ranks = computed(() => new Map(props.ranking.map((id,i) => [id,i+1])));
-const icons = computed(() => artwork.value ? regionEmblems(artwork.value.icons, props) : []);
+const icons = computed(() => artwork.value ? regionEmblems(artwork.value.icons, props).map(icon => icon.id === props.highlight ? { ...icon, picked:true, light:1.3, saturation:1 } : icon) : []);
 const repeated = computed(() => {
   const seen = new Set(), duplicates = new Set();
   for (const { name } of props.region.candidates) {
@@ -54,6 +52,7 @@ const repeated = computed(() => {
 .marker { border:1px dashed var(--color-text-muted); border-radius:50%; display:grid; place-items:center;
   flex:0 0 1.65rem; height:1.65rem; background:var(--panel-bg-color); font-weight:bold; font-variant-numeric:tabular-nums; }
 .chosen .marker { background:var(--accent-color); border:1px solid var(--accent-color); color:#171717; }
+.map-preview .vote-crest { width:1.5rem; height:1.5rem; }
 .map-preview small { display:block; }
 .sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 </style>

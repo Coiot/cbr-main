@@ -1,7 +1,18 @@
 import { getSupabaseClient } from "../../../supabaseClient";
 import { getAccountSync, subscribeAccountAuth } from "../../../account/accountSync.js";
+import { safeLocalStorage } from "../../../browserStorage.mjs";
 
 // album Account. Methods run on the owning Vue component instance.
+
+export const albumAccountComputed = {
+  showSupportInvite() {
+    if (!this.authReady) return false;
+    if (!this.authUser) return true;
+    return !this.supporterChecking && !this.supporterCheckFailed &&
+      this.authProfile?.can_edit === false && !this.authProfile.site_owner &&
+      this.authProfile.supporter_status !== "active";
+  },
+};
 
 export const albumAccountMethods = {
   initSupabase() {
@@ -10,6 +21,7 @@ export const albumAccountMethods = {
     }
     this.supabase = getSupabaseClient();
     if (!this.supabase) {
+      this.authReady = true;
       return;
     }
     window.addEventListener("account-profile-updated", this.handleAccountProfile);
@@ -25,11 +37,17 @@ export const albumAccountMethods = {
     this.clearPendingResume();
   },
   handleAuthSession(session) {
+    this.authReady = true;
     if (this.authUser?.id !== session?.user?.id) {
       this.clearPendingResume();
       this._lastCloudResumeScene = null;
       this.bookmarkedScene = null;
       this.lastSeenScene = null;
+      this.furthestRead = 1;
+      this.readerNotice = null;
+      this.commentEditing = this.commentSaving = false;
+      this.commentDraft = this.commentMessage = "";
+      this.commentPreview = null;
       this.authProfile = null;
       this.supporterChecking = false;
       this.supporterCheckFailed = false;
@@ -50,8 +68,12 @@ export const albumAccountMethods = {
     this.commentDraft = "";
     this.commentPreview = null;
   },
-  handleBookmarkUpdate() {
-    this.loadBookmark();
+  handleBookmarkUpdate(event) {
+    if (event.detail?.menuKey) {
+      if (event.detail.menuKey === this.bookmarkKey) this.loadBookmarkLocal();
+      return;
+    }
+    if (event.detail?.savedKey !== this.bookmarkKey) this.loadBookmark();
   },
   handleExternalAuth(event) {
     const session =
@@ -88,9 +110,9 @@ export const albumAccountMethods = {
     if (typeof window === "undefined") {
       return;
     }
-    const storedCiv = window.localStorage.getItem("favoriteCiv");
+    const storedCiv = safeLocalStorage.getItem("favoriteCiv");
     this.favoriteCiv = storedCiv || "";
-    const storedFlair = window.localStorage.getItem("customFlair");
+    const storedFlair = safeLocalStorage.getItem("customFlair");
     this.customFlair = storedFlair || "";
   },
   handleSettingsSync(event) {

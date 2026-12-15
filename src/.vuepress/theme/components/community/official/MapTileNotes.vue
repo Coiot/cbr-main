@@ -18,7 +18,7 @@
       </form>
       <p v-else class="official-muted">{{user?'Supporters can add community notes.':'Sign in as a supporter to add a note.'}}</p>
       <p v-if="error" role="alert">{{error}} <button type="button" @click="load(true,true)">Reload notes</button></p>
-      <div class="personal-note-heading"><label for="personal-tile-note">My view note</label><span class="official-muted" id="personal-note-hint">Saved with your view</span></div>
+      <div class="personal-note-heading"><label for="personal-tile-note">My personal note</label><span class="official-muted" id="personal-note-hint">Saved on this device</span></div>
       <div class="tile-notes-editor">
         <textarea id="personal-tile-note" aria-describedby="personal-note-hint" placeholder="Add a note…" v-model="personal" @input="personalDirty=true" class="tile-edit-input tile-notes-input" maxlength="2000" rows="3" @blur="savePersonal()" />
       </div>

@@ -88,9 +88,6 @@ export const mapAccessMethods = {
       this.restoreContrastSettingsForAnonymous();
     }
     if (this.authUser) {
-      if (!this.authEmail) {
-        this.authEmail = this.authUser.email || "";
-      }
       this.refreshEditPermission();
       this.updateAdminStatus();
       this.updateConnectionStatus();
@@ -116,35 +113,6 @@ export const mapAccessMethods = {
       return;
     }
     this.handleAuthSession(session || null);
-  },
-  async signInWithEmail() {
-    if (!this.supabase) {
-      return;
-    }
-    this.updateConnectionStatus();
-    const email = String(this.authEmail || "").trim();
-    if (!email) {
-      this.authMessage = "Enter your email to receive a login link.";
-      return;
-    }
-    this.authLoading = true;
-    this.authMessage = "";
-    const isLocal = window.location.hostname === "localhost";
-    const redirectBase = isLocal
-      ? `${window.location.origin}${window.location.pathname}`
-      : "https://civbattleroyale.tv/community-tile-map/";
-    const { error } = await this.supabase.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: redirectBase,
-      },
-    });
-    this.authLoading = false;
-    if (error) {
-      this.authMessage = error.message || "Unable to send login link.";
-      return;
-    }
-    this.authMessage = "Check your email for the login link to unlock edits.";
   },
   async signOut() {
     if (!this.supabase) {

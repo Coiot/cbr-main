@@ -1,7 +1,11 @@
 const fs = require("fs");
+const { isPublishedAlbum } = require("../src/shared/seasons.mjs");
+const { spotlightIndexes } = require("../src/.vuepress/theme/components/spotlight/spotlightModel.mjs");
 const path = require("path");
 const { createHash } = require("node:crypto");
-const { sceneSearchPayload } = require("../src/.vuepress/theme/components/nav/search/sceneSearch.mjs");
+const { albumSeason, sceneSearchPayload } = require("../src/.vuepress/theme/components/nav/search/sceneSearch.mjs");
+const { narrationPreview } = require("../src/.vuepress/theme/components/spotlight/spotlightPresentation.mjs");
+const { sceneReference } = require("../src/shared/episode.mjs");
 const yamlFront = require("yaml-front-matter");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -31,11 +35,6 @@ function listMarkdownFiles(directory) {
 function normalizeRoute(relativeFile) {
   const stem = relativeFile.replace(/\\/g, "/").replace(/\.md$/i, "");
   return `/albums/${stem}/`;
-}
-
-function sceneNumber(scene, fallback) {
-  const parsed = Number.parseInt(scene && scene.scene_number, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 function stripHtml(value) {
@@ -87,12 +86,14 @@ function run() {
   const catalog = [];
   const sceneAlbums = [];
   const narrationAlbums = new Map();
+  const excerpts = new Map();
   const expectedFiles = new Set();
   let sceneTotal = 0;
 
   files.forEach((filePath) => {
     const relativeFile = path.relative(ALBUMS_DIR, filePath);
     const route = normalizeRoute(relativeFile);
+    if (!isPublishedAlbum(route)) return;
     const frontmatter = yamlFront.loadFront(fs.readFileSync(filePath, "utf8"));
     const scenes = Array.isArray(frontmatter.scenes) ? frontmatter.scenes : [];
     if (!scenes.length) return;
@@ -129,22 +130,26 @@ function run() {
       subtitle,
       sortDate,
       scenes: scenes.map((scene, index) => ({
-        number: sceneNumber(scene, index + 1),
-        title: stripHtml(scene.scene_title || scene.scene_title_html),
+        ...sceneReference(scene, index),
         previewUrl: String(scene.slide_url || scene.slide_svg || "").trim(),
       })),
     });
-    const edition = relativeFile.split(path.sep)[0];
-    if (!narrationAlbums.has(edition)) narrationAlbums.set(edition, []);
-    narrationAlbums.get(edition).push({
+    excerpts.set(route, scenes.map(scene => narrationPreview(scene.narration)));
+    const narrationAlbum = {
       path: route, title, subtitle, sortDate,
       scenes: scenes.map((scene, i) => ({
-        number: sceneNumber(scene, i + 1),
-        title: stripHtml(scene.scene_title || scene.scene_title_html),
+        ...sceneReference(scene, i),
         narration: stripHtml(scene.narration),
       })),
-    });
-
+    };
+    // Keep the rankings-only scope while including the matching rankings in
+    // each season. Season search never has to download the entire PR archive.
+    const edition = relativeFile.split(path.sep)[0];
+    const scopes = edition === 'pr' ? ['pr', albumSeason(route)] : [edition];
+    for (const scope of scopes.filter(Boolean)) {
+      if (!narrationAlbums.has(scope)) narrationAlbums.set(scope, []);
+      narrationAlbums.get(scope).push(narrationAlbum);
+    }
   });
 
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -154,9 +159,21 @@ function run() {
   expectedFiles.add(sceneIndexPath);
   catalog.sort((a, b) => a.path.localeCompare(b.path, "en"));
   sceneAlbums.sort((a, b) => a.path.localeCompare(b.path, "en"));
+  const spotlight = {};
+  fs.mkdirSync(path.join(OUTPUT_DIR, "spotlight"), { recursive: true });
+  for (const [season, albums] of spotlightIndexes(sceneAlbums, { includePersonal: true })) {
+    const previews = albums.map(album => ({ ...album, scenes: album.scenes.map((scene, index) =>
+      ({ ...scene, excerpt: excerpts.get(album.path)[index] })) }));
+    const data = JSON.stringify({ version: 1, albums: previews });
+    const hash = createHash("sha256").update(data).digest("hex").slice(0, 20);
+    spotlight[season] = `spotlight/${season}-${hash}.json`;
+    const file = path.join(OUTPUT_DIR, spotlight[season]);
+    fs.writeFileSync(file, data);
+    expectedFiles.add(file);
+  }
   fs.writeFileSync(
     indexPath,
-    `${JSON.stringify({ version: 1, albums: catalog })}\n`,
+    `${JSON.stringify({ version: 1, albums: catalog, spotlight })}\n`,
     "utf8"
   );
   fs.writeFileSync(

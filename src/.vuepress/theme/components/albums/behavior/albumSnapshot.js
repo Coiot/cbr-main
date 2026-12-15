@@ -1,4 +1,5 @@
 import { normalizeEpisodeNumber } from "../../../../../shared/episode.mjs";
+import officialMapConfig from "../../../../../shared/officialMapConfig.json" with { type: 'json' };
 
 // album Snapshot. Methods run on the owning Vue component instance.
 
@@ -23,8 +24,8 @@ export const albumSnapshotComputed = {
     }
     const frontmatter = (this.$page && this.$page.frontmatter) || {};
     const explicit =
-      frontmatter.episode_number ||
-      frontmatter.episodeNumber ||
+      frontmatter.episode_number ??
+      frontmatter.episodeNumber ??
       frontmatter.episode;
     if (explicit !== undefined && explicit !== null) {
       return normalizeEpisodeNumber(explicit);
@@ -38,6 +39,12 @@ export const albumSnapshotComputed = {
       /([0-9]+(?:\.[0-9]+)?)/
     );
     return prMatch ? normalizeEpisodeNumber(prMatch[1]) : "";
+  },
+  previousPublishedMap() {
+    if (!this.hasEpisodeSnapshot) return "";
+    return officialMapConfig.episodeMarkers.findLast(
+      marker => Number(marker.episode) < Number(this.episodeSnapshotNumber)
+    )?.episode || "";
   },
   episodeSnapshotPath() {
     if (!this.isSeasonFive || !this.episodeSnapshotNumber) {
@@ -53,17 +60,9 @@ export const albumSnapshotComputed = {
     }
     return `/community/snapshots/s5-episode-${episode - 1}.json`;
   },
-  episodeSnapshotIsBase() {
-    return this.isSeasonFive && this.episodeSnapshotNumber === "0";
-  },
-  episodeSnapshotTitle() {
-    if (!this.episodeSnapshotNumber) {
-      return "Episode Map Snapshot";
-    }
-    return `Episode ${this.episodeSnapshotNumber} Snapshot`;
-  },
   hasEpisodeSnapshot() {
-    return Boolean(this.episodeSnapshotPath || this.episodeSnapshotIsBase);
+    return officialMapConfig.enabled && this.hasScenes && !this.isPowerRanking &&
+      this.isSeasonFive && /^\/albums\/s5\//i.test(this.$page.path) && Number(this.episodeSnapshotNumber) > 0;
   },
   isFinalScene() {
     if (!this.sceneCount) {
@@ -107,7 +106,7 @@ export const albumSnapshotMethods = {
           this.snapshotInView = true;
           this.teardownSnapshotObserver();
         }
-      });
+      }, { rootMargin: "480px 0px" });
       this._snapshotObserver.observe(sentinel);
       return;
     }

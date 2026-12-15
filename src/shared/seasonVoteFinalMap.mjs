@@ -1,8 +1,7 @@
 import { trialWeeks } from './seasonVoting.mjs';
 
-const scheduled = trialWeeks.flatMap(group => group.numbers).sort((a,b) => a-b);
-
-export function lineupProgress(entries) {
+export function lineupProgress(entries, election = 's5-trial', groups = trialWeeks) {
+  const scheduled = groups.flatMap(group => group.numbers).sort((a,b) => a-b);
   // A fresh trial demonstrates the completed season. Once releases start,
   // the map follows those releases while sample replays stay available.
   const published = entries.filter(region => !region.sample);
@@ -10,7 +9,7 @@ export function lineupProgress(entries) {
   const winners = [];
   let resolved = 0, closed = 0;
   for (const number of scheduled) {
-    const region = byId.get('s5-trial-' + String(number).padStart(2, '0'));
+    const region = byId.get(election + '-' + String(number).padStart(2, '0'));
     if (!region || region.number !== number || !Number.isInteger(region.seats) || region.seats < 1) continue;
     const { elected, candidates } = region;
     if (!Array.isArray(elected) || elected.length > region.seats || new Set(elected).size !== elected.length) continue;

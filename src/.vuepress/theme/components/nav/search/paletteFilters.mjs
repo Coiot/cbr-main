@@ -1,11 +1,13 @@
+import { activeEditionId } from '../../../../../shared/seasons.mjs';
 import { normalizeText } from "./sceneSearch.mjs";
 import { createSceneSearchClient } from "./sceneSearchClient.mjs";
 
 export const SEARCH_CATEGORIES = [
   { id: 'all', label: 'All' },
   { id: 'episodes', label: 'Episodes' },
+  { id: 'rankings', label: 'Power Rankings' },
   { id: 'scenes', label: 'Scenes' },
-  { id: 'competitors', label: 'Competitors' },
+  { id: 'competitors', label: 'Civilizations' },
   { id: 'map', label: 'Map' },
 ];
 
@@ -16,6 +18,8 @@ const TYPES = {
   map: new Set(['map', 'mapTile', 'mapCity', 'mapOwner', 'mapSnapshot', 'mapPin']),
 };
 export function matchesSearchCategory(item, category) {
+  if (category === 'rankings') return item.type === 'episode' && item.isRanking;
+  if (category === 'episodes' && item.isRanking) return false;
   return !TYPES[category] || TYPES[category].has(item.type);
 }
 export function filterPaletteResults(items, category, limit) {
@@ -33,7 +37,7 @@ export function paletteEmptyState(query, category, hasSnapshotScope, sceneSearch
       showAll: true, clearScope: false, clearQuery: Boolean(text) };
   }
   if (category === 'scenes' && !text) {
-    return { title: 'Search scene titles', hint: 'Search all titles, or choose an edition to include scene narration.',
+    return { title: 'Search scene titles', hint: 'Type a title or enable narration to search the text of each scene.',
       showAll: true, clearScope: false, clearQuery: false };
   }
   const clearScope = hasSnapshotScope && usesMapSearch(category);
@@ -50,14 +54,15 @@ export function paletteEmptyState(query, category, hasSnapshotScope, sceneSearch
 export const paletteFilterComputed = {
   searchPlaceholder() {
     return {
-      episodes: 'Search episode title, narrator, or date',
-      scenes: this.narrationEdition ? 'Search scene titles and narration' : 'Search titles or try S5E39 scene 6',
+      episodes: 'Search episode title, narrator or date',
+      rankings: 'Search Power Rankings or try ' + activeEditionId.toUpperCase() + 'PR15',
+      scenes: this.narrationEdition ? 'Search scene titles and narration' : `Search titles or try ${activeEditionId.toUpperCase()}E1 scene 6`,
       competitors: 'Search civilization, leader, or author',
       map: 'Search city, owner, snapshot, or tile 72,32',
-    }[this.activeCategory] || 'Search episodes, scenes, competitors, tile 72,32';
+    }[this.activeCategory] || (this.narrationEdition ? 'Search titles and narration' : 'Search the archive or jump to a scene');
   },
   canClearSnapshotScope() {
-    return this.snapshotScope.mode === 'snapshot' && Boolean(this.snapshotScope.id) && usesMapSearch(this.activeCategory);
+    return !this.hideSpoilers && this.snapshotScope.mode === 'snapshot' && Boolean(this.snapshotScope.id) && usesMapSearch(this.activeCategory);
   },
   searchPending() {
     return (usesSceneSearch(this.activeCategory) && this.sceneSearchLoading)
@@ -65,26 +70,41 @@ export const paletteFilterComputed = {
       || (this.canClearSnapshotScope && this.snapshotIndexLoading);
   },
   emptySearchState() {
-    return paletteEmptyState(this.query, this.activeCategory, this.canClearSnapshotScope, this.sceneSearchError);
+    const state = paletteEmptyState(this.query, this.activeCategory, this.canClearSnapshotScope, this.sceneSearchError);
+    if (this.hideSpoilers && (this.activeCategory === 'map' || this.mapIntent)) {
+      return { ...state, title: 'No matching map results', hint: 'Search a civilization or a turn within your reading progress.' };
+    }
+    if (this.season && this.season !== 's5' && (this.activeCategory === 'map' || this.mapIntent))
+      return { ...state, title: 'Maps are available for Season 5', hint: 'Select Season 5 or search all seasons.' };
+    if (this.mapError && usesMapSearch(this.activeCategory)) return { ...state, title: this.mapError, hint: 'Try a tile such as 72,32 or a published map turn.' };
+    if (this.hideSpoilers && !this.query && this.activeCategory === 'all')
+      return { ...state, title: 'No saved progress here yet', hint: 'Search for a civilization, or turn off Hide spoilers to browse all releases.' };
+    if (this.hideSpoilers && !this.sceneSearchError) return { ...state, hint: 'Results are limited to your reading progress. Try a civilization or turn off Hide spoilers.' };
+    return state;
   },
 };
 export const paletteFilterMethods = {
-  searchScenes(force = false) {
+  searchScenes(force = false, append = false) {
     const query = normalizeText(this.query);
-    if (!this.isOpen || !query || !usesSceneSearch(this.activeCategory)) {
+    if (!this.isOpen || !query || !usesSceneSearch(this.activeCategory) || this.mapIntent) {
+      this.moreScenes = false;
       this._sceneSearchClient?.cancel();
       this.sceneResults = [];
       this.sceneResultsQuery = "";
       return;
     }
     if (!force && this.sceneResultsQuery === query && !this.sceneSearchError) return;
-    this.sceneResults = [];
-    this.sceneResultsQuery = "";
+    if (!append) {
+      this.moreScenes = false;
+      this.sceneResults = [];
+      this.sceneResultsQuery = "";
+    }
     if (!this._sceneSearchClient) {
       this._sceneSearchClient = createSceneSearchClient({
         createWorker: () => new Worker(new URL("./sceneSearch.worker.js", import.meta.url), { type: "module" }),
-        onResults: (results, resultQuery) => {
+        onResults: (results, resultQuery, more) => {
           if (!this.isOpen || !usesSceneSearch(this.activeCategory) || normalizeText(this.query) !== resultQuery) return;
+          this.moreScenes = more;
           this.sceneResults = results;
           this.sceneResultsQuery = resultQuery;
         },
@@ -95,7 +115,10 @@ export const paletteFilterMethods = {
       });
     }
     const path = this.$withBase("/data/albums/search-manifest.json");
-    this._sceneSearchClient.search(query, new URL(path, window.location.href).href, this.activeCategory === 'scenes' ? this.narrationEdition : '');
+    this._sceneSearchClient.search(query, new URL(path, window.location.href).href, this.narrationEdition || '', {
+      season: this.season || '', episodePath: this.episodePath || '', limit: this.limit,
+      sceneLimits: this.hideSpoilers ? this.reading.sceneLimits : null,
+    });
   },
 
   handleSearchKey(event) {
@@ -115,14 +138,20 @@ export const paletteFilterMethods = {
       event.preventDefault();
       const item = this.results[this.activeIndex];
       if (item) {
-        this.activateItem(item);
+        this.activateItem(item, event);
       }
     }
   },
 
   setSearchCategory(category) {
     if (!SEARCH_CATEGORIES.some(item => item.id === category)) return;
+    if (this.episodePath && category !== 'scenes') this.scope = this.season;
+    if (this.scope === 'pr' && !usesSceneSearch(category)) {
+      this.scope = '';
+      this.includeNarration = false;
+    }
     this.activeCategory = category;
+    this.$nextTick(() => this.$refs.searchInput?.focus());
     this.activeIndex = 0;
   },
   clearSearchQuery() {

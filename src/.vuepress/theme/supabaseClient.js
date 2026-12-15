@@ -1,4 +1,4 @@
-import publicConfig from "../../shared/publicConfig.json";
+import publicConfig from "../../shared/publicConfig.json" with { type: 'json' };
 import { createClient } from "@supabase/supabase-js";
 
 const SUPABASE_URL = publicConfig.SUPABASE_URL;

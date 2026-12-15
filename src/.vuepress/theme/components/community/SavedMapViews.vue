@@ -17,18 +17,16 @@
     <input v-if="shareLink" class="saved-view-share" :value="shareLink" readonly aria-label="Saved map view link" @focus="$event.target.select()" />
 
     <dialog ref="drawer" class="saved-views-dialog" aria-labelledby="saved-views-heading" @cancel.prevent="close" @close="opened = false" @keydown.stop @pointerdown.stop @pointerup.stop>
-      <div class="saved-views-heading"><h2 id="saved-views-heading" ref="heading" tabindex="-1">{{ form ? (editing ? 'Manage view' : 'Save map view') : signInView ? 'Sign in to follow' : 'Community views' }}</h2><button type="button" aria-label="Close community views" @click="close">×</button></div>
+      <div class="saved-views-heading"><h2 id="saved-views-heading" ref="heading" tabindex="-1">{{ drawerTitle }}</h2><button type="button" aria-label="Close community views" @click="close">×</button></div>
 
-      <div v-if="showAccessHelp" class="saved-view-notice"><p>{{ accessMessage }}</p><button v-if="!user" type="button" @click="signInView = { title: 'your saved views' }; showAccessHelp = false">Sign in</button> <router-link to="/support/" @click="close">Support CBR</router-link></div>
+      <div v-if="showAccessHelp" class="saved-view-notice"><p>{{ accessMessage }}</p><button v-if="!user" type="button" @click="openSignIn({ section: 'mine' })">Sign in</button> <router-link to="/support/" @click="close">Support CBR</router-link></div>
 
       <template v-if="signInView">
-        <p><template v-if="signInView.id">Follow <strong>{{ signInView.title }}</strong> with an account and find it again on any device.</template><template v-else>Sign in with your Ko-fi payment email to find your supporter views.</template></p>
-        <form class="saved-view-form" @submit.prevent="sendLink">
-          <label for="map-view-email">Email address</label><input id="map-view-email" ref="emailField" v-model="email" type="email" required autocomplete="email" placeholder="Your email address" :disabled="emailBusy" />
-          <p>We’ll email you a sign-in link. The same link creates your account if you’re new. Open the view and choose Follow after signing in.</p>
-          <button type="submit" class="saved-view-primary" :disabled="emailBusy">{{ emailBusy ? 'Sending…' : 'Email me a sign-in link' }}</button>
-        </form>
-        <button type="button" @click="signInView = null">Back to views</button>
+        <p v-if="signInView.id">After signing in, choose Follow on <strong>{{ signInView.title }}</strong> to find it on any device.</p>
+        <p v-else-if="signInView.section === 'following'">Find the community views you follow on any device.</p>
+        <p v-else>Use your Ko-fi payment email to find your supporter views.</p>
+        <EmailSignInForm ref="signInForm" class="saved-view-signin" :client="client" :return-location="signInLocation" />
+        <button type="button" @click="backToViews">Back to views</button>
       </template>
 
       <template v-else-if="form">
@@ -56,8 +54,11 @@
         <p>Find a new angle on the cylinder. Anyone can explore. Supporters can create views for everyone to follow.</p>
         <div class="saved-view-tabs" role="group" aria-label="View lists"><button v-for="tab in tabs" :key="tab.id" type="button" :aria-pressed="section === tab.id" @click="changeSection(tab.id)">{{ tab.label }}</button></div>
         <form v-if="section === 'explore' || user" class="saved-view-search" @submit.prevent="load(true)"><label for="map-view-search">Search titles or creators</label><div><input id="map-view-search" v-model="search" maxlength="80" type="search" /><button type="submit">Search</button></div></form>
-        <p v-if="!user && section !== 'explore'">Sign in with an account to {{ section === 'following' ? 'follow community views across devices.' : 'find your saved views.' }}</p>
-        <button v-if="section === 'mine'" type="button" class="saved-view-primary" @click="create">Save current map view</button>
+        <template v-if="!user && !showAccessHelp && section !== 'explore'">
+          <p>Sign in to {{ section === 'following' ? 'follow community views across devices.' : 'find your saved views.' }}</p>
+          <button type="button" class="saved-view-primary" @click="openSignIn({ section })">Sign in</button>
+        </template>
+        <button v-if="section === 'mine' && user" type="button" class="saved-view-primary" @click="create">Save current map view</button>
         <p v-if="listLoading" role="status">Loading views…</p>
         <div v-if="listError" role="status"><p>{{ listError }}</p><button type="button" @click="load(true)">Retry</button></div>
         <p v-if="!listLoading && !listError && !rows.length && (section === 'explore' || user)">{{ search ? 'No matching views. Try another title or creator, or clear your search.' : section === 'following' ? 'Follow a public view from Explore to find it here.' : section === 'mine' ? 'Your saved views will appear here.' : 'No public views yet. Supporters can share the first one.' }}</p>
@@ -77,13 +78,13 @@
 <script>
 import { savedViewSection } from './map/toolbarDisclosure.mjs';
 import SupporterName from '../supporters/SupporterName.vue';
-import { sendSignInLink } from '../../account/signIn.mjs';
+import EmailSignInForm from '../account/EmailSignInForm.vue';
 import { listSavedViews, saveMapView, setViewPrivate, deleteSavedView, setSavedViewFollow, savedViewsUnavailable, MAP_VIEW_PAGE_SIZE } from './map/savedViewsApi.mjs';
-import { savedViewLabel, savedViewCanChange, normalizeMapViewSettings } from './map/savedViewSettings.mjs';
+import { savedViewLabel, savedViewCanChange, normalizeMapViewSettings, savedViewLocation } from './map/savedViewSettings.mjs';
 
 export default {
   name: 'SavedMapViews',
-  components: { SupporterName },
+  components: { SupporterName, EmailSignInForm },
   props: {
     layerTools: Object, client: Object, user: Object, allowed: Boolean, checking: Boolean, accessFailed: Boolean, supporterStatus: String,
     local: Boolean, mapReady: Boolean, admin: Boolean, mapId: String, snapshots: Array,
@@ -92,11 +93,16 @@ export default {
   emits: ['open-view', 'reset', 'close-view', 'changed'],
   data: () => ({ opened: false, section: 'explore', search: '', rows: [], listLoading: false, listError: '', hasMore: false,
     form: false, editing: null, draft: {}, saving: false, message: '', outsideMessage: '', shareLink: '',
-    signInView: null, email: '', emailBusy: false, followState: {}, followBusy: {}, showAccessHelp: false, confirmDelete: false,
+    signInView: null, followState: {}, followBusy: {}, showAccessHelp: false, confirmDelete: false,
     requestVersion: 0, dialogVersion: 0,
     tabs: [{ id: 'explore', label: 'Explore' }, { id: 'following', label: 'Following' }, { id: 'mine', label: 'My views' }],
   }),
   computed: {
+    drawerTitle() {
+      if (this.signInView) return this.signInView.id ? 'Sign in to follow' : 'Sign in to CBR';
+      if (this.form) return this.editing ? 'Manage view' : 'Save map view';
+      return 'Community views';
+    },
     canChange() { return savedViewCanChange({ signedIn: this.user, allowed: this.allowed, checking: this.checking, failed: this.accessFailed, local: this.local, loading: !this.mapReady }); },
     accessMessage() {
       if (this.local) return 'Switch to Live mode before saving. Local tile edits cannot be shared with other readers.';
@@ -108,10 +114,18 @@ export default {
     },
   },
   watch: {
+    // The grid supplies its client after mounting, sometimes later on mobile.
+    client: {
+      immediate: true,
+      handler(client) {
+        const section = savedViewSection(this.$route.query.views);
+        if (client && section && !this.$route.query.saved_view) this.open(section);
+      },
+    },
     'user.id'() {
       this.requestVersion++; this.dialogVersion++; this.rows = []; this.followState = {}; this.followBusy = {};
       this.message = ''; this.outsideMessage = ''; this.form = false; this.editing = null; this.signInView = null;
-      this.saving = false; this.emailBusy = false; this.listLoading = false;
+      this.saving = false; this.listLoading = false;
       if (this.opened) this.load(true);
     },
   },
@@ -123,11 +137,11 @@ export default {
     },
     overlayLabel(settings) { return !settings || settings.overlay === 'none' ? 'Standard map' : settings.overlay === 'civilization' && settings.owner ? `${settings.owner} overlay` : `${settings.overlay[0].toUpperCase()}${settings.overlay.slice(1)} overlay`; },
     present() {
-      this.dialogVersion++; this.message = ''; this.outsideMessage = ''; this.shareLink = ''; this.saving = false; this.emailBusy = false; this.opened = true;
+      this.dialogVersion++; this.message = ''; this.outsideMessage = ''; this.shareLink = ''; this.saving = false; this.opened = true;
       this.$nextTick(() => { this.$refs.drawer.scrollTop = 0; if (!this.$refs.drawer.open) this.$refs.drawer.showModal(); });
     },
     open(section) { const selected = savedViewSection(section); if (selected) { this.section = selected; this.search = ''; } this.form = false; this.signInView = null; this.showAccessHelp = false; this.present(); this.load(true); },
-    close() { this.dialogVersion++; this.requestVersion++; this.opened = false; this.$refs.drawer.close(); },
+    close() { this.dialogVersion++; this.requestVersion++; this.opened = false; this.signInView = null; this.$refs.drawer.close(); },
     async load(reset = true) {
       const request = ++this.requestVersion, userId = this.user?.id;
       if (reset) { this.rows = []; this.hasMore = false; }
@@ -186,7 +200,7 @@ export default {
     openView(row) { this.close(); this.$emit('open-view', row); },
     follows(row) { return this.followState[row.id] ?? row.is_following ?? false; },
     async toggleFollow(row) {
-      if (!this.user) { this.signInView = row; this.form = false; this.present(); this.$nextTick(() => this.$refs.emailField?.focus({ preventScroll: true })); return; }
+      if (!this.user) { this.openSignIn(row); return; }
       if (this.followBusy[row.id]) return;
       const userId = this.user.id, before = this.follows(row), after = !before;
       this.followBusy[row.id] = true; this.followState[row.id] = after;
@@ -194,16 +208,22 @@ export default {
       catch (error) { if (this.user?.id === userId) { this.followState[row.id] = before; if (this.opened) this.message = error.message; else this.outsideMessage = error.message; } }
       finally { if (this.user?.id === userId) { this.followBusy[row.id] = false; if (this.section === 'following' && this.opened && !this.form) this.load(true); } }
     },
-    async sendLink() {
-      if (this.emailBusy) return;
-      const version = this.dialogVersion; this.emailBusy = true; this.message = '';
-      const url = new URL(window.location.href); url.hash = ''; if (this.signInView.id) { url.search = ''; url.searchParams.set('saved_view', this.signInView.id); }
-      const result = await sendSignInLink(this.client, this.email, { location: url });
-      if (version !== this.dialogVersion) return;
-      this.emailBusy = false; this.message = result.message;
+    openSignIn(view) {
+      this.signInView = view;
+      this.form = false;
+      this.showAccessHelp = false;
+      this.present();
+      this.$nextTick(() => this.$refs.signInForm?.focusEmail());
+    },
+    signInLocation() {
+      return savedViewLocation(window.location.href, this.signInView?.id);
+    },
+    backToViews() {
+      this.signInView = null;
+      this.$nextTick(() => this.$refs.heading?.focus());
     },
     async share(row) {
-      const url = new URL(window.location.href); url.search = ''; url.hash = ''; url.searchParams.set('saved_view', row.id);
+      const url = savedViewLocation(window.location.href, row.id);
       try { await navigator.clipboard.writeText(url.href); this.outsideMessage = 'Saved view link copied.'; this.shareLink = ''; }
       catch { this.outsideMessage = 'Select and copy this saved view link:'; this.shareLink = url.href; }
     },
@@ -237,6 +257,7 @@ export default {
 .saved-views-heading h2 { font-size: 1.35rem; line-height: 1.3; margin: 0; text-shadow: none; }
 .saved-views-heading button { flex: 0 0 40px; padding: 0; font-size: 1.5rem; }
 .saved-view-tabs { display: flex; gap: .3rem; flex-wrap: wrap; margin: 1rem 0; }
+.saved-view-signin { margin-block: 1rem; }
 .saved-view-form, .saved-view-search { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin: 1rem 0; }
 .saved-map-views :is(input, textarea, select) { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; border: 1px solid var(--panel-border-color); border-radius: 6px; background: var(--panel-bg-elevated-color); color: var(--panel-text-color); padding: .6rem; font: inherit; font-size: 1rem; }
 .saved-view-form label, .saved-view-search label { font-size: .85rem; font-weight: 800; }

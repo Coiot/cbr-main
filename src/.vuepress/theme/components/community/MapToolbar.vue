@@ -6,7 +6,8 @@
       <button type="button" class="map-toolbar-control map-toolbar-icon" aria-label="Zoom in" @click="$emit('zoom-in')">+</button>
     </div>
     <button type="button" class="map-toolbar-control map-toolbar-desktop" @click="$emit('fit')">Fit</button>
-    <details v-if="!privatePreview" ref="views" class="map-toolbar-disclosure map-toolbar-views" @toggle="onDisclosureToggle('views', $event)"
+    <slot />
+    <details v-if="showViews" ref="views" class="map-toolbar-disclosure map-toolbar-views" @toggle="onDisclosureToggle('views', $event)"
       @keydown.esc="onDisclosureEscape($event)" @focusout="onDisclosureFocusout('views', $event)">
       <summary class="map-toolbar-control" aria-label="Map views">
         Views <svg class="map-toolbar-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
@@ -49,7 +50,7 @@
 <script>
 import { toolbarDisclosureMethods } from './map/toolbarDisclosure.mjs';
 export default {
-  props: { privatePreview: Boolean, scaleLabel: String, miniMapEnabled: Boolean, showShortcuts: Boolean, fullscreen: Boolean, panelCollapsed: Boolean, viewUnavailable: Boolean },
+  props: { showViews: Boolean, scaleLabel: String, miniMapEnabled: Boolean, showShortcuts: Boolean, fullscreen: Boolean, panelCollapsed: Boolean, viewUnavailable: Boolean },
   emits: ['zoom-out', 'zoom-in', 'fit', 'browse-views', 'save-view', 'copy-view', 'toggle-mini-map', 'toggle-shortcuts', 'toggle-fullscreen', 'toggle-panel'],
   data: () => ({ openMenu: '' }),
   mounted() { document.addEventListener('pointerdown', this.onOutsidePointer, true); },

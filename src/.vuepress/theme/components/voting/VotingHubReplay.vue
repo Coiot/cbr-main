@@ -2,7 +2,7 @@
   <div class="supporter-panel" :class="{ 'replay-panel': replay, embedded }">
     <p v-if="error" role="alert">Couldn’t load this replay. <button @click="load">Retry</button></p>
     <template v-else-if="replay">
-      <VoteRevealPlayer :replay="replay" :embedded="embedded">
+      <VoteRevealPlayer :key="replay.regionId" :position-key="'cbr.vote.replay.' + replay.regionId + '.' + version" :replay="replay" :embedded="embedded">
         <template #breakdown>
           <VotingRoundCounts :region-name="replay.name" :candidates="replay.candidates" :seats="replay.seats"
             :count="breakdown" :historical="replay.historical" />
@@ -48,8 +48,6 @@ onBeforeUnmount(() => { loadRun++; });
 .replay-panel {
   --replay-panel-padding: 1rem;
   padding: var(--replay-panel-padding);
-  border-block-start: 1px solid var(--panel-border-color);
-  border-radius: 3px;
 }
 .replay-panel > button { margin-block-start: calc(var(--replay-panel-padding) + .75rem); }
 .replay-panel.embedded { --replay-panel-padding:.75rem; }

@@ -37,6 +37,7 @@
   --color-search-input-placeholder: oklch(0.5313 0 0);
 
   --accent-color: var(--color-accent);
+  --control-magenta: #d20083;
   --text-color: var(--color-text-strong);
   --page-text-color: var(--color-text-body);
   --border-color: var(--color-border-emphasis);
@@ -167,12 +168,6 @@
 }
 #nprogress {
   pointer-events: none;
-}
-.medium-zoom-overlay {
-  z-index: 3000;
-}
-.medium-zoom-image--opened {
-  z-index: 3001;
 }
 #nprogress .bar {
   background: var(--accent-color);
@@ -533,6 +528,18 @@ body {
   background-color: var(--page-background-color);
   background-image: var(--page-background-image);
 }
+/* Keep native selection and keyboard behavior without the closed-field arrow. */
+select:not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  text-overflow: ellipsis;
+}
+select:not([multiple]):enabled {
+  cursor: pointer;
+}
+input[list]::-webkit-calendar-picker-indicator {
+  display: none;
+}
 .chunk-recovery {
   position: fixed;
   z-index: 5000;
@@ -566,6 +573,10 @@ body {
 .chunk-recovery button:focus-visible {
   outline: 2px solid var(--page-text-color);
   outline-offset: 2px;
+}
+/* Protect static album previews until the saved spoiler preference is applied. */
+:root[data-hide-spoilers] .theme-container:not(.spoilers-ready) .spoiler-preview {
+  visibility: hidden;
 }
 .theme-container,
 main {
@@ -865,11 +876,10 @@ td {
   .navbar {
     position: relative;
   }
+  body:has(.theme-container.sidebar-open) { overflow: hidden; }
   .sidebar {
-    top: 0;
-    padding-top: var(--navbar-height);
-    width: min(86vw, 22rem);
-    max-width: 90vw;
+    top: var(--navbar-height);
+    width: min(92vw, 23rem);
     transform: translate3d(-100%, 0, 0);
     visibility: hidden;
     transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.25s;
@@ -882,8 +892,8 @@ td {
     transform: translate3d(0, 0, 0);
     visibility: visible;
   }
-  .theme-container.no-navbar .sidebar {
-    padding-top: 0;
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar, .sidebar-mask { transition: none; }
   }
 }
 @media (max-width: 450px) {

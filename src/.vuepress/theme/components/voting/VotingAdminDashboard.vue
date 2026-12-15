@@ -24,7 +24,7 @@
       </div>
     </dl>
     <p v-if="error" role="alert">Couldn’t refresh turnout and replay status.</p>
-    <div class="dashboard-filters">
+    <div v-if="!historical" class="dashboard-filters vote-row">
       <button type="button" :aria-pressed="attentionOnly" @click="attentionOnly = !attentionOnly">
         Needs attention ({{ attentionCount }})
       </button>
@@ -40,9 +40,9 @@
         <tbody>
           <tr v-for="row in shownRows" :key="row.id">
             <th scope="row"><a :href="'#' + row.id">{{ row.name }}</a></th>
-            <td>{{ row.votes ?? '—' }}</td>
-            <td>{{ row.count }}</td>
-            <td>{{ row.replay }}<time v-if="row.releasedAt" :datetime="row.releasedAt">{{ formatRelease(row.releasedAt) }}</time></td>
+            <td :data-label="historical ? 'Published ballots' : 'Ranked ballots'">{{ row.votes ?? '—' }}</td>
+            <td data-label="Count">{{ row.count }}</td>
+            <td data-label="Replay">{{ row.replay }}<time v-if="row.releasedAt" :datetime="row.releasedAt">{{ formatRelease(row.releasedAt) }}</time></td>
           </tr>
         </tbody>
       </table>
@@ -81,6 +81,7 @@ function formatRelease(value) { return releaseFormat.format(new Date(value)); }
 </script>
 
 <style scoped>
+.week-dashboard { container:dashboard / inline-size; }
 .week-dashboard header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; }
 .week-dashboard h2 { margin:0; }
 .week-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.7rem; margin:1rem 0; }
@@ -96,4 +97,13 @@ function formatRelease(value) { return releaseFormat.format(new Date(value)); }
 .week-table tr { background:var(--panel-bg-color); }
 .week-table tr:nth-child(even) { background:var(--panel-bg-soft-color); }
 .week-table :is(th,td) { padding:.4rem .65rem; text-align:left; border:0; border-bottom:1px solid var(--panel-border-color); }
+@container dashboard (max-width:40rem) {
+  .week-table table,.week-table tbody { display:block; }
+  .week-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .week-table tr { display:grid; padding:.75rem .6rem; border-radius:.65rem; border:0; }
+  .week-table :is(th,td) { display:block; padding:.15rem; border:0; }
+  .week-table th a { display:block; padding:.5rem 0; font-size:1.1rem; }
+  .week-table td { text-align:right; font-size:.92rem; }
+  .week-table td::before { content:attr(data-label); float:left; text-align:left; color:var(--color-text-muted); padding-right:.8rem; }
+}
 </style>

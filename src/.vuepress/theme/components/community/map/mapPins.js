@@ -88,7 +88,7 @@ export const mapPinsMethods = {
     };
   },
   readMapPinsFromStorage() {
-    if (typeof window === "undefined" || !window.localStorage) {
+    if (typeof window === "undefined") {
       return [];
     }
     try {
@@ -154,7 +154,7 @@ export const mapPinsMethods = {
     }, 2600);
   },
   persistMapPins(pins) {
-    if (typeof window === "undefined" || !window.localStorage) {
+    if (typeof window === "undefined") {
       return false;
     }
     try {

@@ -79,7 +79,7 @@ export const mapContrastMethods = {
     });
   },
   readLocalContrastSettings(key) {
-    if (typeof window === "undefined" || !window.localStorage) {
+    if (typeof window === "undefined") {
       return null;
     }
     if (!key) {
@@ -97,7 +97,7 @@ export const mapContrastMethods = {
     }
   },
   writeLocalContrastSettings(key, settings) {
-    if (typeof window === "undefined" || !window.localStorage) {
+    if (typeof window === "undefined") {
       return false;
     }
     if (!key) {

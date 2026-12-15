@@ -17,9 +17,9 @@ the output paths and any errors.
    The converter retains standard image naming, episode cover scene 06, PR cover
    scene 01, and episode supporters scene 04.
 4. Open `~/CBRX/Narration/Releases/sN-epN/index.html` for the source narration,
-   website Markdown, supporters SVG, terminology review, upload receipt, and Reddit
-   draft. Power rankings use `sN-prN`. New supporters SVGs upload automatically
-   using the configured Bunny uploader; upload your scene images as usual.
+   website Markdown, terminology review, and Reddit draft. Power rankings use
+   `sN-prN`. Upload your scene images as usual. Starting with Season 5 Episode 42,
+   regular episodes need no image or upload for Scene 4.
 5. Double-click `Check release.command` in that folder after editorial changes.
    Review its report and copy `Reddit.md`, then preview, commit, and publish using
    your normal workflow.
@@ -32,8 +32,7 @@ release. Metadata missing from the source must be corrected before retrying.
 
 Existing albums are never replaced. Revised documents go into
 `~/CBRX/Narration/Releases/<release>/revisions/<hash>/` for you to compare and copy
-into place. The first supporters file sits in the release folder; revised
-candidates keep their SVG beside their reports. Successful inputs move
+into place. Revised episodes reuse the original supporter credits. Successful inputs move
 to `~/CBRX/Narration/Archive`; failed inputs stay in Inbox. Identical downloads
 are archived without regenerating files or reversing your edits. A release
 whose generated Markdown already matches is treated as already prepared.
@@ -42,7 +41,24 @@ The release folder retains a source copy and links to the website Markdown rathe
 than creating a second editable copy. Older Archive, Review, and Downloads files
 remain where they are; duplicate imports are not reprocessed to migrate them.
 
-Only newly generated supporters SVGs upload automatically. The existing Bunny
+## Scene 4 credits
+
+From Season 5 Episode 42 onward, the first import reads all pages of the public
+supporter directory using the same filters as `/support/`. The episode Markdown
+stores the season and each public name, favourite civ and published showcase ID
+under `supporter_credits`. The reader renders this list locally. The shared
+`/supporter-credits.svg` is only a thumbnail. Keep both fields with the narration
+when reviewing an edit. Power rankings still use ordinary scene images.
+
+A revision reads the credits from the original album. A rebuild or a visit to
+the episode never refreshes them. Unpublishing a showcase may make its saved
+link unavailable. An unsuccessful or empty directory response stops the first
+import. Check connectivity and use `npm run releases:retry` with the source path.
+If a revision has missing or damaged credits, restore them from the original file.
+
+Earlier regular episodes retain their supporter SVG workflow. The first SVG
+sits in the release folder and revised candidates keep theirs beside their
+reports. Only these SVGs upload automatically. The existing Bunny
 profile, checksum verification, and upload lock are reused. Existing remote names
 are skipped: use the Finder uploader to approve a replacement and purge its cache.
 Failed or uncertain uploads leave the local release intact and appear in the check
@@ -104,11 +120,9 @@ history is preserved. Uninstall removes only the background job.
 Configuration, state, and logs are in `~/CBRX/Narration/Automation/`. Set
 `notifications` to `false` in `config.json` to silence notifications. Detailed
 history is in `state.json`; startup errors appear in `intake-error.log`.
-No credentials are copied into these files. Supporters generation uses the
-website's existing `.env.supporters` Supabase credentials and active Ko-fi
-payment/grant records. Google Sheets is no longer used. Credit names and civ
-fallbacks are managed by the private credit database (see
-`scripts/supporters/README.md`). If it fails, fix connectivity/configuration
+No credentials are copied into these files. New Scene 4 credits use the site's
+public Supabase configuration. Only the legacy SVG generator needs the existing
+`.env.supporters` credentials (see `scripts/supporters/README.md`). If it fails, fix connectivity/configuration
 and use the retry command. Errors do not trigger automatic repeated requests.
 
 For alternate folders, setup accepts `--narration-dir` and `--downloads-dir`.
@@ -117,7 +131,7 @@ Manual scan/retry/status commands then need
 uses that path. Do not place unrelated HTML in Inbox. Archives containing
 multiple narration documents need the intended HTML placed in Inbox separately.
 
-Supporters generation also accepts explicit identity for manual use:
+The legacy SVG generator also accepts explicit episode numbers for manual use.
 
 ```sh
 SUPPORTERS_SEASON=5 SUPPORTERS_EPISODE=35 npm run build:supporters

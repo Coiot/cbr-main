@@ -1,3 +1,4 @@
+import { showcaseMapViews } from './showcaseModel.mjs';
 import { normalizePath } from '../spotlight/spotlightModel.mjs';
 
 // A directory card needs only the small album catalog and up to four selected scenes.
@@ -16,7 +17,7 @@ export function showcasePreviewSelections(catalog, selections, now = Date.now())
 
 export function showcaseSummary(profile, collectionCount = 0, publicContent = null) {
   const count = (number, singular, plural = `${singular}s`) => number ? `${number} ${number === 1 ? singular : plural}` : '';
-  return [count(profile.scenes?.length, 'scene highlight'), count(collectionCount, 'collection'), count((publicContent?.map_views || profile.map_views)?.length, 'map view'), count((publicContent?.map_pins || profile.map_pins)?.length, 'shared pin'), count(publicContent?.map_notes?.length, 'map note'), count(publicContent?.comments?.length, 'episode comment')].filter(Boolean).join(' · ');
+  return [count(profile.scenes?.length, 'scene highlight'), count(collectionCount, 'collection'), count(showcaseMapViews(profile, publicContent).length, 'map view'), count((publicContent?.map_pins || profile.map_pins)?.length, 'shared pin'), count(publicContent?.map_notes?.length, 'map note'), count(publicContent?.comments?.length, 'episode comment')].filter(Boolean).join(' · ');
 }
 
 // Keep directory previews representative without reproducing the whole showcase.
@@ -37,7 +38,7 @@ export function showcasePreviewSections(profile, publicContent = null, sceneTitl
   add('scenes', profile.scenes, 'scene highlight', 'scene highlights', names(sceneTitles, title => title));
   const collections = publicContent?.collections || [];
   add('collections', collections, 'collection', 'collections', names(collections, row => row.title));
-  const views = publicContent?.map_views || profile.map_views || [];
+  const views = showcaseMapViews(profile, publicContent);
   add('views', views, 'map view', 'map views', names(views, row => row.title));
   const pins = publicContent?.map_pins || profile.map_pins || [];
   add('pins', pins, 'shared pin', 'shared pins', names(pins, row => row.name));

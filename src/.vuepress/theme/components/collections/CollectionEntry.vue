@@ -1,6 +1,7 @@
 <template>
   <article class="collection-entry" :class="{ 'collection-entry--text': !media }" :aria-label="`Entry ${card.entryNumber}: ${card.title}`">
-    <button v-if="media && image" class="collection-entry-image" type="button" :aria-label="`View entry ${card.entryNumber} fullscreen: ${card.title}`" @click="$emit('enlarge')">
+    <SupporterRecognition v-if="media && content?.supporter_credits" v-bind="content.supporter_credits" />
+    <button v-else-if="media && image" class="collection-entry-image" type="button" :aria-label="`View entry ${card.entryNumber} fullscreen: ${card.title}`" @click="$emit('enlarge')">
       <img :src="$assetUrl(image)" :alt="card.title" loading="lazy" decoding="async" />
     </button>
     <div class="collection-entry-text">
@@ -19,8 +20,10 @@
   </article>
 </template>
 <script>
+import SupporterRecognition from '../supporters/SupporterRecognition.vue';
 import { sceneAlbumLabel } from '../spotlight/spotlightModel.mjs';
 export default {
+  components: { SupporterRecognition },
   props: { card: { type: Object, required: true }, content: Object, status: String, narrator: String, media: { type: Boolean, default: true } },
   emits: ['retry', 'enlarge'],
   computed: { image() { return this.content?.slide_svg || this.content?.slide_url || this.card.previewUrl; } },
@@ -30,7 +33,7 @@ export default {
 <style scoped>
 .collection-entry { min-inline-size:0; color:var(--panel-text-color); }
 .collection-entry .collection-entry-image { display:block; inline-size:100%; padding:0; min-block-size:0; border:0; border-radius:10px; overflow:hidden; background:var(--panel-bg-soft-color); cursor:zoom-in; }
-.collection-entry-image img { display:block; inline-size:100%; block-size:auto; object-fit:contain; }
+.collection-entry-image img { display:block; aspect-ratio:auto 16/9; inline-size:100%; block-size:auto; object-fit:contain; }
 .collection-entry-text { padding-block:1.1rem 1.5rem; }
 .collection-entry .collection-entry-source { margin:0 0 .45rem; font-size:.8rem; letter-spacing:.05em; text-transform:uppercase; color:var(--field-label-color); }
 .collection-entry h2 { margin:0 0 .6rem; font-size:clamp(1.3rem,2.4vw,1.8rem); line-height:1.25; }

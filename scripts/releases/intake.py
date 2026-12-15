@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare release folders and upload new supporters SVGs. Never commits or publishes the site."""
+"""Prepare release folders, local credits and legacy supporters SVGs. Never commits or publishes the site."""
 
 import argparse
 from contextlib import contextmanager
@@ -23,7 +23,7 @@ from automation_files import atomic_json as save_json, publish_file
 import converter
 import terminology
 import workspace
-from validation import album_data, has_conflict_markers, validate_structure
+from validation import album_data, has_conflict_markers, uses_episode_credits, validate_structure
 
 DEFAULT_CONFIG = Path.home() / "CBRX/Narration/Automation/config.json"
 MAX_HTML = 20 * 1024 * 1024
@@ -150,10 +150,11 @@ class Intake:
 
     def prepare(self, source, content, digest, released):
         soup, season, episode, ranking = self.load_document(source, content)
-        markdown = converter.build_album(soup, season, episode, ranking, released)
+        target = converter.output_path(self.site, season, episode, ranking)
+        markdown = converter.build_album(soup, season, episode, ranking, released,
+                                         destination=target, node=self.config.get("node", "node"))
         count = self.validate(markdown, ranking)
         body = markdown.encode("utf-8")
-        target = converter.output_path(self.site, season, episode, ranking)
         website = target
         label = f"S{season} {'PR' if ranking else 'Episode'} {episode}"
         directory = workspace.folder(self.root, season, episode, ranking)
@@ -182,7 +183,7 @@ class Intake:
         if review_needed:
             target = review_dir / target.name
         supporters_path = None
-        if not ranking:
+        if not ranking and not uses_episode_credits(season, episode):
             with tempfile.TemporaryDirectory(prefix="supporters-", dir=self.automation) as temp:
                 svg = self.build_supporters(season, episode, Path(temp))
             supporters_path = directory / f"s{season}ep{episode}-supporters.svg"

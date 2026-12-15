@@ -1,6 +1,6 @@
 # Supporter showcases
 
-The directory at `/supporters/` includes current public credit names, including donors without website accounts. A published showcase at `/supporters/profile/?id=<public UUID>` adds an introduction, favourite competitors, selected favourite scenes and public map views. `/supporters/profile/` is the signed-in owner's editor.
+The directory at `/supporters/` includes current public credit names, including donors without website accounts. A published showcase at `/supporters/profile/?id=<public UUID>` adds an introduction, favourite competitors, selected favourite scenes and shared map pins. `/supporters/profile/` is the signed-in owner's editor.
 
 ## Database deployment
 
@@ -50,7 +50,7 @@ Showrunner directory cards use a plain bold name, a short introduction, competit
 
 ## Complete public contributions
 
-`showcase-public-content.sql` was applied on 2026-10-19. A published showcase shows all owned public, non-hidden scene collections and saved map views, shared map pins, authored public map notes and episode comments. Published map snapshots are currently hidden from both showcases and directory preview summaries: these are administrative episode snapshots, distinct from supporter-created saved map views. Snapshot data remains available in the database/API for future use and the community map. Collection highlighting prioritizes up to three cards; it no longer determines whether a public collection appears. Private favourites remain private; the existing six curated scene highlights remain an explicit selection. Legacy selected-view references are preserved for compatibility, but no longer limit published showcases.
+`showcase-public-content.sql` was applied on 2026-10-19. A published showcase shows public, non-hidden scene collections, shared map pins, authored public map notes and episode comments. Showcases and directory previews omit administrative snapshots and, while `showSavedViews` is disabled, saved map views. The database and API retain both for compatibility. Collection highlighting prioritizes up to three cards; it no longer determines whether a public collection appears. Private favourites remain private; the existing six curated scene highlights remain an explicit selection. Legacy selected-view references are preserved for compatibility, but no longer limit published showcases.
 
 `get_showcase_public_content(showcase UUID)` exposes only a safe projection. A published showcase is public; a private showcase's signed-in owner may also use this projection for their preview. It returns no account IDs, payment data, raw edit logs, private views/collections, unpublished snapshots, or full snapshot payloads. Privacy changes and unpublishing take effect at query time. Collections/views are not restricted to the old featured slots or first result page.
 

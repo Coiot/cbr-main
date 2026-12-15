@@ -606,6 +606,18 @@ export const mapRenderingMethods = {
       });
     }
 
+    if(this.focusOwner!=null || this.baseline){
+      context.save();
+      context.fillStyle='rgba(6,10,20,.64)';
+      context.strokeStyle='#ffce56';
+      context.lineWidth=2.5;
+      for(const tile of tiles){
+        drawHexPath(tile);
+        if(this.dimTile(tile))context.fill();
+        if(this.baseline && !this.unchangedTile(tile))context.stroke();
+      }
+      context.restore();
+    }
     // Unit markers render in SVG at higher zoom levels.
     this.syncWrappedCanvases?.('terrain');
   },

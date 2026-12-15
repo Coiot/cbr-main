@@ -1,0 +1,217 @@
+.album-list {
+  --archive-accent: var(--link-color);
+  --archive-muted: color-mix(in srgb, var(--panel-text-color), var(--panel-bg-color) 23%);
+  --archive-tint: color-mix(in srgb, var(--accent-color) 13%, var(--panel-bg-soft-color));
+  --archive-edge: color-mix(in srgb, var(--panel-border-color), var(--panel-text-color) 8%);
+  line-height: 1.32;
+  hyphens: none;
+  overflow-wrap: anywhere;
+  color: var(--page-text-color);
+  padding-bottom: 3rem;
+}
+:root[data-theme="light"] .album-list { --archive-accent: #83510a; }
+.album-list, .album-list * { box-sizing: border-box; }
+.album-list .archive-width { width: min(69rem, 91%); margin-inline: auto; }
+:where(.album-list) button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.album-list svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.album-list :is(button, a, select, input, summary):focus-visible {
+  outline: 2px solid var(--archive-accent);
+  outline-offset: 2px;
+}
+.album-list .actions a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.album-list .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.album-list :is(.archive-controls, .list-heading, .archive-search, .sort, .library-summary, .ranking-seasons, .sign-in) {
+  display: flex;
+  align-items: center;
+}
+.album-list .archive-controls { gap: 1rem; margin: 1.55rem 0 .9rem; }
+.album-list .list-heading { gap: .65rem; margin-right: auto; }
+.album-list .list-heading h2 { font-size: 1.88rem; letter-spacing: -.02em; font-weight: 700; margin: 0; padding: 0; }
+.album-list .count {
+  font-size: .9rem;
+  font-weight: 700;
+  padding: .22rem .55rem;
+  border-radius: .42rem;
+  color: var(--archive-muted);
+  background: color-mix(in srgb, var(--panel-bg-color), var(--panel-text-color) 8%);
+}
+.album-list .sign-in { gap: .35rem; min-height: 2.75rem; color: var(--archive-muted); padding: 0 .4rem; font-size: .9rem; }
+.album-list .sign-in svg { width: 1.05rem; }
+.album-list .sign-in:hover, .album-list .library-summary button { color: var(--archive-accent); }
+.album-list .library-summary { gap: .6rem 1rem; margin: 0 0 1rem; color: var(--archive-muted); flex-wrap: wrap; font-size: .94rem; }
+.album-list .library-summary select, .album-list .archive-search, .album-list .sort {
+  background: var(--panel-bg-elevated-color);
+  color: var(--archive-muted);
+  border: 1px solid var(--archive-edge);
+  border-radius: .56rem;
+  min-height: 2.75rem;
+}
+.album-list .library-summary select { padding: 0 .7rem; font: inherit; }
+.album-list .library-summary button { min-height: 2rem; }
+.album-list .clear { margin-left: auto; }
+.album-list .archive-search { gap: .65rem; width: 19.5rem; padding-inline: .85rem; }
+.album-list .archive-search:focus-within { border-color: var(--archive-accent); box-shadow: 0 0 0 1px var(--archive-accent); }
+.album-list .archive-search input {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  flex: auto;
+  height: 2.6rem;
+  color: var(--panel-text-color);
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+}
+.album-list input::placeholder { color: var(--archive-muted); opacity: 1; }
+.album-list .sort { padding: .2rem; font-size: .94rem; }
+.album-list .sort button { border-radius: .39rem; min-height: 2.2rem; min-width: 5.15rem; }
+.album-list .ranking-seasons { gap: .45rem; margin-top: 1.2rem; flex-wrap: wrap; }
+.album-list .ranking-seasons button {
+  padding: .35rem .8rem;
+  font-size: .94rem;
+  min-height: 2.55rem;
+  background: var(--panel-bg-color);
+  border: 1px solid var(--panel-border-color);
+  border-radius: 1.5rem;
+}
+.album-list :is(.sort, .ranking-seasons) button:hover { color: var(--archive-accent); }
+.album-list :is(.sort, .ranking-seasons) button[aria-pressed="true"] {
+  color: var(--archive-accent);
+  background: var(--archive-tint);
+  font-weight: 700;
+}
+.album-list .ranking-seasons button[aria-pressed="true"] { border-color: var(--archive-accent); }
+.album-list .empty { padding-block: 2.5rem; color: var(--archive-muted); text-align: center; }
+.album-list .cycle { font-size: 1.6rem; margin: 1.8rem 0 .8rem; }
+.album-list .arc { display: flex; flex-wrap: wrap; gap: .35rem 1rem; align-items: baseline; margin: 1.25rem 0 .85rem; color: var(--archive-muted); }
+.album-list .arc h4 { margin: 0; font-size: 1.2rem; color: var(--page-text-color); }
+.album-list .arc h4 span { margin-right: .45rem; font-size: .93rem; color: var(--archive-accent); }
+.album-list .episodes {
+  line-height: 1.32;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: .88rem;
+  border: 1px solid var(--panel-border-color);
+  background: var(--panel-bg-color);
+  color: var(--panel-text-color);
+  overflow: hidden;
+}
+.album-list .episode {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 1rem;
+  align-items: center;
+}
+.album-list .episode.has-status { grid-template-columns: minmax(0, 1fr) auto; padding-right: 1rem; }
+.album-list .episode + .episode { border-top: 1px solid var(--panel-border-color); }
+.album-list .episode-link {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr) auto;
+  gap: 1.12rem;
+  align-items: center;
+  padding: .87rem 1.15rem;
+  color: inherit;
+}
+.album-list .has-number .episode-link { grid-template-columns: 3rem 6.25rem minmax(0, 1fr) auto; padding-left: .87rem; }
+.album-list .has-status .episode-link { padding-right: 0; }
+.album-list .episode-link:focus-visible { outline-offset: -3px; }
+.album-list .episode-link:hover strong, .album-list .episode-link:focus-visible strong { color: var(--archive-accent); }
+.album-list .number { color: var(--archive-accent); font-size: 1.3rem; font-weight: 700; text-align: center; }
+.album-list .thumbnail {
+  background: var(--panel-bg-soft-color) url('/cbr_logo_color.svg') center / 2.2rem no-repeat;
+  width: 100%;
+  height: 3.63rem;
+  border-radius: .4rem;
+  overflow: hidden;
+}
+.album-list .thumbnail.concealed {
+  display: grid;
+  place-items: center;
+  background-image: none;
+  color: var(--archive-muted);
+}
+.album-list .thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.album-list .episode-content strong { display: block; font-size: 1.25rem; font-weight: 700; color: inherit; line-height: 1.27; letter-spacing: -.008em; }
+.album-list .intro {
+  display: inline-block;
+  margin-left: .6rem;
+  padding: .22rem .42rem;
+  vertical-align: middle;
+  color: var(--archive-accent);
+  background: var(--archive-tint);
+  border-radius: .3rem;
+  font-size: .69rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.album-list .byline, .album-list .date { color: var(--archive-muted); font-size: .94rem; }
+.album-list .byline { display: flex; flex-wrap: wrap; align-items: center; gap: .14rem .48rem; margin-top: .35rem; }
+.album-list .byline span + span::before { content: '·'; margin-right: .48rem; }
+.album-list .short-date { display: none; }
+.album-list .progress { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .4rem; font-size: .85rem; color: var(--archive-accent); }
+.album-list progress { accent-color: var(--accent-color); width: 4.5rem; height: .42rem; }
+@media (max-width: 940px) {
+  .album-list .sign-in span { display: none; }
+}
+@media (max-width: 850px) {
+  .album-list .archive-width { width: calc(100% - 1.875rem); }
+  .album-list .archive-controls { margin: 1.05rem 0 .75rem; gap: .65rem; flex-wrap: wrap; }
+  .album-list .archive-search { order: 3; width: 100%; }
+  .album-list .list-heading { gap: .5rem; }
+  .album-list .list-heading h2 { font-size: 1.5rem; }
+  .album-list .count { font-size: .81rem; padding: .18rem .43rem; }
+  .album-list .sign-in { min-width: 2rem; justify-content: center; padding: 0; }
+  .album-list .sort { min-height: 2.55rem; font-size: .88rem; padding: .17rem; }
+  .album-list .sort button { min-width: 4.31rem; min-height: 2.12rem; }
+  .album-list .episode.has-status { gap: 0 .3rem; padding-right: .74rem; }
+  .album-list .episode .episode-link { grid-auto-flow: column; grid-template-columns: minmax(0, 1fr); gap: .6rem; padding: .95rem .74rem; }
+  .album-list .has-number .episode-link { grid-template-columns: 1.65rem minmax(0, 1fr); }
+  .album-list .thumbnail, .album-list .date { display: none; }
+  /* Compact rows omit artwork but still need a visible warning. */
+  .album-list .thumbnail.concealed {
+    order: 1;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    background: none;
+    --preview-eye-size: 24px;
+  }
+  .album-list .short-date { display: inline; }
+  .album-list .number { font-size: 1.05rem; align-self: start; }
+  .album-list .episode-content strong { font-size: 1.025rem; letter-spacing: -.01em; }
+  .album-list .number.long { font-size: .8rem; padding-top: .15rem; white-space: nowrap; }
+  .album-list .intro { font-size: .625rem; padding: .19rem .38rem; }
+  .album-list .byline { font-size: .84rem; gap: .14rem .4rem; }
+  .album-list .byline span + span::before { margin-right: .4rem; }
+  .album-list .ranking-seasons button { flex: 1 0 28%; padding-inline: .35rem; font-size: .86rem; }
+}
+@media (max-width: 580px) {
+  .album-list .episode.has-status { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  .album-list .reading-control { grid-area: 2 / 1; justify-self: start; margin: -.45rem 0 .8rem .74rem; }
+  .album-list .has-number .reading-control { margin-left: 3.07rem; }
+}
+@media (max-width: 365px) {
+  .album-list .archive-search input::placeholder { font-size: .83rem; }
+  .album-list .archive-controls { gap: .4rem; }
+  .album-list .list-heading { gap: .3rem; }
+  .album-list .list-heading h2 { font-size: 1.28rem; }
+  .album-list .sort button { min-width: 3.65rem; }
+}

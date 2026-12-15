@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Our supporters">
+  <rect width="480" height="270" fill="#1b1b1b"/>
+  <g fill="none" stroke="#ffbf48">
+    <path stroke-width="4" d="M240 26l59 34v68l-59 34-59-34V60Z"/>
+    <path opacity=".45" stroke-width="3" d="M0 94h157m166 0h157"/>
+    <path fill="#ffbf48" d="M240 128l-29-29c-23-25 9-52 29-30 20-22 52 5 29 30Z"/>
+  </g>
+  <text x="240" y="226" fill="#f7f6f2" font-family="Futura,system-ui,sans-serif" font-size="44" font-weight="700" text-anchor="middle">Our supporters</text>
+</svg>

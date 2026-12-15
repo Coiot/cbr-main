@@ -1,5 +1,5 @@
 ---
-title: Voting Results
+title: Results Dashboard
 description: "Review regional ballot totals and results in the Civ Battle Royale voting dashboard."
 image: /social/voting/results.png
 layout: VotingLatest

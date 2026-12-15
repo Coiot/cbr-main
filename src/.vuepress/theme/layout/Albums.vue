@@ -1,100 +1,12 @@
 <template>
   <transition name="fade">
-    <div class="blog">
-      <AlbumsNav :prev="prev" :next="next" :archive="albumArchive" compact />
-
-      <header class="episode-heading">
-        <h1 class="episode-title">
-          {{ $page.frontmatter.title }}
-          <span v-if="albumEditionLabel">– {{ albumEditionLabel }}</span>
-        </h1>
-
-        <div v-if="resumeScene" class="resume-banner">
-          <button type="button" class="resume-chip" @click="resumeToScene">
-            Resume at Scene {{ resumeScene }}
-          </button>
-        </div>
-      </header>
-
-      <section
-        class="episode-details"
-        :class="{ 'is-open': episodeDetailsOpen }"
-      >
-        <button
-          type="button"
-          class="episode-details-toggle"
-          :aria-expanded="episodeDetailsOpen ? 'true' : 'false'"
-          aria-controls="episode-details-content"
-          @click="episodeDetailsOpen = !episodeDetailsOpen"
-        >
-          <span>Episode details</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="m7 9 5 5 5-5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
-
-        <div id="episode-details-content" class="albumInfo">
-        <div class="column">
-          <span class="label">Release Date:</span>
-          <p>
-            <span class="value">{{ $page.frontmatter.release_date }}</span>
-          </p>
-        </div>
-
-        <div class="column">
-          <span class="label">Narrated by:</span>
-          <p>
-            <span class="value">{{ $page.frontmatter.narrated_by }}</span>
-          </p>
-        </div>
-
-        <div v-if="$page.frontmatter.starting_turn" class="column">
-          <span class="label">Starting Turn:</span>
-          <p>
-            <span class="value">{{ $page.frontmatter.starting_turn }}</span>
-          </p>
-        </div>
-
-        <div
-          v-if="$page.frontmatter.audio_narration"
-          class="column"
-        >
-          <span class="label">Video:</span>
-          <p>
-            <span class="value">
-              <a
-                :href="$page.frontmatter.audio_narration"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Audio Narration</a
-              >
-            </span>
-          </p>
-          <p v-if="$page.frontmatter.fullvideo">
-            <span class="value">
-              <a
-                :href="$page.frontmatter.fullvideo"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Full In-Game Turns</a
-              >
-            </span>
-          </p>
-        </div>
-        </div>
-      </section>
-
-      <h2 class="scenenumber" v-if="$page.frontmatter.description">Abstract</h2>
-      <p class="abstract" v-if="$page.frontmatter.description">
-        {{ $page.frontmatter.description }}
-      </p>
+    <div class="blog" :style="readerStyle">
+      <AlbumsNav :prev="prev" :next="next" :archive="albumArchive" compact episode-links />
+      <router-link v-if="spotlightOrigin && pastReaderControls && !isCinematicFullscreen"
+        class="return-spotlight" :to="spotlightOrigin" @click.capture="backToSpotlight">← Back to Spotlight</router-link>
+      <EpisodeHeading :meta="$page.frontmatter" :heading="heading" :count="sceneCount" :minutes="episodeIndex.minutes"
+        :previous-map="previousPublishedMap" :resume="hasScenes && !finished ? resumeScene : null" :bookmark="savedScene"
+        @go="jumpAndFocus" />
 
       <div v-if="scenesLoading" class="album-scenes-status" role="status">
         Loading scenes…
@@ -104,172 +16,36 @@
         <button type="button" @click="retryAlbumScenes">Retry</button>
       </div>
 
-      <div class="episode-tools" v-if="hasScenes">
-        <EpisodeViewControls
-          :current-view-label="currentViewLabel"
-          :is-vertical-view="isVerticalView"
-          :is-horizontal-view="isHorizontalView"
-          :is-cinematic-fullscreen="isCinematicFullscreen"
-          :cinematic-narration-layout="cinematicNarrationLayout"
-          @set-view-mode="setViewMode"
-          @toggle-fullscreen="toggleCinematicFullscreen"
-          @set-layout="setCinematicNarrationLayout"
-        />
-        <SceneJumpControl
-          ref="sceneJumpControl"
-          v-model.number="jumpToScene"
-          :scene-count="sceneCount"
-          :scenes="scenes"
-          :show-scene-titles="isPowerRanking"
-          select-id="scene-jump"
-          @go="goToScene"
-        />
-      </div>
-
-      <transition name="floating-scene-jump">
-        <aside
-          v-if="showFloatingSceneJump && !isCinematicFullscreen"
-          class="floating-scene-jump"
-          aria-label="Jump to scene"
-        >
-          <button
-            type="button"
-            class="floating-scene-trigger"
-            aria-label="Open jump to scene control"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 6h16M4 12h10M4 18h7" />
-            </svg>
-          </button>
-          <div class="floating-scene-panel">
-            <SceneJumpControl
-              v-model.number="jumpToScene"
-              :scene-count="sceneCount"
-              :scenes="scenes"
-              :show-scene-titles="isPowerRanking"
-              select-id="floating-scene-jump"
-              compact
-              @go="goToScene"
-            />
+      <template v-if="hasScenes">
+        <EpisodeViewControls ref="readerControls" :current="activeSceneIndex + 1" :count="sceneCount"
+          :bookmark="savedScene" :slides="isHorizontalView"
+          :sticky="readerPrefs.sticky" :past-controls="pastReaderControls"
+          @go="goToScene" @set-view-mode="setViewMode" @fullscreen="toggleCinematicFullscreen"
+          @panel="readerPanel = $event" @bookmark="bookmarkScene(activeSceneIndex)" />
+        <Teleport v-if="readerPanel || readerNotice" :disabled="!isCinematicFullscreen"
+          :to="isCinematicFullscreen ? $refs.cinematicOverlay?.$refs.cinematicStage : 'body'">
+          <ReaderDialog v-if="readerPanel" :initial="readerPanel" :prefs="readerPrefs"
+            :fullscreen="isCinematicFullscreen" :entries="episodeIndex.entries" :current="activeSceneIndex + 1"
+            :through="readThrough" :bookmark="savedScene" @change="updateReaderPreferences"
+            @go="jumpAndFocus" @close="readerPanel = ''" />
+          <div v-if="readerNotice" class="reader-notice" role="status">
+            {{ readerNotice.message }}
+            <button v-if="readerNotice.change" type="button" @click="undoBookmark">Undo</button>
           </div>
-        </aside>
-      </transition>
+        </Teleport>
+      </template>
 
-      <nav
-        v-if="hasScenes && !isCinematicFullscreen"
-        class="mobile-album-bar"
-        aria-label="Scene navigation"
-      >
-        <div v-if="mobileJumpOpen" class="mobile-jump-panel">
-          <SceneJumpControl
-            v-model.number="jumpToScene"
-            :scene-count="sceneCount"
-            :scenes="scenes"
-            :show-scene-titles="isPowerRanking"
-            select-id="mobile-scene-jump"
-            compact
-            @go="goToSceneFromMobileBar"
-          />
-        </div>
-
-        <button
-          type="button"
-          class="mobile-album-action"
-          :disabled="activeSceneIndex <= 0"
-          aria-label="Previous scene"
-          @click="jumpRelative(-1)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-          <span>Previous</span>
-        </button>
-        <button
-          type="button"
-          class="mobile-album-action"
-          :class="{ active: mobileJumpOpen }"
-          :aria-expanded="mobileJumpOpen ? 'true' : 'false'"
-          aria-controls="mobile-scene-jump"
-          @click="mobileJumpOpen = !mobileJumpOpen"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 6h16M4 12h10M4 18h7" />
-          </svg>
-          <span>Jump</span>
-        </button>
-        <button
-          type="button"
-          class="mobile-album-action"
-          :class="{ active: isBookmarked(activeSceneIndex) }"
-          :aria-pressed="isBookmarked(activeSceneIndex) ? 'true' : 'false'"
-          :aria-label="bookmarkAria(activeSceneIndex)"
-          @click="bookmarkScene(activeSceneIndex)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 3h12v18l-6-4-6 4V3z" />
-          </svg>
-          <span>Bookmark</span>
-        </button>
-        <button
-          type="button"
-          class="mobile-album-action"
-          :disabled="activeSceneIndex >= sceneCount - 1"
-          aria-label="Next scene"
-          @click="jumpRelative(1)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-          <span>Next</span>
-        </button>
-      </nav>
-
-      <div v-if="hasScenes" class="scene-timeline">
-        <div
-          ref="timelineTrack"
-          class="timeline-track"
-          :style="{ '--progress': timelineProgress + '%' }"
-          @keydown="handleTimelineKeydown"
-        >
-          <button
-            v-for="(scene, index) in sceneTimeline"
-            :key="scene.key"
-            type="button"
-            class="timeline-dot"
-            :tabindex="index === activeSceneIndex ? 0 : -1"
-            :class="{
-              active: index === activeSceneIndex,
-              completed: index < activeSceneIndex,
-              bookmarked: isBookmarked(index),
-              death: scene.hasDeath,
-              reporter: scene.hasReporter,
-            }"
-            :aria-label="sceneTooltip(scene, index)"
-            @click="jumpToIndex(index)"
-          ></button>
-        </div>
-        <!-- <div class="timeline-legend">
-          <span class="legend-item">
-            <span class="legend-dot bookmarked"></span>Bookmark
-          </span>
-          <span class="legend-item">
-            <span class="legend-dot death"></span>Death
-          </span>
-          <span class="legend-item">
-            <span class="legend-dot reporter"></span>Reporter
-          </span>
-        </div> -->
-      </div>
-
-      <div v-if="isHorizontalView" :key="`slides-${$page.path}`">
+      <div v-if="isHorizontalView && hasScenes" ref="slideView" class="slide-view" :key="`slides-${$page.path}`">
         <SceneCarousel
           ref="horizontalCarousel"
           class="cbr-media"
           :scenes="scenes"
           :active-index="activeSceneIndex"
           :scene-key="sceneKey"
-          show-thumbnails
-          show-fraction
+          :show-thumbnails="readerPrefs.showThumbnails"
+          :visible-through="visibleThrough"
+          :show-fraction="false"
+          :loop="false"
           @change="handlePrimarySlide"
         >
           <template #content="{ scene, index }">
@@ -293,6 +69,10 @@
       </div>
       <CinematicFullscreen
         ref="cinematicOverlay"
+        :episode-context="episodeContext"
+        :visible-through="visibleThrough"
+        :show-thumbnails="readerPrefs.showThumbnails"
+        @panel="readerPanel = $event"
         :scenes="scenes"
         :is-fullscreen="isCinematicFullscreen"
         :narration-layout="cinematicNarrationLayout"
@@ -322,10 +102,11 @@
         <section class="scenes">
           <SceneCard
             v-for="(scene, index) in scenes"
+            v-memo="[scene, isBookmarked(index), authUser, reactionSceneVersion(index + 1)]"
             :key="sceneKey(scene, index)"
             :id="sceneAnchor(index)"
             :scene="scene"
-            :scene-alt="sceneAlt(scene)"
+            :scene-alt="sceneAlt(scene, index)"
             :scene-number="sceneNumber(index)"
             :show-scene-number="!isPowerRanking"
             :bookmarked="isBookmarked(index)"
@@ -349,15 +130,18 @@
         class="episode-snapshot-sentinel"
         aria-hidden="true"
       ></div>
-
-      <AlbumSupporterThanks
-        v-if="hasScenes && (!isHorizontalView || isFinalScene)"
-        :show-invite="!canSupporterComment && !supporterChecking && !supporterCheckFailed"
+      <EpisodeMapSnapshot
+        v-if="shouldRenderSnapshot"
+        :key="`snapshot-${$page.path}`"
+        :episode="episodeSnapshotNumber"
       />
 
       <CommentsSection
         v-if="shouldShowComments"
-        :auth-user="authUser"
+        :key="`comments-${$page.path}`"
+        :load-failed="commentsError"
+        @retry-comments="loadComments"
+        @revise-comment="commentPreview = null; clearCommentMessage()"
         :can-supporter-comment="canSupporterComment"
         :access-notice="commentAccessNotice"
         :comment-window-open="commentWindowOpen"
@@ -383,28 +167,24 @@
         @retry-access="fetchProfile(true)"
       />
 
-      <!-- <EpisodeMapSnapshot
-        v-if="shouldRenderSnapshot"
-        :snapshot-path="episodeSnapshotPath"
-        :previous-snapshot-path="previousEpisodeSnapshotPath"
-        :snapshot-title="episodeSnapshotTitle"
-        :snapshot-date="commentPostedAt"
-        :use-base-snapshot="episodeSnapshotIsBase"
-      /> -->
-
-      <EpisodeReadingCompletion v-if="hasScenes" :path="$page.path" :next="next" :prepare-save="prepareReadingStatusChange" />
-
-      <AlbumsNav :prev="prev" :next="next" />
+      <template v-if="hasScenes && (!isHorizontalView || isFinalScene)">
+        <EpisodeReadingCompletion :key="$page.path"
+          :path="$page.path" :next="next" :heading="heading" :archive="albumArchive" :count="sceneCount"
+          :current="activeSceneIndex + 1" :prepare-save="prepareReadingStatusChange" @top="backToTop" @reset="resetReadingPosition" />
+        <AlbumSupporterThanks :show-invite="showSupportInvite" />
+      </template>
     </div>
   </transition>
 </template>
 
 <script>
-import { readingLibrary } from "../components/albums/library/readingLibrary.js";
+import { readingLibrary, readingStatus } from "../components/albums/library/readingLibrary.js";
+import { safeLocalStorage } from "../browserStorage.mjs";
+import { spotlightVisit } from "../components/spotlight/spotlightState.mjs";
 import { archiveReturnFor, carryArchiveReturn } from "../components/albums/library/archiveState.mjs";
 import AlbumSupporterThanks from "../components/albums/AlbumSupporterThanks.vue";
 import EpisodeReadingCompletion from "../components/albums/library/EpisodeReadingCompletion.vue";
-import { defineAsyncComponent } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { getEdition } from "../../data/editions";
 import AlbumsNav from "../components/albums/AlbumsNav.vue";
 import SceneCard from "../components/albums/SceneCard.vue";
@@ -412,13 +192,15 @@ import SceneCarousel from "../components/albums/SceneCarousel.vue";
 import SceneSlideContent from "../components/albums/SceneSlideContent.vue";
 import CinematicFullscreen from "../components/albums/CinematicFullscreen.vue";
 import EpisodeViewControls from "../components/albums/EpisodeViewControls.vue";
-import SceneJumpControl from "../components/albums/SceneJumpControl.vue";
+import EpisodeHeading from "../components/albums/EpisodeHeading.vue";
+import ReaderDialog from "../components/albums/ReaderDialog.vue";
+import { episodeHeading, indexEpisode, readerPreferences } from "../components/albums/readerModel.mjs";
 import { pageDir } from "../components/albums/behavior/albumSettings.js";
 import { albumSceneMethods } from "../components/albums/behavior/albumScenes.js";
 import { albumReactionsComputed, albumReactionsMethods } from "../components/albums/behavior/albumReactions.js";
 import { albumCommentsComputed, albumCommentsMethods } from "../components/albums/behavior/albumComments.js";
 import { albumProgressComputed, albumProgressMethods } from "../components/albums/behavior/albumProgress.js";
-import { albumAccountMethods } from "../components/albums/behavior/albumAccount.js";
+import { albumAccountComputed, albumAccountMethods } from "../components/albums/behavior/albumAccount.js";
 import { albumViewingComputed, albumViewingMethods } from "../components/albums/behavior/albumViewing.js";
 import { albumSnapshotComputed, albumSnapshotMethods } from "../components/albums/behavior/albumSnapshot.js";
 
@@ -433,6 +215,7 @@ export default {
   name: "Albums",
   data() {
     return {
+      spotlightOrigin: "",
       isToggle: false,
       jumpToScene: 1,
       bookmarkedScene: null,
@@ -440,10 +223,13 @@ export default {
       activeSceneIndex: 0,
       cinematicNarrationLayout: "side",
       isCinematicFullscreen: false,
-      copiedScene: null,
-      timelineFocusEnabled: false,
-      timelineFocusTimeoutId: null,
+      readerPrefs: readerPreferences(),
+      readerPanel: "",
+      readerNotice: null,
+      pastReaderControls: false,
+      furthestRead: 1,
       supabase: null,
+      authReady: false,
       authUser: null,
       authSession: null,
       authProfile: null,
@@ -455,6 +241,7 @@ export default {
       reactionUpdating: false,
       comments: [],
       commentsLoading: false,
+      commentsError: false,
       commentDraft: "",
       commentPreview: null,
       commentMessage: "",
@@ -465,11 +252,7 @@ export default {
       favoriteCiv: "",
       customFlair: "",
       siblingPagesCache: [],
-      sceneTimelineCache: [],
       snapshotInView: false,
-      showFloatingSceneJump: false,
-      episodeDetailsOpen: false,
-      mobileJumpOpen: false,
       albumScenes: [],
       scenesLoading: false,
       scenesLoadError: "",
@@ -484,14 +267,20 @@ export default {
     SceneSlideContent,
     CinematicFullscreen,
     EpisodeViewControls,
-    SceneJumpControl,
+    EpisodeHeading,
+    ReaderDialog,
     CommentsSection,
     EpisodeMapSnapshot,
   },
   created() {
     this.rebuildPageCaches();
   },
+  provide() {
+    // Let the credit link update independently of the memoized scene cards.
+    return { showSupportInvite: computed(() => this.showSupportInvite) };
+  },
   computed: {
+    ...albumAccountComputed,
     ...albumReactionsComputed,
     ...albumCommentsComputed,
     ...albumProgressComputed,
@@ -503,6 +292,7 @@ export default {
       return Boolean(frontmatter.pr) || /^\/albums\/pr\//i.test(pagePath);
     },
     albumArchive() {
+      if (this.spotlightOrigin) return { to: this.spotlightOrigin, label: "Back to Spotlight", onClick: this.backToSpotlight };
       const id = String(this.$page?.path || "").split("/").filter(Boolean)[1];
       const edition = getEdition(id);
       if (!edition) return { to: "/albums/", label: "Back to Albums" };
@@ -512,10 +302,30 @@ export default {
       if (back) return { to: back.to, label: `Back to ${label}` };
       return { to: { path: "/albums/", query: { edition: id } }, label: `Back to ${label}` };
     },
-    albumEditionLabel() {
-      const frontmatter = (this.$page && this.$page.frontmatter) || {};
-      return frontmatter.edition || frontmatter.pr || "";
+    heading() { return episodeHeading(this.$page); },
+    episodeContext() {
+      return this.heading.label || this.heading.edition || "Albums";
     },
+    episodeIndex() { return indexEpisode(this.scenes); },
+    readerStyle() {
+      return {
+        "--reader-size": this.readerPrefs.size ? this.readerPrefs.size + "px" : undefined,
+        "--reader-inset": { Narrow: "3.6rem", Standard: "2.75rem", Wide: "1.85rem" }[this.readerPrefs.width],
+        "--reader-width": { Narrow: "38rem", Standard: "50.4rem", Wide: "100%" }[this.readerPrefs.width],
+      };
+    },
+    savedScene() {
+      return this.hasScenes && this.bookmarkedScene > 0 && this.bookmarkedScene <= this.sceneCount ? this.bookmarkedScene : null;
+    },
+    finished() {
+      const library = readingLibrary.state;
+      return library.userId && library.userId === this.authUser?.id && readingStatus(library.records[this.$page.path]) === 'finished';
+    },
+    readThrough() {
+      if (this.finished) return this.sceneCount;
+      return Math.min(this.sceneCount, Math.max(this.activeSceneIndex + 1, this.furthestRead, this.resumeScene || 0, this.savedScene || 0));
+    },
+    visibleThrough() { return this.readerPrefs.spoilers ? this.readThrough : this.sceneCount; },
     siblingPages() {
       return this.siblingPagesCache;
     },
@@ -547,29 +357,35 @@ export default {
       const count = Number(this.$page.frontmatter.scene_count);
       return Number.isFinite(count) && count > 0 ? count : 0;
     },
-    sceneTimeline() {
-      return this.sceneTimelineCache;
-    },
   },
   watch: {
+    "$spoilers.choice"(value) {
+      if (value !== null) this.readerPrefs.spoilers = value;
+    },
+    lastSeenScene(number) {
+      if (number > 0 && number <= this.sceneCount) this.furthestRead = Math.max(this.furthestRead, number);
+    },
     commentWindowEndsAt() { this.refreshCommentWindow(); },
     "$page.path"(path, previousPath) {
+      this.readSpotlightOrigin();
       carryArchiveReturn(previousPath, path);
       this.flushPendingResume(true);
       this.albumScenes = [];
       this.jumpToScene = 1;
       this.bookmarkedScene = null;
       this.lastSeenScene = null;
+      this.resetSceneTracking();
       this.activeSceneIndex = 0;
-      this.copiedScene = null;
+      this.readerNotice = null;
+      this.readerPanel = "";
+      this.furthestRead = 1;
+      this.pastReaderControls = false;
       this.snapshotInView = false;
-      this.showFloatingSceneJump = false;
-      this.episodeDetailsOpen = false;
-      this.mobileJumpOpen = false;
-      this.teardownSceneJumpObserver();
+      this.rebuildPageCaches();
       this.teardownSnapshotObserver();
       this.resetReactions();
       this.comments = [];
+      this.commentsLoading = this.commentsError = this.commentSaving = false;
       this.commentDraft = "";
       this.commentPreview = null;
       this.clearCommentMessage();
@@ -584,19 +400,24 @@ export default {
       });
     },
     isToggle() {
+      const index = this.activeSceneIndex;
+      const focusInScene = document.activeElement?.closest(".scenes, .slide-view");
+      const withinReader = this.pastReaderControls || index > 0 || focusInScene;
       this.$nextTick(() => {
         this.cacheSceneElements();
-        if (!this.isToggle) {
-          this.updateActiveFromScroll();
-        }
         this.syncSlidesToActiveScene();
+        if (withinReader && this.hasScenes && !this.isCinematicFullscreen) {
+          this.goToScene(index + 1, "instant");
+          if (focusInScene) this.focusCurrentScene();
+        }
         this.setupSnapshotObserver();
       });
     },
     "$route.hash"() {
       this.applyHashScene();
     },
-    commentDraft() {
+    commentDraft(value) {
+      if (value && !this.commentSaving) this.clearCommentMessage();
       if (
         this.commentPreview &&
         this.commentPreview.message !== String(this.commentDraft || "").trim()
@@ -606,25 +427,35 @@ export default {
     },
   },
   mounted() {
+    this._stopMapSlide=this.$router.beforeEach((to,from)=>{
+      if(to.path==='/community-tile-map/' && this.hasScenes && this.isHorizontalView){
+        this.$router.options.history.replace(from.fullPath,{mapSlide:this.activeSceneIndex+1});
+      }
+    });
     readingLibrary.initialize();
     if (typeof window === "undefined") {
       return;
     }
+    this.readSpotlightOrigin();
     this.initSupabase();
     this.refreshCommentWindow();
     this.initReactions();
     this.loadLocalUserSettings();
     this.loadCinematicSettings();
+    this.readerPrefs = readerPreferences(safeLocalStorage.getItem("albumsReaderPreferences"));
+    if (this.$spoilers.choice !== null) this.readerPrefs.spoilers = this.$spoilers.hidden;
     if (this.showComments) {
       this.loadComments();
     }
-    const saved = window.localStorage.getItem("albumsViewMode");
+    const saved = safeLocalStorage.getItem("albumsViewMode");
     this.applyViewMode(saved);
     this.loadAlbumScenes().then((loaded) => {
       if (loaded) this.initializeAlbumScenes();
     });
     window.addEventListener("scroll", this.handleScroll, { passive: true });
+    window.addEventListener("resize", this.handleReaderResize);
     window.addEventListener("keydown", this.handleKeydown, true);
+    window.addEventListener("quick-jump-scene", this.applyHashScene);
     window.addEventListener("visibilitychange", this.handleVisibilityChange);
     window.addEventListener("beforeunload", this.handleBeforeUnload);
     window.addEventListener(
@@ -635,12 +466,15 @@ export default {
     window.addEventListener("supabase-auth-session", this.handleExternalAuth);
   },
   beforeUnmount() {
+    this._stopMapSlide?.();
     if (typeof window === "undefined") {
       return;
     }
     window.clearTimeout(this._commentWindowTimer);
     window.removeEventListener("scroll", this.handleScroll);
+    window.removeEventListener("resize", this.handleReaderResize);
     window.removeEventListener("keydown", this.handleKeydown, true);
+    window.removeEventListener("quick-jump-scene", this.applyHashScene);
     window.removeEventListener("visibilitychange", this.handleVisibilityChange);
     window.removeEventListener("beforeunload", this.handleBeforeUnload);
     window.removeEventListener(
@@ -653,21 +487,12 @@ export default {
       this.handleExternalAuth
     );
     this.teardownSnapshotObserver();
-    this.teardownSceneJumpObserver();
+    window.clearTimeout(this._noticeTimer);
     this.teardownReactions();
     this.cancelAlbumSceneLoad();
     this.flushPendingResume(true);
     this.teardownSupabase();
-    if (this._copyTimeout) {
-      window.clearTimeout(this._copyTimeout);
-    }
-    if (this._scrollRaf) {
-      window.cancelAnimationFrame(this._scrollRaf);
-    }
-    if (this._jumpScrollCleanup) {
-      this._jumpScrollCleanup();
-      this._jumpScrollCleanup = null;
-    }
+    this.resetSceneTracking();
   },
   methods: {
     ...albumReactionsMethods,
@@ -677,6 +502,15 @@ export default {
     ...albumViewingMethods,
     ...albumSnapshotMethods,
     ...albumSceneMethods,
+    readSpotlightOrigin() {
+      this.spotlightOrigin = spotlightVisit(this.$route, window.history.state)?.origin || "";
+    },
+    backToSpotlight(event) {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+          window.history.state?.back !== this.spotlightOrigin) return;
+      event.preventDefault();
+      this.$router.back();
+    },
     async retryAlbumScenes() {
       const loaded = await this.loadAlbumScenes();
       if (loaded) this.initializeAlbumScenes();
@@ -687,15 +521,18 @@ export default {
       this.loadResume();
       this.$nextTick(() => {
         this.cacheSceneElements();
-        this.applyHashScene();
+        const slide=window.history.state?.mapSlide;
+        if(this.isHorizontalView && Number.isInteger(slide) && slide>0 && slide<=this.sceneCount){
+          this.goToScene(slide,'instant');
+          this.$router.options.history.replace(this.$route.fullPath,{mapSlide:null});
+        }else this.applyHashScene();
         this.updateActiveFromScroll();
-        this.setupSceneJumpObserver();
+        this.updateReaderPosition();
         this.setupSnapshotObserver();
       });
     },
     rebuildPageCaches() {
       this.siblingPagesCache = this.computeSiblingPages();
-      this.sceneTimelineCache = this.computeSceneTimeline();
     },
     computeSiblingPages() {
       const dir = pageDir(this.$page.path);
@@ -707,541 +544,72 @@ export default {
           return pageDir(page.path) === dir;
         })
         .sort((a, b) => {
-          const aDate = new Date(a.frontmatter.date || 0);
-          const bDate = new Date(b.frontmatter.date || 0);
+          const aDate = new Date(a.frontmatter.date || a.frontmatter.release_date || 0);
+          const bDate = new Date(b.frontmatter.date || b.frontmatter.release_date || 0);
           return aDate - bDate;
         });
-    },
-    computeSceneTimeline() {
-      if (!this.hasScenes) {
-        return [];
-      }
-      return this.scenes.map((scene, index) => ({
-        index,
-        key: `${this.sceneKey(scene, index)}-${index}`,
-        number: scene.scene_number || index + 1,
-        hasDeath: Boolean(scene.death),
-        hasReporter: Boolean(scene.reporter),
-      }));
     },
   },
 };
 </script>
 
 <style scoped>
-.wrapper,
+:global(html:has(.reader-bar)) { scrollbar-gutter: stable; }
 .blog {
   max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 0.2rem;
-}
-@media (max-width: 980px) {
-  .wrapper,
-  .blog {
-    padding: 0.4rem;
-  }
-}
-@media (max-width: 450px) {
-  .wrapper,
-  .blog {
-    padding: 0.3rem;
-  }
-}
-.blog {
-  margin-block: 1rem 2rem;
-  text-shadow: var(--heading-shadow-sm);
-}
-.episode-heading {
-  display: grid;
-  gap: 1.25rem;
-  margin-block-end: 0.9rem;
-}
-.blog h1 {
-  padding-block-start: 0;
-  margin: 0;
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 900;
-  line-height: 1;
-}
-.blog h1 span {
-  margin-inline-start: 0.2rem;
-  font-size: 60%;
-  white-space: nowrap;
-}
-.resume-banner {
-  justify-self: start;
-  margin: 0;
-}
-.resume-chip {
-  padding-block: 0.35rem;
-  padding-inline: 0.9rem;
-  border: 1px solid #ffbf46;
-  border-radius: 999px;
-  background: #ffbf46;
-  color: #1a1a1a;
-  font-size: 0.9rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-}
-.resume-chip:hover {
-  background: color-mix(in srgb, #ffbf46, white 10%);
-}
-.blog h2 {
-  font-weight: 700;
-  line-height: 1.3;
-}
-.episode-details-toggle {
-  display: none;
-}
-.albumInfo {
-  display: flex;
-  flex-flow: row nowrap;
-  inline-size: 100%;
-  gap: 0.75rem 1.5rem;
-  padding: 0;
-  margin-block: 0 1rem;
-  margin-inline: auto;
-}
-.column {
-  flex: 1 1 0;
-  min-inline-size: 0;
-}
-.column p { margin-block: 0.25rem 0; }
-.label {
+  margin: 1.15rem auto 2rem;
+  padding-inline: 1.15rem;
   color: var(--page-text-color);
-  font-size: 0.85rem;
-  font-weight: 800;
+  hyphens: none;
+  overflow-wrap: anywhere;
 }
-.value {
-  color: var(--meta-value-color);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.5;
+.return-spotlight {
+  position: fixed; bottom: 1rem; left: 1rem; z-index: 7; background: var(--panel-bg-color);
+  color: var(--field-label-color); padding: .75rem; border: 1px solid var(--panel-border-color);
+  border-radius: .75rem; box-shadow: 0 4px 18px #0004; font-size: .9rem; text-decoration: none; font-weight: 700;
 }
-.value a {
-  color: var(--page-text-color);
-  font-weight: 600;
-  transition: all 0.2s ease-in-out;
+@media(max-width: 700px) { .return-spotlight { display: none; } }
+.scenes { display: grid; grid-template-columns: minmax(0,1fr); gap: 2rem; }
+.scenes > *, .slide-view { min-width: 0; }
+.slide-view { border-radius: .85rem; overflow: clip; border: 1px solid var(--panel-border-color); background: var(--panel-bg-color); }
+.episode-snapshot-sentinel { height: 1px; }
+.album-scenes-status { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: 1.2rem 0; min-height: 8rem; }
+.album-scenes-status button, .reader-notice button {
+  font: inherit; color: var(--field-label-color); background: transparent; border: none; font-weight: 700; cursor: pointer; min-height: 40px;
 }
-.blog h2.scenenumber { font-size: 1.15rem; margin-block: 1rem 0.35rem; }
-.abstract {
-  font-size: 1.125rem;
-  line-height: 1.5;
-  margin-block: 0 1rem;
+.reader-notice {
+  position: fixed; inset: auto auto 1.3rem 50%; transform: translateX(-50%); z-index: 25;
+  width: max-content; max-width: 92vw; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: .8rem;
+  padding: .25rem 1rem; font-size: .94rem; color: var(--panel-text-color); background: var(--panel-bg-elevated-color);
+  border: 1px solid var(--panel-border-color); border-radius: .8rem; box-shadow: 0 8px 25px #0005;
 }
-.album-scenes-status {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 3rem;
-  margin: 1.25rem 0;
-  color: var(--text-color);
-  font-weight: 700;
-}
-.album-scenes-status.is-error {
-  color: #f1c15f;
-}
-.album-scenes-status button {
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  padding: 0.35rem 0.75rem;
-  font: inherit;
-  cursor: pointer;
-}
-.episode-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 2.5rem;
-  margin-block: 0.9rem 1.2rem;
-}
-.floating-scene-jump {
-  position: fixed;
-  right: calc(1rem + env(safe-area-inset-right, 0px));
-  bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
-  z-index: 7;
-  inline-size: 3rem;
-  block-size: 3rem;
-  box-sizing: border-box;
-}
-.floating-scene-trigger {
-  position: absolute;
-  inset: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--meta-value-color);
-  background: color-mix(in srgb, var(--timeline-surface-bg), transparent 22%);
-  border: 1px solid color-mix(in srgb, var(--meta-value-color), transparent 18%);
-  border-radius: 12px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-  padding: 0;
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: opacity 0.16s ease, background-color 0.16s ease;
-}
-.floating-scene-trigger svg {
-  inline-size: 1.35rem;
-  block-size: 1.35rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.floating-scene-trigger:focus-visible {
-  outline: 2px solid var(--accent-color);
-  outline-offset: 2px;
-}
-.floating-scene-panel {
-  position: absolute;
-  inset-inline-end: 0;
-  inset-block-end: 0;
-  inline-size: min(16rem, calc(100vw - 2rem));
-  box-sizing: border-box;
-  color: var(--page-text-color);
-  background: color-mix(in srgb, var(--timeline-surface-bg), #111 12%);
-  border: 1px solid color-mix(in srgb, var(--meta-value-color), transparent 18%);
-  border-radius: 14px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.36);
-  padding: 0.7rem;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: scale(0.97);
-  transform-origin: bottom right;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: opacity 0.16s ease, transform 0.16s ease,
-    visibility 0s linear 0.16s;
-}
-.floating-scene-jump:hover .floating-scene-panel,
-.floating-scene-jump:focus-within .floating-scene-panel {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: scale(1);
-  transition-delay: 0s;
-}
-.floating-scene-jump:hover .floating-scene-trigger,
-.floating-scene-jump:focus-within .floating-scene-trigger {
-  opacity: 0;
-}
-.floating-scene-jump-enter-active,
-.floating-scene-jump-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.floating-scene-jump-enter,
-.floating-scene-jump-leave-to {
-  opacity: 0;
-  transform: translateY(0.75rem) scale(0.98);
-}
-.mobile-album-bar {
-  display: none;
-}
-.scene-count {
-  color: var(--panel-muted-color);
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-.scene-timeline {
-  position: sticky;
-  z-index: 5;
-  inset-block-start: 0;
-  overflow-x: auto;
-  background: var(--timeline-surface-bg);
-  padding-block: 0.5rem;
-  padding-inline: 0;
-  margin-block: 0 2rem;
-  overflow-x: clip;
-}
-.timeline-track {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  inline-size: 100%;
-  min-inline-size: 520px;
-  block-size: 6px;
-  padding-block: 0;
-  padding-inline: 0.2rem;
-  border-radius: 999px;
-  background: var(--timeline-track-bg);
-}
-.timeline-track::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  z-index: 0;
-  inline-size: var(--progress);
-  block-size: 100%;
-  border-radius: inherit;
-  background: var(--accent-color);
-}
-.timeline-dot {
-  position: relative;
-  z-index: 1;
-  inline-size: 0.65rem;
-  block-size: 0.65rem;
-  padding: 0;
-  border: 1px solid var(--timeline-dot-border);
-  border-radius: 50%;
-  background: var(--timeline-dot-bg);
-  cursor: pointer;
-  transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out,
-    background 0.15s ease-in-out;
-}
-.timeline-dot.completed:not(.death):not(.reporter) {
-  border-color: var(--timeline-track-bg);
-  background: #e67300;
-}
-.timeline-dot.active {
-  transform: scale(1.35);
-  box-shadow: 0 0 0 3px rgba(255, 191, 70, 0.45);
-}
-.timeline-dot.active:not(.death):not(.reporter) {
-  border-color: color-mix(in srgb, var(--accent-color), black 35%);
-  background: var(--accent-color);
-}
-.timeline-dot.death {
-  background: #d16b6b;
-}
-.timeline-dot.reporter {
-  background: #5fa6db;
-}
-.timeline-dot.bookmarked {
-  box-shadow: 0 0 0 2px #ffbf46;
-}
-.timeline-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-block-start: 0.6rem;
-  color: var(--panel-muted-color);
-  font-size: 0.85rem;
-}
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.legend-dot {
-  display: inline-block;
-  inline-size: 0.6rem;
-  block-size: 0.6rem;
-  border: 1px solid var(--timeline-dot-border);
-  border-radius: 50%;
-  background: var(--timeline-dot-bg);
-}
-.legend-dot.bookmarked {
-  box-shadow: 0 0 0 2px #ffbf46;
-}
-.legend-dot.death {
-  background: #d16b6b;
-}
-.legend-dot.reporter {
-  background: #5fa6db;
-}
-.scenes {
-  display: grid;
-  inline-size: 100%;
-  max-inline-size: 1050px;
-  min-inline-size: 0;
-  block-size: auto;
-  margin-block-start: 1rem;
-  gap: 3rem;
-}
-.scenes > * {
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-.episode-snapshot-sentinel {
-  height: 1px;
-}
-h2 {
-  margin-block: 1.5rem 1rem;
-  font-size: 3.5rem;
-  font-weight: 900;
-  color: var(--page-text-color);
-}
-@media (max-width: 799px) {
-  .scene-timeline {
-    margin-block-end: 1.4rem;
-  }
-  .timeline-track {
-    min-inline-size: 420px;
-  }
-  .timeline-dot {
-    inline-size: 0.55rem;
-    block-size: 0.55rem;
-  }
-  .episode-tools {
-    align-items: flex-start;
-  }
-  .episode-details {
-    margin-block: 0.75rem 1rem;
-  }
-  .episode-details-toggle {
-    inline-size: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: var(--page-text-color);
-    background: color-mix(in srgb, var(--timeline-surface-bg), #111 8%);
-    border: 1px solid color-mix(in srgb, var(--accent-color), transparent 30%);
-    border-radius: 10px;
-    padding: 0.8rem 0.9rem;
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-  .episode-details-toggle svg {
-    inline-size: 1.2rem;
-    block-size: 1.2rem;
-    transition: transform 0.2s ease;
-  }
-  .episode-details.is-open .episode-details-toggle svg {
-    transform: rotate(180deg);
-  }
-  .episode-details:not(.is-open) .albumInfo {
-    display: none;
-  }
-  .albumInfo {
-    flex-flow: column nowrap;
-    gap: 0.7rem;
-    background: color-mix(in srgb, var(--timeline-surface-bg), transparent 12%);
-    border: 1px solid color-mix(in srgb, var(--accent-color), transparent 55%);
-    border-block-start: 0;
-    border-radius: 0 0 10px 10px;
-    box-sizing: border-box;
-    padding: 1rem;
-    margin: 0;
-  }
-  .column {
-    flex: 0 1 auto;
-  }
-  .pswp img {
-    inline-size: 100% !important;
-    block-size: 100% !important;
-  }
-}
-@media (max-width: 600px) {
-  .floating-scene-jump {
-    display: none;
-  }
-  .blog {
-    padding-block-end: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-  }
-  .mobile-album-bar {
-    position: fixed;
-    inset-inline: 0;
-    inset-block-end: 0;
-    z-index: 14;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.2rem;
-    box-sizing: border-box;
-    color: var(--panel-text-color);
-    background: color-mix(in srgb, var(--timeline-surface-bg), transparent 5%);
-    border-block-start: 1px solid
-      color-mix(in srgb, var(--accent-color), transparent 30%);
-    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.28);
-    padding: 0.35rem 0.4rem
-      calc(0.35rem + env(safe-area-inset-bottom, 0px));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-  .mobile-jump-panel {
-    position: absolute;
-    inset-inline: 0.5rem;
-    inset-block-end: calc(100% + 0.5rem);
-    box-sizing: border-box;
-    color: var(--page-text-color);
-    background: color-mix(in srgb, var(--timeline-surface-bg), #111 10%);
-    border: 1px solid color-mix(in srgb, var(--accent-color), transparent 18%);
-    border-radius: 12px;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
-    padding: 0.75rem;
-  }
-  .mobile-album-action {
-    min-inline-size: 0;
-    min-block-size: 3.25rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    color: var(--panel-muted-color);
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    padding: 0.25rem 0.15rem;
-    font: inherit;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-  }
-  .mobile-album-action svg {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .mobile-album-action span {
-    overflow: hidden;
-    max-inline-size: 100%;
-    font-size: 0.62rem;
-    font-weight: 800;
-    line-height: 1;
-    text-overflow: ellipsis;
-  }
-  .mobile-album-action.active {
-    color: var(--accent-color);
-    background: color-mix(in srgb, var(--accent-color), transparent 88%);
-    border-color: color-mix(in srgb, var(--accent-color), transparent 65%);
-  }
-  .mobile-album-action:focus-visible {
-    outline: 2px solid var(--accent-color);
-    outline-offset: -2px;
-  }
-  .mobile-album-action:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-}
-@media (max-width: 980px) {
-  .blog {
-    margin-block: 0;
-    margin-inline: 1rem;
-  }
-
-}
-@media (max-width: 450px) {
-  .blog__title {
-    font-size: 2.5rem;
-  }
+@media (max-width: 700px) {
+  .blog { margin-block: .65rem 0; padding-inline: .9rem; padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+  .blog :deep(.page-nav--compact) { gap: .4rem; margin-bottom: 1rem; font-size: .81rem; }
+  .blog :deep(.page-nav--compact a) { padding-inline: .47rem; gap: .3rem; min-height: 40px; }
+  .blog :deep(.compact-neighbors) { gap: .38rem; }
+  .blog :deep(.page-nav--compact a > span[aria-hidden]) { width: 1.15rem; height: 1.15rem; }
+  .reader-notice { bottom: calc(4.7rem + env(safe-area-inset-bottom)); }
+  .scenes { gap: 1.3rem; }
+  /* The fixed mobile navigation already provides Previous and Next. */
+  .slide-view :deep(.credits-arrows) { padding-inline: 0; }
+  .slide-view :deep(.credits-arrows .scene-carousel-arrow) { display: none; }
 }
 </style>
 
 <style>
-/* Keep focus visible across album controls, including content rendered in child components. */
-.blog :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid var(--accent-color);
-  outline-offset: 3px;
+/* Small scene labels and helper text need more contrast on light panels. */
+:root[data-theme="light"] :is(.blog, .reader-dialog, .reader-notice, .reaction-login-popover) {
+  --field-label-color: var(--link-hover-color);
+  --panel-muted-color: var(--color-text-muted);
 }
-.blog .timeline-dot:focus-visible,
-.blog .mobile-album-action:focus-visible {
-  outline-offset: -2px;
+/* Leave keyboard focus clear of the sticky toolbar and the phone navigation. */
+.blog:has(.reader-bar.sticky) :is(.scenes, .slide-view) :focus { scroll-margin-top: 6rem; }
+@media (max-width: 700px) {
+  .blog :focus { scroll-margin-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+}
+.blog :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--field-label-color);
+  outline-offset: 3px;
 }
 </style>

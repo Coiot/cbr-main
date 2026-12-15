@@ -3,19 +3,35 @@
     <div v-if="showTimelineExtras" class="official-card">
       <p class="official-eyebrow">{{preview||turn>publicEndTurn?'Private preview':'Official game timeline'}}</p>
       <h2>{{bookmark ? `Episode ${bookmark.episode}` : 'Season 5'}} · End of turn {{turn}}</h2>
-      <p>Available through the end of turn {{lastTurn}}. Terrain, rivers and resources use the Season 5 base geography.</p>
-      <label>Compare end of turn<input v-model.number="compareTurn" type="number" :min="release.firstTurn" :max="lastTurn" placeholder="None" @change="compare" /></label>
+      <p>Available through the end of turn {{displayEnd}}. Terrain, rivers and resources use the Season 5 base geography.</p>
+      <label>Compare end of turn<input v-model.number="compareTurn" type="number" :min="release.firstTurn" :max="displayEnd" placeholder="None" @change="compare" /></label>
       <p v-if="comparison">Compared with T{{comparison.turn}}: {{frame?.cities.length-comparison.cities.length}} net city change, {{changedTiles}} territory changes. <button @click="comparison=null;compareTurn=''">Clear comparison</button></p>
     </div>
     <p v-if="error" role="alert">{{error}}</p>
-    <CommunityTileMapGrid v-if="source" ref="grid" :horizontal-wrap="horizontalWrap" :official-source="source" :view-layer-tools="layerTools" extra-panel-label="Replay" :detail-editing="!!(layersEnabled||localEditing||(canEditDetails&&turn<=publicEndTurn))" :detail-edit-status="detailResult?.message||''" @official-detail-edit="saveDetails" @official-select="selected=$event">
-      <template #map-timeline><MapTimelineToolbar :turn="turn" :first-turn="release.firstTurn" :last-turn="lastTurn" :playing="playing" :speed="speed" :disabled="!frame"
+    <p v-if="!source && !error" role="status" class="map-preparing">Drawing the map…</p>
+    <CommunityTileMapGrid v-if="source" ref="grid" explore
+      :focus-owner="hovered ?? isolated" :baseline="comparison?.owners" @inspect="inspectTile" @locate-former-owner="locateCiv" :isolated-owner="isolated" @restore-isolation="isolated=$event"
+      @overlay-selected="changeTab($event,false)" @ready="onGridReady" @restored-view="restoreInspector"
+       :horizontal-wrap="horizontalWrap" :official-source="source" :return-view="mapVisit?.view" :view-layer-tools="layerTools" extra-panel-label="Replay" :detail-editing="!!(layersEnabled||localEditing||(canEditDetails&&turn<=publicEndTurn))" :detail-edit-status="detailResult?.message||''" @official-detail-edit="saveDetails" @official-select="selected=$event ? {...$event} : null">
+      <template #map-entry><slot name="map-entry" /></template>
+      <template #map-status>
+        <span class="map-current">{{ currentEpisode ? 'Episode ' + currentEpisode.episode + ' · ' : '' }}Turn {{turn}}</span>
+        <slot name="map-status" />
+      </template>
+      <template #map-tools><MapFinder /></template>
+      <template #map-tabs="{tab}">
+        <nav class="map-tabs" aria-label="Map details">
+          <button v-for="name in tabs" :key="name" :aria-pressed="section===name && !detail" @click="changeTab(name)">{{name}}</button>
+        </nav>
+        <button v-if="['notes','edit'].includes(tab)" class="map-back" @click="editTile('extra')">← Back to tile</button>
+      </template>
+      <template #map-timeline><MapTimelineToolbar :turn="turn" :first-turn="release.firstTurn" :last-turn="displayEnd" :playing="playing" :speed="speed" :disabled="!frame"
         :bookmarks="bookmarks" :can-manage="canManageEpisodes" :remote="!!(releaseId&&canManageEpisodes)" :saving="episodeSaving" :message="episodeMessage" :public-turn="publicReleaseId?publicEndTurn:null"
-        @turn="choose" @play="togglePlay" @speed="speed=$event" @episode="saveEpisode" /></template>
+        @turn="navigateTime" @play="togglePlay" @speed="speed=$event" @episode="saveEpisode" /></template>
       <template v-if="layersEnabled" #edit-layer-tools="{tile}">
-        <p class="official-muted layer-edit-hint" role="status">{{layerNotice||`Edits at T${turn} · Save a view to share.`}}</p>
+        <p class="official-muted layer-edit-hint" role="status">{{layerNotice||`Turn ${turn} · Edits are saved on this device.`}}</p>
         <div class="layer-edit-actions">
-          <button v-if="!preview" type="button" @click="$refs.grid.savePersonalMapView()">{{layerViewId&&$refs.grid?.activeSavedView?.user_id===user?.id?'Save changes':'Save view'}}</button>
+          <button v-if="showSavedViews && !preview" type="button" @click="$refs.grid.savePersonalMapView()">{{layerViewId&&$refs.grid?.activeSavedView?.user_id===user?.id?'Save changes':'Save view'}}</button>
           <button type="button" :disabled="!tile" title="Reset this tile’s edits at the current turn" @click="resetLayerTile(tileIndex(tile))">Reset tile</button>
           <button v-if="layerDirty" type="button" @click="resetLayerDraft">Reset draft</button>
         </div>
@@ -23,9 +39,9 @@
       <template v-if="layersEnabled" #tile-notes="{tile}">
         <MapTileNotes :tile="tile?tileIndex(tile):null" :client="client" :user="user" :allowed="canEditDetails" :moderator="notesModerator" :version="notesVersion" :personal-note="tile?viewLayer.notes.find(n=>n.tile===tileIndex(tile))?.text||'':''" @personal="setPersonalNote($event.tile,$event.text)" @changed="refreshNotes" />
       </template>
-      <template #extra-panel><TimelineReplayPanel :release="release" :frame="frame" :release-id="dataReleaseId" :client="client" :preview="!!preview" /></template>
+      <template #extra-panel><TimelineReplayPanel :map-visit="mapVisit" :release="release" :frame="frame" :release-id="dataReleaseId" :client="client" :preview="!!preview" /></template>
     </CommunityTileMapGrid>
-    <details v-if="comparison" class="official-card"><summary>View comparison map at the end of turn {{comparison.turn}}</summary>
+    <details v-if="comparison && showTimelineExtras" class="official-card"><summary>View comparison map at the end of turn {{comparison.turn}}</summary>
       <CommunityTileMapGrid :key="comparison.turn" :embedded="true" embedded-mode="snapshot" :official-source="{base,frame:comparison,source:sourceId(comparison.turn),preview:true}" />
     </details>
     <p v-if="showTimelineExtras" class="official-muted">Cities and borders follow game history.<template v-if="editorDetailsEnabled"> Editor updates use one shared live layer across the timeline.</template></p>
@@ -41,33 +57,50 @@ import TimelineReplayPanel from './TimelineReplayPanel.vue';
 import CommunityTileMapGrid from '../CommunityTileMapGrid.vue';
 import {emptyDetails,mergeDetails,putDetail,detailKey} from '../../../../../shared/mapDetails.mjs';
 import {mapReleaseRequest,timelineSource} from './mapReleaseApi.mjs';
+import {displayedTimeline} from './mapSearchScope.mjs';
 import {getSupabaseClient} from '../../../supabaseClient';
-import config from '../../../../../shared/officialMapConfig.json';
+import config from '../../../../../shared/officialMapConfig.json' with { type: 'json' };
 import {subscribeAccountAuth} from '../../../account/accountSync.js';
 import MapTileNotes from './MapTileNotes.vue';
 import {viewLayerMethods} from './viewLayerSession.mjs';
 import {emptyViewLayer} from '../../../../../shared/mapViewLayers.mjs';
+import exploreSession from './exploreSession.js';
+import MapFinder from './MapFinder.vue';
+import './explorer.css';
 export default {
-  components:{CommunityTileMapGrid,MapTimelineToolbar,TimelineReplayPanel,MapTileNotes},
-  props:['horizontalWrap','release','releaseId','base','initialTurn','initialCompare','preview','localEditing','episodeMarkers','canManageEpisodes','episodeSaving','episodeMessage','publicReleaseId'],
+  mixins:[exploreSession],
+  components:{MapFinder,CommunityTileMapGrid,MapTimelineToolbar,TimelineReplayPanel,MapTileNotes},
+  provide() {
+    return { mapTimeline:this, historyMap: {
+      source: () => this.source?.preview ? null : this.source?.source,
+      capture: () => this.source?.preview ? null : this.$refs.grid?.captureMapViewSettings(),
+    } };
+  },
+  props:['mapVisit','horizontalWrap','release','releaseId','base','initialTurn','turnLimit','initialCompare','preview','localEditing','episodeMarkers','canManageEpisodes','episodeSaving','episodeMessage','publicReleaseId'],
   emits:['turn','episode'],
-  data:()=>({layersEnabled:config.viewLayersEnabled===true,viewLayer:null,savedLayer:null,layerViewId:'',layerRevision:0,layerDirty:false,layerNotice:'',noteCounts:[],notesVersion:0,notesModerator:false,showTimelineExtras:config.showTimelineExtras,editorDetailsEnabled:config.editorDetailsEnabled,turn:0,frame:null,detailRows:[],detailLayer:null,canEditDetails:false,savingDetail:false,detailResult:null,source:null,selected:null,error:'',busy:false,playing:false,speed:2,localMarkers:defaultEpisodeMarkers.map(m=>({...m})),compareTurn:'',comparison:null,client:null,user:null}),
+  data:()=>({showSavedViews:config.showSavedViews===true,layersEnabled:config.viewLayersEnabled===true,viewLayer:null,savedLayer:null,layerViewId:'',layerRevision:0,layerDirty:false,layerNotice:'',noteCounts:[],notesVersion:0,notesModerator:false,showTimelineExtras:config.showTimelineExtras,editorDetailsEnabled:config.editorDetailsEnabled,turn:0,frame:null,detailRows:[],detailLayer:null,canEditDetails:false,savingDetail:false,detailResult:null,source:null,selected:null,error:'',busy:false,playing:false,speed:2,localMarkers:defaultEpisodeMarkers.map(m=>({...m})),compareTurn:'',comparison:null,client:null,user:null}),
   computed:{
     layerTools(){return this.layersEnabled&&!this.preview?{capture:()=>JSON.parse(JSON.stringify(this.viewLayer)),read:row=>this.layerForForm(row),save:(draft,row)=>this.saveViewLayer(draft,row),open:(row,reset)=>this.loadViewLayer(row,reset),close:()=>this.closeViewLayer(),allowed:this.canEditDetails}:null;},
     lastTurn(){return timelineLastTurn(this.release.lastTurn,this.confirmedMarkers);},
+    // Keep layer storage and release validation on the full published range.
+    displayEnd(){return Math.min(this.lastTurn,this.turnLimit??this.lastTurn);},
     confirmedMarkers(){return this.episodeMarkers||this.localMarkers;},
     publicEndTurn(){return Math.min(this.release.lastTurn,this.confirmedMarkers.at(-1)?.turn??0);},
-    bookmarks(){return timelineBookmarks(this.confirmedMarkers,this.lastTurn);},
+    bookmarks(){return timelineBookmarks(this.confirmedMarkers,this.displayEnd);},
     dataReleaseId(){return this.publicReleaseId||this.releaseId;},
     bookmark(){return this.bookmarks.find(b=>b.turn===this.turn);},
     changedTiles(){return this.comparison&&this.frame?this.frame.owners.reduce((n,o,i)=>n+Number(o!==this.comparison.owners[i]),0):0;}
   },
   watch:{
-    lastTurn(value){if(this.frame&&this.turn>value)this.choose(value);},
-    speed(){if(this.playing){this.pause(false);this.togglePlay();}},
+
+
     initialTurn(v){if(v!==this.turn)this.choose(v);},
     initialCompare(v){this.compareTurn=v??'';this.compare();},
-    comparison(){if(this.frame)this.updateSource();}
+    comparison(value){
+      if(!value)this.comparing=false;
+      else if(value.turn<this.turn && this.ranges.some(m=>m.turn===value.turn) && this.bookmark)this.comparing=true;
+      if(this.frame)this.updateSource();
+    }
   },
   mounted(){
     this._alive=true;this.localMarkers=this.episodeMarkers||defaultEpisodeMarkers;if(!this.localMarkers.length)this.localMarkers=[{episode:'0',turn:this.release.firstTurn}];this._requests=new Map();this._sequence=0;
@@ -79,24 +112,47 @@ export default {
       this._refresh=setInterval(()=>{if(!document.hidden&&!this.playing&&!this.busy){this.loadDetails();this.refreshNotes();}},60000);
     }
     this._visibility=()=>{if(document.hidden)this.pause();};document.addEventListener('visibilitychange',this._visibility);
-    this.choose(this.initialTurn??this.publicEndTurn,true).then(async()=>{await this.loadDetails();await this.refreshNotes();if(this.initialCompare!=null){this.compareTurn=this.initialCompare;this.compare();}});
+    this.choose(this.initialTurn??this.publicEndTurn,true).then(async()=>{if(!this._alive)return;this.loadHistoryCounts();await this.loadDetails();await this.refreshNotes();if(this.initialCompare!=null){this.compareTurn=this.initialCompare;this.compare();}});
   },
-  beforeUnmount(){this._alive=false;this._choose++;this.pause();clearInterval(this._refresh);this._worker?.terminate();this._auth?.unsubscribe();document.removeEventListener('visibilitychange',this._visibility);},
+  beforeUnmount(){
+    if(this.frame && displayedTimeline.value?.frame===this.frame)displayedTimeline.value=null;
+    this._alive=false;this._choose++;this.pause();clearInterval(this._refresh);this._worker?.terminate();this._auth?.unsubscribe();document.removeEventListener('visibilitychange',this._visibility);
+  },
   methods:{
     ...viewLayerMethods,
-    tileIndex(tile){const [x,y]=tile.key.split(',').map(Number);return (93-y)*180+x;},
+    restoreInspector(tile){
+      const detail=this.mapVisit?.detail;
+      if(detail==='tile' && tile)this.inspectTile(tile);
+      else if(Number.isInteger(detail) && this.summary.some(row=>row.ownerId===detail))this.inspectCiv(detail);
+    },
+    onGridReady(){
+      if(!this.detail)this.changeTab(this.section,false);
+      if(this.mapVisit?.pageTop)window.scrollTo({top:this.mapVisit.pageTop,behavior:'instant'});
+    },
+    navigateTime(turn){this.closeComparison();this.choose(turn);},
+    tileIndex(tile){const [x,y]=tile.key.split(',').map(Number);return (this.release.map.height-1-y)*this.release.map.width+x;},
     sourceId(turn){return timelineSource(this.release.history,turn);},
-    requestFrame(turn,initialize=false){if(!Number.isInteger(turn)||turn<this.release.firstTurn||turn>this.lastTurn)return Promise.reject(new Error('That turn is outside the available timeline.'));return new Promise((resolve,reject)=>{const request=++this._sequence;this._requests.set(request,{resolve,reject});this._worker.postMessage({request,turn,...(initialize?{release:JSON.parse(JSON.stringify(this.release))}:{})});});},
+    jumpFromSearch(query) {
+      const turn = query.episode ? this.bookmarks.find(item => item.episode === query.episode)?.turn
+        : query.turn != null ? Number(query.turn) : this.displayEnd;
+      if (turn <= this.displayEnd) this.navigateTime(turn);
+    },
+    requestFrame(turn,initialize=false){if(!Number.isInteger(turn)||turn<this.release.firstTurn||turn>this.displayEnd)return Promise.reject(new Error('That turn is outside the available timeline.'));return new Promise((resolve,reject)=>{const request=++this._sequence;this._requests.set(request,{resolve,reject});this._worker.postMessage({request,turn,...(initialize?{release:JSON.parse(JSON.stringify(this.release))}:{})});});},
     async choose(turn,initialize=false,playback=false){
       if(!playback)this.pause(false);
-      if(!Number.isInteger(turn)||turn<this.release.firstTurn||turn>this.lastTurn){this.error='That turn has not been released.';return;}
+      if(!Number.isInteger(turn)||turn<this.release.firstTurn||turn>this.displayEnd){this.error='That turn has not been released.';return;}
       const request=this._choose=(this._choose||0)+1;this.busy=true;this.error='';
       try{const frame=await this.requestFrame(turn,initialize);if(!this._alive||request!==this._choose)return;
         this.turn=turn;this.frame=markRaw(frame);this.updateSource();this.$emit('turn',turn);
+        if (!this.preview) displayedTimeline.value = turn <= this.publicEndTurn ? {
+          frame, history: this.release.history, map: this.release.map,
+          capture: () => this.$refs.grid?.captureMapViewSettings(),
+          jump: this.jumpFromSearch,
+        } : null;
       }catch(error){if(this._alive&&request===this._choose)this.error=error.message;}
       finally{if(this._alive&&request===this._choose)this.busy=false;}
     },
-    updateSource(){this.source=markRaw({base:this.base,frame:this.layersEnabled?this.mergePersonalFrame(this.frame):mergeDetails(this.frame,[...this.detailRows.map(r=>r.record),...this.detailLayer.records]),source:this.sourceId(this.turn),compareSource:this.comparison?this.sourceId(this.comparison.turn):'',preview:!!this.preview||this.turn>this.publicEndTurn});},
+    updateSource(){this.source=markRaw({base:this.base,turnLimit:this.turnLimit,frame:this.layersEnabled?this.mergePersonalFrame(this.frame):mergeDetails(this.frame,[...this.detailRows.map(r=>r.record),...this.detailLayer.records]),source:this.sourceId(this.turn),compareSource:this.comparison?this.sourceId(this.comparison.turn):'',preview:!!this.preview||this.turn>this.publicEndTurn});},
     setDetails(layer){this.pause(false);this.detailLayer=markRaw(layer);this.updateSource();if(this.comparison)this.compare();},
     async checkEditAccess(userId){try{const result=await mapReleaseRequest({action:'detail-access'},this.client);if(this._alive&&this.user?.id===userId)this.canEditDetails=result.allowed===true;}catch{this.canEditDetails=false;}},
     saveEpisode(marker){if(this.canManageEpisodes)this.$emit('episode',marker);},
@@ -136,8 +192,24 @@ export default {
       }
     },
     pause(refresh=true){clearTimeout(this._timer);const wasPlaying=this.playing;this.playing=false;if(wasPlaying&&refresh&&this._alive)this.loadDetails();},
-    togglePlay(){if(this.playing){this.pause();return;}this.playing=true;const tick=async()=>{if(!this.playing||document.hidden)return;
-      await this.choose(this.turn+1,false,true);if(!this.playing)return;if(this.turn>=this.lastTurn||this.error)this.pause();else this._timer=setTimeout(tick,1000/this.speed);};this._timer=setTimeout(tick,1000/this.speed);},
+    async togglePlay(){
+      if(this.playing){this.pause();return;}
+      this.closeComparison();
+      this.playing=true;
+      const end=this.currentEpisode?.turn ?? this.displayEnd;
+      if(this.turn===end && end>this.release.firstTurn){
+        const start=this.previousEpisode?.turn ?? this.release.firstTurn;
+        await this.choose(start,false,true);
+      }
+      const tick=async()=>{
+        if(!this.playing||document.hidden)return;
+        await this.choose(this.turn+1,false,true);
+        if(!this.playing)return;
+        if(this.turn>=end||this.error)this.pause();
+        else this._timer=setTimeout(tick,1000/this.speed);
+      };
+      if(this.playing)this._timer=setTimeout(tick,1000/this.speed);
+    },
     download(){if(!this.source)return;const data={format:'cbr-published-map-frame',version:1,history:this.release.history,turn:this.turn,map:this.release.map,
       owners:Array.from(this.frame.owners),cities:this.source.frame.cities,ruins:this.source.frame.ruins,details:this.source.frame.details,availability:this.release.availability};
       const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`cbr-s5-turn-${this.turn}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}

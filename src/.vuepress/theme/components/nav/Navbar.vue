@@ -2,15 +2,14 @@
   <header class="navbar" @keydown.esc="closeActiveMenu" @focusout="handleMenuFocusout">
     <SidebarButton :open="sidebarOpen" @toggle-sidebar="toggleNavigation" />
 
-    <router-link :to="$localePath" class="home-link">
+    <router-link :to="$localePath" class="home-link" :aria-label="$siteTitle">
       <img
         class="logo"
         v-if="$site.themeConfig.logo"
         :src="$assetUrl($withBase($site.themeConfig.logo))"
-        :alt="$siteTitle"
+        alt=""
       />
       <span
-        ref="siteName"
         class="site-name"
         v-if="$siteTitle"
         :class="{ 'can-hide': $site.themeConfig.logo }"
@@ -18,14 +17,9 @@
       >
     </router-link>
 
-    <div
-      class="links"
-      :style="{
-        'max-width': linksWrapMaxWidth + 'px',
-      }"
-    >
+    <div class="links">
       <NavLinks class="can-hide" />
-      <QuickJumpPalette />
+      <QuickJumpPalette ref="quickJump" />
       <a
         class="social-trigger"
         href="https://old.reddit.com/r/civbattleroyale/"
@@ -34,11 +28,7 @@
         target="_blank"
         rel="noopener noreferrer"
       >
-        <svg class="social-icon" viewBox="0 0 512 512" aria-hidden="true">
-          <path
-            d="M0 256C0 114.6 114.6 0 256 0S512 114.6 512 256 397.4 512 256 512L37.1 512c-13.7 0-20.5-16.5-10.9-26.2L75 437C28.7 390.7 0 326.7 0 256zM349.6 153.6c23.6 0 42.7-19.1 42.7-42.7s-19.1-42.7-42.7-42.7c-20.6 0-37.8 14.6-41.8 34-34.5 3.7-61.4 33-61.4 68.4l0 .2c-37.5 1.6-71.8 12.3-99 29.1-10.1-7.8-22.8-12.5-36.5-12.5-33 0-59.8 26.8-59.8 59.8 0 24 14.1 44.6 34.4 54.1 2 69.4 77.6 125.2 170.6 125.2s168.7-55.9 170.6-125.3c20.2-9.6 34.1-30.2 34.1-54 0-33-26.8-59.8-59.8-59.8-13.7 0-26.3 4.6-36.4 12.4-27.4-17-62.1-27.7-100-29.1l0-.2c0-25.4 18.9-46.5 43.4-49.9 4.4 18.8 21.3 32.8 41.5 32.8l.1 .2zM177.1 246.9c16.7 0 29.5 17.6 28.5 39.3s-13.5 29.6-30.3 29.6-31.4-8.8-30.4-30.5 15.4-38.3 32.1-38.3l.1-.1zm190.1 38.3c1 21.7-13.7 30.5-30.4 30.5s-29.3-7.9-30.3-29.6 11.8-39.3 28.5-39.3 31.2 16.6 32.1 38.3l.1 .1zm-48.1 56.7c-10.3 24.6-34.6 41.9-63 41.9s-52.7-17.3-63-41.9c-1.2-2.9 .8-6.2 3.9-6.5 18.4-1.9 38.3-2.9 59.1-2.9s40.7 1 59.1 2.9c3.1 .3 5.1 3.6 3.9 6.5z"
-          />
-        </svg>
+        <CommunityIcon class="social-icon" name="Reddit" />
       </a>
       <a
         class="social-trigger"
@@ -48,22 +38,13 @@
         target="_blank"
         rel="noopener noreferrer"
       >
-        <svg
-          class="social-icon"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 640 640"
-          aria-hidden="true"
-        >
-          <path
-            d="M524.5 133.8C524.3 133.5 524.1 133.2 523.7 133.1C485.6 115.6 445.3 103.1 404 96C403.6 95.9 403.2 96 402.9 96.1C402.6 96.2 402.3 96.5 402.1 96.9C396.6 106.8 391.6 117.1 387.2 127.5C342.6 120.7 297.3 120.7 252.8 127.5C248.3 117 243.3 106.8 237.7 96.9C237.5 96.6 237.2 96.3 236.9 96.1C236.6 95.9 236.2 95.9 235.8 95.9C194.5 103 154.2 115.5 116.1 133C115.8 133.1 115.5 133.4 115.3 133.7C39.1 247.5 18.2 358.6 28.4 468.2C28.4 468.5 28.5 468.7 28.6 469C28.7 469.3 28.9 469.4 29.1 469.6C73.5 502.5 123.1 527.6 175.9 543.8C176.3 543.9 176.7 543.9 177 543.8C177.3 543.7 177.7 543.4 177.9 543.1C189.2 527.7 199.3 511.3 207.9 494.3C208 494.1 208.1 493.8 208.1 493.5C208.1 493.2 208.1 493 208 492.7C207.9 492.4 207.8 492.2 207.6 492.1C207.4 492 207.2 491.8 206.9 491.7C191.1 485.6 175.7 478.3 161 469.8C160.7 469.6 160.5 469.4 160.3 469.2C160.1 469 160 468.6 160 468.3C160 468 160 467.7 160.2 467.4C160.4 467.1 160.5 466.9 160.8 466.7C163.9 464.4 167 462 169.9 459.6C170.2 459.4 170.5 459.2 170.8 459.2C171.1 459.2 171.5 459.2 171.8 459.3C268 503.2 372.2 503.2 467.3 459.3C467.6 459.2 468 459.1 468.3 459.1C468.6 459.1 469 459.3 469.2 459.5C472.1 461.9 475.2 464.4 478.3 466.7C478.5 466.9 478.7 467.1 478.9 467.4C479.1 467.7 479.1 468 479.1 468.3C479.1 468.6 479 468.9 478.8 469.2C478.6 469.5 478.4 469.7 478.2 469.8C463.5 478.4 448.2 485.7 432.3 491.6C432.1 491.7 431.8 491.8 431.6 492C431.4 492.2 431.3 492.4 431.2 492.7C431.1 493 431.1 493.2 431.1 493.5C431.1 493.8 431.2 494 431.3 494.3C440.1 511.3 450.1 527.6 461.3 543.1C461.5 543.4 461.9 543.7 462.2 543.8C462.5 543.9 463 543.9 463.3 543.8C516.2 527.6 565.9 502.5 610.4 469.6C610.6 469.4 610.8 469.2 610.9 469C611 468.8 611.1 468.5 611.1 468.2C623.4 341.4 590.6 231.3 524.2 133.7zM222.5 401.5C193.5 401.5 169.7 374.9 169.7 342.3C169.7 309.7 193.1 283.1 222.5 283.1C252.2 283.1 275.8 309.9 275.3 342.3C275.3 375 251.9 401.5 222.5 401.5zM417.9 401.5C388.9 401.5 365.1 374.9 365.1 342.3C365.1 309.7 388.5 283.1 417.9 283.1C447.6 283.1 471.2 309.9 470.7 342.3C470.7 375 447.5 401.5 417.9 401.5z"
-          />
-        </svg>
+        <CommunityIcon class="social-icon" name="Discord" />
       </a>
       <router-link
         class="community-trigger"
         to="/community-tile-map/"
-        aria-label="Community tile map"
-        title="Community tile map"
+        aria-label="Season 5 Map"
+        title="Season 5 Map"
       >
         <svg
           class="community-icon"
@@ -82,9 +63,10 @@
           ref="bookmarkTrigger"
           type="button"
           class="bookmark-trigger"
-          aria-controls="album-bookmarks"
-          :aria-label="'Album bookmarks'"
-          aria-haspopup="true"
+          :aria-controls="bookmarkOpen ? 'album-bookmarks' : null"
+          aria-label="Album bookmarks"
+          :aria-description="bookmarks.length + ' saved'"
+          aria-haspopup="dialog"
           :aria-expanded="bookmarkOpen ? 'true' : 'false'"
           @click="toggleBookmarkMenu"
         >
@@ -98,53 +80,13 @@
               d="M192 64C156.7 64 128 92.7 128 128L128 544C128 555.5 134.2 566.2 144.2 571.8C154.2 577.4 166.5 577.3 176.4 571.4L320 485.3L463.5 571.4C473.4 577.3 485.7 577.5 495.7 571.8C505.7 566.1 512 555.5 512 544L512 128C512 92.7 483.3 64 448 64L192 64z"
             />
           </svg>
-          <span v-if="bookmarks.length" class="bookmark-badge">
-            {{ bookmarks.length }}
+          <span v-if="bookmarks.length" class="bookmark-badge" aria-hidden="true">
+            {{ bookmarks.length > 99 ? '99+' : bookmarks.length }}
           </span>
         </button>
-        <div v-if="bookmarkOpen" id="album-bookmarks" class="bookmark-dropdown">
-          <div class="bookmark-header">
-            <span>Bookmarks</span>
-            <!-- <span v-if="bookmarks.length" class="bookmark-count">
-              {{ bookmarks.length }}
-            </span> -->
-          </div>
-          <ul v-if="bookmarks.length" class="bookmark-list">
-            <li v-for="bookmark in bookmarks" :key="bookmark.key">
-              <router-link
-                class="bookmark-link"
-                :to="bookmark.path"
-                @click="closeBookmarkMenu"
-              >
-                <span class="bookmark-title">{{ bookmark.title }}</span>
-                <span class="bookmark-meta">
-                  <span v-if="bookmark.edition">{{ bookmark.edition }}</span>
-                  <span v-else-if="bookmark.pr">{{ bookmark.pr }}</span>
-                  <span>Scene {{ bookmark.scene }}</span>
-                </span>
-              </router-link>
-              <button
-                type="button"
-                class="bookmark-remove"
-                :aria-label="`Remove bookmark for ${bookmark.title}`"
-                title="Remove bookmark"
-                @click.stop="removeBookmark(bookmark.key)"
-              >
-                <svg
-                  class="bookmark-remove-icon"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 640 640"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M232.7 69.9L224 96L128 96C110.3 96 96 110.3 96 128C96 145.7 110.3 160 128 160L512 160C529.7 160 544 145.7 544 128C544 110.3 529.7 96 512 96L416 96L407.3 69.9C402.9 56.8 390.7 48 376.9 48L263.1 48C249.3 48 237.1 56.8 232.7 69.9zM512 208L128 208L149.1 531.1C150.7 556.4 171.7 576 197 576L443 576C468.3 576 489.3 556.4 490.9 531.1L512 208z"
-                  />
-                </svg>
-              </button>
-            </li>
-          </ul>
-          <p v-else class="bookmark-empty">No bookmarks yet.</p>
-        </div>
+        <BookmarkMenu v-if="bookmarkOpen" :key="authUser?.id" :items="bookmarks"
+          :change="changeBookmark" :loading="bookmarkLoading" :busy="bookmarkBusy"
+          @open="openBookmark" @close="closeActiveMenu" />
       </div>
 
       <div class="user-wrapper" ref="userWrapper">
@@ -152,9 +94,9 @@
           type="button"
           class="user-trigger"
           ref="userTrigger"
-          aria-controls="account-settings"
+          :aria-controls="accountVisited ? 'account-settings' : null"
           aria-label="User menu"
-          aria-haspopup="true"
+          aria-haspopup="dialog"
           :aria-expanded="userOpen ? 'true' : 'false'"
           @click="toggleUserMenu"
         >
@@ -183,63 +125,30 @@
             {{ userStatusBadge === "supporter" ? "$" : "!" }}
           </span>
         </button>
-        <div v-if="userOpen" id="account-settings" class="user-dropdown">
-          <!-- <div class="user-header">Account</div> -->
+        <div v-if="accountVisited" v-show="userOpen" id="account-settings" class="nav-panel user-dropdown"
+          :class="{ 'is-floating': accountFloating }" role="dialog" aria-labelledby="account-title" ref="accountPanel">
+          <div class="nav-panel-header">
+            <h2 id="account-title">{{ authUser ? displayName : 'Sign in to CBR' }}</h2>
+            <button ref="accountClose" type="button" class="nav-panel-close" :aria-label="authUser ? 'Close account settings' : 'Close sign-in'"
+              @click="closeActiveMenu">×</button>
+          </div>
           <div v-if="!authUser" class="user-section">
-            <p class="user-copy">
-              Sign in or create an account to react and save your progress.
-            </p>
-
-            <input
-              ref="accountEmailInput"
-              id="account-email-input"
-              class="user-input"
-              aria-label="Your email address"
-              aria-describedby="account-email-hint"
-              type="email"
-              placeholder="Your email address"
-              v-model="authEmail"
-              autocomplete="email"
-            />
-            <p id="account-email-hint" class="user-hint">Supporters: use your Ko-fi payment email.</p>
-            <button
-              type="button"
-              class="user-button"
-              :disabled="authLoading"
-              @click="signInWithEmail"
-            >
-              {{ authLoading ? "Sending..." : "Send sign-in link" }}
-            </button>
-            <div class="user-field">
-              <label class="user-label">Theme</label>
-              <div class="user-toggle">
-                <button
-                  type="button"
-                  class="user-chip"
-                  :class="{ 'is-active': themeMode === 'dark' }"
-                  @click="setThemeMode('dark')"
-                >
-                  Dark
-                </button>
-                <button
-                  type="button"
-                  class="user-chip"
-                  :class="{ 'is-active': themeMode === 'light' }"
-                  @click="setThemeMode('light')"
-                >
-                  Light
-                </button>
-              </div>
-            </div>
-            <p v-if="authMessage" class="user-message">{{ authMessage }}</p>
-            <p class="user-cta">
-              <router-link to="/support/" @click="closeUserMenu"
-                >Support CBR</router-link
-              >
-            </p>
+            <p v-if="authMessage" class="user-message" role="status">{{ authMessage }}</p>
+            <EmailSignInForm ref="signInForm">
+              <template #intro>
+                <p class="user-copy">Save your progress, react and star scenes as you read.</p>
+              </template>
+              <template #note>
+                <p class="user-hint">Use your Ko-fi payment email for supporter perks.</p>
+              </template>
+            </EmailSignInForm>
+            <DisplayPreferences :mode="themeMode" @change="setThemeMode" />
+            <router-link class="support-link" to="/support/" @click="closeUserMenu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.8a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 1 0-7.8 7.8L12 22l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z" /></svg>
+              Support CBR
+            </router-link>
           </div>
           <div v-else class="user-section">
-            <p class="user-email">{{ displayName }}</p>
             <p v-if="authProfile?.username" class="user-hint">Signed in as {{ authUser.email }}</p>
             <div class="user-field">
               <label class="user-label" for="user-name-input">Username</label>
@@ -268,63 +177,41 @@
               </p>
             </div>
             <div class="user-field">
-              <label class="user-label">View Mode</label>
-              <div class="user-toggle">
+              <span class="user-label" id="user-reader-mode">View mode</span>
+              <div class="user-toggle" role="group" aria-labelledby="user-reader-mode">
                 <button
                   type="button"
                   class="user-chip"
                   :class="{ 'is-active': albumsViewMode === 'vertical' }"
+                  :aria-pressed="albumsViewMode === 'vertical'"
                   @click="setAlbumsViewMode('vertical')"
                 >
-                  Vertical
+                  Scroll
                 </button>
                 <button
                   type="button"
                   class="user-chip"
                   :class="{ 'is-active': albumsViewMode === 'horizontal' }"
+                  :aria-pressed="albumsViewMode === 'horizontal'"
                   @click="setAlbumsViewMode('horizontal')"
                 >
-                  Horizontal
+                  Slides
                 </button>
               </div>
             </div>
-            <div class="user-field">
-              <label class="user-label">Theme</label>
-              <div class="user-toggle">
-                <button
-                  type="button"
-                  class="user-chip"
-                  :class="{ 'is-active': themeMode === 'dark' }"
-                  @click="setThemeMode('dark')"
-                >
-                  Dark
-                </button>
-                <button
-                  type="button"
-                  class="user-chip"
-                  :class="{ 'is-active': themeMode === 'light' }"
-                  @click="setThemeMode('light')"
-                >
-                  Light
-                </button>
-              </div>
-            </div>
+            <DisplayPreferences :mode="themeMode" @change="setThemeMode" />
             <div class="user-field">
               <label class="user-label" for="user-civ-select"
                 >Favorite civ</label
               >
-              <select
+              <FavoriteCivSelect
                 id="user-civ-select"
                 class="user-input"
                 v-model="favoriteCiv"
+                :options="civOptions"
                 :disabled="!canEditSupporterFields"
                 @change="saveFavoriteCiv"
-              >
-                <option value="">No preference</option>
-                <option v-for="civ in civOptions" :key="civ" :value="civ">
-                  {{ civ }}
-                </option>
-              </select>
+              />
             </div>
             <div class="user-field">
               <label class="user-label" for="user-flair-input"
@@ -348,7 +235,7 @@
             <button v-if="!canEditSupporterFields" type="button" class="user-button" :disabled="supporterChecking" @click="fetchProfile(true)">
               {{ supporterChecking ? 'Checking donation access…' : 'Check donation access' }}
             </button>
-            <router-link class="user-button" to="/collections/?view=mine" @click="closeUserMenu">My collections</router-link>
+            <router-link class="user-button" to="/collections/?view=mine" @click="closeUserMenu">My collections <SpoilerBadge /></router-link>
             <router-link class="user-button" to="/supporters/profile/" @click="closeUserMenu">My showcase</router-link>
             <button type="button" class="user-button" @click="signOut">
               Sign out
@@ -370,9 +257,9 @@
           type="button"
           class="help-trigger"
           ref="helpTrigger"
-          aria-controls="site-help"
+          :aria-controls="helpOpen ? 'site-help' : null"
           aria-label="Help and keyboard shortcuts"
-          aria-haspopup="true"
+          aria-haspopup="dialog"
           :aria-expanded="helpOpen ? 'true' : 'false'"
           @click="toggleHelpMenu"
         >
@@ -387,30 +274,42 @@
             />
           </svg>
         </button>
-        <div v-if="helpOpen" id="site-help" class="help-dropdown">
-          <div class="help-header">Quick Help</div>
-          <div class="help-section">
-            <h4>Keyboard</h4>
-            <ul class="help-list">
-              <li><kbd>→</kbd> / <kbd>J</kbd> Next scene</li>
-              <li><kbd>←</kbd> / <kbd>K</kbd> Previous scene</li>
-              <li><kbd>Home</kbd> / <kbd>End</kbd> First / Last scene</li>
-              <li><kbd>B</kbd> Toggle bookmark</li>
-              <li><kbd>R</kbd> Resume to bookmark</li>
-              <li><kbd>Cmd/Ctrl</kbd> + <kbd>K</kbd> Open quick jump</li>
-              <li><kbd>T</kbd> Toggle view</li>
-              <li><kbd>F</kbd> Toggle fullscreen</li>
-              <!-- <li><kbd>C</kbd> Copy scene link</li> -->
-            </ul>
+        <section v-if="helpOpen" id="site-help" class="nav-panel help-dropdown"
+          role="dialog" aria-labelledby="help-title">
+          <div class="nav-panel-header">
+            <h2 id="help-title">Quick Help</h2>
+            <button ref="helpClose" type="button" class="nav-panel-close" aria-label="Close Quick Help"
+              @click="closeActiveMenu">×</button>
           </div>
-          <div class="help-section">
-            <h4>About CivBattleRoyale</h4>
-            <p class="community-description">
-              A community-driven Civilization computer-only game with narrated
-              episodes, power rankings, and goofy lore across multiple seasons.
-            </p>
+          <div class="help-content" tabindex="0" aria-label="Keyboard shortcuts" role="region">
+            <button type="button" class="help-jump" @click="openHelpSearch">
+              <ReaderIcon name="search" /> Open Quick Jump
+              <span class="help-keys"><kbd>{{ $refs.quickJump.commandKey }}</kbd> + <kbd>K</kbd></span>
+            </button>
+            <section class="help-group" v-for="group in helpGroups" :key="group.title">
+              <h3>{{ group.title }}</h3>
+              <ul>
+                <li v-for="[label, first, second] in group.rows" :key="label">
+                  {{ label }}
+                  <span class="help-keys"><kbd>{{ first }}</kbd><template v-if="second">
+                    {{ first === 'Home' ? '/' : 'or' }} <kbd>{{ second }}</kbd>
+                  </template></span>
+                </li>
+              </ul>
+            </section>
+            <div class="help-about">
+              <div class="help-links">
+                <router-link to="/start-here/" @click="closeMenus">
+                  <ReaderIcon name="compass" /> Start Here
+                </router-link>
+                <router-link to="/archive/what-is-the-civ-battle-royale/" @click="closeMenus">
+                  About Civ Battle Royale <ReaderIcon name="next" :size="16" />
+                </router-link>
+              </div>
+              <p>Follow CPU games of Civilization V through narrated episodes, community power rankings, and years of laughs.</p>
+            </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   </header>
@@ -418,13 +317,23 @@
 
 <script>
 import { supporterMessage, EXPIRED_SUPPORTER_MESSAGE } from "../../account/supporterMessage.mjs";
-import { sendSignInLink } from "../../account/signIn.mjs";
+import EmailSignInForm from "../account/EmailSignInForm.vue";
+import DisplayPreferences from "../account/DisplayPreferences.vue";
+import { normalizeThemeMode, applyThemeMode } from "../../themeMode.mjs";
 import { getAccountSync, subscribeAccountAuth } from "../../account/accountSync.js";
 import { getSupabaseClient, SUPABASE_ALBUM_PROGRESS_TABLE } from "../../supabaseClient";
 import SidebarButton from "../sidebar/SidebarButton.vue";
 import NavLinks from "./NavLinks.vue";
+import CommunityIcon from "../CommunityIcon.vue";
 import QuickJumpPalette from "./QuickJumpPalette.vue";
-import { getEdition } from "../../../data/editions";
+import FavoriteCivSelect from "../account/FavoriteCivSelect.vue";
+import ReaderIcon from "../albums/ReaderIcon.vue";
+import BookmarkMenu from "./BookmarkMenu.vue";
+import { bookmarkEntries, cacheAccountBookmarks, changeAccountBookmark, fetchAccountBookmarks,
+  localBookmarks, storeBookmark } from "./bookmarkModel.mjs";
+import { LIBRARY_FIELDS, readingLibrary } from "../albums/library/readingLibrary.js";
+import { favoriteCivilizations } from "../../../data/editions";
+import { safeLocalStorage } from "../../browserStorage.mjs";
 import { readingStoragePrefix } from "../albums/library/readingStorage.js";
 
 const USER_SETTINGS_KEYS = [
@@ -442,21 +351,39 @@ export default {
   components: {
     SidebarButton,
     NavLinks,
+    CommunityIcon,
     QuickJumpPalette,
+    BookmarkMenu,
+    ReaderIcon,
+    EmailSignInForm,
+    DisplayPreferences,
+    FavoriteCivSelect,
   },
 
   data() {
     return {
-      linksWrapMaxWidth: null,
       bookmarks: [],
       bookmarkOpen: false,
+      bookmarkBusy: false,
+      bookmarkLoading: false,
       helpOpen: false,
+      helpGroups: [
+        { title: "Scene navigation", rows: [
+          ["Next scene", "→", "J"], ["Previous scene", "←", "K"],
+          ["First / last scene", "Home", "End"], ["Jump to scene", "G"], ["Resume reading", "R"],
+        ] },
+        { title: "Reading controls", rows: [
+          ["Toggle bookmark", "B"], ["Copy scene link", "C"],
+          ["Switch Scroll / Slides", "T"], ["Toggle fullscreen", "F"],
+        ] },
+      ],
       userOpen: false,
       supabase: null,
       authUser: null,
       authProfile: null,
       userSettings: {},
-      authEmail: "",
+      accountVisited: false,
+      accountFloating: false,
       usernameInput: "",
       usernameDirty: false,
       usernameSaving: false,
@@ -470,30 +397,11 @@ export default {
       themeMode: DEFAULT_THEME_MODE,
       favoriteCiv: "",
       customFlair: "",
-      authLoading: false,
       authMessage: "",
     };
   },
 
   mounted() {
-    const MOBILE_DESKTOP_BREAKPOINT = 799; // keep aligned with CSS breakpoints
-    const NAVBAR_VERTICAL_PADDING =
-      parseInt(css(this.$el, "paddingLeft")) +
-      parseInt(css(this.$el, "paddingRight"));
-    const handleLinksWrapWidth = () => {
-      if (document.documentElement.clientWidth < MOBILE_DESKTOP_BREAKPOINT) {
-        this.linksWrapMaxWidth = null;
-      } else {
-        this.linksWrapMaxWidth =
-          this.$el.offsetWidth -
-          NAVBAR_VERTICAL_PADDING -
-          ((this.$refs.siteName && this.$refs.siteName.offsetWidth) || 0);
-      }
-    };
-    handleLinksWrapWidth();
-    this._linksResizeHandler = handleLinksWrapWidth;
-    window.addEventListener("resize", handleLinksWrapWidth, false);
-
     window.addEventListener("open-account-menu", this.openAccountMenu);
     window.addEventListener("account-profile-updated", this.handleAccountProfile);
     document.addEventListener("visibilitychange", this.refreshVisibleSupporter);
@@ -502,6 +410,7 @@ export default {
     this.initSupabase();
     this.loadViewMode();
     this._bookmarkUpdateHandler = (event) => {
+      if (event.detail?.menuKey) return;
       const prefix = readingStoragePrefix("albumsBookmark:", this.authUser?.id);
       if (event.type !== "storage" || !event.key || event.key.startsWith(prefix)) this.loadBookmarks();
     };
@@ -525,7 +434,6 @@ export default {
   beforeUnmount() {
     if (typeof window !== "undefined") {
       window.removeEventListener("open-account-menu", this.openAccountMenu);
-      window.removeEventListener("resize", this._linksResizeHandler);
       window.removeEventListener("account-profile-updated", this.handleAccountProfile);
       document.removeEventListener("visibilitychange", this.refreshVisibleSupporter);
       window.removeEventListener("focus", this.refreshVisibleSupporter);
@@ -559,16 +467,7 @@ export default {
       return (this.authUser && this.authUser.email) || "";
     },
     civOptions() {
-      const edition = getEdition("s5");
-      const names = (
-        edition && edition.competitors
-          ? edition.competitors.map((civ) => civ.name)
-          : []
-      ).slice();
-      if (!names.includes("Babylon")) {
-        names.push("Babylon");
-      }
-      return names.sort((a, b) => a.localeCompare(b, "en"));
+      return favoriteCivilizations(this.favoriteCiv);
     },
     userStatusBadge() {
       if (!this.authUser || !this.authProfile || this.authProfile.site_owner) {
@@ -599,6 +498,7 @@ export default {
       this.bookmarkOpen = false;
       this.helpOpen = false;
       this.userOpen = false;
+      this.accountVisited = false;
       this.loadBookmarks();
     },
   },
@@ -617,9 +517,15 @@ export default {
       event.preventDefault();
       event.stopPropagation();
       this.closeMenus();
-      this.$refs[`${active}Trigger`]?.focus();
+      const trigger = active === 'user' && this._accountOpener?.isConnected
+        ? this._accountOpener : this.$refs[`${active}Trigger`];
+      trigger?.focus();
     },
     handleMenuFocusout(event) {
+      // Clicking a label or replacing the email field can temporarily leave focus on the document.
+      if (!event.relatedTarget && (this.$refs.userWrapper?.contains(event.target) ||
+          this.$refs.bookmarkWrapper?.contains(event.target) ||
+          this.$refs.helpWrapper?.contains(event.target))) return;
       for (const name of ['bookmark', 'user', 'help']) {
         const wrapper = this.$refs[`${name}Wrapper`];
         if (wrapper?.contains(event.target) && !wrapper.contains(event.relatedTarget)) this[`${name}Open`] = false;
@@ -664,6 +570,7 @@ export default {
       this._authInitialized = true;
       if (previousId) this._accountSync?.clear(previousId);
       this.bookmarks = [];
+      this.bookmarkBusy = false;
       this.authProfile = null;
       this.userSettings = {};
       this.usernameInput = "";
@@ -677,7 +584,6 @@ export default {
       this.supporterCheckFailed = false;
       this.broadcastAuthSession(session || null);
       if (user) {
-        this.authEmail = user.email || "";
         this.authMessage = "Checking donation access…";
         this.fetchProfile();
         this.loadBookmarks();
@@ -719,7 +625,7 @@ export default {
       }
       const settings = {};
       USER_SETTINGS_KEYS.forEach((key) => {
-        const value = window.localStorage.getItem(key);
+        const value = safeLocalStorage.getItem(key);
         if (!value) {
           return;
         }
@@ -738,7 +644,7 @@ export default {
           return;
         }
         if (key === "themeMode") {
-          settings[key] = this.normalizeThemeMode(value);
+          settings[key] = normalizeThemeMode(value);
           return;
         }
         settings[key] = value;
@@ -759,38 +665,38 @@ export default {
         const value = settings[key];
         if (key === "albumsViewMode") {
           if (value === "horizontal" || value === "vertical") {
-            window.localStorage.setItem(key, value);
+            safeLocalStorage.setItem(key, value);
           } else {
-            window.localStorage.setItem(key, "vertical");
+            safeLocalStorage.setItem(key, "vertical");
           }
           return;
         }
         if (key === "favoriteCiv") {
           if (value) {
-            window.localStorage.setItem(key, value);
+            safeLocalStorage.setItem(key, value);
           } else {
-            window.localStorage.removeItem(key);
+            safeLocalStorage.removeItem(key);
           }
           return;
         }
         if (key === "customFlair") {
           if (value) {
-            window.localStorage.setItem(key, value);
+            safeLocalStorage.setItem(key, value);
           } else {
-            window.localStorage.removeItem(key);
+            safeLocalStorage.removeItem(key);
           }
           return;
         }
         if (key === "themeMode") {
-          const mode = this.normalizeThemeMode(value);
-          window.localStorage.setItem(THEME_STORAGE_KEY, mode);
-          this.applyThemeMode(mode);
+          const mode = normalizeThemeMode(value);
+          safeLocalStorage.setItem(THEME_STORAGE_KEY, mode);
+          this.updateTheme(mode);
           return;
         }
         if (value == null) {
           return;
         }
-        window.localStorage.setItem(key, String(value));
+        safeLocalStorage.setItem(key, String(value));
       });
       if (emit) {
         window.dispatchEvent(
@@ -848,49 +754,29 @@ export default {
       if (Object.prototype.hasOwnProperty.call(settings, "customFlair")) {
         this.customFlair = settings.customFlair || "";
       }
-      if (Object.prototype.hasOwnProperty.call(settings, "themeMode")) {
-        const mode = this.normalizeThemeMode(settings.themeMode);
-        this.themeMode = mode;
-        this.applyThemeMode(mode);
-      }
       this.saveUserSettings(settings);
     },
     loadViewMode() {
       if (typeof window === "undefined") {
         return;
       }
-      const stored = window.localStorage.getItem("albumsViewMode");
+      const stored = safeLocalStorage.getItem("albumsViewMode");
       this.albumsViewMode = stored === "horizontal" ? "horizontal" : "vertical";
-      const storedCiv = window.localStorage.getItem("favoriteCiv");
+      const storedCiv = safeLocalStorage.getItem("favoriteCiv");
       this.favoriteCiv = storedCiv || "";
-      const storedFlair = window.localStorage.getItem("customFlair");
+      const storedFlair = safeLocalStorage.getItem("customFlair");
       this.customFlair = storedFlair || "";
-      const storedThemeMode = this.normalizeThemeMode(
-        window.localStorage.getItem(THEME_STORAGE_KEY)
-      );
-      this.themeMode = storedThemeMode;
-      this.applyThemeMode(storedThemeMode);
+      this.updateTheme(safeLocalStorage.getItem(THEME_STORAGE_KEY));
     },
-    normalizeThemeMode(mode) {
-      return mode === "light" ? "light" : DEFAULT_THEME_MODE;
-    },
-    applyThemeMode(mode) {
-      if (typeof document === "undefined") {
-        return;
-      }
-      const normalized = this.normalizeThemeMode(mode);
-      this.themeMode = normalized;
-      const root = document.documentElement;
-      root.setAttribute("data-theme", normalized);
-      root.style.colorScheme = normalized;
+    updateTheme(mode) {
+      this.themeMode = normalizeThemeMode(mode);
+      applyThemeMode(this.themeMode);
     },
     setThemeMode(mode) {
       if (typeof window === "undefined") {
         return;
       }
-      const normalized = this.normalizeThemeMode(mode);
-      window.localStorage.setItem(THEME_STORAGE_KEY, normalized);
-      this.applyThemeMode(normalized);
+      const normalized = normalizeThemeMode(mode);
       window.dispatchEvent(
         new CustomEvent("user-settings-updated", {
           detail: { themeMode: normalized },
@@ -900,13 +786,12 @@ export default {
     handleThemeStorageUpdate(event) {
       if (
         !event ||
-        event.storageArea !== window.localStorage ||
+        !safeLocalStorage.matchesArea(event.storageArea) ||
         event.key !== THEME_STORAGE_KEY
       ) {
         return;
       }
-      const mode = this.normalizeThemeMode(event.newValue);
-      this.applyThemeMode(mode);
+      this.updateTheme(event.newValue);
     },
     setAlbumsViewMode(mode) {
       if (typeof window === "undefined") {
@@ -916,7 +801,7 @@ export default {
         return;
       }
       this.albumsViewMode = mode;
-      window.localStorage.setItem("albumsViewMode", mode);
+      safeLocalStorage.setItem("albumsViewMode", mode);
       window.dispatchEvent(
         new CustomEvent("user-settings-updated", {
           detail: { albumsViewMode: mode },
@@ -932,9 +817,9 @@ export default {
       }
       const value = String(this.favoriteCiv || "").trim();
       if (value) {
-        window.localStorage.setItem("favoriteCiv", value);
+        safeLocalStorage.setItem("favoriteCiv", value);
       } else {
-        window.localStorage.removeItem("favoriteCiv");
+        safeLocalStorage.removeItem("favoriteCiv");
       }
       window.dispatchEvent(
         new CustomEvent("user-settings-updated", {
@@ -951,9 +836,9 @@ export default {
       }
       const value = String(this.customFlair || "").trim();
       if (value) {
-        window.localStorage.setItem("customFlair", value);
+        safeLocalStorage.setItem("customFlair", value);
       } else {
-        window.localStorage.removeItem("customFlair");
+        safeLocalStorage.removeItem("customFlair");
       }
       window.dispatchEvent(
         new CustomEvent("user-settings-updated", {
@@ -1000,20 +885,35 @@ export default {
       this.bookmarkOpen = open;
       this.$emit('toggle-sidebar', false);
     },
+    openBookmark(bookmark, event) {
+      this.closeBookmarkMenu();
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      // Re-selecting the same URL after scrolling doesn't trigger the hash watcher.
+      if (this.$route.path === bookmark.path && this.$route.hash === '#scene-' + bookmark.scene) {
+        window.dispatchEvent(new Event("quick-jump-scene"));
+      }
+    },
     closeBookmarkMenu() {
       this.bookmarkOpen = false;
     },
-    openAccountMenu() {
-      this.userOpen = true; this.bookmarkOpen = false; this.helpOpen = false;
+    openAccountMenu(event) {
+      // Readers can also open this from a sign-in prompt well below the navbar.
+      this._accountOpener = event && document.activeElement !== document.body ? document.activeElement : null;
+      this.accountFloating = this.$refs.userTrigger.getBoundingClientRect().top < 0;
+      this.userOpen = this.accountVisited = true;
+      this.bookmarkOpen = this.helpOpen = false;
       this.$emit('toggle-sidebar', false);
-      this.$nextTick(() => this.$refs.accountEmailInput?.focus());
+      if (this.authUser) this.fetchProfile(true);
+      this.$nextTick(() => {
+        if (!this.userOpen) return;
+        this.$refs.accountPanel.scrollTop = 0;
+        if (this.authUser) this.$refs.accountClose.focus({ preventScroll: true });
+        else this.$refs.signInForm?.focusEmail();
+      });
     },
     toggleUserMenu() {
-      const open = !this.userOpen;
-      this.closeMenus();
-      this.userOpen = open;
-      this.$emit('toggle-sidebar', false);
-      if (this.userOpen && this.authUser) this.fetchProfile(true);
+      if (this.userOpen) this.closeUserMenu();
+      else this.openAccountMenu();
     },
     closeUserMenu() {
       this.userOpen = false;
@@ -1023,16 +923,12 @@ export default {
       this.closeMenus();
       this.helpOpen = open;
       this.$emit('toggle-sidebar', false);
+      if (open) this.$nextTick(() => this.$refs.helpClose?.focus({ preventScroll: true }));
     },
-    async signInWithEmail() {
-      if (this.authLoading) return;
-      this.authLoading = true;
-      this.authMessage = "";
-      const result = await sendSignInLink(this.supabase, this.authEmail, {
-        location: window.location, history: window.history,
-      });
-      this.authLoading = false;
-      this.authMessage = result.message;
+    openHelpSearch() {
+      this.closeMenus();
+      this.$refs.helpTrigger.focus({ preventScroll: true });
+      this.$refs.quickJump.openPalette();
     },
     async signOut() {
       if (!this.supabase) {
@@ -1042,50 +938,41 @@ export default {
       if (error) { this.authMessage = "Unable to sign out. Please retry."; return; }
       this.handleAuthSession(null);
       this.authMessage = "Signed out.";
+      this.$nextTick(() => this.$refs.signInForm?.focusEmail());
     },
-    async removeBookmark(key) {
-      if (typeof window === "undefined") {
-        return;
-      }
-      const prefix = "albumsBookmark:";
-      const path =
-        key && key.startsWith(prefix) ? key.slice(prefix.length) : key;
-      if (!path) {
-        return;
-      }
+    async changeBookmark(item, restore) {
+      if (this.bookmarkBusy) return false;
       const userId = this.authUser?.id;
-      if (this.useCloud) {
-        const row = {
-          user_id: userId,
-          page_path: path,
-          bookmark_scene: null,
-        };
-        try {
-          const { data: updatedRows, error: updateError } = await this.supabase
-            .from(SUPABASE_ALBUM_PROGRESS_TABLE)
-            .update(row)
-            .eq("user_id", row.user_id)
-            .eq("page_path", row.page_path)
-            .select("user_id")
-            .limit(1);
-          if (updateError) {
-            console.warn("Unable to remove cloud bookmark.", updateError);
-          } else if (!Array.isArray(updatedRows) || !updatedRows.length) {
-            const { error: insertError } = await this.supabase
-              .from(SUPABASE_ALBUM_PROGRESS_TABLE)
-              .insert(row);
-            if (insertError) {
-              console.warn("Unable to remove cloud bookmark.", insertError);
-            }
+      this.bookmarkBusy = true;
+      try {
+        if (this.useCloud) {
+          const row = await changeAccountBookmark(this.supabase.from(SUPABASE_ALBUM_PROGRESS_TABLE),
+            userId, item, restore, LIBRARY_FIELDS);
+          if (this.authUser?.id !== userId) return false;
+          if (!row) {
+            await this.loadBookmarks();
+            return false;
           }
-        } catch (error) {
-          console.warn("Unable to remove cloud bookmark.", error);
+          readingLibrary.publish(row, userId);
+        } else {
+          const scene = safeLocalStorage.getItem(readingStoragePrefix("albumsBookmark:", userId) + item.path);
+          if (restore ? scene !== null : Number(scene) !== item.scene) {
+            await this.loadBookmarks();
+            return false;
+          }
         }
+        // Supersede any list fetch started before this write completed.
+        this._bookmarkRequest++;
+        this.bookmarkLoading = false;
+        storeBookmark(safeLocalStorage, userId, item.path, restore ? item : null);
+        this.bookmarks = this.bookmarks.filter(entry => entry.path !== item.path);
+        if (restore) this.bookmarks.push(item);
+        const menuKey = readingStoragePrefix("albumsBookmark:", userId) + item.path;
+        window.dispatchEvent(new CustomEvent("albums-bookmark-updated", { detail: { menuKey } }));
+        return true;
+      } finally {
+        if (this.authUser?.id === userId) this.bookmarkBusy = false;
       }
-      window.localStorage.removeItem(readingStoragePrefix(prefix, userId) + path);
-      if (this.authUser?.id !== userId) return;
-      this.loadBookmarks();
-      window.dispatchEvent(new CustomEvent("albums-bookmark-updated"));
     },
     handleOutsideClick(event) {
       const wrapper = this.$refs.bookmarkWrapper;
@@ -1103,124 +990,25 @@ export default {
     },
     async loadBookmarks() {
       const request = this._bookmarkRequest = (this._bookmarkRequest || 0) + 1;
-      if (typeof window === "undefined") {
-        this.bookmarks = [];
-        return;
-      }
+      const userId = this.authUser?.id;
+      this.bookmarkLoading = this.useCloud;
       if (this.useCloud) {
-        const userId = this.authUser.id;
-        const isCurrent = () => request === this._bookmarkRequest && this.authUser?.id === userId;
         try {
-          const { data, error } = await this.supabase
-            .from(SUPABASE_ALBUM_PROGRESS_TABLE)
-            .select("page_path, bookmark_scene")
-            .eq("user_id", userId)
-            .not("bookmark_scene", "is", null);
-          if (!isCurrent()) return;
-          if (error) {
-            console.warn("Unable to load cloud bookmarks.", error);
-            this.loadBookmarksLocal(userId);
-            return;
-          }
-          const items = (data || [])
-            .map((row) => {
-              const path = row.page_path;
-              const scene = parseInt(row.bookmark_scene, 10);
-              if (!Number.isFinite(scene)) {
-                return null;
-              }
-              const page = this.$site.pages.find((p) => p.path === path);
-              const title =
-                (page && (page.frontmatter.title || page.title)) || path;
-              const edition =
-                page && page.frontmatter && page.frontmatter.edition;
-              const pr = page && page.frontmatter && page.frontmatter.pr;
-              return {
-                key: path,
-                path,
-                scene,
-                title,
-                edition,
-                pr,
-              };
-            })
-            .filter(Boolean);
-          items.sort((a, b) => {
-            const aGroup = a.edition || a.pr;
-            const bGroup = b.edition || b.pr;
-            if (aGroup && bGroup && aGroup !== bGroup) {
-              return aGroup.localeCompare(bGroup);
-            }
-            return a.title.localeCompare(b.title);
-          });
-          this.bookmarks = items;
-          this.cacheAccountBookmarks(userId, items);
+          const rows = await fetchAccountBookmarks(() => this.supabase.from(SUPABASE_ALBUM_PROGRESS_TABLE), userId);
+          if (request !== this._bookmarkRequest) return;
+          this.bookmarks = bookmarkEntries(cacheAccountBookmarks(safeLocalStorage, userId, rows), this.$site.pages);
           return;
         } catch (error) {
-          if (!isCurrent()) return;
+          if (request !== this._bookmarkRequest) return;
           console.warn("Unable to load cloud bookmarks.", error);
-          this.loadBookmarksLocal(userId);
-          return;
+        } finally {
+          if (request === this._bookmarkRequest) this.bookmarkLoading = false;
         }
       }
-      this.loadBookmarksLocal();
-    },
-    cacheAccountBookmarks(userId, items) {
-      const prefix = readingStoragePrefix("albumsBookmark:", userId);
-      try {
-        const storage = window.localStorage;
-        const keep = new Set(items.map(item => prefix + item.path));
-        for (const key of Object.keys(storage)) {
-          if (key.startsWith(prefix) && !keep.has(key)) storage.removeItem(key);
-        }
-        for (const item of items) storage.setItem(prefix + item.path, String(item.scene));
-      } catch { /* The account can still use its loaded bookmarks. */ }
-    },
-    loadBookmarksLocal(userId) {
-      const prefix = readingStoragePrefix("albumsBookmark:", userId);
-      const keys = Object.keys(window.localStorage || {});
-      const items = [];
-      for (const key of keys) {
-        if (!key.startsWith(prefix)) {
-          continue;
-        }
-        const path = key.slice(prefix.length);
-        const scene = parseInt(window.localStorage.getItem(key), 10);
-        if (!Number.isFinite(scene)) {
-          continue;
-        }
-        const page = this.$site.pages.find((p) => p.path === path);
-        const title = (page && (page.frontmatter.title || page.title)) || path;
-        const edition = page && page.frontmatter && page.frontmatter.edition;
-        const pr = page && page.frontmatter && page.frontmatter.pr;
-        items.push({
-          key: path,
-          path,
-          scene,
-          title,
-          edition,
-          pr,
-        });
-      }
-      items.sort((a, b) => {
-        const aGroup = a.edition || a.pr;
-        const bGroup = b.edition || b.pr;
-        if (aGroup && bGroup && aGroup !== bGroup) {
-          return aGroup.localeCompare(bGroup);
-        }
-        return a.title.localeCompare(b.title);
-      });
-      this.bookmarks = items;
+      this.bookmarks = bookmarkEntries(localBookmarks(safeLocalStorage, userId), this.$site.pages);
     },
   },
 };
-
-function css(el, property) {
-  // NOTE: Known bug, will return 'auto' if style value is 'auto'
-  const win = el.ownerDocument.defaultView;
-  // null means not to return pseudo styles
-  return win.getComputedStyle(el, null)[property];
-}
 </script>
 
 <style>
@@ -1289,15 +1077,21 @@ function css(el, property) {
 .navbar .links .nav-links {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 0;
   flex: 0 1 auto;
   flex-wrap: nowrap;
   min-inline-size: 0;
 }
-.navbar .links .nav-links .nav-item,
-.navbar .links .nav-links .repo-link {
-  margin: 0;
+/* The navbar stays light in both themes. Keep a dark ring on every trigger. */
+.navbar :is(.home-link, .sidebar-button, .links .nav-link, .quick-jump-trigger,
+  .links .community-trigger, .links .social-trigger, .links .bookmark-trigger,
+  .links .user-trigger, .links .help-trigger):focus-visible {
+  color: var(--back-color);
+  outline: 2px solid var(--back-color);
+  outline-offset: var(--nav-ring-offset, 1px);
+  box-shadow: none;
 }
+.navbar .home-link:focus-visible { --nav-ring-offset: -3px; border-radius: .25rem; }
 .navbar .links .bookmark-wrapper {
   position: relative;
 }
@@ -1308,6 +1102,7 @@ function css(el, property) {
   position: relative;
 }
 .navbar .links .bookmark-trigger {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1321,19 +1116,16 @@ function css(el, property) {
   cursor: pointer;
   transition: all 0.2s ease-in-out;
 }
+.navbar .links .bookmark-trigger[aria-expanded=true],
 .navbar .links .bookmark-trigger:hover {
   border-color: var(--accent-color);
   color: var(--accent-color);
 }
-.navbar .links .bookmark-trigger:focus-visible {
-  outline: none;
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  background: color-mix(in srgb, var(--accent-color), transparent 90%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color), white 45%);
-}
+.navbar .links .community-trigger .spoiler-badge { --spoiler-size: 21px; top: -4px; right: -5px; }
 .navbar .links .community-trigger {
-  display: inline-flex;
+  position: relative;
+  /* The desktop navigation already has a Map link. */
+  display: none;
   align-items: center;
   justify-content: center;
   inline-size: 1.75rem;
@@ -1350,19 +1142,13 @@ function css(el, property) {
   border-color: var(--accent-color);
   color: var(--accent-color);
 }
-.navbar .links .community-trigger:focus-visible {
-  outline: none;
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  background: color-mix(in srgb, var(--accent-color), transparent 90%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color), white 45%);
-}
 .navbar .links .community-icon {
   inline-size: 1.2rem;
   block-size: 1.2rem;
   fill: currentColor;
 }
 .navbar .links .social-trigger {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1379,13 +1165,6 @@ function css(el, property) {
 .navbar .links .social-trigger:hover {
   border-color: var(--accent-color);
   color: var(--accent-color);
-}
-.navbar .links .social-trigger:focus-visible {
-  outline: none;
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  background: color-mix(in srgb, var(--accent-color), transparent 90%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color), white 45%);
 }
 .navbar .links .social-icon {
   display: block;
@@ -1411,13 +1190,6 @@ function css(el, property) {
 .navbar .links .user-trigger:hover {
   border-color: var(--accent-color);
   color: var(--accent-color);
-}
-.navbar .links .user-trigger:focus-visible {
-  outline: none;
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  background: color-mix(in srgb, var(--accent-color), transparent 90%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color), white 45%);
 }
 .navbar .links .user-icon {
   display: block;
@@ -1461,96 +1233,102 @@ function css(el, property) {
   cursor: pointer;
   transition: all 0.2s ease-in-out;
 }
+.navbar .links .help-trigger[aria-expanded=true],
 .navbar .links .help-trigger:hover {
   color: var(--accent-color);
   border-color: var(--accent-color);
-}
-.navbar .links .help-trigger:focus-visible {
-  outline: none;
-  color: var(--accent-color);
-  border-color: var(--accent-color);
-  background: color-mix(in srgb, var(--accent-color), transparent 90%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color), white 45%);
 }
 .navbar .links .help-icon {
   inline-size: 1.15rem;
   block-size: 1.15rem;
   fill: currentColor;
 }
-.navbar .links .community-description {
-  font-size: 0.85rem;
-  font-weight: 400;
-  line-height: 1.25;
-  text-wrap: balance;
-  margin-block-start: 0.25rem;
-}
 .navbar .links .bookmark-badge {
   position: absolute;
-  inset-block-start: -0.2rem;
-  inset-inline-end: -0.2rem;
-  color: #1a1a1a;
-  font-size: 0.7rem;
-  font-weight: 800;
+  inset-block-start: 1px;
+  inset-inline-start: 58%;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 1.05rem;
+  block-size: 1.05rem;
+  padding-inline: .22rem;
   border-radius: 999px;
+  color: #1a1a1a;
   background: var(--accent-color);
-  padding: 0.1rem 0.35rem;
+  box-shadow: 0 0 0 2px var(--nav-color);
+  font: 800 .7rem/1 Futura, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
-.navbar .links .bookmark-dropdown {
+.navbar .links .nav-panel {
   position: absolute;
   z-index: 20;
-  inset-block-start: calc(100% + 0.4rem);
+  inset-block-start: calc(100% + .8rem);
   inset-inline-end: 0;
-  min-inline-size: 22rem;
+  inline-size: 22rem;
   max-inline-size: 90vw;
-  color: var(--back-color);
-  background: var(--surface-color);
-  border: 1px solid color-mix(in srgb, var(--border-color), black 10%);
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  padding-block: 0.8rem;
-  padding-inline: 0.8rem;
-}
-.navbar .links .user-dropdown {
-  position: absolute;
-  z-index: 20;
-  inset-block-start: calc(100% + 0.4rem);
-  inset-inline-end: 0;
-  inline-size: 20rem;
-  max-inline-size: 90vw;
-  max-block-size: calc(100dvh - var(--navbar-height) - 1rem);
+  max-block-size: calc(100dvh - var(--navbar-height) - 1.25rem);
   overflow-y: auto;
   overflow-x: hidden;
   white-space: normal;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
   box-sizing: border-box;
-  color: var(--back-color);
-  background: var(--surface-color);
-  border: 1px solid color-mix(in srgb, var(--border-color), black 10%);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  padding-block: 1rem;
-  padding-inline: 1rem;
+  text-align: start;
+  font-weight: 400;
+  line-height: 1.45;
+  text-shadow: none;
+  color: var(--panel-text-color);
+  background: var(--panel-bg-color);
+  border: 1px solid var(--panel-border-color);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / .25);
+  padding: 1rem 1.125rem .8rem;
+  --account-muted: color-mix(in srgb, var(--panel-text-color) 78%, var(--panel-bg-color));
 }
-.navbar .links .help-dropdown {
-  position: absolute;
-  z-index: 20;
-  inset-block-start: calc(100% + 0.4rem);
-  inset-inline-end: 0;
-  inline-size: 20rem;
-  max-inline-size: 90vw;
-  color: var(--back-color);
-  background: var(--surface-color);
-  border: 1px solid color-mix(in srgb, var(--border-color), black 10%);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  padding-block: 1rem;
-  padding-inline: 1rem;
+.navbar .links .user-dropdown.is-floating {
+  position: fixed;
+  inset-block-start: .75rem;
+  inset-inline-end: .75rem;
 }
-.navbar .links .user-header {
+.navbar .links .nav-panel :is(.nav-panel-close, .help-jump, .user-button, .user-input, .user-chip, a):focus-visible {
+  outline: 3px solid var(--field-label-color);
+  outline-offset: 3px;
+}
+.navbar .links .nav-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-block-end: .55rem;
+}
+.navbar .links .nav-panel-header h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
   font-weight: 800;
-  margin-block-end: 0.6rem;
+  color: inherit;
+  text-shadow: none;
 }
+.navbar .links .nav-panel-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  block-size: 36px;
+  border: 1px solid var(--panel-border-color);
+  border-radius: 50%;
+  padding: 0;
+  background: var(--panel-bg-soft-color);
+  color: var(--panel-text-color);
+  font: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.navbar .links .nav-panel-close:hover { border-color: var(--field-label-color); }
 .navbar .links .user-section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1559,32 +1337,31 @@ function css(el, property) {
 }
 .navbar .links .user-section > *, .navbar .links .user-field > * { min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; }
 .navbar .links .user-copy {
-  color: color-mix(in srgb, var(--back-color), white 10%);
-  font-size: 0.85rem;
-  line-height: 1.3;
-  word-break: break-word;
-  white-space: normal;
-  margin: 0;
+  color: var(--account-muted);
+  font-size: .95rem;
+  line-height: 1.45;
+  margin: 0 0 .3rem;
+  text-wrap: balance;
 }
 .navbar .links .user-input {
   inline-size: 100%;
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--back-color);
-  background: var(--surface-color);
-  border: 1px solid var(--surface-border-color);
+  color: var(--panel-text-color);
+  background: var(--panel-bg-elevated-color);
+  border: 1px solid var(--panel-border-color);
   border-radius: 6px;
   padding: 0.5rem 0.7rem;
 }
 .navbar .links .user-input:disabled {
-  color: color-mix(in srgb, var(--back-color), white 45%);
-  background: color-mix(in srgb, var(--surface-color), black 12%);
-  border-color: color-mix(in srgb, var(--surface-border-color), black 18%);
+  color: var(--account-muted);
+  background: var(--panel-bg-soft-color);
+  border-color: var(--panel-border-color);
   opacity: 0.75;
   cursor: not-allowed;
 }
 .navbar .links .user-label {
-  color: color-mix(in srgb, var(--back-color), white 25%);
+  color: var(--account-muted);
   font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1620,7 +1397,7 @@ function css(el, property) {
 }
 .navbar .links .user-button--ghost {
   color: var(--accent-color);
-  background: var(--surface-color);
+  background: var(--panel-bg-elevated-color);
 }
 .navbar .links .user-button--ghost:hover {
   background: color-mix(in srgb, var(--accent-color), white 38%);
@@ -1639,175 +1416,135 @@ function css(el, property) {
 }
 .navbar .links .user-chip {
   flex: 1;
-  color: #1a1a1a;
+  color: var(--panel-text-color);
   font-size: 0.8rem;
   font-weight: 700;
   padding: 0.35rem 0.6rem;
-  border: 1px solid var(--surface-border-color);
+  border: 1px solid var(--panel-border-color);
   border-radius: 999px;
-  background: var(--surface-muted-color);
+  background: var(--panel-bg-soft-color);
   cursor: pointer;
   transition: all 0.2s ease-in-out;
 }
 .navbar .links .user-chip.is-active {
-  color: #1a1a1a;
-  border-color: var(--accent-color);
-  background: var(--accent-color);
+  color: #fff;
+  border-color: #d20083;
+  background: #d20083;
 }
-.navbar .links .user-message {
-  color: color-mix(in srgb, var(--back-color), white 15%);
-  font-size: 0.85rem;
-  margin: 0;
-}
-.navbar .links .user-hint {
-  color: color-mix(in srgb, var(--back-color), white 30%);
-  font-size: 0.7rem;
-  margin: 0;
-}
-.navbar .links .user-email {
-  color: var(--back-color);
-  font-size: 1.125rem;
-  font-weight: 800;
-  margin: 0;
-}
+.navbar .links .user-message,
+.navbar .links .user-hint,
 .navbar .links .user-cta {
-  color: color-mix(in srgb, var(--back-color), white 35%);
-  font-size: 0.75rem;
-  line-height: 1.25;
+  color: var(--account-muted);
+  font-size: .85rem;
+  line-height: 1.45;
   margin: 0;
 }
-.navbar .links .user-cta a {
-  color: var(--accent-color);
-  font-size: 1.25rem;
-  font-weight: 900;
-  padding-block-start: 0.5rem;
-}
-.navbar .links .help-header {
-  font-weight: 800;
-  margin-block-end: 0.6rem;
-}
-.navbar .links .help-section + .help-section {
-  margin-block-start: 1rem;
-}
-.navbar .links .help-section h4 {
-  color: color-mix(in srgb, var(--back-color), white 20%);
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-block: 0 0.4rem;
-}
-.navbar .links .help-section p {
-  color: color-mix(in srgb, var(--back-color), white 10%);
-  font-size: 0.9rem;
-  line-height: 1.4;
-  margin: 0;
-}
-.navbar .links .help-list {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: color-mix(in srgb, var(--back-color), white 10%);
-  font-size: 0.9rem;
-}
-.navbar .links .help-list kbd {
-  min-inline-size: 1.2rem;
-  display: inline-block;
-  border: 1px solid var(--surface-border-color);
-  border-radius: 6px;
-  background: var(--surface-muted-color);
-  color: #1a1a1a;
-  font-size: 0.75rem;
-  font-weight: 800;
-  padding-block: 0.1rem;
-  padding-inline: 0.4rem;
-  margin-inline-end: 0.2rem;
-}
-.navbar .links .bookmark-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: 800;
-  margin-block-end: 0.6rem;
-}
-.navbar .links .bookmark-count {
-  color: color-mix(in srgb, var(--back-color), white 20%);
-  font-size: 0.8rem;
-}
-.navbar .links .bookmark-list {
-  display: grid;
-  gap: 0.5rem;
-  inline-size: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.navbar .links .bookmark-list li {
-  display: flex;
-  align-items: stretch;
-  inline-size: 100%;
-  box-sizing: border-box;
-  border: 1px solid var(--surface-border-color);
-  border-radius: 6px;
-  background: var(--surface-color);
-  overflow: hidden;
-}
-.navbar .links .bookmark-link {
-  box-sizing: border-box;
-  min-inline-size: 0;
-  inline-size: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  color: var(--back-color);
-  overflow: hidden;
-  padding-block: 0.55rem;
-  padding-inline: 0.8rem;
-}
-.navbar .links .bookmark-link:hover {
-  background: var(--surface-muted-color);
-}
-.navbar .links .bookmark-title {
-  font-size: 0.95rem;
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.navbar .links .bookmark-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  color: color-mix(in srgb, var(--back-color), white 25%);
-  font-size: 0.8rem;
-}
-.navbar .links .bookmark-remove {
+.navbar .links .user-hint { text-wrap: pretty; }
+.navbar .links .user-cta a,
+.navbar .links .support-link {
   display: inline-flex;
+  justify-self: center;
   align-items: center;
-  justify-content: center;
-  flex: 0 0 3rem;
-  color: color-mix(in srgb, var(--back-color), white 10%);
-  border: 0;
-  border-inline-start: 1px solid var(--surface-border-color);
-  background: var(--surface-muted-color);
-  cursor: pointer;
-  transition: all 0.15s ease-in-out;
+  gap: .4rem;
+  color: var(--meta-value-color);
+  font-size: .9rem;
+  font-weight: 700;
+  min-block-size: 36px;
 }
-.navbar .links .bookmark-remove:hover {
-  color: #d16b6b;
-  background: #fff1f1;
-}
-.navbar .links .bookmark-remove-icon {
-  display: block;
+.navbar .links .support-link svg {
   inline-size: 1rem;
   block-size: 1rem;
-  fill: currentColor;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
-.navbar .links .bookmark-empty {
-  color: color-mix(in srgb, var(--back-color), white 30%);
-  font-size: 0.9rem;
-  margin-block-start: 0.4rem;
+.navbar .links .support-link:hover { text-decoration: underline; }
+.navbar .links .nav-panel.help-dropdown {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(24rem, calc(100vw - 1.5rem));
+  overflow: hidden;
+  padding: 0;
+}
+.help-dropdown .nav-panel-header { padding: .9rem 1rem 0; }
+.help-content {
+  padding: .2rem 1rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.help-content:focus-visible { outline: 2px solid var(--field-label-color); outline-offset: -2px; }
+.help-jump, .help-group li, .navbar .help-keys, .navbar .help-about a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.help-jump {
+  width: 100%;
+  padding: .65rem .75rem;
+  border: 1px solid var(--panel-border-color);
+  border-radius: .65rem;
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  color: inherit;
+  background: var(--panel-bg-soft-color);
+  cursor: pointer;
+}
+.help-jump:hover { border-color: var(--field-label-color); }
+.help-jump svg, .help-group h3 { color: var(--field-label-color); }
+.help-group { margin-top: .85rem; }
+.help-group h3 {
+  margin: 0 0 .45rem;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.help-group ul { margin: 0; padding: 0; list-style: none; }
+.help-group li { min-height: 2rem; font-size: .95rem; font-weight: 500; }
+.help-keys {
+  margin-inline-start: auto;
+  gap: .35rem;
+  color: var(--account-muted);
+  font-size: .8rem;
+  flex-shrink: 0;
+}
+.help-keys kbd {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 1.8rem;
+  min-height: 1.55rem;
+  padding-inline: .45rem;
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--panel-text-color);
+  background: var(--panel-bg-soft-color);
+  border: 1px solid var(--panel-border-color);
+  border-bottom-width: 2px;
+  border-radius: .38rem;
+}
+.help-jump kbd { background: var(--panel-bg-color); }
+.help-group + .help-group, .help-about { border-top: 1px solid var(--panel-border-color); padding-top: .8rem; }
+.help-about { margin-top: .8rem; }
+.help-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .1rem .8rem; }
+.help-links a { min-height: 2.5rem; border-radius: .35rem; }
+.navbar .links .help-about a { color: var(--field-label-color); font-weight: 700; width: fit-content; }
+.help-about a:hover { text-decoration: underline; }
+.help-about p { margin: .3rem 0 0; font-size: .9rem; line-height: 1.4; color: var(--account-muted); }
+/* Keep the text links on tablets, with the logo alone as the home link. */
+@media (max-width: 70rem) {
+  .navbar .site-name.can-hide {
+    display: none;
+  }
+  .navbar .logo {
+    margin-inline-end: 0;
+  }
+  .navbar .links {
+    gap: 0.45rem;
+  }
 }
 @media (max-width: 799px) {
   .navbar {
@@ -1829,6 +1566,7 @@ function css(el, property) {
     min-inline-size: 3rem;
     margin-inline-end: 0;
   }
+  .navbar .links .community-trigger { display: inline-flex; }
   .navbar .links .bookmark-trigger,
   .navbar .links .community-trigger,
   .navbar .links .user-trigger,
@@ -1837,9 +1575,7 @@ function css(el, property) {
     block-size: 2.75rem;
     box-sizing: border-box;
   }
-  .navbar .links .bookmark-dropdown,
-  .navbar .links .user-dropdown,
-  .navbar .links .help-dropdown {
+  .navbar .links .nav-panel {
     position: fixed;
     inset-block-start: calc(var(--navbar-height, 3.6rem) + 0.4rem);
     inset-inline: 0.75rem;
@@ -1856,6 +1592,11 @@ function css(el, property) {
   .navbar .links .social-trigger {
     display: none;
   }
+}
+@media (max-width: 375px), (max-height: 600px) {
+  .navbar .links .user-dropdown { padding: .75rem .9rem .5rem; }
+  .navbar .links .user-copy { margin-bottom: 0; }
+  .navbar .links .user-section { gap: .4rem; }
 }
 @media (max-width: 359px) {
   .navbar .links .community-trigger { display: none; }

@@ -1,25 +1,46 @@
 <template>
-  <div class="supporter-page voting-page">
+  <div class="supporter-page voting-page voting-ui">
     <AlbumsNav v-if="resultsPage && admin && (!$page.frontmatter.votingArchived || preview)" compact label="Voting navigation"
       :archive="{ to:{ path:$page.frontmatter.votingBase, query:preview ? { ...weekQuery, trial:'1' } : weekQuery }, label:preview ? 'Trial ballot' : 'Back to ballot' }" />
-    <header v-if="archivedBallot" class="vote-header">
-      <div><VotingSeasonNav /><h1>Voting closed</h1></div>
-      <router-link :to="archiveResults" class="supporter-button">View Season {{ $page.frontmatter.seasonNumber }} results</router-link>
+    <AlbumsNav v-else-if="!resultsPage" compact label="Voting navigation" :archive="backLink" />
+    <header v-if="archivedBallot" class="vote-heading">
+      <div><VotingSeasonNav /><h1>Regional Voting</h1>
+        <p>Voting has closed. Explore the final lineup and replay each region’s vote.</p>
+      </div>
+      <div class="supporter-actions">
+        <router-link :to="archiveResults" class="supporter-button supporter-primary">View voting results →</router-link>
+        <router-link v-if="art" :to="{path:archiveResults.path,query:{view:'archive',mode:'map'}}" class="supporter-button">Lineup map</router-link>
+      </div>
     </header>
-    <header v-else class="vote-header">
+    <header v-else class="vote-heading">
       <div><VotingSeasonNav :admin="admin" />
-        <h1>{{ resultsPage && admin ? 'Voting Results' : trial && !resultsPage ? 'Trial Ballot' : 'Regional Voting' }}</h1></div>
-      <div class="supporter-actions"><router-link :to="$page.frontmatter.votingBase + 'hub/'" class="supporter-button">Voting Hub</router-link>
-      <router-link v-if="admin && !resultsPage" :to="{ path:$page.frontmatter.votingBase + 'results/', query:weekQuery }" class="supporter-button">Live Results →</router-link></div>
+        <h1>{{ resultsPage && admin ? 'Results Dashboard' : trial && preview && !resultsPage ? 'Trial Ballot' : 'Regional Voting' }}</h1>
+        <p v-if="preview && !resultsPage">Practice ballot · Changes stay on this device.</p>
+      </div>
+      <div class="supporter-actions">
+        <router-link :to="{ path:$page.frontmatter.votingBase + 'hub/', query:historicalResults && resultsPage ? {view:'archive',week:weekQuery.week} : {} }" class="supporter-button">Voting Results</router-link>
+        <router-link v-if="admin && !resultsPage" :to="{ path:$page.frontmatter.votingBase + 'results/', query:weekQuery }" class="supporter-button">Results dashboard →</router-link>
+      </div>
     </header>
+    <details v-if="!resultsPage" class="vote-help">
+      <summary>How voting works</summary>
+      <ol>
+        <li>Rank every candidate in a region, favourite first, or skip that region.</li>
+        <li>Save each ranking on this device. Review the week before casting your final ballot.</li>
+        <li>Each ballot counts for its highest remaining choice. When a candidate drops out, the vote moves to the next choice.</li>
+        <li>In a two-seat region, the votes are counted again without the first winner.</li>
+      </ol>
+      <p v-if="!archivedBallot && !preview">You can cast one ballot per week, starting 24 hours after verifying your email.</p>
+    </details>
 
     <template v-if="archivedBallot">
       <section class="supporter-panel ballot-history" aria-labelledby="ballot-history-title">
-        <h2 id="ballot-history-title">Your ballots</h2>
+        <h2 id="ballot-history-title">My ballots</h2>
         <p v-if="!ready && !error" role="status">Loading ballot history…</p>
         <p v-else-if="error" role="alert">{{ error }} <button @click="load">Retry</button></p>
         <template v-else-if="!user">
-          <button type="button" @click="signIn">Sign in to view your ballots</button>
+          <p>Sign in with the account you used to vote to compare your choices with the winners.</p>
+          <button type="button" @click="signIn">Sign in to view ballots</button>
         </template>
         <p v-else-if="!weekRegions.length">You have no cast ballots on record for this season.</p>
         <label v-else for="past-week">Cast ballots by week
@@ -29,12 +50,12 @@
         </label>
       </section>
       <VotingWeekOverview v-if="user && ready && !error && weekRegions.length" :key="week" :name="group.name" :week="week"
-        :regions="weekRegions" :rankings="saved" :trial="trial" :receipt="receipt" readonly cast />
+        :regions="weekRegions" :rankings="saved" :elections="elections" :receipt="receipt" readonly cast />
     </template>
     <p v-else-if="error" role="alert">{{ error }} <button @click="load">Retry</button></p>
     <p v-else-if="!ready" role="status">Loading ballot…</p>
     <div v-else-if="(resultsPage || $page.frontmatter.votingAdminOnly) && !admin" class="supporter-panel">
-      <p>{{ $page.frontmatter.votingAdminOnly ? 'Voting administrators only.' : 'Only Coiot can view results.' }}</p>
+      <p>This dashboard is for voting administrators. Published results are available on the Voting Results page.</p>
       <button v-if="!user" @click="signIn">Sign in</button>
     </div>
     <template v-else-if="regions.length">
@@ -45,7 +66,7 @@
           </select>
         </div>
         <div v-if="deadline && !resultsPage" class="week-deadline">
-          <strong>{{ expired ? 'Voting closed' : 'Voting deadline' }}</strong>
+          <strong>{{ expired ? 'Voting closed' : 'Closes ' + remainingTime }}</strong>
           <time :datetime="group.closes_at">{{ deadline.local }} (your time)</time>
           <time :datetime="group.closes_at">{{ deadline.utc }}</time>
         </div>
@@ -56,22 +77,18 @@
             <option value="live">Live Trial Votes</option>
           </select>
         </div>
-        <div v-if="!resultsPage && !reviewing && region" class="region-picker"><label for="vote-region">Region</label>
-          <select id="vote-region" v-model="selected" :disabled="saving" @change="notice = ''">
-            <option v-for="entry in weekRegions" :key="entry.id" :value="entry.id">
-              {{ entry.number }} · {{ entry.name }}{{ saved[entry.id]?.length === 0 ? ' · Skipped' : saved[entry.id] ? ' ✓' : '' }}
-            </option>
-          </select>
-        </div>
-        <span v-if="!resultsPage && user && !reviewing && region" class="supporter-muted">{{ votedRegions }} of {{ weekRegions.length }} regions reviewed</span>
-        <button v-if="weekComplete && !resultsPage && !reviewing && !changed" type="button" :disabled="saving" @click="openReview">Review week</button>
+      </div>
+      <div v-if="!resultsPage && !readOnly && !user" class="supporter-panel vote-row sign-in-prompt">
+        <p>Sign in to rank candidates. You can cast your first ballot 24 hours after verifying your email.</p>
+        <button class="supporter-primary" @click="signIn">Sign in to vote</button>
       </div>
       <p v-if="!resultsPage && !readOnly && eligibilityReason" class="voting-eligibility" role="status">{{ eligibilityReason }}</p>
+      <p v-if="!resultsPage && !readOnly && memoryOnly.size" role="alert">Storage is unavailable. Draft changes will be lost if you reload or leave this page.</p>
       <div v-if="resultsPage" class="week-results">
         <VotingAdminDashboard v-if="group" :key="week + resultSource" :group="group" :regions="weekRegions" :outcomes="outcomes"
           :historical="historicalResults" :deadline="deadline" :expired="expired" :snapshot="dashboard" :error="dashboardError"
           :previews="replayPreviews" @refresh="refreshDashboard" />
-        <VotingWeekOverview v-if="weekRegions.length" :trial="trial" :name="group.name" :key="week" :week="week" :regions="weekRegions" :outcomes="outcomes" results />
+        <VotingWeekOverview v-if="weekRegions.length" :name="group.name" :key="week" :week="week" :regions="weekRegions" :outcomes="outcomes" results />
         <VotingResults v-for="entry in weekRegions" :key="entry.id + user.id + resultSource" :historical="historicalResults"
           :preview="preview" :client="client" :region="entry" :revision="dashboard?.regions[entry.id]?.revision"
           @outcome="updateOutcome(entry.id, $event)" @preview-status="replayPreviews[entry.id] = $event" @release-status="queueDashboardRefresh" />
@@ -79,51 +96,82 @@
       <template v-else-if="reviewing">
         <p v-if="expired && !submitted" role="status">The deadline for this week has passed.</p>
         <p v-if="notice" role="status">{{ notice }} <button v-if="receiptError" type="button" @click="reloadReceipt">Reload receipt</button></p>
-        <VotingWeekOverview :key="week" :name="group.name" :trial="trial" :week="week" :regions="weekRegions" :rankings="saved"
-          :readonly="readOnly || saving" :cast="submitted" :receipt="receipt" @edit="openBallot" />
+        <VotingWeekOverview :key="week" :name="group.name" :week="week" :regions="weekRegions" :rankings="saved"
+          :elections="elections" :readonly="readOnly || saving" :cast="submitted" :receipt="receipt" @edit="openBallot" />
         <div v-if="!readOnly" class="supporter-actions">
           <BallotButton class="supporter-primary" :reason="saving ? 'Submitting your ballot…' : eligibilityReason" @activate="requestCast">Cast Week {{ week }} Ballot</BallotButton>
-          <span>You can cast one final ballot per week with this account.</span>
+          <span>Review your choices first. Casting is final.</span>
         </div>
-        <dialog v-if="!readOnly" ref="blankWarning" class="supporter-panel blank-warning"
-          aria-labelledby="blank-title" aria-describedby="blank-description">
-          <h2 id="blank-title">Cast with {{ blankRegions.length === 1 ? 'a Blank Region' : 'Blank Regions' }}?</h2>
-          <p id="blank-description">You’re leaving {{ blankRegions.length === 1 ? 'this region' : 'these regions' }} blank. Once cast, your entire week’s ballot is final.</p>
-          <ul><li v-for="entry in blankRegions" :key="entry.id">{{ entry.name }}</li></ul>
+        <dialog v-if="!readOnly" ref="castConfirmation" class="supporter-panel cast-confirmation"
+          aria-labelledby="confirm-title" aria-describedby="confirm-description">
+          <h2 id="confirm-title">Cast your Week {{ week }} ballot?</h2>
+          <p id="confirm-description">{{ votedRegions - blankRegions.length }} ranked · {{ blankRegions.length }} skipped. Once cast, your entire week’s ballot is final.</p>
+          <template v-if="blankRegions.length">
+            <p>These regions will be left blank.</p>
+            <ul><li v-for="entry in blankRegions" :key="entry.id">{{ entry.name }}</li></ul>
+          </template>
           <div class="supporter-actions">
-            <button type="button" autofocus @click="blankWarning.close()">Back to review</button>
-            <button type="button" class="supporter-primary" @click="confirmBlankCast">Cast ballot</button>
+            <button type="button" autofocus @click="castConfirmation.close()">Back to review</button>
+            <button type="button" class="supporter-primary" @click="confirmCast">Cast ballot</button>
           </div>
         </dialog>
       </template>
       <template v-else-if="region">
+        <BallotProgress v-if="user" :key="week" :region="region" :regions="weekRegions" :complete="votedRegions"
+          :skipped="blankRegions.length" :next="nextRegion" :saved="saved" :drafts="drafts" :unfinished="unfinished"
+          @select="openBallot" @review="openReview" />
         <div class="ballot-grid">
           <div class="candidate-column">
             <section class="supporter-panel" aria-labelledby="candidate-title">
-              <h2 id="candidate-title" tabindex="-1">{{ region.name }}</h2>
-              <p class="supporter-muted candidate-summary">{{ region.seats === 1 ? 'One Slot' : region.seats + ' Slots' }}. {{ region.candidates.length }} {{ region.candidates.length === 1 ? 'candidate' : 'candidates' }}</p>
+              <h2 id="candidate-title" class="vote-target" tabindex="-1">{{ region.name }}</h2>
+              <p class="supporter-muted candidate-summary">{{ region.seats === 1 ? 'One seat' : region.seats + ' seats' }}. {{ region.candidates.length }} candidates</p>
+              <p v-if="!available.length" role="status">All candidates ranked. Review your order before saving.</p>
               <BallotChoices :items="available" :candidates="region.candidates" :locked-reason="lockedReason" :dragging="dragging"
-                @drag="dragging = $event" @transfer="add" />
+                :compact="compact" :emblem="emblem" @highlight="highlight = $event" @drag="dragging = $event" @transfer="add" />
             </section>
-            <BallotRegionMap :region="region" :ranking="ranking" />
+            <BallotRegionMap v-if="art" :region="region" :ranking="ranking" :highlight="highlight" />
           </div>
-          <section class="supporter-panel" aria-labelledby="ranking-title">
-            <h2 id="ranking-title">Your Ranking</h2>
+          <div v-if="compact && user" class="mobile-rank">
+            <button class="supporter-primary" type="button" data-ranking-toggle aria-haspopup="dialog" @click="rankingPanel.showModal()">
+              {{ complete ? 'Review ranking' : 'Your ranking' }} · {{ ranking.length }}/{{ region.candidates.length }}
+            </button>
+            <button v-if="!readOnly" type="button" @click="skip">Skip region</button>
+            <small role="status">{{ feedback || draftStatus }}</small>
+          </div>
+          <component :is="compact ? 'dialog' : 'section'" ref="rankingPanel" class="supporter-panel ranking-panel" aria-labelledby="ranking-title">
+            <div class="vote-row">
+              <h2 id="ranking-title">Your Ranking</h2>
+              <button v-if="compact" type="button" class="vote-icon" aria-label="Back to candidates" @click="rankingPanel.close()"><ReaderIcon name="close" /></button>
+            </div>
             <p class="supporter-muted">Rank every candidate, favourite first. <span class="rank-count">{{ ranking.length }} / {{ region.candidates.length }}</span></p>
             <BallotChoices ranked :items="ranking" :candidates="region.candidates" :locked-reason="lockedReason" :dragging="dragging"
+              :compact="compact" :emblem="emblem" @highlight="highlight = $event"
               @drag="dragging = $event" @update:items="update" @transfer="update(ranking.filter(id => id !== $event))" />
-            <div class="supporter-actions" aria-live="polite">
+            <div v-if="user" class="rank-status" aria-live="polite">
+              <span>{{ draftStatus }}</span>
+              <button type="button" v-if="undoRanking" @click="undo">Undo</button>
+              <button type="button" v-if="ranking.length" @click="update([])">Clear ranking</button>
+            </div>
+            <div class="supporter-actions">
               <button v-if="!user" class="supporter-primary" @click="signIn">Sign in to vote</button>
+              <button v-else-if="compact && !complete" type="button" class="supporter-primary" @click="rankingPanel.close()">Add candidates</button>
               <BallotButton v-else-if="region.accepting_votes" class="supporter-primary" :reason="submitReason" @activate="submit">
                 {{ saved[region.id]?.length && !changed ? 'Ranking ready ✓' : 'Save ranking' }}
               </BallotButton>
               <span v-else>Voting closed</span>
-              <button v-if="user && !readOnly" type="button" :disabled="saving" @click="saveRegion([])">Skip region</button>
-              <button v-if="saved[region.id]?.length && !changed && nextRegion" @click="selected = nextRegion.id; notice = ''">Next region →</button>
+              <button v-if="user && !readOnly" type="button" :disabled="saving" @click="skip">Skip region</button>
             </div>
             <p v-if="notice" role="status">{{ notice }}</p>
-          </section>
+          </component>
         </div>
+        <dialog class="supporter-panel cast-confirmation" ref="skipWarning" aria-labelledby="skip-title">
+          <h2 id="skip-title">Skip {{ region.name }}?</h2>
+          <p>This clears your ranking for this region. You can still edit it before casting the week’s ballot.</p>
+          <div class="supporter-actions">
+            <button type="button" autofocus @click="skipWarning.close()">Keep ranking</button>
+            <button type="button" @click="saveRegion([])">Skip region</button>
+          </div>
+        </dialog>
       </template>
       <p v-else>Voting is closed.</p>
     </template>
@@ -132,6 +180,10 @@
 </template>
 
 <script setup>
+import BallotProgress from '../components/voting/BallotProgress.vue';
+import ReaderIcon from '../components/albums/ReaderIcon.vue';
+import { electionArt } from '../components/voting/votingArtwork.js';
+import { archivedVotingBackLink } from '../../../shared/votingSeasons.mjs';
 import VotingSeasonNav from '../components/voting/VotingSeasonNav.vue';
 import { computed, markRaw, nextTick, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -147,8 +199,17 @@ import VotingResults from '../components/voting/VotingResults.vue';
 import { subscribeAccountAuth } from '../account/accountSync.js';
 import { getSupabaseClient } from '../supabaseClient.js';
 import '../components/supporters/supporterPages.css';
+import '../components/voting/voting.css';
 
 const frontmatter = usePageFrontmatter();
+const art = computed(() => electionArt(frontmatter.value.election));
+const emblem = computed(() => art.value && region.value ? id => art.value.emblem(region.value.number,id) : null);
+const origin = ref('');
+const backLink = computed(() => origin.value.split('?')[0] === frontmatter.value.votingBase + 'hub/' ?
+  { to:origin.value,label:'Back to voting results' } : archivedVotingBackLink(frontmatter.value.seasonNumber,origin.value));
+const compact = ref(false), rankingPanel = ref(null), skipWarning = ref(null), highlight = ref(null);
+const undoRanking = ref(null), feedback = ref(''), memoryOnly = ref(new Set());
+const elections = shallowRef({});
 const resultsPage = computed(() => frontmatter.value.results === true);
 const client = shallowRef(null), user = shallowRef(null);
 const regions = shallowRef([]), preferred = ref(''), saved = ref({}), drafts = ref({});
@@ -160,9 +221,13 @@ const preview = shallowRef(null), dragging = ref(false);
 const loopbackTrial = ref(false);
 const useTrial = computed(() => loopbackTrial.value && trial.value && (resultsPage.value || route.query.trial === '1'));
 const archivedBallot = computed(() => frontmatter.value.votingArchived && !resultsPage.value && !useTrial.value);
-const archiveResults = computed(() => ({
-  path:frontmatter.value.votingBase + 'hub/', query:{ view:'archive', week:week.value ? String(week.value) : route.query.week },
-}));
+const mounted = ref(false);
+const archiveResults = computed(() => {
+  // The static page has no query. Apply a linked week after hydration.
+  const query = { view: 'archive' };
+  if (mounted.value) query.week = week.value ? String(week.value) : route.query.week;
+  return { path: frontmatter.value.votingBase + 'hub/', query };
+});
 const schedule = ref([]), weekReceipts = shallowRef(new Map()), historyWeeks = ref([]);
 const eligibility = shallowRef(null), waitingForEligibility = ref(false);
 watch(eligibility, (value, _, cleanup) => {
@@ -192,16 +257,27 @@ const group = computed(() => selectableWeeks.value.find(w => w.week_number === N
 const week = computed(() => group.value?.week_number);
 const weekQuery = computed(() => ({ ...(week.value ? { week:String(week.value) } : {}), trial:route.query.trial }));
 const weekRegions = computed(() => regions.value.filter(r => r.week_number === week.value));
-const blankWarning = ref(null);
+const castConfirmation = ref(null);
 const blankRegions = computed(() => weekRegions.value.filter(r => saved.value[r.id]?.length === 0));
-watch(week, () => { preferred.value = ''; blankWarning.value?.close(); });
-const expired = ref(false);
+watch(week, () => { preferred.value = ''; castConfirmation.value?.close(); });
+const expired = ref(false), remainingTime = ref('');
+function timeLeft(ms) {
+  const minutes = Math.ceil(ms / 60000);
+  if (minutes <= 1) return 'in under a minute';
+  if (minutes < 60) return 'in ' + minutes + ' minutes';
+  const hours = Math.floor(minutes/60);
+  if (hours >= 24) return 'in ' + Math.floor(hours/24) + 'd ' + hours%24 + 'h';
+  return 'in ' + hours + 'h ' + minutes%60 + 'm';
+}
 watch(() => group.value?.closes_at, (value, _, cleanup) => {
   let timer;
   function check() {
     const remaining = Date.parse(value) - Date.now();
     expired.value = remaining <= 0;
-    if (remaining > 0) timer = setTimeout(check, Math.min(remaining, 2147483647));
+    if (remaining > 0) {
+      remainingTime.value = timeLeft(remaining);
+      timer = setTimeout(check, Math.min(remaining, 60000));
+    }
   }
   check();
   cleanup(() => clearTimeout(timer));
@@ -290,28 +366,44 @@ watch(dashboardWeek, (number, _, cleanup) => {
   });
 });
 
+function focusSection(id) {
+  const title = document.getElementById(id);
+  title?.focus({ preventScroll:true });
+  title?.scrollIntoView({ block:'start',behavior:'instant' });
+}
 async function openReview() {
   if (!weekComplete.value || changed.value) return;
   await router.replace({ path:route.path, query:weekQuery.value });
   await nextTick();
-  document.getElementById('overview-title')?.focus();
+  focusSection('overview-title');
 }
 
 async function openBallot(id) {
   if (readOnly.value || saving.value) return;
+  rankingPanel.value?.close?.();
   preferred.value = id;
   notice.value = '';
-  await router.replace({ path:route.path, query:{ ...weekQuery.value, view:'ballot' } });
+  await router.replace({ path:route.path, query:{ ...weekQuery.value, view:'ballot', region:id } });
   await nextTick();
-  document.getElementById('candidate-title')?.focus();
+  focusSection('candidate-title');
 }
-const region = computed(() => weekRegions.value.find(r => r.id === preferred.value) ?? weekRegions.value.find(unfinished) ?? weekRegions.value[0]);
-const selected = computed({ get:() => region.value?.id, set:id => { preferred.value = id; } });
-function changeWeek(number) {
+const region = computed(() => weekRegions.value.find(r => r.id === (preferred.value || route.query.region)) ??
+  weekRegions.value.find(r => drafts.value[r.id] && unfinished(r)) ?? weekRegions.value.find(unfinished) ?? weekRegions.value[0]);
+const selected = computed(() => region.value?.id);
+watch(selected, () => { highlight.value = null; feedback.value = ''; undoRanking.value = null; }, { flush:'sync' });
+const draftStatus = computed(() => {
+  if (memoryOnly.value.has(selected.value)) return 'Draft only in this tab';
+  if (changed.value) return 'Draft saved on this device';
+  if (saved.value[selected.value]) return saved.value[selected.value].length ? 'Ranking saved · Not cast' : 'Skipped · Not cast';
+  return 'Save each ranking, then cast the week';
+});
+async function changeWeek(number) {
   if (saving.value) return;
   notice.value = '';
+  preferred.value = '';
   receiptError.value = false;
-  router.replace({ path:route.path, query:{ week:String(number), trial:route.query.trial } });
+  await router.replace({ path:route.path, query:{ week:String(number), trial:route.query.trial } });
+  document.querySelector('.vote-toolbar, .ballot-history')?.scrollIntoView({block:'nearest'});
 }
 const ranking = computed(() => drafts.value[selected.value] ?? saved.value[selected.value] ?? []);
 const available = computed(() => (region.value?.candidates || []).map((_, i) => i+1).filter(id => !ranking.value.includes(id)));
@@ -361,7 +453,7 @@ function restoreBallots(entries) {
         (preview.value || schedule.value.some(w => w.week_number === region.week_number && w.active))) {
       choices = prepared[region.id] ?? choices;
       try {
-        const stored = JSON.parse(localStorage.getItem(draftKey(region.id)));
+        const stored = memoryOnly.value.has(region.id) ? null : JSON.parse(localStorage.getItem(draftKey(region.id)));
         if (Array.isArray(stored)) {
           choices = stored;
           delete drafts.value[region.id];
@@ -390,9 +482,31 @@ function applyBallotHistory({ receipts, ballots, eligible_at, server_now }) {
   restoreBallots(ballots.map(row => [row.region_id,row.ranking]));
 }
 
+// Comparisons are optional. A release outage must never block access to a receipt.
+async function compareBallots(run) {
+  const voted = regions.value.filter(row => Array.isArray(saved.value[row.id]) && (archivedBallot.value || weekReceipts.value.has(row.week_number)));
+  if (!voted.length || resultsPage.value) return;
+  try {
+    let entries;
+    if (trial.value && (archivedBallot.value || preview.value)) {
+      const { historicalCount } = await import('../components/voting/s5HistoricalResults.js');
+      entries = voted.map(row => [row.id,historicalCount(row).winners]);
+    } else {
+      const { data,error } = await client.value.from('season_vote_releases')
+        .select('region_id,elected:replay->frames->-1->elected').in('region_id',voted.map(row => row.id));
+      if (error) return;
+      entries = data.map(row => [row.region_id,row.elected]);
+    }
+    if (run === generation) elections.value = Object.fromEntries(entries.map(([id,picks]) => {
+      const row = voted.find(region => region.id === id);
+      return [id,(picks ?? []).filter(pick => row?.candidates[pick - 1])];
+    }));
+  } catch { /* Keep the ballot usable without comparison data. */ }
+}
 async function load() {
   const run = ++generation;
   saving.value = false;
+  elections.value = {};
   ready.value = false;
   error.value = '';
   try {
@@ -406,6 +520,7 @@ async function load() {
       });
       admin.value = true;
       ready.value = true;
+      compareBallots(run);
       return;
     }
     const db = client.value, election = frontmatter.value.election;
@@ -426,6 +541,7 @@ async function load() {
     schedule.value = weeks.data;
     applyBallotHistory(history);
     ready.value = true;
+    if (mine) compareBallots(run);
   } catch {
     if (run === generation) error.value = archivedBallot.value ? 'Couldn’t load your ballot history.' : 'Couldn’t load voting.';
   }
@@ -440,6 +556,7 @@ function selectAccount(next) {
   initialized = true;
   preferred.value = '';
   user.value = next;
+  memoryOnly.value = new Set(); feedback.value = ''; undoRanking.value = null;
   saved.value = {}; drafts.value = {}; admin.value = false; saving.value = false; notice.value = '';
   historyWeeks.value = []; weekReceipts.value = new Map(); receiptError.value = false;
   eligibility.value = null;
@@ -468,7 +585,14 @@ async function startSession() {
     selectAccount(next);
   });
 }
+let narrow;
+function matchWidth() { compact.value = narrow.matches; }
 onMounted(() => {
+  mounted.value = true;
+  origin.value = window.history.state?.back || '';
+  narrow = window.matchMedia('(max-width: 760px)');
+  matchWidth();
+  narrow.addEventListener('change',matchWidth);
   document.addEventListener('visibilitychange', refreshVisibleBallot);
   if (typeof BroadcastChannel !== 'undefined') {
     castChannel = new BroadcastChannel('cbr-weekly-ballots');
@@ -488,20 +612,41 @@ onBeforeUnmount(() => {
   generation++;
   subscription?.unsubscribe();
   castChannel?.close();
+  narrow?.removeEventListener('change',matchWidth);
   document.removeEventListener('visibilitychange', refreshVisibleBallot);
 });
 
+function storeDraft(id, value) {
+  try {
+    localStorage.setItem(draftKey(id), JSON.stringify(value));
+    memoryOnly.value.delete(id);
+  } catch { memoryOnly.value.add(id); }
+}
 function update(next) {
   if (lockedReason.value) return;
   const id = selected.value;
   preferred.value = id;
+  undoRanking.value = [...ranking.value];
+  feedback.value = '';
   drafts.value[id] = next;
-  try {
-    localStorage.setItem(draftKey(id), JSON.stringify({ saved:saved.value[id] ?? null, editing:next }));
-  } catch { /* Continue editing in memory. */ }
+  storeDraft(id, { saved:saved.value[id] ?? null, editing:next });
   notice.value = '';
 }
-function add(id) { if (!ranking.value.includes(id)) update([...ranking.value, id]); }
+function undo() {
+  if (!undoRanking.value) return;
+  update(undoRanking.value);
+  undoRanking.value = null;
+}
+function add(id) {
+  if (lockedReason.value || ranking.value.includes(id)) return;
+  update([...ranking.value,id]);
+  feedback.value = '#' + ranking.value.length + ' · ' + region.value.candidates[id-1].name + ' added';
+}
+function skip() {
+  if (lockedReason.value) return;
+  if (ranking.value.length || saved.value[selected.value]?.length) skipWarning.value.showModal();
+  else saveRegion([]);
+}
 function submit() {
   if (!submitReason.value) saveRegion([...ranking.value]);
 }
@@ -509,19 +654,20 @@ async function saveRegion(choices) {
   if (lockedReason.value) return;
   const id = selected.value;
   preferred.value = id;
-  try { localStorage.setItem(draftKey(id), JSON.stringify(choices)); } catch { /* A draft can stay in memory. */ }
+  skipWarning.value?.close();
+  rankingPanel.value?.close?.();
+  storeDraft(id,choices);
   saved.value[id] = choices;
   delete drafts.value[id];
   if (weekComplete.value) await openReview();
-  else if (nextRegion.value) selected.value = nextRegion.value.id;
+  else if (nextRegion.value) await openBallot(nextRegion.value.id);
 }
 function requestCast() {
   if (eligibilityReason.value) return;
-  if (blankRegions.value.length) blankWarning.value?.showModal();
-  else castWeek();
+  castConfirmation.value?.showModal();
 }
-function confirmBlankCast() {
-  blankWarning.value.close();
+function confirmCast() {
+  castConfirmation.value.close();
   castWeek();
 }
 async function reloadReceipt() {
@@ -564,6 +710,10 @@ async function castWeek() {
     }
     castChannel?.postMessage({ election:frontmatter.value.election, account:user.value.id });
     if (!preview.value) await reloadReceipt();
+    if (run !== generation) return;
+    compareBallots(run);
+    await nextTick();
+    document.getElementById('overview-title')?.focus();
   } catch (err) {
     if (run !== generation) return;
     notice.value = err.code === '23505' ? 'This week’s ballot was already cast with your account. Your submitted rankings are shown below.' :
@@ -578,22 +728,54 @@ async function castWeek() {
 </script>
 
 <style scoped>
-.blank-warning { width:min(28rem, calc(100% - 2rem)); max-height:85dvh; color:var(--panel-text-color); }
-.blank-warning::backdrop { background:#000a; }
-.blank-warning ul { padding-inline-start:1.3rem; }
-.blank-warning .supporter-actions { margin-bottom:0; }
-.vote-header, .vote-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
-.vote-toolbar { margin:1rem 0; align-items:end; }
+.cast-confirmation { width:min(28rem, calc(100% - 2rem)); max-height:85dvh; color:var(--panel-text-color); }
+.cast-confirmation::backdrop { background:#000a; }
+.cast-confirmation ul { padding-inline-start:1.3rem; }
+.cast-confirmation .supporter-actions { margin-bottom:0; }
+.vote-toolbar { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin:1rem 0; }
 .rank-count { margin-inline-start:.5rem; font-weight:700; white-space:nowrap; }
 .week-deadline { display:grid; font-size:.9rem; }
 .week-results { display:grid; gap:1.5rem; }
 .ballot-history { margin-block:1rem; }
 .ballot-history label { max-width:25rem; }
-.vote-toolbar { justify-content:flex-start; }
 .region-picker { flex:1 1 13rem; max-width:23rem; display:grid; gap:.4rem; width:min(24rem,100%); }
 .ballot-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:1rem; }
 .candidate-column { display:grid; gap:1rem; min-width:0; }
 .candidate-summary { margin-bottom:0; }
 .voting-page .supporter-panel h2 { margin:0; }
-@media(max-width:700px) { .ballot-grid { grid-template-columns:minmax(0,1fr); } .candidate-column { display:contents; } .region-map { order:1; } }
+.vote-help { border-block:1px solid var(--panel-border-color); margin:1rem 0; }
+.vote-help summary { cursor:pointer; font-weight:bold; padding:.75rem 0; color:var(--field-label-color); }
+.vote-help ol { padding-inline-start:1.4rem; margin:0 0 1rem; }
+.sign-in-prompt { margin-bottom:1rem; }
+.week-deadline { margin-left:auto; }
+.week-deadline strong,.rank-count { color:var(--field-label-color); }
+.vote-toolbar label { color:var(--field-label-color); }
+.rank-status,.mobile-rank { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+.rank-status { font-size:.9rem; color:var(--color-text-muted); }
+.rank-status span { margin-right:auto; }
+.rank-status button { padding-inline:.25rem; border:0; background:transparent; color:var(--field-label-color); }
+.ranking-panel .supporter-actions { margin-bottom:0; }
+.ranking-panel { color:var(--panel-text-color); }
+.ranking-panel :deep([aria-disabled="true"]) { opacity:.6; }
+.ranking-panel::backdrop { background:#000a; }
+@media(max-width:760px) {
+  .ballot-grid { grid-template-columns:minmax(0,1fr); }
+  .week-deadline { margin-left:0; }
+  .mobile-rank { position:sticky; z-index:4; bottom:0; background:var(--panel-bg-color);
+    border:1px solid var(--panel-border-color); border-radius:.85rem .85rem 0 0;
+    padding:.6rem .6rem calc(.6rem + env(safe-area-inset-bottom)); box-shadow:0 -6px 18px #0002; }
+  .mobile-rank button { padding:.5rem; font-size:.95rem; }
+  .mobile-rank .supporter-primary { min-width:0; }
+  .mobile-rank { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+  .mobile-rank .supporter-primary:only-of-type { grid-column:1/-1; }
+  .mobile-rank small { grid-column:1/-1; color:var(--color-text-muted); width:100%; text-align:center; line-height:1.2; }
+  .candidate-column :deep(button) { scroll-margin-bottom:8rem; }
+  dialog.ranking-panel { position:fixed; inset:auto 0 0; width:min(100%,35rem); margin:0 auto; max-height:90dvh;
+    color:var(--panel-text-color); overflow:auto; overscroll-behavior:contain; border-radius:1rem 1rem 0 0;
+    padding-bottom:calc(1rem + env(safe-area-inset-bottom)); }
+  .ranking-panel > .vote-row { position:sticky; top:-1rem; z-index:2; background:var(--panel-bg-color); padding:.35rem 0; }
+  .ranking-panel .supporter-actions { position:sticky; bottom:-1rem; padding:.5rem 0; background:var(--panel-bg-color); border-top:1px solid var(--panel-border-color); }
+  .ranking-panel :deep(.choice) { scroll-margin-block:4rem; }
+  :global(html:has(dialog.ranking-panel[open])) { overflow:hidden; }
+}
 </style>

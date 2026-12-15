@@ -1,164 +1,38 @@
 <template>
-  <transition name="fade">
-    <section>
-      <div class="album-list">
-        <router-link
-          v-if="latestPowerRanking"
-          :to="latestPowerRanking.path"
-          class="post"
-        >
-          <img
-            :src="$assetUrl(latestPowerRanking.frontmatter.image)"
-            loading="lazy"
-            decoding="async"
-          />
-
-          <div class="album-info">
-            <p class="pr-title">
-              Latest Power Rankings
-              <!-- <span class="pr-badge">New</span> -->
-            </p>
-            <!-- <p v-else>{{ post.frontmatter.pr }}</p> -->
-            <span>{{ latestPowerRanking.frontmatter.title }}</span>
-            <span style="margin-block-start: 0.25rem"
-              >Release Date:
-              {{ latestPowerRanking.frontmatter.release_date }}</span
-            >
-          </div>
+  <section class="home-panel home-rankings">
+    <div class="home-heading">
+      <h2>Power Rankings <span v-if="ranking.isNew" class="home-new">New</span></h2>
+      <router-link class="home-link" :to="{ path: '/albums/', query: { edition: 'pr' } }" aria-label="View all power rankings">
+        View all<ReaderIcon name="next" :size="16" />
+      </router-link>
+    </div>
+    <div class="home-ranking">
+      <router-link class="home-thumbnail spoiler-preview" tabindex="-1" aria-hidden="true" :to="ranking.to">
+        <img v-if="!ranking.hidden && ranking.post.frontmatter.image" :src="$assetUrl(ranking.post.frontmatter.image)" alt="" />
+        <ReaderIcon v-else name="chart" :size="32" />
+      </router-link>
+      <div>
+        <h3 class="spoiler-preview">
+          <router-link v-if="episode" :to="episode.path" :aria-label="'Read the episode for these rankings, ' + label">
+            {{ label }}<SpoilerBadge placement="text" :to="episode.path" />
+          </router-link>
+          <template v-else>{{ label }}</template>
+        </h3>
+        <p>{{ ranking.date }} · {{ ranking.scenes }}&nbsp;scenes</p>
+        <router-link class="home-link" :to="ranking.to">
+          {{ ranking.scene > 1 ? 'Resume rankings' : 'Read rankings' }} <SpoilerBadge placement="text" :to="ranking.path" /><ReaderIcon name="next" :size="16" />
         </router-link>
       </div>
-    </section>
-  </transition>
+    </div>
+  </section>
 </template>
 
-<script>
-export default {
-  name: "HomePowerRankings",
-  data() {
-    return {
-      memoRanking: null,
-      memoKey: "",
-    };
-  },
-  computed: {
-    latestPowerRanking() {
-      const pages = (this.$site && this.$site.pages) || [];
-      const key = `${pages.length}-${(this.$site && this.$site.time) || ""}`;
-      if (this.memoKey === key && this.memoRanking) {
-        return this.memoRanking;
-      }
-      let latest = null;
-      let latestTime = 0;
-      pages.forEach((page) => {
-        if (!page.path.startsWith("/albums/pr") || page.frontmatter.exclude) {
-          return;
-        }
-        const time = Date.parse(page.frontmatter.date || "");
-        if (!Number.isFinite(time)) {
-          return;
-        }
-        if (!latest || time > latestTime) {
-          latest = page;
-          latestTime = time;
-        }
-      });
-      this.memoRanking = latest;
-      this.memoKey = key;
-      return latest;
-    },
-  },
-};
+<script setup>
+import { computed } from 'vue';
+import ReaderIcon from '../albums/ReaderIcon.vue';
+
+const props = defineProps({ ranking: { type: Object, required: true }, episode: Object });
+const label = computed(() => props.ranking.number == null
+  ? (props.ranking.hidden ? 'Latest rankings' : props.ranking.label)
+  : 'Season\u00a0' + props.ranking.season.slice(1) + ' · Episode\u00a0' + props.ranking.number);
 </script>
-
-<style scoped>
-h2 {
-  font-size: 3rem;
-  font-weight: 800;
-  line-height: 1;
-  margin-block-start: 0.5rem;
-}
-
-.album-list {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  margin-block: 1rem 0.6rem !important;
-}
-
-.post {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  background: #fff;
-  border: 1px solid #d9a62b;
-  border-radius: 14px;
-  overflow: hidden;
-  transition: transform 0.2s ease-in-out;
-}
-
-.post:hover {
-  transform: translateY(-2px);
-}
-
-img {
-  height: 10rem;
-  object-fit: cover;
-  width: 100%;
-  margin: 0;
-}
-
-.album-info {
-  flex-grow: 1;
-  color: #1a1a1a;
-  background: #fffdf7;
-  padding-block: 0.9rem 1.2rem;
-  padding-inline: 1rem;
-}
-
-.album-info p {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  font-size: 1rem;
-  font-weight: 700;
-  margin-block: 0 0.5rem;
-  margin-inline: 0.5rem 0;
-}
-
-.pr-badge {
-  font-size: 0.65rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #1a1a1a;
-  background: #ffbf46;
-  border-radius: 999px;
-  padding-block: 0.1rem;
-  padding-inline: 0.4rem;
-}
-
-.album-info span {
-  display: inline-block;
-  width: auto;
-  font-size: 1rem;
-  margin: 0;
-  margin-inline-start: 0.5rem;
-}
-
-@media (max-width: 719px) {
-  .album-list {
-    flex-direction: column;
-    justify-content: none;
-    margin: 0;
-  }
-
-  .post {
-    width: 100%;
-    margin-block-end: 2rem;
-  }
-}
-</style>

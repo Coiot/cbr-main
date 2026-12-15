@@ -28,7 +28,8 @@ export function buildCollectionAlbums(catalog, index, now = Date.now()) {
   const rankings = catalog.flatMap(album => {
     const path = normalizePath(album.path), match = path.match(/^\/albums\/pr\/(s\d+)pr(\d+)\/$/);
     const sortDate = Date.parse(album.date || album.release_date) || 0;
-    if (!match || !album.pr || album.exclude || sortDate > now || !scenes.has(path)) return [];
+    // A few older ranking pages omit the pr field but use the same ranking route.
+    if (!match || album.exclude || sortDate > now || !scenes.has(path)) return [];
     return [{ ...album, path, season: match[1], number: Number(match[2]), sortDate, scenes: scenes.get(path) }];
   });
   return [...buildEpisodes(catalog, index, now), ...rankings].sort((a, b) => b.sortDate - a.sortDate || b.number - a.number || a.path.localeCompare(b.path));
