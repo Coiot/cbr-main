@@ -47,14 +47,15 @@ const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>keys.includes(k));
 export function validateStatistics(statistics,release) {
   const size=release.lastTurn-release.firstTurn+1,owners=new Set(release.civilizations.map(c=>c.ownerId));
-  if(!exact(statistics,['version','firstTurn','lastTurn','players'])||statistics.version!==1||statistics.firstTurn!==release.firstTurn||statistics.lastTurn!==release.lastTurn||
+  if(!exact(statistics,['version','firstTurn','lastTurn','players'])||![1,2].includes(statistics.version)||statistics.firstTurn!==release.firstTurn||statistics.lastTurn!==release.lastTurn||
     size>10000||!Array.isArray(statistics.players)||!statistics.players.length||statistics.players.length>owners.size)throw new Error('Invalid map statistics.');
   const seen=new Set();let samples=0;
   for(const player of statistics.players) {
     if(!exact(player,['owner','values'])||!owners.has(player.owner)||seen.has(player.owner)||!exact(player.values,mapStatisticsKeys)||!Object.keys(player.values).length)throw new Error('Invalid statistics player.');
     seen.add(player.owner);
     for(const [key,values] of Object.entries(player.values)) {
-      if(!Array.isArray(values)||values.length!==size)throw new Error('Invalid or unreleased statistics range.');
+      // v2 omits trailing nulls only. Index zero is still the first turn.
+      if(!Array.isArray(values)||values.length>size||(statistics.version===1&&values.length!==size))throw new Error('Invalid or unreleased statistics range.');
       samples+=values.length;if(samples>3000000)throw new Error('Too many statistics samples.');
       if(values.some(v=>v!==null&&(key==='research'?!(integer(v,0,0)||typeof v==='string'&&/^TECH_[A-Z0-9_]{1,100}$/.test(v)):typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>1e15)))throw new Error('Invalid statistics value.');
     }
@@ -71,7 +72,7 @@ export function statisticsAtTurn(release,turn) {
   if(!integer(turn,release.firstTurn,release.lastTurn))throw new Error('This statistics turn is not published.');
   if(!release.statistics)return {turn,available:false,rows:[]};
   const index=turn-release.firstTurn;
-  return {turn,available:true,rows:release.statistics.players.map(p=>({owner:p.owner,values:Object.fromEntries(Object.entries(p.values).map(([key,values])=>[key,values[index]]))}))};
+  return {turn,available:true,rows:release.statistics.players.map(p=>({owner:p.owner,values:Object.fromEntries(Object.entries(p.values).map(([key,values])=>[key,values[index]??null]))}))};
 }
 export function formatStatistic(value,key) {
   if(value===null||value===undefined||key==='research'&&value===0)return '—';

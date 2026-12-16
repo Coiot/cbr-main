@@ -101,6 +101,19 @@ test('statistics are exact-turn observations, preserve missing/dead values, and 
   assert.equal(formatStatistic(null,'score'),'—');assert.equal(formatStatistic(0,'research'),'—');
   assert.equal(formatStatistic('TECH_EE_NATURAL_HISTORY','research'),'Natural History');
 });
+test('compact series keep internal gaps, zeroes and explicit missing values at the finale',()=>{
+  const release=fixture();
+  release.statistics=statisticsFixture();
+  const expected=statisticsAtTurn(release,4);
+  release.statistics.version=2;
+  release.statistics.players[1].values={score:[2,1],research:[null,'TECH_MINING']};
+  validateRelease(release);
+  assert.deepEqual(statisticsAtTurn(release,4),expected);
+  const clipped=releaseThroughEpisodes(release,[{episode:'1',turn:2}]);
+  assert.equal(statisticsAtTurn(clipped,2).rows[1].values.score,null);
+  release.statistics.players[0].values.score.push(0);
+  assert.throws(()=>validateRelease(release),/range/);
+});
 test('statistics reject future ranges, unknown metrics, invalid values and mismatched source rosters',()=>{
   const release=fixture();
   for(const mutate of [s=>s.lastTurn=751,s=>s.players[0].values.score.push(751),s=>s.players[0].values.secret=[0,0,0,0,0],
@@ -152,14 +165,15 @@ test('Episode 34 display ends at 595 without extending shorter releases or chang
   assert.equal(createTimeline(release).frame(596).owners[19],0);
   assert.equal(JSON.stringify(release),original);
 });
-test('current public defaults preserve earlier markers and end Episode 41 at 914',()=>{
+test('current public defaults preserve earlier markers and end Season 5 at Episode 42, T1328',()=>{
   const endTurns = [
     30, 45, 60, 75, 90, 100, 110, 120, 130, 145, 155, 165, 175, 190,
     205, 220, 235, 255, 270, 285, 300, 320, 335, 350, 365, 385, 405,
-    425, 450, 475, 499, 525, 560, 595, 645, 710, 799, 809, 824, 900, 914,
+    425, 450, 475, 499, 525, 560, 595, 645, 710, 799, 809, 824, 900, 914, 1328,
   ];
   assert.deepEqual(defaultEpisodeMarkers, endTurns.map((turn, i) => ({ episode: String(i + 1), turn })));
-  assert.equal(timelineLastTurn(943),914);
+  assert.equal(timelineLastTurn(1329),1328);
+  assert.equal(timelineLastTurn(943),943);
   assert.equal(timelineLastTurn(751),751);
   assert.equal(timelineLastTurn(600),600);
 });
@@ -446,6 +460,18 @@ test('exporter clips before parsing detail names and never copies future metadat
   assert.equal(release.details,undefined);assert.equal(release.version,1);
   assert.throws(()=>prepareRelease(extraction,base,[{name:'Japan'}],{...config,details:emptyDetails(history)}),/shared live layer/);
   config.branchVerified=false;assert.equal(prepareRelease(extraction,base,[{name:'Japan'}],config).report.ok,false);
+});
+test('grouped unnamed settlements get distinct lifetimes without renumbering other events',()=>{
+  const hash='a'.repeat(64);
+  const extraction={format:'cbr-save-replay-extraction',version:1,source:{sha256:hash,turn:1},
+    civilizations:{entries:[{name:'Japan'}]},extraction:{eventMessageVersion:2,eventCount:2,firstRecordedTurn:0,lastRecordedTurn:1},
+    events:[{turn:0,type:1,civ:0,order:0,tiles:[[1,1],[5,1]],text:' is founded.'},
+      {turn:1,type:1,civ:0,order:1,tiles:[[9,1]],text:'Kyoto is founded.'}]};
+  const prepare=()=>prepareRelease(extraction,{width:180,height:94,mapTiles:[]},[{name:'Japan'}],
+    {history,sourceSha256:hash,endTurn:1,bookmarks:[{episode:'1',turn:1}]});
+  assert.deepEqual(prepare().release.events.map(e=>e.city),[1,3,2]);
+  extraction.events[0].text='Kyoto is founded.';
+  assert.throws(prepare,/Ambiguous founding/);
 });
 test('official mode refuses legacy live loading and writes even when signed in as editor',async()=>{
   const context={officialSource:{},canEdit:true,localEditsEnabled:true,tileSaveQueue:new Map([['x',{}]])};

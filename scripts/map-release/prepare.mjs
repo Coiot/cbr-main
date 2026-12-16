@@ -2,39 +2,38 @@ import { readReplayExtraction } from '../../src/.vuepress/theme/components/commu
 import { baseIdentity, mapCivilizations } from '../../src/.vuepress/theme/components/community/replay/replayModel.mjs';
 import { MAP_RELEASE_FORMAT, auditRelease, createTimeline } from '../../src/shared/mapRelease.mjs';
 import {prepareStatistics} from './statistics.mjs';
-import {observedEvents} from './observedEvents.mjs';
+import {observedEvents,checkpointSources,finaleSource} from './observedEvents.mjs';
 import {withCityDestructions} from './cityDestructions.mjs';
 
 import plotCheckpoint809 from './s5-t809-plot-checkpoint.json' with {type:'json'};
 
-// This continuation has the same replay prefix as the reviewed T809 autosave.
-const checkpointSource = '13961cad0687b5ac253aebffcb3a0290c06af4f78e629b1809bd21177cfe5163';
+import plotCheckpoint1328 from './s5-t1328-plot-checkpoint.json' with {type:'json'};
 
-function reconcilePlots809(release) {
-  const frame = createTimeline(release).frame(809);
+function reconcilePlots(release,turn,checkpoint) {
+  const frame = createTimeline(release).frame(turn);
   const byTile = new Map(frame.cities.map(city => [city.index, city]));
-  for (const [index, slot] of plotCheckpoint809.cities) {
+  for (const [index, slot] of checkpoint.cities) {
     const city = byTile.get(index);
     if (!city || city.owner !== release.civilizations[slot].ownerId)
-      throw new Error(`T809 saved city is missing or has a different owner at tile ${index}.`);
+      throw new Error(`T${turn} saved city is missing or has a different owner at tile ${index}.`);
     byTile.delete(index);
   }
   const removals = Array.from(byTile.values(), city => ({
-    turn:809, kind:'raze', owner:city.owner, tiles:[city.index]
+    turn, kind:'raze', owner:city.owner, tiles:[city.index]
   }));
-  if (plotCheckpoint809.owners.length !== frame.owners.length)
-    throw new Error('T809 saved tile count differs from the timeline map.');
+  if (checkpoint.owners.length !== frame.owners.length)
+    throw new Error('Saved tile count differs from the timeline map.');
   const changedByOwner = new Map();
-  plotCheckpoint809.owners.forEach((slot, index) => {
+  checkpoint.owners.forEach((slot, index) => {
     const owner = slot === -1 ? -1 : release.civilizations[slot].ownerId;
     if (owner === frame.owners[index]) return;
     if (!changedByOwner.has(owner)) changedByOwner.set(owner, []);
     changedByOwner.get(owner).push(index);
   });
   const ownershipChanges = Array.from(changedByOwner, ([owner, tiles]) => ({
-    turn:809, kind:'claim', owner, tiles
+    turn, kind:'claim', owner, tiles
   }));
-  const nextTurn = release.events.findIndex(event => event.turn > 809);
+  const nextTurn = release.events.findIndex(event => event.turn > turn);
   release.events.splice(nextTurn < 0 ? release.events.length : nextTurn, 0, ...removals, ...ownershipChanges);
 }
 
@@ -50,6 +49,7 @@ export function prepareRelease(extraction, base, owners, config, statistics=null
     bookmarks:config.bookmarks?.filter(b=>b.turn<=config.endTurn).map(({episode,turn})=>({episode:String(episode),turn})),
     events:[],catalog:{wonders:[],religions:[]},availability:'historical-events-with-gaps'};
   const living=new Map(), unclassified=[];
+  let extraCity=replay.events.length;
   for(const e of replay.events) {
     if(e.turn>config.endTurn)break;
     const tiles=e.tiles.filter(([x,y])=>x>=0&&y>=0).map(([x,y])=>y*base.width+x);
@@ -58,10 +58,15 @@ export function prepareRelease(extraction, base, owners, config, statistics=null
     if(kind) {
       if(!tiles.length)continue;
       if(kind==='found') {
-        if(tiles.length!==1)throw new Error('Founding event has multiple locations.');
-        const city=e.order+1;
-        living.set(tiles[0],city);
-        release.events.push({turn:e.turn,kind,owner,tiles,city,name:e.text.replace(/ is founded\.$/,'').trim()||'Unnamed city'});
+        // The finale groups simultaneous unnamed settlements into one message.
+        // Keep original event IDs stable and allocate extra IDs beyond the log.
+        if(tiles.length>1 && (e.text!==' is founded.' || new Set(tiles).size!==tiles.length))
+          throw new Error('Ambiguous founding event with multiple locations.');
+        tiles.forEach((index,i)=>{
+          const city=i===0?e.order+1:++extraCity;
+          living.set(index,city);
+          release.events.push({turn:e.turn,kind,owner,tiles:[index],city,name:e.text.replace(/ is founded\.$/,'').trim()||'Unnamed city'});
+        });
       } else {
         release.events.push({turn:e.turn,kind,owner,tiles});
         if(kind==='raze')tiles.forEach(i=>living.delete(i));
@@ -87,7 +92,8 @@ export function prepareRelease(extraction, base, owners, config, statistics=null
     release.events.sort((a,b)=>a.turn-b.turn);
   }
   release.events=withCityDestructions(release.events);
-  if (config.sourceSha256 === checkpointSource && config.endTurn >= 809) reconcilePlots809(release);
+  if (checkpointSources.has(config.sourceSha256) && config.endTurn >= 809) reconcilePlots(release,809,plotCheckpoint809);
+  if (config.sourceSha256 === finaleSource && config.endTurn >= 1328) reconcilePlots(release,1328,plotCheckpoint1328);
   const report=auditRelease(release), timeline=createTimeline(release);
   const checkpoints=config.checkpoints||[];
   if(!config.branchVerified)report.issues.push('Confirm the game branch against episode evidence.');

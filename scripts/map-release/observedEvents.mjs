@@ -3,8 +3,13 @@ import {formatStatistic} from '../../src/shared/mapStatistics.mjs';
 // This is the verified Season 5 game branch. A new save requires an explicit
 // branch review before its statistics can generate events for this map.
 export const SEASON5_EVENT_SOURCE='1a4660efcf90eba12c9ef660ca62fa4f0d66ebc5b16969055a6655fec3099185';
-// T943 preserves every replay event and statistics sample through T751.
-const season5Sources=new Set([SEASON5_EVENT_SOURCE,'13961cad0687b5ac253aebffcb3a0290c06af4f78e629b1809bd21177cfe5163']);
+// T1328 preserves all 26,538 replay events and every statistics sample through T943.
+export const finaleSource='b96334282db0136febf24f4608a716776327b784ad1832057b5c6f425d8b8307';
+export const checkpointSources=new Set([
+  '13961cad0687b5ac253aebffcb3a0290c06af4f78e629b1809bd21177cfe5163',
+  finaleSource
+]);
+const season5Sources=new Set([SEASON5_EVENT_SOURCE,...checkpointSources]);
 
 // Called only after prepareStatistics validates source, roster and series.
 // Plain message events keep older clients compatible and use the same release

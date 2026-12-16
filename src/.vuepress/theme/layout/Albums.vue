@@ -136,11 +136,6 @@
         :episode="episodeSnapshotNumber"
       />
 
-      <AwardsBanner
-        v-if="isSeasonFive && hasScenes && (!isHorizontalView || isFinalScene)"
-        :from="$page.path"
-      />
-
       <CommentsSection
         v-if="shouldShowComments"
         :key="`comments-${$page.path}`"
@@ -170,7 +165,11 @@
         @submit-comment="submitComment"
         @cancel-edit="cancelEditComment"
         @retry-access="fetchProfile(true)"
-      />
+      >
+        <template #before-comments>
+          <AwardsBanner v-if="isSeasonFive && hasScenes" :from="$page.path" />
+        </template>
+      </CommentsSection>
 
       <template v-if="hasScenes && (!isHorizontalView || isFinalScene)">
         <EpisodeReadingCompletion :key="$page.path"

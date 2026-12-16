@@ -5,8 +5,8 @@
   "showSavedViews": false,
   "showTimelineExtras": false,
   "latestEpisode": {
-    "episode": "41",
-    "endTurn": 914
+    "episode": "42",
+    "endTurn": 1328
   },
   "episodeMarkers": [
     { "episode": "1", "turn": 30 },
@@ -49,6 +49,7 @@
     { "episode": "38", "turn": 809 },
     { "episode": "39", "turn": 824 },
     { "episode": "40", "turn": 900 },
-    { "episode": "41", "turn": 914 }
+    { "episode": "41", "turn": 914 },
+    { "episode": "42", "turn": 1328 }
   ]
 }

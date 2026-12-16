@@ -1,4 +1,5 @@
 <template>
+  <slot name="before-comments" />
   <section class="album-comments" aria-labelledby="comments-title">
     <h2 id="comments-title">
       <button type="button" class="comments-toggle" :aria-expanded="expanded" aria-controls="comments-content" @click="expanded = !expanded">

@@ -63,7 +63,7 @@ class Reader:
         return value
 
 
-def player_sections(data, end_turn, count):
+def player_sections(data, end_turn, count, version=2):
     sections = []
     for match in re.finditer(re.escape(struct.pack('<II', 2, 94)), data):
         reader = Reader(data, match.start() + 8)
@@ -75,7 +75,8 @@ def player_sections(data, end_turn, count):
                 reader.ints()  # Notification hash, not a sequential enum.
                 reader.string()
                 reader.string()
-                x, y, _, _, turn, _ = reader.ints(6)
+                # Native v16 writes two extra data fields before the turn.
+                x, y, *_, turn, lookup_index = reader.ints(8 if version == 16 else 6)
                 dismissed = data[reader.at]
                 reader.at += 1
                 recipient, mod = reader.ints(2)
@@ -166,13 +167,13 @@ def infoaddict_statistics(data, players, end_turn):
 
 
 def extract_statistics(path, reference):
-    raw, data, _ = decompress_save(path)
+    raw, data, _, version = decompress_save(path)
     end_turn = payload_turn(raw, data)
     if hashlib.sha256(raw).hexdigest() != reference['source']['sha256'] or end_turn != reference['source']['turn'] or not 0 <= end_turn <= 10000:
         raise ValueError('Statistics and event history must come from the same save')
     civs = reference['civilizations']['entries']
     capacity = native_capacity(raw)
-    sections = player_sections(data, end_turn, capacity[0] if capacity else len(civs))
+    sections = player_sections(data, end_turn, capacity[0] if capacity else len(civs), version)
     players = [native_statistics(data, section, sections[i + 1][1] if i + 1 < len(sections) else len(data), end_turn)
                for i, section in enumerate(sections[:len(civs)])]
     last_info = infoaddict_statistics(data, players, end_turn)

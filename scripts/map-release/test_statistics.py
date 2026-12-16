@@ -19,8 +19,9 @@ def string(value):
     return integers(len(data)) + data
 
 
-def notifications(owner):
-    entry = integers(-1) + string('') + string('') + integers(-1, -1, -1, -1, -1, -1) + bytes([0]) + integers(owner, 94)
+def notifications(owner, version=15):
+    extra = integers(81, 82) if version == 16 else b''
+    entry = integers(-1) + string('') + string('') + integers(-1, -1, -1, -1) + extra + integers(-1, -1) + bytes([0]) + integers(owner, 94)
     return integers(2, 94, owner, 0, 0, 0) + entry * 100
 
 
@@ -50,12 +51,22 @@ class StatisticsReaderTests(unittest.TestCase):
         raw=header+integers(15)+blocks
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'native.Civ5Save';path.write_bytes(raw)
-            source,decoded,count=decompress_save(path)
-            self.assertEqual(decoded,payload);self.assertEqual(count,2)
-            self.assertEqual(payload_turn(source,decoded),943)
-            for broken in [raw[:-1],raw[:-1]+bytes([raw[-1]^1]),raw[:4]+integers(99)+raw[8:],header+integers(16)+blocks]:
+            for version in (15, 16):
+                path.write_bytes(header+integers(version)+blocks)
+                source,decoded,count,actual=decompress_save(path)
+                self.assertEqual(actual,version)
+                self.assertEqual(decoded,payload);self.assertEqual(count,2)
+                self.assertEqual(payload_turn(source,decoded),943)
+            for broken in [raw[:-1],raw[:-1]+bytes([raw[-1]^1]),raw[:4]+integers(99)+raw[8:],header+integers(17)+blocks]:
                 path.write_bytes(broken)
                 with self.assertRaises(ValueError):decompress_save(path)
+
+    def test_v16_notification_boundaries(self):
+        data = notifications(0, 16) + statistics([(0, 3)]) + notifications(1, 16)
+        sections = player_sections(data, 1328, 2, 16)
+        self.assertEqual(native_statistics(data, sections[0], sections[1][1], 1328)['storedCulture'][0], 3)
+        with self.assertRaises(ValueError):
+            player_sections(data, 1328, 2, 15)
 
     def test_complete_player_boundaries_and_unicode(self):
         data = notifications(0) + statistics([(0, 3), (2, 9)]) + notifications(1)

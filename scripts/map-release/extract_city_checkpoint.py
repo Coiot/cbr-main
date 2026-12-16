@@ -1,4 +1,4 @@
-"""Extract T809 city references and tile owners from the reviewed S5 autosave."""
+"""Extract city references and tile owners from reviewed Season 5 saves."""
 import hashlib
 import json
 import re
@@ -7,13 +7,16 @@ import sys
 
 from extract import decompress_save, payload_turn
 
-SAVE_SHA256 = "0281211682f43ddd2d77a14a393faccaa281cf3b3eb96e53936a9b0a64d060c1"
+SAVES = {
+    "0281211682f43ddd2d77a14a393faccaa281cf3b3eb96e53936a9b0a64d060c1": 809,
+    "b96334282db0136febf24f4608a716776327b784ad1832057b5c6f425d8b8307": 1328,
+}
 
 
 def read_checkpoint(path):
-    raw, data, _ = decompress_save(path)
-    if hashlib.sha256(raw).hexdigest() != SAVE_SHA256 or payload_turn(raw, data) != 809:
-        raise ValueError("Expected the reviewed Season 5 T809 autosave")
+    raw, data, _, _ = decompress_save(path)
+    if SAVES.get(hashlib.sha256(raw).hexdigest()) != payload_turn(raw, data):
+        raise ValueError("Expected a reviewed Season 5 checkpoint save")
 
     # This save writes CvPlot v7, mod serialization v94, in row-major order.
     # Locate the start using two adjacent plot headers to exclude unrelated records.

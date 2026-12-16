@@ -48,7 +48,8 @@ def decompress_save(path):
                 continue
         elif raw[start:start + 2] not in (b"\x78\x9c", b"\x78\xda", b"\x78\x01"):
             continue
-        if struct.unpack_from("<II", raw, start - 8) != (15 if capacity else 2, 65536):
+        version, block_size = struct.unpack_from("<II", raw, start - 8)
+        if block_size != 65536 or version not in ((15, 16) if capacity else (2,)):
             continue
         at, pieces = start - 4, []
         while at + 4 <= len(raw):
@@ -89,11 +90,11 @@ def decompress_save(path):
         break
     if payload is None:
         raise ValueError("Unsupported compression framing")
-    return raw, payload, chunks
+    return raw, payload, chunks, version
 
 
 def extract(path, reference):
-    raw, payload, chunks = decompress_save(path)
+    raw, payload, chunks, _ = decompress_save(path)
     turn = payload_turn(raw, payload)
     if not 0 <= turn <= 100000:
         raise ValueError("Unsupported game header")
