@@ -2,7 +2,7 @@
   <div class="supporter-page voting-ui season-awards">
     <AlbumsNav compact label="Awards navigation" :archive="backLink" />
     <header class="awards-hero">
-      <div class="ornament"><AwardCrest /></div>
+      <AwardCrest />
       <span class="edition">Season 5</span>
       <h1>Community <span>Awards</span></h1>
       <p v-if="phase === 'closed'">The votes are in. Meet the community’s favourites.</p>
@@ -95,7 +95,7 @@ async function changePhase(action, params) {
   overflow-wrap:anywhere;
 }
 .season-awards .supporter-panel { padding:clamp(.9rem,2.2cqi,1.4rem); }
-.season-awards .page-nav { margin:0 0 1rem; }
+.season-awards .page-nav { margin:0 0 clamp(4rem, 8cqi, 5rem); }
 .season-awards h2 { margin:0; font-size:1.55rem; }
 .season-awards :is(button,summary):focus-visible { outline:3px solid var(--field-label-color); outline-offset:2px; }
 .season-awards dialog { color:var(--panel-text-color); }
@@ -108,20 +108,23 @@ async function changePhase(action, params) {
 .award-preview h3 { margin-top:.3rem; }
 .admin-link { display:flex; justify-content:end; margin-top:.8rem; }
 .awards-hero {
-  position:relative; isolation:isolate; overflow:hidden; text-align:center; border-radius:1rem; padding:1.05rem .9rem 1.55rem;
+  position:relative; isolation:isolate; text-align:center; border-radius:1rem; padding:1.55rem .9rem 1.55rem;
   color:#ffdf9d; border:1px solid #b58c49; background:radial-gradient(ellipse at 50% 0%,#224941,#112d2c 56%,#101e22);
 }
 .awards-hero::before,.awards-hero::after {
   position:absolute; z-index:-1; content:""; pointer-events:none;
 }
 .awards-hero::before {
-  inset:0; opacity:.36;
+  inset:0; border-radius:inherit; opacity:.36;
   background:repeating-conic-gradient(from 0deg at 50% 130%, #eac27745 0deg .35deg, #b4a15a14 .45deg 3.2deg, transparent 3.3deg 6.5deg);
   mask-image:linear-gradient(90deg,black,transparent 41%,transparent 59%,black);
 }
 .awards-hero::after { inset:6px; border:1px solid #dcb27069; border-radius:.65rem; }
-.awards-hero .ornament { display:flex; justify-content:center; margin:.05rem auto .1rem; }
-.awards-hero .award-crest { width:clamp(11.5rem,24cqi,15rem); }
+.awards-hero .award-crest {
+  position:absolute; top:-2px; left:50%; width:clamp(11.5rem,24cqi,15rem);
+  /* The wings meet the frame just above the bottom of the image. */
+  transform:translate(-50%,-84%);
+}
 .awards-hero .edition { display:block; font-size:.83rem; font-weight:800; text-transform:uppercase; letter-spacing:.24em; }
 .season-awards .awards-hero h1 { color:#fff9ec; margin:.2rem 0 .45rem; font-size:clamp(1.9rem,5.7cqi,3.55rem); }
 .awards-hero h1 span { color:#ffd17d; }
