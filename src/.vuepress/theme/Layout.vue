@@ -291,6 +291,11 @@ export default {
 <style src="prismjs/themes/prism-tomorrow.css"></style>
 <style src="./styles/theme.css"></style>
 <style>
+/* Route changes focus this landmark so keyboard navigation starts in the new page. */
+.theme-container > main#main-content:focus {
+  outline: none;
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;
