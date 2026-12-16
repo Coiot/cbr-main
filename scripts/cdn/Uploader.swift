@@ -271,7 +271,8 @@ func createIcon(_ path: String) {
             NSGraphicsContext.saveGraphicsState(); NSGraphicsContext.current = context
             context.cgContext.scaleBy(x: CGFloat(pixels)/512, y: CGFloat(pixels)/512)
             NSColor.systemOrange.setFill()
-            NSBezierPath(roundedRect: NSRect(x: 18, y: 18, width: 476, height: 476), xRadius: 100, yRadius: 100).fill()
+            // Finder applies its own rounded mask at toolbar sizes.
+            NSBezierPath(rect: NSMakeRect(0, 0, 512, 512)).fill()
             if let symbol = NSImage(systemSymbolName: "arrow.up.doc.fill", accessibilityDescription: nil) {
                 let image = symbol.withSymbolConfiguration(.init(pointSize: 300, weight: .semibold)) ?? symbol
                 image.draw(in: NSRect(x: 115, y: 95, width: 282, height: 322))

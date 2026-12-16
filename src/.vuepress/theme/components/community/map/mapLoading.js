@@ -37,7 +37,7 @@ export const mapLoadingMethods = {
     }
     let worker = null;
     try {
-      worker = new Worker(workerPath);
+      worker = new Worker(`${workerPath}?v=${__CBR_BUILD_ID__}`);
     } catch (error) {
       return parseCiv5Map(buffer);
     }

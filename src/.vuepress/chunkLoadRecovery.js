@@ -48,6 +48,7 @@ const clearRecovery = () => {
 };
 
 const showRecoveryBanner = (target) => {
+  document.querySelector(".site-update")?.remove();
   if (document.querySelector(".chunk-recovery")) return;
 
   const banner = document.createElement("aside");

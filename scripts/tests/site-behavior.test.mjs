@@ -373,3 +373,4 @@ import './map-toolbar.test.mjs';
 import './replay-lab.test.mjs';
 
 import './map-view-layers.test.mjs';
+import './update-check.test.mjs';

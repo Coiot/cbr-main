@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPage } from "vuepress/core";
@@ -21,6 +21,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // The VuePress CLI sets NODE_ENV before loading this config. Builds must not
 // overwrite the page modules or Vite cache used by a running dev server.
 const workspaceMode = process.env.NODE_ENV === "production" ? "build" : "dev";
+const buildId = workspaceMode === "build" ? randomUUID() : "dev";
 
 const ASSET_VERSION =
   process.env.ASSET_VERSION ||
@@ -925,6 +926,7 @@ export default defineUserConfig({
         },
       }],
       define: {
+        __CBR_BUILD_ID__: JSON.stringify(buildId),
         __ASSET_VERSION__: JSON.stringify(ASSET_VERSION),
         __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: true,
       },
@@ -956,6 +958,12 @@ export default defineUserConfig({
   }),
   plugins: [
     cleanUrls(),
+    {
+      name: "deployment-version",
+      onGenerated(app) {
+        fs.writeFileSync(app.dir.dest("version.json"), JSON.stringify({ version: buildId }));
+      },
+    },
     {
       name: "local-lab-pages",
       async onInitialized(app) {

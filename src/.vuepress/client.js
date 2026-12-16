@@ -6,6 +6,7 @@ import { createSpoilers } from "./theme/components/spoilers/spoilers.js";
 import SpoilerBadge from "./theme/components/spoilers/SpoilerBadge.vue";
 import NotFound from "./theme/NotFound.vue";
 import { installChunkLoadRecovery } from "./chunkLoadRecovery";
+import { installUpdateCheck } from "./updateCheck.mjs";
 import { applyThemeMode } from "./theme/themeMode.mjs";
 import { safeLocalStorage } from "./theme/browserStorage.mjs";
 
@@ -124,6 +125,8 @@ export default defineClientConfig({
     });
 
     if (typeof window === "undefined") return;
+
+    if (import.meta.env.PROD) installUpdateCheck(router, __CBR_BUILD_ID__);
 
     const defaultScrollBehavior = router.options.scrollBehavior;
     router.options.scrollBehavior = (to, from, savedPosition) => {

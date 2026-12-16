@@ -540,7 +540,8 @@ select:not([multiple]):enabled {
 input[list]::-webkit-calendar-picker-indicator {
   display: none;
 }
-.chunk-recovery {
+.chunk-recovery,
+.site-update {
   position: fixed;
   z-index: 5000;
   inset-inline: 1rem;
@@ -558,7 +559,11 @@ input[list]::-webkit-calendar-picker-indicator {
   background: var(--panel-bg-elevated-color);
   box-shadow: 0 16px 36px oklch(0 0 0 / 0.4);
 }
-.chunk-recovery button {
+.site-update {
+  flex-wrap: wrap;
+}
+.chunk-recovery button,
+.site-update button {
   flex: 0 0 auto;
   min-block-size: 2.25rem;
   padding-inline: 1rem;
@@ -570,7 +575,8 @@ input[list]::-webkit-calendar-picker-indicator {
   font-weight: 800;
   cursor: pointer;
 }
-.chunk-recovery button:focus-visible {
+.chunk-recovery button:focus-visible,
+.site-update button:focus-visible {
   outline: 2px solid var(--page-text-color);
   outline-offset: 2px;
 }
