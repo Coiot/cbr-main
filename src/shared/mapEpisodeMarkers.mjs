@@ -13,6 +13,9 @@ export function validateEpisodeMarkers(markers,{firstTurn=0,lastTurn=100000}={})
   return rows;
 }
 export function upsertEpisodeMarker(markers,marker,limits={}) {
+  // Keep historical fractional bookmarks readable but only write whole episodes.
+  if(!/^\d+$/.test(marker?.episode)||!Number.isInteger(marker?.turn))
+    throw new Error('Episode and end turn must be whole numbers.');
   const next=validateEpisodeMarkers([marker],limits)[0];
   return validateEpisodeMarkers([...markers.filter(m=>String(Number(m.episode))!==next.episode),next]);
 }

@@ -17,13 +17,22 @@
       <button :disabled="index>=visibleMarkers.length-1 || disabled" aria-label="Next episode" title="Next episode" @click="choose(visibleMarkers[index+1].turn)"><ReaderIcon name="right" /></button>
     </div>
     <div class="timeline-playback" role="group" aria-label="Playback controls">
-      <button type="button" :aria-label="playing?'Pause':turn===currentEpisode?.turn?'Replay episode':'Play'" :aria-pressed="playing" :disabled="disabled || firstTurn===lastTurn" @click="$emit('play')">
+      <button class="timeline-play" type="button" :aria-label="playLabel" :aria-pressed="playing" :disabled="disabled || firstTurn===lastTurn" @click="$emit('play')">
         <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path :d="playing?'M3 2h4v12H3zm6 0h4v12H9z':'M3 1l11 7-11 7z'" /></svg>
-        <span v-if="playing">Pause</span><span v-else-if="turn===currentEpisode?.turn">Replay<span class="replay-word"> episode</span></span><span v-else>Play</span>
+        <span v-if="replayTarget">Replay<span class="replay-word">{{ ' ' + replayTarget }}</span></span>
+        <span v-else>{{playLabel}}</span>
       </button>
       <select aria-label="Playback speed in turns per second" title="Turns per second" :value="speed" :disabled="disabled" @change="$emit('speed',Number($event.target.value))">
         <option v-for="n in [0.25,0.5,1,2,5,10]" :key="n" :value="n">{{n}}×</option>
       </select>
+      <button type="button" class="timeline-continuous" aria-label="Continuous playback across episodes"
+        :aria-pressed="continuous" :disabled="disabled || firstTurn===lastTurn"
+        :title="continuous ? 'Continuous playback on · Click to stop at the next episode end' : 'Keep playing across episodes'"
+        @click="$emit('update:continuous', !continuous)">
+        <svg width="20" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M12 10C9 6 8 5 6 5a5 5 0 0 0 0 10c4 0 8-10 12-10a5 5 0 0 1 0 10c-2 0-3-1-6-5Z"/>
+        </svg>
+      </button>
     </div>
     <div class="timeline-scrub">
       <span aria-hidden="true">T{{firstTurn}}</span>
@@ -48,8 +57,8 @@
           <strong>Episode endpoints</strong>
           <p>{{remote?'Saving publishes the episode endpoint for everyone.':'Local preview only. These markers are saved on this device.'}}</p>
           <p v-if="publicTurn!==null">Public through the end of turn {{publicTurn}}.</p>
-          <label>Episode<input v-model.trim="episode" type="number" min="0" max="1000" step="0.1" required :disabled="saving" /></label>
-          <label>End turn<input v-model.number="endTurn" type="number" :min="firstTurn" :max="lastTurn" required :disabled="saving" /></label>
+          <label>Episode<input v-model="episode" type="text" inputmode="numeric" pattern="[0-9]+" required :disabled="saving" @beforeinput="digitsOnly" /></label>
+          <label>End turn<input v-model="endTurn" type="text" inputmode="numeric" pattern="[0-9]+" required :disabled="saving" @beforeinput="digitsOnly" /></label>
           <button type="submit" :disabled="saving">{{saving?'Saving…':remote?'Publish endpoint':'Save marker'}}</button>
           <p v-if="formError||message" role="status">{{formError||message}}</p>
         </form>
@@ -75,10 +84,16 @@ import ReaderIcon from '../../albums/ReaderIcon.vue';
 export default {
   components:{ReaderIcon},
   inject:{t:{from:'mapTimeline'}},
-  props:{turn:Number,firstTurn:Number,lastTurn:Number,bookmarks:{type:Array,default:()=>[]},playing:Boolean,disabled:Boolean,speed:{type:Number,default:2},canManage:Boolean,remote:Boolean,saving:Boolean,message:String,publicTurn:{type:Number,default:null}},
-  emits:['turn','play','speed','episode'],
+  props:{turn:Number,firstTurn:Number,lastTurn:Number,bookmarks:{type:Array,default:()=>[]},playing:Boolean,continuous:Boolean,disabled:Boolean,speed:{type:Number,default:2},canManage:Boolean,remote:Boolean,saving:Boolean,message:String,publicTurn:{type:Number,default:null}},
+  emits:['turn','play','update:continuous','speed','episode'],
   data:()=>({hover:null,draftTurn:null,episode:'',endTurn:0,formError:''}),
   computed:{
+    replayTarget(){
+      if(this.playing)return '';
+      if(this.continuous)return this.turn===this.lastTurn?'timeline':'';
+      return this.turn===this.currentEpisode?.turn?'episode':'';
+    },
+    playLabel(){return this.playing?'Pause':this.replayTarget?'Replay '+this.replayTarget:'Play';},
     visibleTurn(){return this.draftTurn??this.turn;},
     visibleMarkers(){return this.t.ranges;},
     currentEpisode(){return episodeAt(this.visibleMarkers,this.visibleTurn);},
@@ -95,7 +110,24 @@ export default {
     scrub(event){const raw=Number(event.target.value);if(!this._pointer){this.choose(raw);return;}this._raw=raw;this.pointerValue(raw);},
     pointerValue(raw){const result=this._scrubber.step(raw,performance.now()),changed=result.turn!==this.visibleTurn;this.draftTurn=result.turn;this.$refs.range.value=result.turn;if(changed)this.$emit('turn',result.turn);clearTimeout(this._hold);if(result.until)this._hold=setTimeout(()=>{if(this._pointer)this.pointerValue(this._raw);},Math.max(1,result.until-performance.now()));},
     stopScrub(event){if(event?.type==='pointerup'&&this._pointer&&Number.isFinite(this._raw)){const turn=this._scrubber.finish(this._raw);if(turn!==this.visibleTurn){this.draftTurn=turn;this.$emit('turn',turn);}}this._pointer=false;clearTimeout(this._hold);this._scrubber=null;},
-    saveMarker(){this.formError='';try{const marker={episode:String(this.episode).trim(),turn:Number(this.endTurn)};upsertEpisodeMarker(this.bookmarks,marker,{firstTurn:this.firstTurn,lastTurn:this.lastTurn});this.$emit('episode',marker);}catch(error){this.formError=error.message;}},
+    digitsOnly(event){
+      if(event.data && /\D/.test(event.data)){
+        event.preventDefault();
+        this.formError='Use whole numbers only.';
+      }else this.formError='';
+    },
+    saveMarker(){
+      this.formError='';
+      if(!/^\d+$/.test(this.episode)||!/^\d+$/.test(this.endTurn)){
+        this.formError='Use whole numbers only.';
+        return;
+      }
+      try{
+        const marker={episode:String(Number(this.episode)),turn:Number(this.endTurn)};
+        upsertEpisodeMarker(this.bookmarks,marker,{firstTurn:this.firstTurn,lastTurn:this.lastTurn});
+        this.$emit('episode',marker);
+      }catch(error){this.formError=error.message;}
+    },
     managerToggle(event){if(event.target.open){this.endTurn=this.turn;this.formError='';}},
     closeManager(){if(this.$refs.manager)this.$refs.manager.open=false;},
     stepEpisode(direction){

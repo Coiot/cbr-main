@@ -6,6 +6,7 @@ import { entryLabel,mapBack } from '../../src/.vuepress/theme/components/communi
 import { paletteMapComputed,paletteMapMethods } from '../../src/.vuepress/theme/components/nav/search/paletteMap.mjs';
 import {mapNavigationMethods} from '../../src/.vuepress/theme/components/community/map/mapNavigation.js';
 import exploreGrid from '../../src/.vuepress/theme/components/community/map/exploreGrid.js';
+import { playbackMethods } from '../../src/.vuepress/theme/components/community/official/timelinePlayback.mjs';
 
 const markers=[{episode:'1',turn:30},{episode:'2',turn:45},{episode:'3',turn:60}];
 const release={
@@ -21,6 +22,46 @@ const release={
   ],
 };
 const ranges=episodeRanges(markers,0,45,[{path:'/albums/s5/Episode2/',frontmatter:{title:'Episode 2: Borders',release_date:'January 5'}}]);
+test('continuous playback crosses episode markers, respects the reading limit and can change mid-play',async t=>{
+  let tick;
+  t.mock.method(globalThis,'setTimeout',callback=>{tick=callback;});
+  const previous=globalThis.document;
+  globalThis.document={hidden:false};
+  t.after(()=>{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;});
+  const player={
+    ...playbackMethods,release,turn:29,displayEnd:45,speed:10,continuous:false,
+    get currentEpisode(){return episodeAt(ranges,this.turn);},
+    get previousEpisode(){return ranges.findLast(m=>m.turn<this.turn);},
+    get bookmark(){return markers.find(m=>m.turn===this.turn);},
+    closeComparison(){},async choose(turn){assert.ok(turn<=this.displayEnd);this.turn=turn;},
+  };
+  await player.togglePlay();
+  await tick();
+  assert.equal(player.turn,30);
+  assert.equal(player.playing,false);
+  player.continuous=true;
+  await player.togglePlay();
+  await tick();
+  assert.equal(player.turn,31);
+  for(let i=32;i<=45;i++)await tick();
+  assert.equal(player.turn,45);
+  assert.equal(player.playing,false);
+  await player.togglePlay();
+  assert.equal(player.turn,0);
+  player.pause();
+  player.turn=29;
+  player.continuous=false;
+  await player.togglePlay();
+  player.continuous=true;
+  await tick();
+  assert.equal(player.playing,true);
+  player.continuous=false;
+  for(let i=31;i<=45;i++)await tick();
+  assert.equal(player.playing,false);
+  await player.togglePlay();
+  assert.equal(player.turn,30);
+  player.pause();
+});
 test('episode intervals include the endpoint and exclude unavailable titles',()=>{
   assert.equal(episodeAt(ranges,0).episode,'1');
   assert.equal(episodeAt(ranges,30).episode,'1');

@@ -609,6 +609,10 @@ test('Coiot receives only published history and publishing a past marker does no
 test('an explicit new episode endpoint advances the public release and stale or out-of-source writes are rejected',async()=>{
   const {call,state,id,draftId}=await server();
   const input={action:'set-episode',sourceId:draftId,expected:id,marker:{episode:'2',turn:5}};
+  for(const marker of [{episode:'2.5',turn:5},{episode:'2.0',turn:5},{episode:'2',turn:4.5}]){
+    assert.equal((await call({...input,marker},'coiot')).status,400);
+    assert.equal(state.active,id);
+  }
   assert.equal((await call({...input,marker:{episode:'2',turn:6}},'coiot')).status,400);
   assert.equal((await call({...input,expected:null},'coiot')).status,400);
   assert.equal((await call({...input,sourceId:id},'coiot')).status,400);

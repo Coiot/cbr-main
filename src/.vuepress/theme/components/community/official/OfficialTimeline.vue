@@ -25,7 +25,7 @@
         </nav>
         <button v-if="['notes','edit'].includes(tab)" class="map-back" @click="editTile('extra')">← Back to tile</button>
       </template>
-      <template #map-timeline><MapTimelineToolbar :turn="turn" :first-turn="release.firstTurn" :last-turn="displayEnd" :playing="playing" :speed="speed" :disabled="!frame"
+      <template #map-timeline><MapTimelineToolbar :turn="turn" :first-turn="release.firstTurn" :last-turn="displayEnd" :playing="playing" v-model:continuous="continuous" :speed="speed" :disabled="!frame"
         :bookmarks="bookmarks" :can-manage="canManageEpisodes" :remote="!!(releaseId&&canManageEpisodes)" :saving="episodeSaving" :message="episodeMessage" :public-turn="publicReleaseId?publicEndTurn:null"
         @turn="navigateTime" @play="togglePlay" @speed="speed=$event" @episode="saveEpisode" /></template>
       <template v-if="layersEnabled" #edit-layer-tools="{tile}">
@@ -52,6 +52,7 @@
 <script>
 import {markRaw} from 'vue';
 import {timelineLastTurn,timelineBookmarks,defaultEpisodeMarkers} from '../../../../../shared/mapTimelineDisplay.mjs';
+import {playbackMethods} from './timelinePlayback.mjs';
 import MapTimelineToolbar from './MapTimelineToolbar.vue';
 import TimelineReplayPanel from './TimelineReplayPanel.vue';
 import CommunityTileMapGrid from '../CommunityTileMapGrid.vue';
@@ -78,7 +79,7 @@ export default {
   },
   props:['mapVisit','horizontalWrap','release','releaseId','base','initialTurn','turnLimit','initialCompare','preview','localEditing','episodeMarkers','canManageEpisodes','episodeSaving','episodeMessage','publicReleaseId'],
   emits:['turn','episode'],
-  data:()=>({showSavedViews:config.showSavedViews===true,layersEnabled:config.viewLayersEnabled===true,viewLayer:null,savedLayer:null,layerViewId:'',layerRevision:0,layerDirty:false,layerNotice:'',noteCounts:[],notesVersion:0,notesModerator:false,showTimelineExtras:config.showTimelineExtras,editorDetailsEnabled:config.editorDetailsEnabled,turn:0,frame:null,detailRows:[],detailLayer:null,canEditDetails:false,savingDetail:false,detailResult:null,source:null,selected:null,error:'',busy:false,playing:false,speed:2,localMarkers:defaultEpisodeMarkers.map(m=>({...m})),compareTurn:'',comparison:null,client:null,user:null}),
+  data:()=>({showSavedViews:config.showSavedViews===true,layersEnabled:config.viewLayersEnabled===true,viewLayer:null,savedLayer:null,layerViewId:'',layerRevision:0,layerDirty:false,layerNotice:'',noteCounts:[],notesVersion:0,notesModerator:false,showTimelineExtras:config.showTimelineExtras,editorDetailsEnabled:config.editorDetailsEnabled,turn:0,frame:null,detailRows:[],detailLayer:null,canEditDetails:false,savingDetail:false,detailResult:null,source:null,selected:null,error:'',busy:false,playing:false,continuous:false,speed:2,localMarkers:defaultEpisodeMarkers.map(m=>({...m})),compareTurn:'',comparison:null,client:null,user:null}),
   computed:{
     layerTools(){return this.layersEnabled&&!this.preview?{capture:()=>JSON.parse(JSON.stringify(this.viewLayer)),read:row=>this.layerForForm(row),save:(draft,row)=>this.saveViewLayer(draft,row),open:(row,reset)=>this.loadViewLayer(row,reset),close:()=>this.closeViewLayer(),allowed:this.canEditDetails}:null;},
     lastTurn(){return timelineLastTurn(this.release.lastTurn,this.confirmedMarkers);},
@@ -191,25 +192,7 @@ export default {
         if(current()){this.error=error.message;this.comparison=null;}
       }
     },
-    pause(refresh=true){clearTimeout(this._timer);const wasPlaying=this.playing;this.playing=false;if(wasPlaying&&refresh&&this._alive)this.loadDetails();},
-    async togglePlay(){
-      if(this.playing){this.pause();return;}
-      this.closeComparison();
-      this.playing=true;
-      const end=this.currentEpisode?.turn ?? this.displayEnd;
-      if(this.turn===end && end>this.release.firstTurn){
-        const start=this.previousEpisode?.turn ?? this.release.firstTurn;
-        await this.choose(start,false,true);
-      }
-      const tick=async()=>{
-        if(!this.playing||document.hidden)return;
-        await this.choose(this.turn+1,false,true);
-        if(!this.playing)return;
-        if(this.turn>=end||this.error)this.pause();
-        else this._timer=setTimeout(tick,1000/this.speed);
-      };
-      if(this.playing)this._timer=setTimeout(tick,1000/this.speed);
-    },
+    ...playbackMethods,
     download(){if(!this.source)return;const data={format:'cbr-published-map-frame',version:1,history:this.release.history,turn:this.turn,map:this.release.map,
       owners:Array.from(this.frame.owners),cities:this.source.frame.cities,ruins:this.source.frame.ruins,details:this.source.frame.details,availability:this.release.availability};
       const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`cbr-s5-turn-${this.turn}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
