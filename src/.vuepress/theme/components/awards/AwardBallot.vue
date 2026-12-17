@@ -25,7 +25,7 @@
       </div>
       <button class="vote-icon" aria-label="Next category" :disabled="busy" @click="next"><ReaderIcon name="right" /></button>
       <div v-if="spotlightLinks.length" class="award-spotlight">
-        <span>Need ideas? Revisit top scenes in Spotlight.</span>
+        <span>Need a refresher? Revisit top scenes in Spotlight.</span>
         <router-link v-for="link in spotlightLinks" :key="link.to.query.mood" :to="link.to"
           class="spotlight-link" target="_blank" rel="noopener">
           <span aria-hidden="true">{{ link.emoji }}</span>

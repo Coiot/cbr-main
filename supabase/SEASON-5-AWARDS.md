@@ -17,7 +17,7 @@ The [nominee list](../src/.vuepress/theme/components/awards/pollMoments.mjs) is 
 
 ## Voting and results
 
-Voting closes automatically on December 30, 2026 at 11:59 PM Central (December 31 at 05:59 UTC). The banner and ballot show the scheduled deadline in each reader’s time zone.
+Voting closes automatically on December 30, 2026 at 11:59 PM UTC. The banner and ballot show the scheduled deadline in each reader’s time zone.
 
 Anyone with a CBR account can vote immediately. Each category is optional. **Cast vote** records the current category. Unsubmitted changes stay on that page until the reader leaves or reloads it. Readers can edit or withdraw their own votes until voting ends.
 
