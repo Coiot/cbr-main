@@ -31,8 +31,12 @@ export function useAwards() {
     }
     page.value = data;
     if (data.phase === 'closed') await getResults();
-    else if (data.closes_at) {
-      const wait = Date.parse(data.closes_at) - Date.now();
+    else scheduleDeadline(data.closes_at);
+  }
+  function scheduleDeadline(closesAt) {
+    clearTimeout(deadline);
+    if (closesAt) {
+      const wait = Date.parse(closesAt) - Date.now();
       if (wait > 0 && wait < 2147483000) deadline = setTimeout(check, wait + 250);
     }
   }
@@ -40,7 +44,12 @@ export function useAwards() {
     if (!active || document.hidden || !page.value || phase.value === 'closed' || busy.value) return;
     const request = version;
     const { data } = await client.rpc('s5_awards_status');
-    if (active && request === version && data && data.phase !== phase.value) await load();
+    if (!active || request !== version || !data) return;
+    if (data.phase !== phase.value) await load();
+    else if (data.closes_at !== page.value.closes_at) {
+      page.value = { ...page.value, closes_at: data.closes_at };
+      scheduleDeadline(data.closes_at);
+    }
   }
   async function run(method, args, fallback) {
     if (busy.value) return;

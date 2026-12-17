@@ -4,6 +4,17 @@ import { pollMoments } from './pollMoments.mjs';
 import { MOODS } from '../spotlight/spotlightModel.mjs';
 
 export const awardsPath = '/awards/s5/';
+export const manualClosingDate = '2026-12-30';
+
+export function formatAwardsDeadline(closesAt) {
+  if (!closesAt) return new Date(manualClosingDate).toLocaleDateString('en-US', {
+    month: 'long', day: 'numeric', timeZone: 'UTC',
+  });
+  return new Date(closesAt).toLocaleString(undefined, {
+    month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+  });
+}
+
 const sections = {
   'Fan favourites': [
     ['champion', 'People’s Champion', 'Who had you cheering every time their colours appeared on the map?'],

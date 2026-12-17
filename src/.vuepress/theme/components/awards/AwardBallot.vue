@@ -10,7 +10,7 @@
         </div>
         <div class="deadline">
           <ReaderIcon name="calendar" :size="17" />
-          <span>Voting ends <time :datetime="closesAt || '2026-12-23'">{{ deadline }}</time></span>
+          <span>Voting ends <time :datetime="closesAt || manualClosingDate">{{ deadline }}</time></span>
         </div>
       </div>
       <button v-if="!signedIn" @click="signIn" class="supporter-primary">Sign in to vote <ReaderIcon name="next" /></button>
@@ -144,14 +144,11 @@ import MomentEmblems from './MomentEmblems.vue';
 import AwardCrest from './AwardCrest.vue';
 import BallotDownload from './BallotDownload.vue';
 import AwardName from './AwardName.vue';
-import { availableChoices, awards, nextUnvoted, nominees, sameRanking, spotlightLinksForAward } from './seasonAwards.mjs';
+import { availableChoices, awards, formatAwardsDeadline, manualClosingDate, nextUnvoted, nominees, sameRanking, spotlightLinksForAward } from './seasonAwards.mjs';
 
 const props = defineProps({ catalog: Object, closesAt: String, signedIn: Boolean, mine: Object, save: Function, busy: Boolean, error: String });
 defineEmits(['reload']);
-// Manual closing has an announced date. A scheduled close takes precedence in the reader’s time zone.
-const deadline = computed(() => props.closesAt ? new Date(props.closesAt).toLocaleString(undefined, {
-  month:'long', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short',
-}) : 'December 23');
+const deadline = computed(() => formatAwardsDeadline(props.closesAt));
 const groups = [...new Set(awards.map(item => item.group))];
 const star = ref(null), root = ref(null), directory = ref(null), rules = ref(null), question = ref(null), choices = ref(null), rankingPanel = ref(null);
 const compact = ref(false), dragging = ref(false), search = ref(''), notice = ref('');
