@@ -7,6 +7,7 @@ export const SEARCH_CATEGORIES = [
   { id: 'episodes', label: 'Episodes' },
   { id: 'rankings', label: 'Power Rankings' },
   { id: 'scenes', label: 'Scenes' },
+  { id: 'history', label: 'History' },
   { id: 'competitors', label: 'Civilizations' },
   { id: 'map', label: 'Map' },
 ];
@@ -14,6 +15,7 @@ export const SEARCH_CATEGORIES = [
 const TYPES = {
   episodes: new Set(['episode']),
   scenes: new Set(['scene']),
+  history: new Set(['scene']),
   competitors: new Set(['competitor']),
   map: new Set(['map', 'mapTile', 'mapCity', 'mapOwner', 'mapSnapshot', 'mapPin']),
 };
@@ -26,12 +28,18 @@ export function filterPaletteResults(items, category, limit) {
   // Filter before limiting: high-ranked scenes must not crowd out episode matches.
   return items.filter(item => matchesSearchCategory(item, category)).slice(0, limit);
 }
-export const usesSceneSearch = category => category === 'all' || category === 'scenes';
+export const usesSceneSearch = category => category === 'all' || category === 'scenes' || category === 'history';
 export const usesMapSearch = category => category === 'all' || category === 'map';
 
 export function paletteEmptyState(query, category, hasSnapshotScope, sceneSearchError = false) {
   const text = String(query || '').trim();
   const label = SEARCH_CATEGORIES.find(item => item.id === category)?.label || 'All';
+  if (category === 'history') {
+    const title = sceneSearchError ? 'History search could not finish.'
+      : text ? 'No matching Season 5 scenes in range.' : 'Search Season 5 history';
+    const hint = sceneSearchError ? 'Retry history search.' : 'Try a civilization, city, or event.';
+    return { title, hint, showAll: false, clearScope: false, clearQuery: Boolean(text) };
+  }
   if (category === 'scenes' && sceneSearchError) {
     return { title: 'Scene search could not finish.', hint: 'Retry scene search or search another category.',
       showAll: true, clearScope: false, clearQuery: Boolean(text) };
@@ -57,6 +65,7 @@ export const paletteFilterComputed = {
       episodes: 'Search episode title, narrator or date',
       rankings: 'Search Power Rankings or try ' + activeEditionId.toUpperCase() + 'PR15',
       scenes: this.narrationEdition ? 'Search scene titles and narration' : `Search titles or try ${activeEditionId.toUpperCase()}E1 scene 6`,
+      history: 'Ask about a Season 5 event or search the narration',
       competitors: 'Search civilization, leader, or author',
       map: 'Search city, owner, snapshot, or tile 72,32',
     }[this.activeCategory] || (this.narrationEdition ? 'Search titles and narration' : 'Search the archive or jump to a scene');
@@ -71,6 +80,7 @@ export const paletteFilterComputed = {
   },
   emptySearchState() {
     const state = paletteEmptyState(this.query, this.activeCategory, this.canClearSnapshotScope, this.sceneSearchError);
+    if (this.activeCategory === 'history') return state;
     if (this.hideSpoilers && (this.activeCategory === 'map' || this.mapIntent)) {
       return { ...state, title: 'No matching map results', hint: 'Search a civilization or a turn within your reading progress.' };
     }
@@ -86,11 +96,15 @@ export const paletteFilterComputed = {
 export const paletteFilterMethods = {
   searchScenes(force = false, append = false) {
     const query = normalizeText(this.query);
-    if (!this.isOpen || !query || !usesSceneSearch(this.activeCategory) || this.mapIntent) {
+    const history = this.activeCategory === 'history';
+    const historyThrough = history ? this.historyThrough : null;
+    if (!this.isOpen || !query || !usesSceneSearch(this.activeCategory)
+      || (history ? historyThrough == null : this.mapIntent)) {
       this.moreScenes = false;
       this._sceneSearchClient?.cancel();
       this.sceneResults = [];
       this.sceneResultsQuery = "";
+      this.sceneResultsThrough = null;
       return;
     }
     if (!force && this.sceneResultsQuery === query && !this.sceneSearchError) return;
@@ -98,15 +112,18 @@ export const paletteFilterMethods = {
       this.moreScenes = false;
       this.sceneResults = [];
       this.sceneResultsQuery = "";
+      this.sceneResultsThrough = null;
     }
     if (!this._sceneSearchClient) {
       this._sceneSearchClient = createSceneSearchClient({
         createWorker: () => new Worker(new URL("./sceneSearch.worker.js", import.meta.url), { type: "module" }),
-        onResults: (results, resultQuery, more) => {
+        onResults: (results, resultQuery, more, resultThrough = null) => {
           if (!this.isOpen || !usesSceneSearch(this.activeCategory) || normalizeText(this.query) !== resultQuery) return;
+          if (resultThrough !== (this.activeCategory === 'history' ? this.historyThrough : null)) return;
           this.moreScenes = more;
           this.sceneResults = results;
           this.sceneResultsQuery = resultQuery;
+          this.sceneResultsThrough = resultThrough;
         },
         onState: ({ loading, error }) => {
           this.sceneSearchLoading = loading;
@@ -117,7 +134,8 @@ export const paletteFilterMethods = {
     const path = this.$withBase("/data/albums/search-manifest.json");
     this._sceneSearchClient.search(query, new URL(path, window.location.href).href, this.narrationEdition || '', {
       season: this.season || '', episodePath: this.episodePath || '', limit: this.limit,
-      sceneLimits: this.hideSpoilers ? this.reading.sceneLimits : null,
+      historyThrough,
+      sceneLimits: this.hideSpoilers ? this.reading?.sceneLimits || {} : null,
     });
   },
 

@@ -12,6 +12,7 @@ progress is available, recent destinations and the latest releases.
 | `S5E15 #6`, `S5E15:6`, `S5E15 scene 6` | Scene 6 of that episode |
 | `S4E41.5`, `S2E20 part 2` | A decimal episode or one part of a split episode |
 | `S5PR15` | The corresponding Power Rankings album |
+| `Who captured Kellog?` in History | A matching Season 5 narration passage and its exact scene |
 | `NSW` | New South Wales, using the Civilization Histories aliases |
 | `S5E15 map`, `turn 205` | An official Season 5 map frame |
 | `tile 72,32`, `owner: Tang` | A tile or owner in the current map scope |
@@ -42,6 +43,21 @@ The worker applies the per-album scene limits before ranking and pagination.
 The palette checks visibility again when combining results. This setting
 applies to search results only.
 
+### Season 5 History
+
+Choose **History** in Search and set **Read through** to the last episode you
+want results from. The initial selection comes from completed reading
+progress, starting at Episode 0 for a new reader. When Hide spoilers is on,
+the result list also respects the reader's saved scene position. Lowering
+either limit removes out-of-range excerpts and links from the results.
+
+History matches local narration using the roster, its historical names and
+abbreviations, and event tags such as city captures, peace deals, and
+eliminations. Search results quote the narration and open the original scene.
+For the season outcome shortcut, the build tags the passages that announce
+the result in the finale. Questions about the winner return those passages
+only when they are in range.
+
 `mapSearch.mjs` handles direct map commands and return links to the displayed
 timeline. `paletteMap.mjs` handles pins, owners, cities and snapshot selection.
 Choosing a snapshot changes the scope for map destinations. Explicit turn and
@@ -56,6 +72,17 @@ under `data/albums/search/`. The default index contains scene titles and
 metadata. Each season's narration index includes its Power Rankings so a
 single search only needs one download. The separate rankings index is still
 available for rankings-only searches.
+
+The same build creates one History index per published Season 5 episode.
+`scripts/season5-history.mjs` contains the local tag vocabulary and the
+confirmed finale passages. The worker downloads History indexes only up to
+the selected cutoff and applies saved scene limits before matching. Tagging,
+indexing, and searching run locally without an OpenAI API request.
+
+Season 5 narration prepared by the release Inbox enters History after the
+reviewed album Markdown is published. The normal site build tags the new
+scenes and publishes their search index. Inbox review and archival of source
+uploads run independently of the public index.
 
 `sceneSearchClient.mjs` starts the worker after a 150 ms typing delay on the
 first eligible query. Closing search cancels pending requests. Request IDs

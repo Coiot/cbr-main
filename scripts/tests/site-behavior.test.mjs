@@ -27,6 +27,7 @@ import './search.test.mjs';
 import './search-map.test.mjs';
 import './search-palette.test.mjs';
 import './search-scenes.test.mjs';
+import './search-history.test.mjs';
 import './search-reading.test.mjs';
 import './reading-library.test.mjs';
 import './album-archive.test.mjs';

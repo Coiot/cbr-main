@@ -18,7 +18,7 @@ test('categories filter before the result cap and keep existing ranking order', 
   assert.deepEqual(filterPaletteResults(items, 'episodes', 40), episodes.slice(0, 40));
   assert.deepEqual(filterPaletteResults(items, 'competitors', 40), [{ id: 'civ', type: 'competitor' }]);
   assert.equal(filterPaletteResults(items, 'map', 40).length, 0);
-  assert.deepEqual(SEARCH_CATEGORIES.map(item => item.label), ['All', 'Episodes', 'Power Rankings', 'Scenes', 'Civilizations', 'Map']);
+  assert.deepEqual(SEARCH_CATEGORIES.map(item => item.label), ['All', 'Episodes', 'Power Rankings', 'Scenes', 'History', 'Civilizations', 'Map']);
 });
 
 test('Map covers every map destination while competitor and scene results stay separate', () => {
@@ -68,7 +68,7 @@ test('episode, competitor and map filters cancel scene work and show no scene lo
   assert.equal(cancellations, 3);
 });
 
-test('only All and Scenes request scene matches and cached responses can be retried explicitly', t => {
+test('All, Scenes and History request scene matches and cached responses can be retried explicitly', t => {
   const original = globalThis.window;
   globalThis.window = { location: { href: 'https://civbattleroyale.tv/' } };
   t.after(() => { globalThis.window = original; });
@@ -81,7 +81,22 @@ test('only All and Scenes request scene matches and cached responses can be retr
   context.activeCategory = 'scenes'; context.searchScenes();
   assert.equal(requests.length, 1); assert.deepEqual(context.sceneResults, ['matching scene']);
   context.searchScenes(true); assert.equal(requests.length, 2);
-  assert.deepEqual(SEARCH_CATEGORIES.filter(item => usesSceneSearch(item.id)).map(item => item.id), ['all', 'scenes']);
+  assert.deepEqual(SEARCH_CATEGORIES.filter(item => usesSceneSearch(item.id)).map(item => item.id), ['all', 'scenes', 'history']);
+});
+
+test('History forwards its cutoff with the scene limits even for map-like queries', t => {
+  const original = globalThis.window;
+  globalThis.window = { location: { href: 'https://civbattleroyale.tv/' } };
+  t.after(() => { globalThis.window = original; });
+  const requests = [];
+  const sceneLimits = { '/albums/s5/Episode41/': 14 };
+  const context = instance({ isOpen: true, activeCategory: 'history', query: 'turn 914', mapIntent: true,
+    historyThrough: 41, hideSpoilers: true, reading: { sceneLimits }, $withBase: path => path,
+    _sceneSearchClient: { search: (...args) => requests.push(args), cancel() {} } });
+  context.searchScenes();
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0][3].historyThrough, 41);
+  assert.deepEqual(requests[0][3].sceneLimits, sceneLimits);
 });
 
 test('snapshot loading suppresses premature map emptiness but does not block other categories', () => {

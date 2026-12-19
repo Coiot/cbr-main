@@ -24,7 +24,7 @@ export function createSceneSearchClient({ createWorker, onResults, onState,
     if (!disposed) onState({ loading: false, error: true });
   }
   return {
-    search(query, manifestUrl, edition = '', { limit, season, episodePath, sceneLimits } = {}) {
+    search(query, manifestUrl, edition = '', { limit, season, episodePath, sceneLimits, historyThrough } = {}) {
       if (disposed) return;
       cancel();
       if (!query.trim()) return;
@@ -38,7 +38,8 @@ export function createSceneSearchClient({ createWorker, onResults, onState,
             worker.onmessage = ({ data }) => {
               if (disposed || data.id !== requestId) return;
               if (data.error) { fail(); return; }
-              onResults(data.results, data.query, Boolean(data.hasMore));
+              const scope = data.historyThrough == null ? [] : [data.historyThrough];
+              onResults(data.results, data.query, Boolean(data.hasMore), ...scope);
               onState({ loading: false, error: false });
             };
             worker.onerror = worker.onmessageerror = fail;
@@ -46,6 +47,7 @@ export function createSceneSearchClient({ createWorker, onResults, onState,
           // Vue's reactive proxies cannot be cloned into a worker. Copy only the
           // flat album-path to scene-number allowlist needed for this request.
           worker.postMessage({ id, query, manifestUrl, edition, limit, season, episodePath,
+            ...(historyThrough == null ? {} : { historyThrough }),
             sceneLimits: sceneLimits ? { ...sceneLimits } : null });
         } catch (error) {
           fail();

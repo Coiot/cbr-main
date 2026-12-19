@@ -6,6 +6,8 @@ const { createHash } = require("node:crypto");
 const { albumSeason, sceneSearchPayload } = require("../src/.vuepress/theme/components/nav/search/sceneSearch.mjs");
 const { narrationPreview } = require("../src/.vuepress/theme/components/spotlight/spotlightPresentation.mjs");
 const { sceneReference } = require("../src/shared/episode.mjs");
+const { seasonFiveEpisode } = require("../src/.vuepress/theme/components/nav/search/historySearch.mjs");
+const { historyAlbum, historyVocabulary } = require("./season5-history.mjs");
 const yamlFront = require("yaml-front-matter");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -86,6 +88,7 @@ function run() {
   const catalog = [];
   const sceneAlbums = [];
   const narrationAlbums = new Map();
+  const historyAlbums = [];
   const excerpts = new Map();
   const expectedFiles = new Set();
   let sceneTotal = 0;
@@ -135,8 +138,9 @@ function run() {
       })),
     });
     excerpts.set(route, scenes.map(scene => narrationPreview(scene.narration)));
+    const metadata = { path: route, title, subtitle, sortDate };
     const narrationAlbum = {
-      path: route, title, subtitle, sortDate,
+      ...metadata,
       scenes: scenes.map((scene, i) => ({
         ...sceneReference(scene, i),
         narration: stripHtml(scene.narration),
@@ -149,6 +153,10 @@ function run() {
     for (const scope of scopes.filter(Boolean)) {
       if (!narrationAlbums.has(scope)) narrationAlbums.set(scope, []);
       narrationAlbums.get(scope).push(narrationAlbum);
+    }
+    const episode = seasonFiveEpisode(route);
+    if (episode !== null && !frontmatter.exclude) {
+      historyAlbums.push({ episode, album: historyAlbum(metadata, episode, scenes) });
     }
   });
 
@@ -196,7 +204,18 @@ function run() {
     fs.writeFileSync(file, data);
     expectedFiles.add(file);
   }
-  fs.writeFileSync(searchManifest, `${JSON.stringify({ version: 1, narration, url: `search/${searchHash}.json` })}\n`, "utf8");
+  const history = { vocabulary: historyVocabulary, episodes: [] };
+  for (const { episode, album } of historyAlbums) {
+    const data = JSON.stringify({ version: 1, albums: [album] });
+    const hash = createHash("sha256").update(data).digest("hex").slice(0, 20);
+    const url = `search/history-${hash}.json`;
+    const file = path.join(OUTPUT_DIR, url);
+    fs.writeFileSync(file, data);
+    expectedFiles.add(file);
+    history.episodes.push({ episode, path: album.path, url });
+  }
+  history.episodes.sort((a, b) => a.episode - b.episode);
+  fs.writeFileSync(searchManifest, `${JSON.stringify({ version: 1, narration, history, url: `search/${searchHash}.json` })}\n`, "utf8");
   expectedFiles.add(searchFile);
   expectedFiles.add(searchManifest);
   removeStaleJsonFiles(OUTPUT_DIR, expectedFiles);

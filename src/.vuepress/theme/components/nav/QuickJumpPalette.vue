@@ -52,13 +52,19 @@
               </button>
             </div>
             <div class="tools">
-              <select v-model="scope" aria-label="Search scope" @change="changeScope">
+              <label v-if="historyMode">
+                Read through
+                <select v-model.number="historyThrough" aria-label="Read through episode">
+                  <option v-for="episode in historyOptions" :key="episode" :value="episode">Episode {{ episode }}</option>
+                </select>
+              </label>
+              <select v-else v-model="scope" aria-label="Search scope" @change="changeScope">
                 <option value="">All seasons</option>
                 <option v-if="currentAlbum" value="current">{{ currentAlbum.isRanking ? 'This ranking' : 'This episode' }}</option>
                 <option v-if="canSearchScenes" value="pr">Rankings only</option>
                 <option v-for="edition in editions" :key="edition.id" :value="edition.id">{{ seasonLabel(edition.id) }}</option>
               </select>
-              <label v-if="canSearchScenes">
+              <label v-if="canSearchScenes && !historyMode">
                 <input type="checkbox" :checked="includeNarration" @change="setNarration($event.target.checked)" />
                 Narration
               </label>
@@ -72,7 +78,8 @@
               <button type="button" @click="clearSnapshotScope">Use live map</button>
             </div>
             <div v-if="hideSpoilers" class="note">
-              <template v-if="activeCategory==='map' && protectedMarker">Maps through Episode {{protectedMarker.episode}}. Open the map to search its cities.</template>
+              <template v-if="historyMode">History also stops at your saved reading progress.</template>
+              <template v-else-if="activeCategory==='map' && protectedMarker">Maps through Episode {{protectedMarker.episode}}. Open the map to search its cities.</template>
               <template v-else>You can find the next episode. Scene results stop at your reading progress.</template>
             </div>
 
@@ -107,7 +114,7 @@
               </ul>
 
               <p v-if="sceneSearchError" class="message" role="status">
-                Scene search is temporarily unavailable. <button type="button" @click="searchScenes(true)">Retry</button>
+                {{ historyMode ? 'History' : 'Scene' }} search is temporarily unavailable. <button type="button" @click="searchScenes(true)">Retry</button>
               </p>
               <p v-if="sceneSearchLoading" class="message" role="status">Searching scenes…</p>
               <p v-else-if="searchPending" class="message" role="status">Searching map…</p>
@@ -117,7 +124,7 @@
               <div v-if="!results.length && !searchPending && !showExamples" class="empty">
                 <strong role="status">{{ emptySearchState.title }}</strong>
                 <p>{{ emptySearchState.hint }}</p>
-                <button v-if="scope" type="button" @click="clearScope">All seasons</button>
+                <button v-if="scope && !historyMode" type="button" @click="clearScope">All seasons</button>
                 <button v-if="emptySearchState.showAll" type="button" @click="setSearchCategory('all')">Search all categories</button>
                 <button v-if="emptySearchState.clearScope" type="button" @click="clearSnapshotScope">Use live map</button>
                 <button v-if="emptySearchState.clearQuery" type="button" @click="clearSearchQuery">Clear search</button>
@@ -149,6 +156,7 @@ import { activeEditionId } from '../../../../shared/seasons.mjs';
 import { readingLibrary } from '../albums/library/readingLibrary.js';
 import { rosterEmblem } from '../voting/rosterEmblem.js';
 import { normalizeText, searchHighlights, SCENE_RESULT_LIMIT } from './search/sceneSearch.mjs';
+import { defaultHistoryThrough, historyAllows, historyEpisodes } from './search/historySearch.mjs';
 import { SEARCH_CATEGORIES, usesMapSearch, usesSceneSearch, matchesSearchCategory, paletteFilterComputed, paletteFilterMethods } from './search/paletteFilters.mjs';
 import { paletteMapComputed, paletteMapMethods, mapItems } from './search/paletteMap.mjs';
 import { latestMapItem, profileFromMap, refreshMapCommand } from './search/mapSearch.mjs';
@@ -171,6 +179,7 @@ export default {
       searchCategories: SEARCH_CATEGORIES,
       scope: '',
       includeNarration: false,
+      historyCutoff: null,
       editions: editionNavItems.filter(item => item.id !== 'pr'),
       library: readingLibrary.state,
       activeIndex: 0,
@@ -180,6 +189,7 @@ export default {
       sceneResults: [],
       moreScenes: false,
       sceneResultsQuery: '',
+      sceneResultsThrough: null,
       sceneSearchLoading: false,
       sceneSearchError: false,
       mapLoading: false,
@@ -205,32 +215,49 @@ export default {
       return this.library.authReady ? [this.$route.fullPath, this.library.userId] : null;
     },
     reading() {
-      if (this.isOpen) return readingSearch(this.$site.pages, this.archiveItems, this.library);
+      if (this.isOpen) return readingSearch(this.$site.pages, this.archiveItems, this.library,
+        undefined, this.historyMode ? this.$spoilers.records : undefined);
       return null;
+    },
+    historyMode() { return this.activeCategory === 'history'; },
+    historyAlbums() { return historyEpisodes(this.$site.pages); },
+    historyOptions() { return [...new Set(this.historyAlbums.map(({ episode }) => episode))]; },
+    historyThrough: {
+      get() {
+        return this.historyOptions.includes(this.historyCutoff) ? this.historyCutoff
+          : defaultHistoryThrough(this.historyAlbums, this.reading?.sceneLimits);
+      },
+      set(episode) { this.historyCutoff = episode; },
     },
     currentAlbum() {
       return this.archiveItems.find(item => item.type === 'episode' && item.path === this.$route.path);
     },
     season() {
-      return this.scope === 'current' ? this.currentAlbum?.season : this.scope;
+      return this.historyMode ? 's5' : this.scope === 'current' ? this.currentAlbum?.season : this.scope;
     },
     episodePath() {
-      return this.scope === 'current' ? this.currentAlbum?.path : '';
+      return !this.historyMode && this.scope === 'current' ? this.currentAlbum?.path : '';
     },
     canSearchScenes() {
       return usesSceneSearch(this.activeCategory);
     },
     narrationEdition() {
-      return this.canSearchScenes && this.includeNarration ? this.season : '';
+      return this.historyMode || (this.canSearchScenes && this.includeNarration) ? this.season : '';
     },
     searchState() {
       return [this.isOpen, this.query, this.activeCategory, this.scope, this.narrationEdition,
-        this.hideSpoilers, this.hideSpoilers && this.reading?.sceneLimits];
+        this.hideSpoilers, this.hideSpoilers && this.reading?.sceneLimits, this.historyMode && this.historyThrough];
     },
     page() {
       if (!this.isOpen) return { sections: [] };
       const query = normalizeText(this.query);
       const category = this.activeCategory;
+      if (this.historyMode) {
+        if (!query || this.sceneResultsQuery !== query || this.sceneResultsThrough !== this.historyThrough) {
+          return { sections: [] };
+        }
+        return groupedResults(this.sceneResults.filter(this.allowsHistoryItem).map(sceneDisplay), this.limit, this.moreScenes);
+      }
       const allow = item => matchesSeason(item, this.season) && (!this.hideSpoilers ||
         ['map','mapOwner','mapCity'].includes(item.type) ||
         (item.type === 'episode' ? !this.$spoilers.warns(item.path) : this.reading.allows(item)));
@@ -338,6 +365,9 @@ export default {
     seasonLabel,
     rosterEmblem,
     optionId(index) { return 'quick-jump-option-' + index; },
+    allowsHistoryItem(item) {
+      return historyAllows(item, this.historyThrough, this.hideSpoilers ? this.reading?.sceneLimits || {} : null);
+    },
 
     changeScope() {
       if (this.scope === 'current' || this.scope === 'pr') this.activeCategory = 'scenes';
@@ -440,6 +470,7 @@ export default {
     },
 
     activateItem(item, event = {}) {
+      if (this.historyMode && !this.allowsHistoryItem(item)) return;
       if (item.type === 'mapSnapshot') {
         this.selectSnapshotScope(item);
         return;

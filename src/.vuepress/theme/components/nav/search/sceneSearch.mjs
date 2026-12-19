@@ -1,4 +1,5 @@
 import { isNearWord } from './typo.mjs';
+import { historyAllows, historyMatch, historyQuery, indexHistoryPassages, seasonFiveEpisode } from './historySearch.mjs';
 
 // Shared ranking keeps worker results comparable with the palette's local results.
 export const SCENE_RESULT_LIMIT = 40;
@@ -108,6 +109,7 @@ export function createSceneSearchItems(payload) {
         albumPath: album.path, albumTitle: album.title, season, sceneNumber: number, sceneTitle,
         subtitle: album.subtitle || '', path: `${album.path}#scene-${number}`, sortDate: album.sortDate || 0,
         ...(scene.narration ? { narration: scene.narration, narrationText: normalizeText(scene.narration) } : {}),
+        ...(scene.history ? { historyIndex: indexHistoryPassages(scene.history, title) } : {}),
         searchText: normalizeText(`${album.title} ${label} ${title} ${album.subtitle || ''}`),
       });
     }
@@ -190,7 +192,7 @@ export function searchSceneItems(items, query, limit = SCENE_RESULT_LIMIT,
       if (words.some(word => isNearWord(word, missing[0]))) retainMatch(best, { ...item, score: 8 }, limit);
     }
   }
-  return best.map(({ searchText, narration, narrationText, ...item }) => {
+  return best.map(({ searchText, narration, narrationText, historyIndex, ...item }) => {
     if (!reference && !currentScene && narrationText && terms.every(term => narrationText.includes(term))) {
       item.snippet = narrationExcerpt(narration, normalized, terms[0]);
     }
@@ -198,13 +200,39 @@ export function searchSceneItems(items, query, limit = SCENE_RESULT_LIMIT,
   });
 }
 
+export function searchHistoryItems(items, query, limit, { historyThrough, sceneLimits, vocabulary }) {
+  const normalized = normalizeText(query);
+  if (!normalized || limit <= 0) return [];
+  const allowed = items.filter(item => historyAllows(item, historyThrough, sceneLimits));
+  if (parseEpisodeReference(normalized) || /^(?:episode|ep)\s*\d+(?:\.\d+)?$/.test(normalized)) {
+    return searchSceneItems(allowed, query, limit);
+  }
+  const plan = historyQuery(query, vocabulary);
+  const best = [];
+  for (const { searchText, historyIndex, ...scene } of allowed) {
+    if (plan.episode !== null && plan.episode !== seasonFiveEpisode(scene.albumPath)) continue;
+    const match = historyMatch(historyIndex, plan);
+    if (match) retainMatch(best, { ...scene, ...match }, limit);
+  }
+  return best;
+}
+
 // Fetching, parsing and index construction all happen in the worker.
-export function createSceneSearchHandler({ fetchIndex, respond }) {
+export function createSceneSearchHandler({ fetchIndex, fetchHistory, respond }) {
   const indexes = new Map();
   let latestId;
   return async ({ id, query, manifestUrl, edition = '', limit = SCENE_RESULT_LIMIT, ...scope }) => {
     latestId = id;
     try {
+      if (scope.historyThrough != null) {
+        const { items, vocabulary } = await fetchHistory(manifestUrl, scope.historyThrough, scope.sceneLimits);
+        if (id !== latestId) return;
+        const results = searchHistoryItems(items, query, limit + 1, { ...scope, vocabulary });
+        const hasMore = results.length > limit;
+        if (hasMore) results.pop();
+        respond({ id, query, results, hasMore, historyThrough: scope.historyThrough });
+        return;
+      }
       if (!indexes.has(edition)) {
         indexes.set(edition, fetchIndex(manifestUrl, edition).then(createSceneSearchItems).catch(error => {
           indexes.delete(edition);
