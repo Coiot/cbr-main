@@ -29,11 +29,20 @@
     <Teleport v-if="paletteReady" to="body">
       <transition name="quick-jump-fade">
         <div v-if="isOpen" class="quick-jump-overlay" @click.self="closePalette()">
-          <div ref="dialog" role="dialog" aria-modal="true" aria-label="Search" class="quick-jump-dialog">
+          <div ref="dialog" role="dialog" aria-modal="true" aria-label="Search"
+            class="quick-jump-dialog" :class="{ 'history-mode': historyMode }">
             <div class="search-line">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
+              <svg v-if="historyMode" class="search-seal" viewBox="0 0 44 44" aria-hidden="true">
+                <path fill="currentColor" stroke="none" d="M12 2h20v4h6v6h4v20h-4v6h-6v4H12v-4H6v-6H2V12h4V6h6Z" />
+                <g stroke="#162338" stroke-width="3.5" stroke-linecap="square">
+                  <circle cx="19.5" cy="19.5" r="7.6" />
+                  <path d="m25 25 6.4 6.4" />
+                </g>
+              </svg>
+              <svg v-else viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
               </svg>
+              <span v-if="historyMode" class="search-label">Season 5 history</span>
               <input ref="searchInput" class="quick-jump-input" type="search" v-model="query"
                 aria-label="Search the archive" :placeholder="searchPlaceholder" autocomplete="off"
                 role="combobox" aria-autocomplete="list" aria-controls="quick-jump-options" aria-expanded="true"
@@ -52,11 +61,13 @@
               </button>
             </div>
             <div class="tools">
-              <label v-if="historyMode">
+              <label v-if="historyMode" class="through">
                 Read through
-                <select v-model.number="historyThrough" aria-label="Read through episode">
-                  <option v-for="episode in historyOptions" :key="episode" :value="episode">Episode {{ episode }}</option>
-                </select>
+                <span class="cutoff-select">
+                  <select v-model.number="historyThrough" aria-label="Read through episode">
+                    <option v-for="episode in historyOptions" :key="episode" :value="episode">Episode {{ episode }}</option>
+                  </select>
+                </span>
               </label>
               <select v-else v-model="scope" aria-label="Search scope" @change="changeScope">
                 <option value="">All seasons</option>
@@ -102,6 +113,9 @@
                         <span class="snippet" v-if="item.snippet"><Highlight :value="item.snippet" :query="query" /></span>
                       </span>
                       <span v-if="item.type === 'competitor'" class="history">History</span>
+                      <svg v-if="historyMode" class="scene-link" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 12h17m-7-7 7 7-7 7" />
+                      </svg>
                     </button>
                     <button v-if="action" type="button" role="option" tabindex="-1" class="map-link"
                       :id="optionId(index + 1)" :aria-selected="index + 1 === activeIndex"

@@ -12,7 +12,7 @@
           <button type="button" aria-label="Zoom in" @click="$refs.map.zoomIn()">+</button>
           <button type="button" @click="$refs.map.fitToView()">Fit</button>
         </template>
-        <router-link v-if="!unavailable" :to="episodeMapRoute(episode)">Open full map →</router-link>
+        <router-link v-if="!unavailable" :to="episodeMapRoute(episode)">Open full map</router-link>
       </div>
     </div>
     <PublishedMapEmbed v-if="showMap" ref="map" :episode="episode"

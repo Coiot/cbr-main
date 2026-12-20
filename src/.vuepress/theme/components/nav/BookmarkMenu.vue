@@ -2,6 +2,7 @@
   <section id="album-bookmarks" class="bookmarks" role="dialog" aria-labelledby="bookmarks-heading">
     <div class="tools">
       <div class="heading">
+        <ReaderIcon name="bookmark" class="panel-symbol" :size="25" />
         <h2 id="bookmarks-heading">Bookmarks</h2>
         <span class="count" v-if="items.length">{{ items.length }}</span>
         <button ref="close" type="button" class="close" aria-label="Close bookmarks" @click="$emit('close', $event)">
@@ -34,7 +35,7 @@
               <span class="episode">{{ item.caption }}</span>
               <strong v-if="$spoilers.warns(item.path)">Title hidden</strong>
               <strong v-else :title="item.title">{{ item.title }}</strong>
-              <span class="scene"><ReaderIcon name="bookmark" :size="14" filled /> Scene {{ item.scene }} of {{ item.total }}</span>
+              <span class="scene"><ReaderIcon name="next" :size="15" /> Scene {{ item.scene }} of {{ item.total }}</span>
             </span>
           </router-link>
           <button type="button" class="remove" title="Remove bookmark"
@@ -52,7 +53,7 @@
         <button type="button" @click="clearSearch">Clear search</button>
       </div>
       <div v-else class="empty">
-        <ReaderIcon name="bookmark" :size="27" />
+        <img src="../../assets/navigator.png" width="599" height="562" alt="" />
         <strong>Save your place</strong>
         <p>Select the bookmark icon on a scene to find it here later.</p>
         <p class="hint">Press <kbd>B</kbd> while reading to bookmark the current scene.</p>
@@ -130,7 +131,7 @@ async function changeItem(item, restore) {
   max-height: min(37rem, calc(100dvh - var(--navbar-height) - 1.5rem));
   overflow: hidden;
   box-sizing: border-box;
-  border: 1px solid var(--panel-border-color);
+  border: 1px solid #a88950;
   border-radius: .95rem;
   background: var(--panel-bg-color);
   box-shadow: 0 10px 32px #0004;
@@ -146,12 +147,22 @@ async function changeItem(item, restore) {
 .bookmarks button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-weight: 700; cursor: pointer; border-radius: .55rem; }
 .bookmarks button[aria-disabled=true] { cursor: wait; opacity: .5; }
 .bookmarks :is(button,a):focus-visible { outline: 2px solid var(--field-label-color); outline-offset: -2px; }
-.tools { display: grid; gap: .8rem; padding: .9rem 1rem .75rem; }
+.tools { --pad: 1rem; display: grid; gap: .7rem; padding: 0 var(--pad) .75rem; }
+.heading {
+  position: relative;
+  margin-inline: calc(-1 * var(--pad));
+  padding: .65rem var(--pad);
+  color: #fff7e8;
+  background: linear-gradient(110deg, #30213d, #533344 65%, #74414a);
+}
 .heading, .notice, .search, .bookmarks .scene { display: flex; align-items: center; gap: .55rem; }
 .heading h2 { margin: 0; font-size: 1.38rem; font-weight: 800; color: inherit; }
-.heading .count { border-radius: 2rem; color: var(--field-label-color); background: color-mix(in srgb, var(--accent-color) 14%, transparent); font-weight: 700; font-size: .85rem; padding: .1rem .5rem; }
-.bookmarks .close { margin-left: auto; border: 1px solid var(--panel-border-color); width: 36px; height: 36px; border-radius: 50%; background: var(--panel-bg-soft-color); }
-.bookmarks .close:hover, .search button:hover { color: var(--field-label-color); border-color: currentColor; }
+.heading .count { border-radius: 2rem; color: #ffda93; background: #25162699; font-weight: 700; font-size: .85rem; padding: .1rem .5rem; }
+.bookmarks .close { margin-left: auto; color: #ffe1a5; border: 1px solid #ffda9388; width: 44px; height: 44px; border-radius: 50%; background: #25162699; }
+.bookmarks .close svg, .scene svg, .search svg { stroke-width: 2.4; }
+.bookmarks .close:focus-visible { outline-color: #fff; }
+.bookmarks .close:hover { background: #ffda93; color: #251626; }
+.search button:hover { color: var(--field-label-color); border-color: currentColor; }
 .search, .sort { border: 1px solid var(--panel-border-color); background: var(--panel-bg-soft-color); border-radius: .68rem; }
 .search { padding-inline: .7rem .25rem; color: var(--muted); }
 .search:focus-within { border-color: var(--field-label-color); }
@@ -160,12 +171,12 @@ async function changeItem(item, restore) {
 .search input::-webkit-search-cancel-button { display: none; }
 .search button { flex: 0 0 34px; height: 34px; }
 .sort { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; }
-.sort button { min-height: 34px; font-size: .88rem; }
+.sort button { min-height: 40px; font-size: .88rem; }
 .sort button[aria-pressed=true] { background: var(--accent-color); color: #191919; }
 .sort button[aria-pressed=false]:hover { color: var(--field-label-color); }
 .results { min-height: 0; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; padding: 0 1rem .95rem; }
 .results ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .55rem; }
-.results li { display: flex; align-items: center; border: 1px solid var(--panel-border-color); border-radius: .75rem; overflow: hidden; }
+.results li { background: var(--panel-bg-soft-color); display: flex; align-items: center; border: 1px solid var(--panel-border-color); border-radius: .75rem; overflow: hidden; }
 .results .current { background: color-mix(in srgb,var(--accent-color) 7%,transparent); border-color: color-mix(in srgb,var(--accent-color) 55%,var(--panel-border-color)); }
 .results li:has(.entry:hover) { border-color: var(--field-label-color); background: color-mix(in srgb,var(--accent-color) 10%,transparent); }
 .bookmarks .entry {
@@ -176,28 +187,29 @@ async function changeItem(item, restore) {
 .episode { color: var(--field-label-color); font-size: .73rem; text-transform: uppercase; letter-spacing: .055em; font-weight: 800; }
 .copy strong { color: var(--panel-text-color); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 1.04rem; font-weight: 700; line-height: 1.24; }
 .bookmarks .scene { gap: .28rem; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
-.current .scene svg { color: var(--field-label-color); }
+.bookmarks .scene svg { color: var(--field-label-color); }
 .bookmarks .remove {
-  flex: 0 0 3rem;
+  flex: 0 0 max(44px, 3rem);
+  min-height: 44px;
   align-self: stretch;
   box-sizing: border-box;
-  border-inline-start: 1px solid var(--panel-border-color);
+  border-inline-start: 1px solid color-mix(in srgb, var(--panel-border-color), var(--panel-text-color) 10%);
   border-radius: 0;
-  background: var(--panel-bg-soft-color);
-  color: var(--panel-text-color);
+  background: var(--panel-bg-color);
+  color: var(--muted);
 }
 .bookmarks .remove:hover { background: color-mix(in srgb, #d95555 14%,transparent); color: color-mix(in srgb, #d95555 75%,var(--panel-text-color)); }
 .notice { justify-content: space-between; min-height: 44px; border-top: 1px solid var(--panel-border-color); padding: .3rem 1rem; background: var(--panel-bg-soft-color); }
 .notice button, .empty button { min-height: 40px; color: var(--field-label-color); padding-inline: .5rem; }
 .empty { margin: 0; padding: 1.3rem .5rem; text-align: center; display: grid; justify-items: center; gap: .5rem; color: var(--muted); }
 .empty strong { color: var(--panel-text-color); font-size: 1.12rem; }
-.empty svg { color: var(--field-label-color); }
+.empty img { display: block; width: min(7.75rem, 21dvh); height: auto; margin-bottom: .25rem; }
 .empty p { margin: 0; max-width: 31ch; line-height: 1.45; }
 .empty .hint { font-size: .85rem; margin-top: .3rem; }
 .hint kbd { border: 1px solid var(--panel-border-color); background: var(--panel-bg-soft-color); padding: .06rem .3rem; border-radius: .25rem; font: inherit; font-weight: 700; }
 @media (max-width: 799px) {
-  .bookmarks { position: fixed; inset-block-start: calc(var(--navbar-height) + .4rem); inset-inline: .65rem; width: auto; max-width: 28rem; margin-left: auto; }
-  .tools { padding: .75rem .8rem .65rem; gap: .6rem; }
+  .bookmarks { max-height: calc(100dvh - var(--navbar-height) - 1.2rem); position: fixed; inset-block-start: calc(var(--navbar-height) + .4rem); inset-inline: .65rem; width: auto; max-width: 28rem; margin-left: auto; }
+  .tools { --pad: .8rem; padding-bottom: .65rem; gap: .6rem; }
   .results { padding-inline: .8rem; }
   .bookmarks .entry { grid-template-columns: 4.4rem minmax(0,1fr); padding: .7rem .6rem; gap: .65rem; }
   .copy strong { font-size: 1rem; }
@@ -209,7 +221,8 @@ async function changeItem(item, restore) {
   .episode { font-size: .68rem; }
 }
 @media (max-height: 420px) {
-  .tools { gap: .35rem; padding-block: .35rem; }
+  .empty img { display: none; }
+  .tools { gap: .35rem; padding-bottom: .35rem; }
   .bookmarks { overflow-y: auto; }
   .results { min-height: 6.5rem; }
 }

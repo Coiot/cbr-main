@@ -167,11 +167,11 @@ onBeforeUnmount(() => observer?.disconnect());
 .map-tools button { padding:.5rem; }
 .lineup-stage { position:relative; }
 .pin-info { position:absolute; z-index:4; width:min(18rem,calc(100% - 1.5rem)); gap:.55rem; flex-wrap:wrap; line-height:1.25;
-  padding:.8rem; background:var(--panel-bg-color); border:1px solid var(--panel-border-color); border-radius:.8rem; box-shadow:0 4px 22px #0008; }
+  padding:.8rem; background:var(--panel-bg-color); border:1px solid var(--vote-edge); border-radius:.8rem; box-shadow:0 4px 22px #0008; }
 .pin-info div { flex:1 1 calc(100% - 3rem); }
 .pin-info small { margin-top:.2rem; }
 .pin-info button:last-child { margin-left:auto; }
-.pin-info button { padding-inline:.55rem; }
+.pin-info button { padding-inline:.55rem; color:var(--field-label-color); border-color:var(--vote-edge); }
 .final-map small { display:block; font-weight:400; color:var(--color-text-muted); }
 .map-controls { margin-block:.8rem; }
 .pin-search { position:relative; flex:1 1 16rem; max-width:23rem; z-index:5; }

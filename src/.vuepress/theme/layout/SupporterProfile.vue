@@ -1,29 +1,36 @@
 <template>
-  <div class="supporter-page">
+  <div class="supporter-page profile-page">
     <AlbumsNav compact label="Showcase navigation" :archive="{ to: '/supporters/', label: 'Meet the supporters' }" />
     <p v-if="loading" role="status">Loading showcase…</p>
     <div v-if="error" class="supporter-panel" role="status"><p>{{ error }}</p><button @click="load">Try again</button></div>
     <template v-else-if="publicId">
-      <template v-if="profile"><SupporterShowcaseContent :profile="profile" :episodes="episodes" :client="client" :user="user" /><div class="supporter-actions"><router-link class="supporter-button supporter-primary" to="/support/">Make your mark. Support CBR</router-link></div></template>
+      <template v-if="profile"><SupporterShowcaseContent :profile="profile" :episodes="episodes" :client="client" :user="user" /><div class="supporter-actions"><router-link class="supporter-button supporter-primary" to="/support/">Make your mark. Support CBR <ReaderIcon name="next" /></router-link></div></template>
       <div v-else-if="!loading" class="supporter-panel"><h1>Showcase unavailable</h1><p>This showcase may be private or have been removed. You can still meet the current supporters.</p></div>
     </template>
     <div v-else-if="!loading" class="curator">
-      <header class="edit-row edit-title">
+      <header v-if="user" class="edit-row edit-title">
         <h1>My showcase</h1>
         <span v-if="user && (allowed || own)" class="edit-count">{{ own?.published ? 'Published' : 'Private draft' }}</span>
       </header>
-      <section v-if="!user" class="edit-panel profile-signin">
-        <h2>Build your supporter profile</h2>
-        <p>Choose your favourite civilizations and share memorable scenes. Sign in with your Ko-fi payment email to get started.</p>
-        <EmailSignInForm :scene-number="0" />
-        <router-link to="/support/">See supporter perks →</router-link>
+      <section v-if="!user" class="profile-signin" aria-labelledby="showcase-title">
+        <div class="showcase-welcome">
+          <img src="../assets/navigator.png" width="599" height="562" alt="" />
+          <h1 id="showcase-title">Build your supporter <span>profile</span></h1>
+          <p>Choose your favourite civilizations and share memorable scenes. Sign in with your Ko-fi payment email to get started.</p>
+          <router-link to="/support/">See supporter perks <ReaderIcon name="next" /></router-link>
+        </div>
+        <div class="showcase-access">
+          <h2>Sign in to get started</h2>
+          <p>Enter your Ko-fi payment email to access your supporter perks.</p>
+          <EmailSignInForm :scene-number="0" />
+        </div>
       </section>
       <template v-else>
         <div v-if="accessError" class="edit-panel" role="alert">
           <p>We couldn’t check your supporter access. Your existing showcase is safe.</p>
           <button @click="refreshAccess">Check access again</button>
         </div>
-        <p v-else-if="!allowed">{{ expired ? 'Your supporter access has ended. You can still hide or delete your showcase.' : 'Creating a showcase is a supporter perk.' }} <router-link to="/support/">See supporter perks →</router-link></p>
+        <p v-else-if="!allowed">{{ expired ? 'Your supporter access has ended. You can still hide or delete your showcase.' : 'Creating a showcase is a supporter perk.' }} <router-link to="/support/">See supporter perks</router-link></p>
         <template v-if="previewing">
           <div class="edit-row edit-panel">
             <strong>Private preview · {{ own?.published ? 'Save changes to update your public profile.' : 'Only you can see this draft.' }}</strong>
@@ -99,7 +106,7 @@
                 </button>
                 <button v-if="!own?.published" type="button" class="supporter-primary" :disabled="saving" @click="save(true)">Publish showcase</button>
               </template>
-              <router-link v-if="own?.published" :to="showcaseLink(own.id)">View published showcase →</router-link>
+              <router-link v-if="own?.published" :to="showcaseLink(own.id)">View published showcase</router-link>
               <p v-if="dirty" class="edit-help">Unsaved changes</p>
             </section>
             <p v-if="message" class="edit-status" role="status">{{ message }}</p>
@@ -284,3 +291,50 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.profile-page { --showcase-edge: color-mix(in srgb, var(--field-label-color) 31%, var(--panel-border-color)); padding-top: 1.5rem; hyphens: none; }
+.profile-page .supporter-panel { border: 1px solid var(--showcase-edge); border-radius: 1rem; }
+.profile-page .supporter-primary { gap: .6rem; border-radius: .65rem; }
+.profile-page .profile-signin {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  margin-block: .5rem 0;
+  border: 1px solid var(--showcase-edge);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--panel-bg-color);
+  max-width: none;
+}
+.showcase-welcome, .showcase-access { padding: clamp(1.2rem, 3.1cqi, 2.3rem); min-inline-size: 0; }
+.showcase-welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 31%;
+  align-content: center;
+  align-items: center;
+  gap: .7rem;
+  background: linear-gradient(120deg, #112839, #17454e 70%, #1c5658);
+  color: #fff8eb;
+}
+.showcase-welcome img { grid-column: 2; grid-row: 1; width: 100%; height: auto; }
+.showcase-welcome h1 { color: inherit; font-size: clamp(2rem, 4.15cqi, 3rem); letter-spacing: -.025em; line-height: 1.04; margin: 0; text-wrap: balance; }
+.showcase-welcome :is(span,a) { color: #ffdb92; }
+.showcase-welcome p, .showcase-welcome a { grid-column: 1 / -1; margin: 0; }
+.showcase-welcome p { font-size: 1.08rem; max-width: 42ch; text-wrap: pretty; }
+.showcase-welcome a { display: inline-flex; align-items: center; gap: .55rem; justify-self: start; min-height: 44px; font-weight: 700; text-decoration: none; }
+.showcase-welcome a:hover { text-decoration: underline; text-underline-offset: .2rem; }
+.showcase-welcome a:focus-visible { outline-color: #ffdb92; }
+.showcase-access { align-self: center; }
+.showcase-access h2 { margin: 0; line-height: 1.15; font-size: clamp(1.4rem, 2.65cqi, 1.85rem); }
+.showcase-access p { margin: .6rem 0 .95rem; color: var(--color-text-muted); text-wrap: pretty; }
+@container editor (max-width: 49rem) {
+  .profile-page .profile-signin { grid-template-columns: 1fr; }
+  .showcase-welcome { grid-template-columns: minmax(0,1fr) min(29%, 7rem); gap: .6rem; padding-block: 1.1rem .55rem; }
+  .showcase-welcome h1 { font-size: clamp(1.65rem, 7.8cqi, 2.55rem); }
+  .showcase-welcome p { font-size: 1rem; }
+}
+@media(max-width: 600px) {
+  .profile-page { padding-top: 1rem; padding-bottom: 1.5rem; }
+  .showcase-access, .showcase-welcome { padding-inline: 1rem; }
+}
+</style>

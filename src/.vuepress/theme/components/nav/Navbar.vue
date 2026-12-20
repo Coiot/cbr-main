@@ -126,11 +126,12 @@
           </span>
         </button>
         <div v-if="accountVisited" v-show="userOpen" id="account-settings" class="nav-panel user-dropdown"
-          :class="{ 'is-floating': accountFloating }" role="dialog" aria-labelledby="account-title" ref="accountPanel">
+          :class="{ 'is-floating': accountFloating, 'is-signed-in': !!authUser }" role="dialog" aria-labelledby="account-title" ref="accountPanel">
           <div class="nav-panel-header">
+            <ReaderIcon name="profile" class="panel-symbol" :size="25" />
             <h2 id="account-title">{{ authUser ? displayName : 'Sign in to CBR' }}</h2>
             <button ref="accountClose" type="button" class="nav-panel-close" :aria-label="authUser ? 'Close account settings' : 'Close sign-in'"
-              @click="closeActiveMenu">×</button>
+              @click="closeActiveMenu"><ReaderIcon name="close" :size="19" /></button>
           </div>
           <div v-if="!authUser" class="user-section">
             <p v-if="authMessage" class="user-message" role="status">{{ authMessage }}</p>
@@ -277,9 +278,10 @@
         <section v-if="helpOpen" id="site-help" class="nav-panel help-dropdown"
           role="dialog" aria-labelledby="help-title">
           <div class="nav-panel-header">
+            <ReaderIcon name="keyboard" class="panel-symbol" :size="26" />
             <h2 id="help-title">Quick Help</h2>
             <button ref="helpClose" type="button" class="nav-panel-close" aria-label="Close Quick Help"
-              @click="closeActiveMenu">×</button>
+              @click="closeActiveMenu"><ReaderIcon name="close" :size="19" /></button>
           </div>
           <div class="help-content" tabindex="0" aria-label="Keyboard shortcuts" role="region">
             <button type="button" class="help-jump" @click="openHelpSearch">
@@ -292,7 +294,7 @@
                 <li v-for="[label, first, second] in group.rows" :key="label">
                   {{ label }}
                   <span class="help-keys"><kbd>{{ first }}</kbd><template v-if="second">
-                    {{ first === 'Home' ? '/' : 'or' }} <kbd>{{ second }}</kbd>
+                    or <kbd>{{ second }}</kbd>
                   </template></span>
                 </li>
               </ul>
@@ -303,7 +305,7 @@
                   <ReaderIcon name="compass" /> Start Here
                 </router-link>
                 <router-link to="/archive/what-is-the-civ-battle-royale/" @click="closeMenus">
-                  About Civ Battle Royale <ReaderIcon name="next" :size="16" />
+                  <ReaderIcon name="info" /> About Civ Battle Royale
                 </router-link>
               </div>
               <p>Follow CPU games of Civilization V through narrated episodes, community power rankings, and years of laughs.</p>
@@ -370,11 +372,11 @@ export default {
       helpGroups: [
         { title: "Scene navigation", rows: [
           ["Next scene", "→", "J"], ["Previous scene", "←", "K"],
-          ["First / last scene", "Home", "End"], ["Jump to scene", "G"], ["Resume reading", "R"],
+          ["First scene", "Home"], ["Last scene", "End"], ["Jump to scene", "G"], ["Resume reading", "R"],
         ] },
         { title: "Reading controls", rows: [
-          ["Toggle bookmark", "B"], ["Copy scene link", "C"],
-          ["Switch Scroll / Slides", "T"], ["Toggle fullscreen", "F"],
+          ["Add or remove bookmark", "B"], ["Copy scene link", "C"],
+          ["Switch between Scroll and Slides", "T"], ["Toggle fullscreen", "F"],
         ] },
       ],
       userOpen: false,
@@ -1266,8 +1268,8 @@ export default {
   z-index: 20;
   inset-block-start: calc(100% + .8rem);
   inset-inline-end: 0;
-  inline-size: 22rem;
-  max-inline-size: 90vw;
+  inline-size: 24rem;
+  max-inline-size: calc(100vw - 1.5rem);
   max-block-size: calc(100dvh - var(--navbar-height) - 1.25rem);
   overflow-y: auto;
   overflow-x: hidden;
@@ -1281,10 +1283,12 @@ export default {
   text-shadow: none;
   color: var(--panel-text-color);
   background: var(--panel-bg-color);
-  border: 1px solid var(--panel-border-color);
-  border-radius: 12px;
-  box-shadow: 0 8px 28px rgb(0 0 0 / .25);
-  padding: 1rem 1.125rem .8rem;
+  --panel-edge: color-mix(in srgb, var(--field-label-color) 32%, var(--panel-border-color));
+  border: 1px solid #a68a54;
+  border-radius: .95rem;
+  box-shadow: 0 10px 32px #0004;
+  padding: 0;
+  hyphens: none;
   --account-muted: color-mix(in srgb, var(--panel-text-color) 78%, var(--panel-bg-color));
 }
 .navbar .links .user-dropdown.is-floating {
@@ -1299,11 +1303,17 @@ export default {
 .navbar .links .nav-panel-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: .6rem;
-  margin-block-end: .55rem;
+  gap: .7rem;
+  flex: none;
+  padding: .65rem 1rem;
+  background: linear-gradient(110deg, #192743, #274c63);
+  color: #fff8ea;
 }
+.navbar .links .help-dropdown .nav-panel-header { background: linear-gradient(110deg, #123330, #225045); }
+.navbar .links .panel-symbol { color: #ffda91; stroke-width: 2.2; }
 .navbar .links .nav-panel-header h2 {
+  flex: 1;
+  min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -1316,20 +1326,21 @@ export default {
 .navbar .links .nav-panel-close {
   display: grid;
   place-items: center;
-  flex: 0 0 36px;
-  block-size: 36px;
-  border: 1px solid var(--panel-border-color);
+  box-sizing: border-box;
+  flex: 0 0 44px;
+  block-size: 44px;
+  border: 1px solid #ffda9388;
   border-radius: 50%;
   padding: 0;
-  background: var(--panel-bg-soft-color);
-  color: var(--panel-text-color);
-  font: inherit;
-  font-size: 1.3rem;
-  line-height: 1;
+  background: #0b192770;
+  color: #ffda93;
   cursor: pointer;
 }
-.navbar .links .nav-panel-close:hover { border-color: var(--field-label-color); }
+.navbar .links .nav-panel-close svg { stroke-width: 2.5; }
+.navbar .links .nav-panel-close:hover { background: #ffda93; color: #152e38; }
+.navbar .links .nav-panel .nav-panel-close:focus-visible { outline-color: #fff6e6; outline-offset: 2px; }
 .navbar .links .user-section {
+  padding: 1rem 1.1rem .62rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem;
@@ -1467,9 +1478,8 @@ export default {
   overflow: hidden;
   padding: 0;
 }
-.help-dropdown .nav-panel-header { padding: .9rem 1rem 0; }
 .help-content {
-  padding: .2rem 1rem 1rem;
+  padding: 1rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -1483,7 +1493,7 @@ export default {
 .help-jump {
   width: 100%;
   padding: .65rem .75rem;
-  border: 1px solid var(--panel-border-color);
+  border: 1px solid var(--panel-edge);
   border-radius: .65rem;
   font: inherit;
   font-weight: 700;
@@ -1502,7 +1512,7 @@ export default {
   letter-spacing: .08em;
 }
 .help-group ul { margin: 0; padding: 0; list-style: none; }
-.help-group li { min-height: 2rem; font-size: .95rem; font-weight: 500; }
+.help-group li { min-height: 2.12rem; font-size: .94rem; font-weight: 500; }
 .help-keys {
   margin-inline-start: auto;
   gap: .35rem;
@@ -1523,17 +1533,28 @@ export default {
   color: var(--panel-text-color);
   background: var(--panel-bg-soft-color);
   border: 1px solid var(--panel-border-color);
-  border-bottom-width: 2px;
   border-radius: .38rem;
 }
 .help-jump kbd { background: var(--panel-bg-color); }
-.help-group + .help-group, .help-about { border-top: 1px solid var(--panel-border-color); padding-top: .8rem; }
+.help-group + .help-group { border-top: 1px solid var(--panel-border-color); padding-top: .8rem; }
 .help-about { margin-top: .8rem; }
-.help-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .1rem .8rem; }
-.help-links a { min-height: 2.5rem; border-radius: .35rem; }
-.navbar .links .help-about a { color: var(--field-label-color); font-weight: 700; width: fit-content; }
-.help-about a:hover { text-decoration: underline; }
-.help-about p { margin: .3rem 0 0; font-size: .9rem; line-height: 1.4; color: var(--account-muted); }
+.help-about p { margin: .65rem 0 0; line-height: 1.45; font-size: .92rem; color: var(--color-text-muted); white-space: normal; }
+.help-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+.navbar .links .help-about a {
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+  padding: .25rem;
+  min-height: 44px;
+  color: var(--field-label-color);
+  font-size: .95rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: .65rem;
+  background: var(--panel-bg-soft-color);
+}
+.navbar .links .help-about a:hover { text-decoration: underline; text-underline-offset: .2rem; }
 /* Keep the text links on tablets, with the logo alone as the home link. */
 @media (max-width: 70rem) {
   .navbar .site-name.can-hide {
@@ -1594,11 +1615,55 @@ export default {
   }
 }
 @media (max-width: 375px), (max-height: 600px) {
-  .navbar .links .user-dropdown { padding: .75rem .9rem .5rem; }
+  .navbar .links .user-dropdown .user-section { padding: .75rem .9rem .5rem; }
+  .help-content { padding: .72rem; }
+  .help-group li { font-size: .88rem; }
+  .navbar .links .help-about a { font-size: .87rem; gap: .4rem; }
   .navbar .links .user-copy { margin-bottom: 0; }
   .navbar .links .user-section { gap: .4rem; }
 }
 @media (max-width: 359px) {
   .navbar .links .community-trigger { display: none; }
 }
+
+/* Keep account controls separate from the shared navigation. */
+.navbar .links .user-status-badge.is-supporter {
+  display:grid; place-items:center; width:1.2rem; aspect-ratio:1; padding:0;
+  clip-path:polygon(50% 0,86% 14%,100% 50%,86% 86%,50% 100%,14% 86%,0 50%,14% 14%);
+  background:linear-gradient(135deg,#ffdf8c,#ffb62c); color:#251808; font-weight:900;
+}
+.navbar .links #account-settings.is-signed-in {
+  --brass:color-mix(in srgb,var(--field-label-color) 45%,var(--panel-border-color));
+  --wash:color-mix(in srgb,var(--field-label-color) 7%,var(--panel-bg-color));
+}
+#account-settings.is-signed-in .nav-panel-header {
+  position:relative; isolation:isolate; background:linear-gradient(112deg,#18263e,#234653 77%,#285963);
+}
+#account-settings.is-signed-in .nav-panel-header::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 108' width='92' height='108'%3E%3Cg stroke='%23ffd790' fill='none'%3E%3Cpath d='M0 54h10V40h11V26h11V12h14V0m0 12h14v14h11v14h11v14h10M0 54h10v14h11v14h11v14h14v12m0-12h14V82h11V68h11V54'/%3E%3Cpath fill='%23f7be6c' fill-opacity='.19' d='m46 23 21 31-21 31-21-31z'/%3E%3Cpath fill='%23ffd790' d='m46 36 6 18-6 18-6-18zM0 0h14L0 22ZM92 0H78l14 22zM0 108h14L0 86zM92 108H78L92 86z'/%3E%3C/g%3E%3C/svg%3E") right center / 65px auto;
+  mask-image:linear-gradient(100deg,transparent 34%,black); opacity:.22;
+}
+#account-settings.is-signed-in .nav-panel-header h2 { color:#fff8e8; }
+#account-settings.is-signed-in .nav-panel-header :is(.panel-symbol,.nav-panel-close) { color:#ffda90; }
+#account-settings.is-signed-in .user-section {
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:.67rem .55rem; padding-block-end:.85rem;
+}
+#account-settings.is-signed-in .user-section>:not(a.user-button) {grid-column:1/-1}
+#account-settings.is-signed-in .user-field { gap:.35rem; }
+#account-settings.is-signed-in .user-label { color:var(--field-label-color); font-weight:700; letter-spacing:.1em; font-size:.74rem; }
+#account-settings.is-signed-in :is(.user-input,.user-button,.user-chip) { border-radius:.6rem; min-height:2.55rem; box-sizing:border-box; font-family:inherit; }
+#account-settings.is-signed-in .user-input:not(:disabled) { border-color:color-mix(in srgb,var(--brass) 61%,var(--panel-border-color)); }
+#account-settings.is-signed-in .favorite-civ-field select {padding-inline-end:2.25rem;}
+#account-settings.is-signed-in .user-toggle { gap:.35rem; }
+#account-settings.is-signed-in .user-chip { font-size:.93rem; }
+#account-settings.is-signed-in .user-chip.is-active {background:var(--accent-color);color:#201706;border-color:var(--accent-color)}
+#account-settings.is-signed-in a.user-button { border-color:var(--brass); color:var(--field-label-color); background:var(--wash); }
+#account-settings.is-signed-in .user-section>button.user-button:not(:disabled) { color:var(--panel-text-color); background:var(--panel-bg-elevated-color); border-color:var(--panel-border-color); }
+#account-settings.is-signed-in .user-section>.user-button:hover:not(:disabled) { color:var(--panel-text-color); border-color:var(--field-label-color); background:var(--wash); }
+@media(max-width:355px) {
+  #account-settings.is-signed-in .user-section>a.user-button {grid-column:1/-1}
+}
+#account-settings.is-signed-in :is(.user-input,.user-chip,.user-button,.nav-panel-close):focus-visible { outline-offset:-3px; }
+#account-settings.is-signed-in :is(.user-chip.is-active,.user-row .user-button):focus-visible { outline-color:var(--panel-text-color); }
 </style>

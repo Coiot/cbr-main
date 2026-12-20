@@ -12,7 +12,7 @@
       <progress :value="complete" :max="regions.length" aria-label="Regions reviewed" />
     </div>
     <button v-if="next" type="button" @click="$emit('select',next.id)">Next unfinished →</button>
-    <button v-else-if="complete === regions.length" type="button" @click="$emit('review')">Review week →</button>
+    <button v-else-if="complete === regions.length" type="button" @click="$emit('review')">Review week</button>
   </div>
   <CollectionPopover v-if="open" :anchor="anchor" title="Voting regions" close-label="Close regions"
     popover-id="region-choices" @close="open = false">

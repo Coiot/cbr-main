@@ -1,5 +1,5 @@
 <template>
-  <router-link v-if="path" :to="destination" :aria-label="label" :title="label" @click.capture="openHistory">View civilization history →<SpoilerBadge placement="text" label="Full season history may contain spoilers" /></router-link>
+  <router-link v-if="path" :to="destination" :aria-label="label" :title="label" @click.capture="openHistory">View civilization history<SpoilerBadge placement="text" label="Full season history may contain spoilers" /></router-link>
   <template v-else>{{ displayName }}</template>
 </template>
 

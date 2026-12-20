@@ -272,3 +272,81 @@
   .map-explore .timeline-playback .timeline-play {min-width:3.7rem}
   .map-explore .map-timeline .timeline-playback select {width:2.8rem}
 }
+
+/* Only the full-map detail panels. Keep map colours independent of the UI palette. */
+.map-explore :is(.map-comparison,.map-inspector,.timeline-statistics,.map-events) {
+  --brass:color-mix(in srgb,var(--field-label-color) 40%,var(--line));
+  --wash:color-mix(in srgb,var(--field-label-color) 9%,var(--paper));
+  --lake:color-mix(in srgb,#358f8d 14%,var(--paper));
+  --mint:color-mix(in srgb,#22b587 55%,var(--ink));
+}
+.map-explore .map-inspector { grid-template-columns:minmax(0,1fr); gap:.75rem; }
+.map-explore .map-inspector h2 + p {font-size:.98rem; color:var(--muted)}
+.map-explore .map-inspector .map-back {font-family:inherit;font-weight:700;font-size:.91rem}
+.map-explore .map-inspector .inspect-numbers {
+  margin:0; padding:.82rem .6rem; border:1px solid var(--brass); background:var(--wash); border-radius:.75rem;
+}
+.map-explore .inspect-numbers div {flex:1; text-align:center}
+.map-explore .inspect-numbers dt {font-size:.79rem; font-weight:600; letter-spacing:.02em}
+.map-explore .inspect-numbers dd {font-size:1.45rem; color:var(--field-label-color); margin:.15rem 0 0}
+.map-explore .inspect-numbers + p {font-weight:600}
+.map-explore .explore-panel .map-trend {background:var(--inset); padding:.8rem .8rem .28rem; border-radius:.7rem}
+.map-explore .map-trend figcaption {font-weight:700; color:var(--ink)}
+.map-explore .map-trend figcaption span {font-weight:500}
+.map-explore .map-trend svg {margin:.52rem 0 .3rem;}
+.map-explore .map-inspector :is(.inspect-actions button,.tile-owner) {
+  min-height:42px; border-color:var(--brass); border-radius:.58rem; color:var(--field-label-color);
+  padding:.4rem .7rem; background:var(--wash); font-family:inherit; font-size:.9rem; font-weight:600; line-height:1.26;
+}
+.map-explore .inspect-actions {width:100%; gap:.55rem}
+.map-explore .inspect-actions button {flex:1 1 8rem}
+.map-explore .inspect-actions button[aria-pressed=true] {background:var(--accent-color);color:#201705}
+.map-explore .inspect-cities summary {padding:.4rem .2rem; color:var(--field-label-color)}
+.map-explore .map-inspector .tile-owner {justify-content:space-between; gap:.65rem}
+.map-explore .map-inspector h3 {color:var(--field-label-color);font-size:1.13rem}
+.map-explore .map-inspector .transfer-list {border:0; width:100%; display:grid; gap:.55rem;}
+.map-explore .transfer-list li {background:var(--inset); border:1px solid var(--line); border-radius:.65rem; padding:.5rem .86rem .75rem;}
+.map-explore .transfer-list li button {font:inherit; font-weight:700; min-height:34px; margin-bottom:.1rem;}
+.map-explore .transfer-list li .map-dot {margin-inline:.22rem;}
+.map-explore .explore-panel :is(.map-comparison,.map-events,.timeline-statistics) .explore-filters :is(input,select) {
+  border-color:var(--brass); background-color:var(--inset); font-family:inherit; font-size:.92rem; border-radius:.58rem; min-width:0;
+}
+.map-explore .map-comparison .explore-filters label {color:var(--field-label-color)}
+.map-explore .map-comparison p {line-height:1.6; padding:.35rem .22rem;}
+.map-explore .map-comparison p strong {font-size:1.03rem; color:var(--field-label-color)}
+.map-explore :is(.map-comparison,.timeline-statistics) :is(.civ-line,.stat-line) {
+  font-family:inherit; font-size:.92rem; min-height:43px; border:0;
+  padding:.46rem .4rem; line-height:1.32; font-variant-numeric:tabular-nums;
+}
+.map-explore :is(.map-comparison,.timeline-statistics) .map-sort {
+  font-size:.81rem; min-height:35px; color:var(--field-label-color); font-weight:700;
+  border-radius:.46rem; background:var(--wash); padding-block:.12rem;
+}
+.map-explore :is(.map-comparison,.timeline-statistics) .map-sort button {font-family:inherit;font-weight:700;font-size:inherit}
+.map-explore :is(.map-comparison,.timeline-statistics) .map-row:nth-child(odd):not(:hover) {background-color:color-mix(in srgb,var(--ink) 4%,var(--paper))}
+.map-explore :is(.map-comparison,.timeline-statistics) .map-row {border-radius:.4rem; margin-block:.1rem;}
+.map-explore :is(.map-comparison,.timeline-statistics) .map-row:hover:enabled {background-color:var(--lake)}
+.map-explore :is(.map-comparison,.timeline-statistics) .row-name {min-width:0}
+.map-explore .timeline-statistics .stat-line i {
+  background:linear-gradient(90deg,#e79331,#ffd376); height:3px; opacity:.84; bottom:1px;
+  clip-path:polygon(0 0,calc(100% - 2px) 0,100% 50%,calc(100% - 2px) 100%,0 100%);
+}
+.map-explore :is(.map-comparison,.timeline-statistics) .gain {color:var(--mint);font-weight:700}
+.map-explore :is(.map-comparison,.timeline-statistics) .loss {color:color-mix(in srgb,#eb624e 58%,var(--ink)); font-weight:700}
+.map-explore .map-comparison .civ-line {grid-template-columns:minmax(0,1fr) minmax(3.35rem,14%) minmax(2rem,12%) minmax(2.55rem,16%)}
+.map-explore .timeline-statistics .stat-line {grid-template-columns:1.35rem minmax(0,1fr) minmax(3rem,auto) minmax(3.12rem,auto)}
+.map-explore .map-events .event-scroll h3 {
+  font-size:.98rem; line-height:1.35; padding:.48rem .75rem; border:0; border-radius:.54rem;
+  background:var(--lake); color:var(--mint);
+}
+.map-explore .map-events .event-scroll h3 small {font-weight:500;color:var(--ink)}
+.map-explore .map-events .event-line {
+  font-family:inherit; font-size:.93rem; padding:.76rem .46rem; border:0; border-radius:.55rem;
+}
+.map-explore .map-events .event-kind {color:var(--field-label-color);font-weight:700;gap:.34rem}
+.map-explore .map-events .event-line > svg:first-child {color:var(--field-label-color)}
+.map-explore .map-events .event-line + .event-line { background-color:color-mix(in srgb,var(--ink) 3%,var(--paper)) }
+.map-explore .map-events .event-line:hover:enabled { background-color:var(--wash) }
+.map-explore .map-events .event-scroll > p,.map-explore .timeline-statistics > p {
+  padding:.95rem; border-radius:.65rem; background:var(--inset); color:var(--muted);
+}

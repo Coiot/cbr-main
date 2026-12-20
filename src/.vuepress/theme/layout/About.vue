@@ -98,22 +98,48 @@ h1, h2, p, .story :deep(h2), .story :deep(p) { margin: 0; text-wrap: pretty; }
   outline-offset: 4px;
 }
 .intro {
-  --drawing-width: 28%;
-  padding-block: clamp(2rem, 4vw, 3.75rem);
+  --drawing-width: 29%;
+  --gold: #ffda8b;
+  --muted: #e0ebeb;
+  margin-block-start: clamp(1rem, 2vw, 1.75rem);
+  isolation: isolate;
+  position: relative;
+  padding: clamp(1.4rem, 3vw, 2.45rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid #ac915b;
+  color: #fff9ec;
+  background: linear-gradient(108deg, #111f33 5%, #143445 61%, #236160);
   text-align: start;
 }
+.intro :deep(.drawing) { position: relative; }
+/* The telescope extends left of the globe. Center the globe on the sunburst. */
+.intro :deep(.drawing img) { transform: translateX(-11%); }
+.intro :deep(.drawing)::before {
+  content: "";
+  position: absolute;
+  width: 172%;
+  aspect-ratio: 1;
+  inset: 48% auto auto 56%;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  background:
+    radial-gradient(closest-side, #ffe2a02b 59%, #ffda84a1 59.2% 59.45%, transparent 59.7%),
+    repeating-conic-gradient(from -5deg, #fce6a431 0 3deg, transparent 3deg 15deg);
+  mask-image: radial-gradient(closest-side, black 60%, transparent 100%);
+}
 h1 {
-  font-size: clamp(2.5rem, 4.45vw, 3.45rem);
+  font-size: clamp(2.1rem, 3.8vw, 3.15rem);
   font-weight: 800;
   letter-spacing: -.035em;
   line-height: 1.08;
 }
-h1 span { display: inline-block; color: var(--field-label-color); }
+h1 span { display: inline-block; color: var(--gold); }
 .summary {
-  margin-top: 1.25rem;
+  margin-top: 1rem;
   max-width: 68ch;
-  font-size: clamp(1.05rem, 1.52vw, 1.2rem);
-  line-height: 1.6;
+  font-size: clamp(1.04rem, 1.42vw, 1.15rem);
+  line-height: 1.55;
 }
 .reading-links, .schedule { display: flex; }
 .reading-links { gap: .8rem; flex-wrap: wrap; margin-block: 1.55rem 1rem; }
@@ -132,6 +158,9 @@ h1 span { display: inline-block; color: var(--field-label-color); }
   gap: .65rem;
   border-radius: 999px;
 }
+.intro .button { border-radius: .65rem; }
+.intro .button:not(.primary) { border-color: #e7c88499; }
+.about .intro a:focus-visible { outline-color: #ffda8b; }
 .button span { font-size: 1.22rem; line-height: 1; }
 .button.primary, .button:hover {
   background: var(--accent-color);
@@ -144,7 +173,7 @@ h1 span { display: inline-block; color: var(--field-label-color); }
 .schedule svg { align-self: start; margin-top: .12rem; color: var(--gold); }
 .local-time { display: inline-block; color: var(--gold); }
 
-.details, .support { border-top: 1px solid var(--panel-border-color); }
+.support { border-top: 1px solid var(--panel-border-color); }
 .details {
   container: about-details / inline-size;
   display: grid;
@@ -188,14 +217,20 @@ h1 span { display: inline-block; color: var(--field-label-color); }
 @media (max-width: 54rem) {
   .about { width: min(39rem, calc(100% - 3rem)); }
   .details { grid-template-columns: 1fr; gap: 2rem; }
-  h1 { font-size: clamp(2.1rem, 9vw, 3.1rem); }
+  .intro { column-gap: 1.5rem; }
+  h1 { font-size: clamp(1.9rem, 8vw, 3rem); }
   .summary { max-width: none; }
   .support { flex-direction: column; align-items: start; padding-block-start: 2rem; }
 }
 @media (max-width: 30rem) {
   .about { width: calc(100% - 2.25rem); }
-  .reading-links { gap: .6rem; }
-  .reading-links .button { padding-inline: .9rem; flex: auto; font-size: .95rem; }
+  .intro { padding: 1.1rem; grid-template-columns: minmax(0, 1fr) 30%; }
+  .reading-links { gap: .5rem; margin-block: 1.15rem .9rem; }
+  .reading-links .button { padding-inline: .58rem; flex: auto; font-size: .95rem; gap: .4rem; }
+  .schedule { font-size: .83rem; }
+}
+@media (max-width: 22.7rem) {
+  .reading-links .button { width: 100%; }
 }
 
 /* When the card sits below the story, share its width with the artwork. */

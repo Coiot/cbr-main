@@ -19,10 +19,10 @@
     <p>{{ stats.correct }}/{{ stats.answered }} correct <template v-if="stats.answered">· {{ Math.round(100*stats.correct/stats.answered) }}%</template> · {{ stats.streak }} episode streak</p>
     <p v-for="win in upsets" :key="win.ep"><b>Called the Upset</b> · {{ win.name }} · {{ win.support }}/{{ win.picks }} picks · <router-link :to="prLink(win.ep)">Episode {{ win.ep }} PRs</router-link></p>
   </section>
-  <section v-if="!shared || player.visible.credits"><h3>Credits and Badges</h3>
-    <template v-if="tiles.length"><p><b v-if="tileCount >= 3">Cartographer · </b>{{ tileCount }} credited tiles in the demo.</p>
+  <section v-if="!shared || player.visible.credits" class="profile-credits"><h3>Credits and Badges</h3>
+    <template v-if="tiles.length"><p><template v-if="tileCount >= 3"><b class="credit-badge surveyor">Cartographer</b> · </template>{{ tileCount }} credited tiles in the demo.</p>
       <details><summary>View credited tiles</summary><ul><li v-for="credit in tiles" :key="credit.tile + credit.note">Tile {{ credit.tile }} · {{ credit.note }}</li></ul></details></template>
-    <p v-for="credit in bylines" :key="credit.episode"><b>At the Mic</b> · <router-link :to="sceneLink(credit.episode)">Episode {{ credit.episode }}, narrated by {{ credit.byline }}</router-link></p>
+    <p v-for="credit in bylines" :key="credit.episode"><b class="credit-badge narrator">At the Mic</b> · <router-link :to="sceneLink(credit.episode)">Episode {{ credit.episode }}, narrated by {{ credit.byline }}</router-link></p>
     <p v-if="!tiles.length && !bylines.length">No credited map edits or narration in this replay.</p>
   </section>
   <section v-if="!shared || player.visible.history"><h3>Participation History</h3>
@@ -68,3 +68,28 @@ const upsets = computed(() => episodes.flatMap((ep,i) => {
   return picks.length >= 20 && support / picks.length < .1 ? [{ ep: ep.number, name, picks: picks.length, support }] : [];
 }));
 </script>
+
+<style scoped>
+.profile-credits .credit-badge {
+  display:inline-flex; align-items:center; gap:.52rem; padding:.34rem .72rem;
+  border-radius:.54rem; margin:.12rem .22rem .18rem 0; vertical-align:middle;
+  color:color-mix(in srgb,var(--badge-color) 51%,var(--panel-text-color));
+  border:1px solid color-mix(in srgb,var(--badge-color) 56%,var(--panel-border-color));
+  background:color-mix(in srgb,var(--badge-color) 13%,var(--panel-bg-color));
+  font-size:.95rem; font-weight:700; line-height:1.4;
+}
+.profile-credits .credit-badge::before {
+  content:""; display:inline-block; width:1.3rem; height:1.3rem;
+  background:currentColor; mask:var(--glyph) center/contain no-repeat;
+}
+.surveyor {
+  --badge-color:#2abd9f;
+  --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='m3 8 8-4 10 4 8-4v20l-8 4-10-4-8 4zm8-4v20M21 8v20' fill='none' stroke='black' stroke-linejoin='round' stroke-width='2.5'/%3E%3C/svg%3E");
+}
+.narrator {
+  --badge-color:#d59be5;
+  --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cg stroke='black' stroke-width='2.8' stroke-linecap='round' fill='none'%3E%3Crect x='11' y='2' width='10' height='16' rx='5'/%3E%3Cpath d='M6 13a10 10 0 0 0 20 0M16 23v6m-5 0h10M12 8h2m4 0h2m-8 4h2m4 0h2'/%3E%3C/g%3E%3C/svg%3E");
+}
+.profile-credits p {text-wrap:pretty}
+.profile-credits summary { color:var(--field-label-color); font-weight:700; }
+</style>

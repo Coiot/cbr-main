@@ -67,7 +67,7 @@
             <div v-if="cast && elections[region.id]?.length" class="comparison">
               <span v-if="elections[region.id].includes(rankings[region.id]?.[0])" class="vote-accent">✓ Your first choice won</span>
               <span v-else>Elected · {{ elections[region.id].map(id => candidateLabel(region,id)).join(', ') }}</span>
-              <router-link :to="{ path:$page.frontmatter.votingBase+'hub/', query:{region:region.id,view:$page.frontmatter.votingArchived ? 'archive' : undefined} }">Watch replay →</router-link>
+              <router-link :to="{ path:$page.frontmatter.votingBase+'hub/', query:{region:region.id,view:$page.frontmatter.votingArchived ? 'archive' : undefined} }">Watch replay</router-link>
             </div>
             <details v-if="(rankings[region.id]?.length ?? 0) > region.seats">
               <summary>Remaining ranks</summary>
@@ -78,7 +78,7 @@
                 </li>
               </ol>
             </details>
-            <button v-if="!readonly && rankings[region.id]?.length !== 0" class="edit-link" type="button" :aria-label="'View ballot for ' + region.name" @click="$emit('edit', region.id)">Edit ranking →</button>
+            <button v-if="!readonly && rankings[region.id]?.length !== 0" class="edit-link" type="button" :aria-label="'View ballot for ' + region.name" @click="$emit('edit', region.id)">Edit ranking</button>
           </template>
         </section>
       </div>

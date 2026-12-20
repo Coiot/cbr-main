@@ -31,7 +31,7 @@
         <div v-if="expanded===row.ownerId" class="stat-detail">
           <MapTrend v-if="numeric && trend.filter(v=>v.value!=null).length>1" :label="selected.label" :values="trend" />
           <small v-else-if="numeric">{{pending?'Loading trend…':'No earlier observations'}}</small>
-          <button class="map-back" @click="t.inspectCiv(row.ownerId)">View {{t.ownerName(row.ownerId)}} →</button>
+          <button class="map-back" @click="t.inspectCiv(row.ownerId)">View {{t.ownerName(row.ownerId)}}</button>
         </div>
       </template>
     </div>

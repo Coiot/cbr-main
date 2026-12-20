@@ -1,23 +1,28 @@
 <template>
   <div class="supporter-page voting-ui voting-hub">
     <AlbumsNav compact label="Voting navigation" :archive="backLink" />
-    <header class="vote-heading">
+    <header class="vote-heading" :class="{ 'vote-banner': !route.query.region }">
       <div>
         <VotingSeasonNav />
         <h1>Voting Results</h1>
         <p v-if="ready && entries.length">{{ entries.length }} {{ entries.length === 1 ? 'region' : 'regions' }} · {{ totalWinners }} elected<template v-if="weeks.length"> · {{ weeks.length }} {{ weeks.length === 1 ? 'week' : 'weeks' }}</template></p>
       </div>
-      <div class="supporter-actions">
+      <div class="supporter-actions" :class="{ 'banner-actions': browsingResults }">
         <router-link v-if="backLink.to.split('?')[0] !== frontmatter.votingBase" class="supporter-button" :to="ballotLink">
           {{ frontmatter.votingArchived ? 'My ballots' : 'Go to ballot' }}
         </router-link>
-        <button v-if="entries.length > 1" type="button" @click="randomReplay">Random replay</button>
+        <button v-if="entries.length > 1" type="button" :class="{ 'supporter-primary': browsingResults }" @click="randomReplay">
+          <svg v-if="browsingResults" width="18" height="18" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+            <path d="M2 10h7c13 0 15 24 26 24h2v-7l10 10-10 10v-7h-2C20 40 19 16 9 16H2zm0 24h7q4 0 9-7l4 5q-6 8-13 8H2zm24-18q4-6 10-6h1V3l10 10-10 10v-7h-1q-3 0-6 5z"/>
+          </svg>
+          Random replay
+        </button>
       </div>
     </header>
     <p v-if="listError" role="alert">Couldn’t load released results. <button @click="refresh">Retry</button></p>
     <p v-else-if="!ready" role="status">Loading results…</p>
     <template v-else-if="entries.length">
-      <div class="vote-row hub-nav">
+      <div class="vote-row hub-nav" :class="{ 'results-nav': browsingResults }">
         <div class="vote-tabs" role="group" aria-label="Results view">
           <button type="button" :aria-pressed="!week && !map" @click="showRegion"><ReaderIcon name="list"/>By Region</button>
           <button v-if="weeks.length" type="button" :aria-pressed="!!week" @click="showWeek"><ReaderIcon name="calendar"/>By Week</button>
@@ -33,7 +38,7 @@
             <option v-for="row in results" :key="row.id" :value="row.id">{{ row.number }} · {{ row.name }}</option>
           </select>
         </label>
-        <button v-else-if="!map && recent" type="button" class="recent" @click="chooseRegion(recent.id)">Last viewed · {{ recent.name }} →</button>
+        <button v-else-if="!map && recent" type="button" class="recent" @click="chooseRegion(recent.id)">Last viewed · {{ recent.name }}</button>
       </div>
       <FinalVotingMap v-if="map" :key="mapVersion" :progress="progress" :entries="results" :art="art"
         :selected="route.query.pin" :initial-zoom="mapZoom" @zoom="mapZoom = $event" @pick="change({pin:$event || undefined})" @watch="chooseRegion" />
@@ -114,6 +119,7 @@ const weekOutcomes = computed(() => Object.fromEntries((week.value?.regions ?? [
 })));
 const progress = computed(() => art.value?.world ? lineupProgress(entries.value, frontmatter.value.election, art.value.schedule) : null);
 const map = computed(() => !!progress.value && !week.value && !route.query.region && route.query.mode === 'map');
+const browsingResults = computed(() => !route.query.region && !map.value);
 const mapVersion = computed(() => JSON.stringify(entries.value.map(row => [row.id,row.version,row.accepting_votes])));
 const localVersions = new Map();
 let localRevision = 0, clearedAt = 0;
@@ -281,6 +287,7 @@ onBeforeUnmount(() => { active = false; clearInterval(poll); window.removeEventL
 .hub-nav,.region-nav { margin-bottom:1rem; }
 @container voting (max-width:34rem) {
   .hub-nav { margin-bottom:.4rem; }
+  .results-nav { margin-bottom:.8rem; }
   .hub-nav .recent { font-size:.85rem; min-height:36px; padding-block:.3rem; }
 }
 .switcher { width:min(100%,23rem); }

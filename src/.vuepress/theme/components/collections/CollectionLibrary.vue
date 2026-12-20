@@ -7,17 +7,20 @@
       </div>
       <button v-if="mine && state?.allowed" class="action primary" :disabled="busy || state.rows.length >= 20"
         :aria-expanded="creating" @click="begin">New collection</button>
-      <span v-else-if="!mine" class="hint">Collection titles and descriptions may contain spoilers.</span>
+      <span v-else-if="!mine" class="hint warning"><SpoilerBadge placement="legend" concealed label="Spoilers" /> Collection titles and descriptions may contain spoilers.</span>
     </div>
 
     <div v-if="error || (mine && state?.error)" class="notice" role="alert">
       {{ error || state.error }} <button class="action" @click="emit('retry')">Try again</button>
     </div>
     <p v-else-if="loading || (mine && state?.loading)" class="hint" role="status">Loading collections…</p>
-    <div v-else-if="mine && !state?.user" class="empty">
-      <h2>My collections</h2>
-      <p>Sign in to read and manage your collections.</p>
-      <button class="action primary" @click="emit('open-account')">Sign in</button>
+    <div v-else-if="mine && !state?.user" class="empty personal">
+      <ReaderIcon name="layers" :size="36" />
+      <div>
+        <h2>My collections</h2>
+        <p>Sign in to read and manage your collections.</p>
+      </div>
+      <button class="action primary" @click="emit('open-account')">Sign in <ReaderIcon name="next" /></button>
     </div>
     <template v-else>
       <template v-if="mine">
@@ -36,9 +39,9 @@
         </p>
         <p v-else-if="state.rows.length >= 20" class="hint">You have reached the limit of 20 collections.</p>
       </template>
-      <div v-if="entries.length" class="collection-grid" :class="{ single: entries.length === 1 }">
+      <div v-if="entries.length" class="collection-grid" :class="{ single }">
         <article v-for="row in entries" :key="row.id" class="collection-card">
-          <div class="cover" aria-hidden="true">
+          <div v-if="single" class="cover" aria-hidden="true">
             <svg viewBox="0 0 140 110" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
               <g transform="rotate(-12 66 70)"><rect x="18" y="20" width="86" height="61" rx="7" fill="var(--panel-bg-color)"/></g>
               <g transform="rotate(-4 66 70)"><rect x="25" y="26" width="86" height="61" rx="7" fill="var(--panel-bg-color)"/></g>
@@ -50,14 +53,23 @@
             </svg>
           </div>
           <div class="body">
-            <p class="byline">{{ size(row) }} {{ size(row) === 1 ? 'scene' : 'scenes' }} ·
-              {{ mine ? (row.is_hidden ? 'Hidden' : row.published ? 'Public' : 'Private') : row.display_name || 'CBR reader' }}
-              <span v-if="mine && row.featured"> · Featured</span>
-            </p>
-            <h2><router-link :to="target({id:row.id})">{{ row.title }}<SpoilerBadge placement="inset" /></router-link></h2>
+            <div class="card-title">
+              <CollectionCount v-if="!single" :count="size(row)" />
+              <div>
+                <h2>{{ row.title }}<SpoilerBadge placement="inset" /></h2>
+                <p class="byline">
+                  <template v-if="single">{{ size(row) }} {{ size(row) === 1 ? 'scene' : 'scenes' }} · </template>
+                  <template v-if="mine">{{ row.is_hidden ? 'Hidden' : row.published ? 'Public' : 'Private' }}</template>
+                  <template v-else>{{ row.display_name || 'CBR reader' }}</template>
+                  <span v-if="mine && row.featured"> · Featured</span>
+                </p>
+              </div>
+            </div>
             <p v-if="row.description" class="description">{{ row.description }}</p>
             <div class="actions">
-              <span class="read" aria-hidden="true">Open collection</span>
+              <router-link class="read" :to="target({id:row.id})" :aria-label="'Open collection ' + row.title">
+                Open collection <ReaderIcon name="next" :size="17" />
+              </router-link>
               <router-link v-if="mine" class="manage" :to="target({id:row.id, edit:'1'})"
                 :aria-label="'Manage ' + row.title">Manage</router-link>
             </div>
@@ -82,6 +94,8 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import CollectionCount from './CollectionCount.vue';
+import ReaderIcon from '../albums/ReaderIcon.vue';
 import { collectionRoute } from '../spotlight/collectionRoutes.mjs';
 
 const props = defineProps({ mine: Boolean, rows: Array, state: Object, busy: Boolean,
@@ -93,6 +107,7 @@ const title = ref(''), titleInput = ref(null), creating = ref(false);
 const search = computed(() => String(route.query.search || '').trim().toLowerCase());
 const entries = computed(() => props.mine
   ? (props.state?.rows || []).filter(row => row.title.toLowerCase().includes(search.value)) : props.rows);
+const single = computed(() => entries.value.length === 1);
 const size = row => row.scene_count ?? row.scenes.length;
 const target = patch => collectionRoute(route.query, patch);
 function switchLibrary(mine) {
@@ -116,17 +131,18 @@ watch([() => props.mine, () => props.state?.user?.id], () => {
 .library-bar { justify-content:space-between; margin-bottom:1.1rem; }
 p, h2 { padding:0; margin:0; }
 .hint { color:var(--soft); font-size:.9rem; }
+.warning { display:flex; align-items:center; gap:.5rem; }
 a { color:var(--gold); }
 nav { margin-top:1.25rem; }
 nav { justify-content:center; font-size:.9rem; }
 .action, input {
   background:var(--panel-bg-color); color:inherit; font:inherit; padding:.45rem .85rem;
-  font-size:.95rem; border:var(--line); min-height:2.55rem; border-radius:.65rem;
+  font-size:.95rem; border:var(--line); min-height:44px; border-radius:.65rem;
 }
 .action { cursor:pointer; }
 .action:disabled { opacity:.55; cursor:default; }
 .action:hover:enabled, input:focus-visible { border-color:var(--gold); }
-.primary, .read { background:var(--accent-color); color:#201b13; font-weight:700; }
+.primary { display:inline-flex; align-items:center; justify-content:center; gap:.65rem; padding-inline:1.15rem; background:var(--accent-color); color:#201b13; font-weight:700; }
 :is(button, input, a):focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
 form { align-items:end; margin:1rem 0; }
 form label { display:grid; flex:1 1 18rem; font-size:.9rem; gap:.35rem; min-width:0; }
@@ -137,29 +153,56 @@ form input { min-width:0; font-size:1rem; }
 .empty, .notice { padding:2.25rem 1rem; text-align:center; }
 .empty h2 { font-size:1.5rem; }
 .empty p { margin:.6rem 0 1rem; color:var(--soft); }
+.personal { display:flex; align-items:center; gap:1.5rem; padding:clamp(1.35rem,3vw,2.35rem); text-align:start; }
+.personal > svg { color:var(--gold); stroke-width:2; }
+.personal p { margin:.42rem 0 0; line-height:1.5; max-width:58ch; text-wrap:pretty; }
+.personal .primary { margin-inline-start:auto; flex:none; }
 .collection-card { position:relative; display:flex; flex-direction:column; min-width:0; }
+.collection-card:nth-child(3n+2) { --stamp-color:#553145; }
+.collection-card:nth-child(3n+3) { --stamp-color:#253a5c; }
 .collection-card:hover, .collection-card:focus-within { border-color:var(--gold); }
+.body { flex:1; display:flex; flex-direction:column; gap:.88rem; padding:1.25rem 1.3rem .9rem; overflow-wrap:anywhere; }
+.card-title { display:flex; align-items:center; gap:1rem; }
+.card-title > div { min-width:0; }
+.byline { color:var(--soft); font-size:.93rem; margin-top:.25rem; }
+h2 { color:var(--panel-text-color); font-weight:700; font-size:1.47rem; line-height:1.14; letter-spacing:-.012em; }
+.read::after { content:''; position:absolute; inset:0; border-radius:1rem; }
+.read:focus-visible { outline:none; }
+.read:focus-visible::after { outline:2px solid var(--gold); outline-offset:3px; }
+.description { color:var(--soft); font-size:1rem; line-height:1.45; max-width:65ch; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.actions { margin-top:auto; justify-content:space-between; }
+.read { position:static; text-decoration:none; display:inline-flex; align-items:center; gap:.55rem; color:var(--gold); min-height:44px; font-weight:700; font-size:.98rem; }
+.read svg { stroke-width:2.4; }
+.read:hover { text-decoration:underline; text-underline-offset:.22em; }
+.manage { position:relative; z-index:1; padding:.5rem .75rem; font-size:.9rem; border:var(--line); border-radius:.6rem; text-decoration:none; font-weight:700; }
+.manage:hover { border-color:var(--gold); }
+@media (max-width:1000px) { .collection-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:660px) {
+  .collection-grid { grid-template-columns:1fr; gap:.8rem; }
+  .library-bar { gap:.7rem; margin-bottom:.8rem; }
+  .library-bar .collection-segments { width:100%; }
+  .library-bar .collection-segments button { flex:1; }
+  .body { padding:1rem 1rem .7rem; gap:.65rem; }
+  .card-title { gap:.8rem; }
+  h2 { font-size:1.35rem; }
+  .personal { flex-direction:column; text-align:center; gap:.85rem; }
+  .personal .primary { margin:0; inline-size:100%; }
+  .hint { font-size:.87rem; }
+}
 .cover {
   display:grid; place-items:center; min-height:9rem; border-radius:1rem 1rem 0 0;
   background:radial-gradient(ellipse at 50% 75%,color-mix(in srgb,var(--gold) 13%,transparent),transparent 72%),
     var(--page-background-image),var(--panel-bg-soft-color);
 }
 .cover svg { width:7rem; color:var(--gold); }
-.body { flex:1; display:flex; flex-direction:column; gap:.65rem; padding:1.25rem; overflow-wrap:anywhere; }
-.byline { color:var(--gold); text-transform:uppercase; font-size:.79rem; letter-spacing:.075em; font-weight:700; }
-h2 { font-size:1.33rem; line-height:1.22; }
-h2 a { position:static; color:var(--panel-text-color); text-decoration:none; }
-h2 a::after { content:''; position:absolute; inset:0; border-radius:1rem; }
-.description { hyphens:none; color:var(--soft); font-size:.98rem; max-width:65ch; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
-.actions { margin-top:auto; padding-top:.4rem; justify-content:space-between; }
-.read { display:inline-block; padding:.62rem 1.05rem; border-radius:2rem; font-size:.91rem; cursor:pointer; }
-.manage { position:relative; z-index:1; padding:.5rem; font-size:.9rem; }
-@media (max-width:950px) { .collection-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width:620px) { .collection-grid { grid-template-columns:1fr; } }
+.single .card-title > div { display:flex; flex-direction:column; gap:.7rem; }
+.single .byline { order:-1; margin:0; color:var(--gold); text-transform:uppercase; font-size:.79rem; letter-spacing:.075em; font-weight:700; }
+.single h2 { font-size:1.33rem; font-weight:500; line-height:1.22; }
+.single .body { min-width:0; }
 @media (min-width:700px) {
   .single .collection-card { flex-direction:row; }
   .single .cover { flex:0 0 31%; border-radius:1rem 0 0 1rem; }
-  .single svg { width:clamp(8rem,13vw,11rem); }
+  .single .cover svg { width:clamp(8rem,13vw,11rem); }
   .single .body { padding:clamp(1.3rem,2.3vw,2rem); gap:.85rem; }
   .single h2 { font-size:clamp(1.5rem,2.25vw,1.95rem); }
 }

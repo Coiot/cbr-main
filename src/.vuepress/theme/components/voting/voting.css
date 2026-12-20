@@ -32,3 +32,53 @@
   .voting-ui .vote-heading .supporter-actions { gap:.4rem; }
   .voting-ui .vote-heading .supporter-button { font-size:.9rem; padding-inline:.7rem; }
 }
+
+/* Public voting archive */
+.voting-ui {
+  --vote-edge: color-mix(in srgb, var(--field-label-color) 28%, var(--panel-border-color));
+  --vote-wash: color-mix(in srgb, #36998c 13%, var(--panel-bg-color));
+}
+.voting-ui .vote-banner {
+  --ink: #102934;
+  --tint: #20615f;
+  gap: 1rem;
+  padding: clamp(1rem, 2.3cqi, 1.65rem) clamp(1rem, 3cqi, 2rem);
+  color: #fff9eb;
+  background:
+    linear-gradient(105deg, var(--ink) var(--fade, 20%), transparent 100%),
+    url('./fan.svg') right center / 90px auto,
+    linear-gradient(112deg, var(--ink), var(--tint));
+  border: 1px solid #b7965c;
+  border-radius: 1rem;
+}
+.voting-ui .vote-banner.ballot-banner { --ink: #1e263f; --tint: #544667; }
+.vote-banner .supporter-eyebrow { color: #ffda8c; letter-spacing: .14em; }
+.vote-banner .supporter-eyebrow::before {
+  content: ''; display: inline-block; width: .7em; height: .7em; background: currentColor;
+  transform: rotate(45deg); margin: 0 .68em .06em .18em;
+}
+.voting-ui .vote-banner h1 { color: inherit; margin: .24rem 0 .42rem; line-height: 1.02; letter-spacing: -.02em; }
+.voting-ui .vote-banner p { color: #f1ece1; line-height: 1.35; text-wrap: pretty; }
+.vote-banner .banner-actions :is(button, a) { border-color: #edc982a6; color: #ffe1a4; background: #101c2de6; }
+.vote-banner .banner-actions .supporter-primary { color: #181b20; background: #ffd580; border-color: #ffd580; }
+.vote-banner .banner-actions :is(a,button):hover { background: #fff0cc; color: #181b20; }
+.vote-banner .banner-actions :focus-visible { outline-color: white; }
+.results-nav .vote-tabs { border-color: var(--vote-edge); }
+.results-nav .vote-tabs button { min-height: 44px; }
+.results-nav .vote-tabs button[aria-pressed=true]:focus-visible { outline-color: #202025; }
+.results-nav .switcher select, .voting-hub input[type="search"], .voting-hub .filters select { border-color: var(--vote-edge); }
+.voting-hub :is(.result-list,.final-map) { border-color: var(--vote-edge); }
+.voting-hub .vote-columns {
+  color: var(--field-label-color); background: var(--vote-wash);
+  text-transform: uppercase; letter-spacing: .09em; font-size: .77rem; font-weight: 800;
+}
+@container voting (max-width: 42rem) {
+  .voting-ui .vote-banner { --fade: 44%; gap: .8rem; background-size: auto, 69px auto, auto; }
+  .vote-banner .banner-actions { width: 100%; gap: .45rem; }
+  .vote-banner .banner-actions :is(button,a) { flex: 1 0 auto; font-size: .92rem; padding-inline: .45rem; }
+}
+@container voting (max-width: 21rem) {
+  .vote-banner .banner-actions svg { display: none; }
+  .vote-banner .banner-actions :is(button,a) { padding-inline: .26rem; }
+  .results-nav .vote-tabs button { padding-inline: .28rem; font-size: .86rem; }
+}

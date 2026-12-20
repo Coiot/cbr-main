@@ -4,7 +4,7 @@
       Race highlights <span aria-hidden="true">{{ highlights ? '−' : '+' }}</span>
     </button>
     <div v-if="stats.length" id="season-highlights" class="highlights" :class="{ expanded:highlights }">
-      <button v-for="item in stats" :key="item.sort" type="button" :aria-pressed="sort === item.sort" @click="update('sort', sort === item.sort ? '' : item.sort)">
+      <button v-for="item in stats" :key="item.sort" :class="item.sort" type="button" :title="'Sort by ' + item.label" :aria-label="item.name + ' · ' + item.row.name + ' · ' + item.value + '. Sort by ' + item.label" :aria-pressed="sort === item.sort" @click="update('sort', sort === item.sort ? '' : item.sort)">
         <span>{{ item.name }}</span>
         <strong>{{ item.row.name }}</strong>
         <small>{{ item.value }}</small>
@@ -37,7 +37,7 @@
     </div>
     <p v-if="!rows.length" class="supporter-panel">No results match. Try a different name or voting week.</p>
     <div v-else class="result-list supporter-panel">
-      <div class="grid-row column-head" aria-hidden="true"><span>Region</span><span>Elected</span><span>Deciding votes</span></div>
+      <div class="grid-row column-head vote-columns" aria-hidden="true"><span>Region</span><span>Elected</span><span>Deciding votes</span></div>
       <article v-for="region in pageRows" :key="region.id" class="grid-row region-row" :id="'row-'+region.id">
         <div class="region-title">
           <h3>{{ region.name }}</h3>
@@ -87,14 +87,14 @@ const filter = computed(() => props.query.filter || '');
 const sort = computed(() => props.query.sort || '');
 const search = computed(() => props.query.q || '');
 const stats = computed(() => [
-  ['closest','Closest race',n => marginLabel(n)],
-  ['biggest','Biggest win',n => 'Won by ' + marginLabel(n)],
-  ['comeback','Biggest comeback',n => 'Trailed by ' + marginLabel(n)],
-  ['total','Highest turnout',n => n + ' ballots'],
-].flatMap(([key,name,format]) => {
+  ['closest','Closest race','closest races',n => marginLabel(n)],
+  ['biggest','Biggest win','biggest wins',n => 'Won by ' + marginLabel(n)],
+  ['comeback','Biggest comeback','comebacks',n => 'Trailed by ' + marginLabel(n)],
+  ['total','Highest turnout','highest turnout',n => n + ' ballots'],
+].flatMap(([key,name,label,format]) => {
   const options = props.entries.filter(r => r[key] != null && (key !== 'comeback' || r[key] > 0));
   const row = options.sort((a,b) => key === 'closest' ? a[key]-b[key] : b[key]-a[key])[0];
-  return row ? [{ sort:key,name,row,value:format(row[key]) }] : [];
+  return row ? [{ sort:key,name,label,row,value:format(row[key]) }] : [];
 }));
 function matchedNames(row) {
   const term = normalizeName(search.value);
@@ -112,8 +112,18 @@ function go(number) { emit('change',{ page:String(number) }, true); }
 .browser { container:results / inline-size; }
 .browser .highlights-toggle { display:none; }
 .highlights,.filters { display:grid; gap:.75rem; margin-top:1rem; grid-template-columns:repeat(4,minmax(0,1fr)); }
-.highlights button { display:grid; text-align:left; gap:.2rem; padding:1rem; justify-content:start; border-radius:.9rem; }
-.highlights button[aria-pressed="true"] { border-color:var(--field-label-color); background:color-mix(in srgb,var(--accent-color) 8%, var(--panel-bg-color)); }
+.highlights { margin-top:0; }
+.highlights button {
+  --tone: #428f90;
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:start; text-align:left;
+  gap:.24rem; padding:1rem; border:1px solid var(--vote-edge); border-radius:.9rem;
+  background:color-mix(in srgb,var(--tone) 15%,var(--panel-bg-color));
+}
+.highlights .biggest { --tone: #bb7a36; }
+.highlights .comeback { --tone: #8974be; }
+.highlights .total { --tone: #5782ba; }
+.highlights button:hover { background:color-mix(in srgb,var(--tone) 26%,var(--panel-bg-color)); }
+.highlights button[aria-pressed="true"] { border-color:var(--field-label-color); background:color-mix(in srgb,var(--accent-color) 15%,var(--panel-bg-color)); }
 .highlights button span { color:var(--field-label-color); text-transform:uppercase; letter-spacing:.065em; font-size:.75rem; }
 .highlights strong { font-size:1.15rem; }
 .highlights small,.region-row small { display:block; font-size:.88rem; font-weight:400; color:var(--color-text-muted); }
@@ -124,16 +134,21 @@ function go(number) { emit('change',{ page:String(number) }, true); }
 .count-row button { color:var(--field-label-color); background:transparent; border:none; }
 .browser .result-list { padding:0; }
 .grid-row,.race { display:grid; grid-template-columns:1.1fr 1.3fr 1fr 7rem; gap:1rem; align-items:center; padding:.8rem 1.1rem; }
-.column-head { color:var(--color-text-muted); font-weight:700; font-size:.85rem; }
+.column-head { border-radius:.95rem .95rem 0 0; }
 .region-row { border-top:1px solid var(--panel-border-color); line-height:1.35; scroll-margin-top:calc(var(--navbar-height,4rem) + .7rem); }
 .region-row:hover { background:color-mix(in srgb,var(--accent-color) 3%,transparent); }
 .races { grid-column:2/4; display:grid; gap:.65rem; }
 .race { grid-template-columns:1.3fr 1fr; padding:0; }
 .elected { display:flex; align-items:center; gap:.65rem; font-weight:700; }
 .score { font-variant-numeric:tabular-nums; }
-.watch { justify-self:end; }
+.region-row:last-child { border-radius:0 0 .95rem .95rem; }
+.region-row .watch { justify-self:end; color:var(--field-label-color); border-color:var(--vote-edge); background:transparent; }
+.region-row .watch:hover { background:var(--accent-color); color:#18191a; }
+.region-title h3 { margin-bottom:.15rem; }
+.region-row .vote-crest { width:2.25rem; height:2.25rem; }
 .paging { margin-top:1rem; }
 @container results (max-width:34rem) {
+  .highlights.expanded { margin-top:.85rem; }
   .browser .highlights-toggle { display:flex; padding-inline:.2rem; background:none; color:var(--field-label-color);
     width:100%; justify-content:space-between; border:0; border-bottom:1px solid var(--panel-border-color); border-radius:0; }
   .browser .highlights:not(.expanded) { display:none; }
@@ -142,7 +157,7 @@ function go(number) { emit('change',{ page:String(number) }, true); }
 }
 @container results (max-width:48rem) {
   .highlights { grid-template-columns:1fr 1fr; gap:.5rem; }
-  .highlights button { padding:.75rem; }
+  .highlights button { padding:.8rem; gap:.2rem; }
   .highlights button span { font-size:.69rem; }
   .highlights strong { font-size:1rem; }
   .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -156,5 +171,15 @@ function go(number) { emit('change',{ page:String(number) }, true); }
   .score { text-align:right; font-size:.9rem; }
   .elected { gap:.5rem; }
   .elected .vote-crest { width:1.7rem; height:1.7rem; }
+}
+@container results (max-width:32rem) {
+  .highlights button { padding:.75rem; }
+  .highlights button span { letter-spacing:.045em; }
+  .region-row .watch { padding:.5rem .62rem; }
+}
+@container results (max-width:21rem) {
+  .highlights button { padding:.65rem .5rem; }
+  .highlights button span { font-size:.65rem; }
+  .race { grid-template-columns:1.05fr 1fr; }
 }
 </style>

@@ -2,7 +2,7 @@
   <main id="main-content" class="replay-lab" @dragover.prevent @drop.prevent="dropFile">
     <AlbumsNav compact label="Replay lab navigation" :archive="{to:'/community-tile-map/',label:'Back to the community map'}" />
     <header><p class="replay-eyebrow">Local testing tool</p><h1>Replay map lab</h1><p>Explore a Season 5 replay on the cylinder. Files stay on this device. Local files do not change the public map.</p></header>
-    <p v-if="!canLoadFile">The public map uses the showrunner’s shared game history. <router-link to="/community-tile-map/">Open the community map →</router-link></p>
+    <p v-if="!canLoadFile">The public map uses the showrunner’s shared game history. <router-link to="/community-tile-map/">Open the community map</router-link></p>
     <section v-if="canLoadFile" class="replay-load" aria-label="Load a local file">
       <!-- Native pickers can reject the game's unregistered extension; validate after selection. -->
       <label class="replay-file-button">Choose replay, history or snapshot<input type="file" :disabled="!base" @change="pickFile" /></label>

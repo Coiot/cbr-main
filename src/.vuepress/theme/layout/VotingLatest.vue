@@ -1,5 +1,5 @@
 <template>
-  <div class="supporter-page"><router-link :to="target">Open Season Voting →</router-link></div>
+  <div class="supporter-page"><router-link :to="target">Open Season Voting</router-link></div>
 </template>
 <script setup>
 import { computed, onMounted } from 'vue';

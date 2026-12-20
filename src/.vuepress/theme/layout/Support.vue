@@ -2,6 +2,7 @@
   <div class="support-page">
     <section class="support-hero" aria-labelledby="support-title">
       <header>
+        <p class="support-eyebrow"><ReaderIcon name="heart" :size="18" filled /> Support CBR</p>
         <template v-if="hasAccess">
           <h1 id="support-title">{{ owner ? 'Welcome back, showrunner' : 'Thank you for supporting CBR' }}</h1>
           <p class="support-intro">{{ owner ? 'Your site owner account includes all supporter features.' : 'You help keep the archive online, the screenshots loading, and new episodes coming.' }}</p>
@@ -11,7 +12,7 @@
           <p class="support-intro">Your supporter access has ended. Your preferences and past comments are still here. Support CBR again to bring back your perks.</p>
         </template>
         <template v-else>
-          <h1 id="support-title">Help keep<br />the show going</h1>
+          <h1 id="support-title">Help keep<br /><span>the show going</span></h1>
           <p class="support-intro">The CPU mad lads supply the chaos. You help keep the archive online, the screenshots loading, and new episodes coming.</p>
         </template>
         <div class="support-actions">
@@ -52,7 +53,7 @@
           </div>
         </div>
         <a class="support-primary" :href="plan.href" target="_blank" rel="noopener noreferrer">
-          {{ plan.action }} <span aria-hidden="true">↗</span>
+          {{ plan.action }} <ReaderIcon name="outside" :size="18" />
         </a>
         <p class="support-checkout-note">{{ guest ? 'After donating, sign in here with your Ko-fi payment email.' : 'Use the same email on Ko-fi as your CBR account to connect your perks.' }}</p>
         <div v-if="!guest" class="support-verify">
@@ -72,9 +73,9 @@
         <p>Every episode joins a growing archive. Support helps keep that archive available and the next release moving.</p>
       </div>
       <ul>
-        <li><h3>Keep the website running</h3><p>An interactive archive readers can return to without ads or trackers.</p></li>
-        <li><h3>Keep the screenshots flowing</h3><p>Paid CDN network storing and delivering the images super fast.</p></li>
-        <li><h3>Keep releases coming</h3><p>The long hours and hoops we jump through that goes into running this.</p></li>
+        <li><ReaderIcon name="book" :size="21" /><div><h3>Keep the website running</h3><p>An interactive archive readers can return to without ads or trackers.</p></div></li>
+        <li><ReaderIcon name="slides" :size="21" /><div><h3>Keep the screenshots flowing</h3><p>Paid CDN network storing and delivering the images super fast.</p></div></li>
+        <li><ReaderIcon name="mic" :size="21" /><div><h3>Keep releases coming</h3><p>The long hours and hoops we jump through that goes into running this.</p></div></li>
       </ul>
     </section>
 
@@ -201,7 +202,7 @@ const perks = computed(() => [
 </script>
 
 <style scoped>
-.support-page { --panel-muted-color: var(--color-text-muted); inline-size: min(1040px, calc(100% - 3rem)); margin-inline: auto; padding-block: 3rem 1.5rem; color: var(--panel-text-color); line-height: 1.55; }
+.support-page { --edge: color-mix(in srgb, var(--field-label-color) 29%, var(--panel-border-color)); --panel-muted-color: var(--color-text-muted); inline-size: min(1040px, calc(100% - 3rem)); margin-inline: auto; padding-block: 1.65rem 1.5rem; color: var(--panel-text-color); line-height: 1.55; }
 .support-page :is(h1, h2, h3, p) { margin: 0; }
 .support-page :is(h1, h2, h3, p, a, button, summary) { hyphens: none; }
 .support-page p { line-height: 1.6; }
@@ -210,9 +211,18 @@ const perks = computed(() => [
 .support-page h3 { font-size: 1.1rem; line-height: 1.35; margin-block-end: .6rem; }
 .support-eyebrow { color: var(--field-label-color); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 
-.support-hero { display: grid; grid-template-columns: 1.12fr 1fr; gap: 2rem; align-items: center; }
+.support-hero { display: grid; grid-template-columns: 1.12fr 1fr; gap: 1.1rem; }
+.support-hero header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.support-hero header .support-eyebrow { display: flex; align-items: center; gap: .58rem; letter-spacing: .15em; }
+.support-hero header h1 span { color: var(--field-label-color); }
+.support-hero header h1 { font-size: clamp(2.2rem, 4.4vw, 3.35rem); color: inherit; text-wrap: balance; }
+.support-page svg { flex: none; stroke-width: 2.2; }
 .support-hero > * { min-width: 0; }
-.support-intro { font-size: 1.1rem; color: var(--panel-muted-color); max-inline-size: 41ch; }
+.support-page .support-intro { line-height: 1.5; font-size: 1.1rem; color: var(--panel-muted-color); max-inline-size: 41ch; }
 .support-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.2rem; margin-top: 1.3rem; }
 .support-page :is(button, a) { box-sizing: border-box; font-family: inherit; text-decoration: none; }
 .support-page button { cursor: pointer; }
@@ -232,10 +242,18 @@ const perks = computed(() => [
   line-height: 1.3;
 }
 .support-page .support-link:hover, .support-questions p a { text-decoration: underline; text-underline-offset: .18em; }
-.support-explore { color: var(--panel-text-color); border: 1px solid var(--panel-border-color); padding: .65rem .95rem; border-radius: .7rem; background: var(--panel-bg-color); }
+.support-explore { color: var(--panel-text-color); border: 1px solid var(--edge); padding: .65rem .95rem; border-radius: .65rem; }
 .support-explore svg { color: var(--field-label-color); }
 .support-explore:hover { border-color: var(--field-label-color); }
-.support-choice { padding: 1.4rem; background: var(--panel-bg-color); border: 1px solid var(--panel-border-color); border-radius: 1rem; }
+.support-choice {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.4rem;
+  background: var(--panel-bg-color);
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+}
 .support-choice h2 { font-size: 1.4rem; margin-bottom: 1rem; }
 .support-frequency {
   display: grid;
@@ -257,7 +275,8 @@ const perks = computed(() => [
   font-weight: 700;
 }
 .support-frequency button[aria-pressed="false"]:hover { color: var(--field-label-color); }
-.support-frequency button[aria-pressed="true"], .support-primary { background: var(--accent-color); color: #191919; }
+.support-frequency button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent-color) 18%, var(--panel-bg-color)); color: var(--field-label-color); box-shadow: inset 0 0 0 1px var(--field-label-color); }
+.support-primary { background: var(--accent-color); color: #191919; }
 /* Reserve the taller of the two descriptions at every viewport and font size. */
 .support-description { display: grid; margin-block: 1.2rem; }
 .support-description > div { grid-area: 1 / 1; }
@@ -293,7 +312,8 @@ const perks = computed(() => [
 }
 .support-tools :is(a, button):hover, .support-tools svg:first-child, .support-status svg { color: var(--field-label-color); }
 .support-tools svg:last-child { margin-inline-start: auto; }
-.support-section { margin-block-start: 3rem; }
+.support-section { margin-block-start: 2.1rem; }
+.support-section.recognition { border-color: var(--edge); }
 #support-perks { scroll-margin-top: calc(var(--navbar-height) + 1.25rem); outline: none; }
 #support-perks h2 { margin-bottom: .3rem; }
 .support-page .support-section-intro { color: var(--panel-muted-color); margin-bottom: 1.15rem; }
@@ -304,26 +324,34 @@ const perks = computed(() => [
   display: flex;
   flex-direction: column;
   padding: 1.15rem 1.15rem .55rem;
-  border: 1px solid var(--panel-border-color);
+  border: 1px solid var(--edge);
   border-radius: .9rem;
   background: var(--panel-bg-color);
 }
 .support-perk h3 { display: flex; align-items: center; gap: .6rem; font-size: 1.05rem; }
-.support-perk h3 svg { color: var(--field-label-color); }
+.support-perk h3 svg {
+  padding: .45rem;
+  background: color-mix(in srgb, var(--field-label-color) 11%, var(--panel-bg-soft-color));
+  color: var(--field-label-color);
+  border-radius: .58rem;
+  box-sizing: content-box;
+}
 .support-perk p { color: var(--panel-muted-color); font-size: .96rem; margin-bottom: .4rem; }
 .support-perk .support-link { align-self: flex-start; margin-top: auto; }
 .support-page .support-account-features { font-size: .95rem; margin-top: 1rem; color: var(--panel-muted-color); }
 .support-account-features strong { color: var(--panel-text-color); }
 
-.support-funding { display: grid; grid-template-columns: 1fr 1.05fr; gap: 2rem; padding: 1.75rem; border-block-start: 3px solid var(--accent-color); border-radius: 0 0 12px 12px; background: var(--panel-bg-color); }
-.support-funding h2 { margin-block-start: .65rem; }
+.support-funding { display: grid; grid-template-columns: 1fr 1.05fr; gap: 2rem; padding: 1.6rem; border: 1px solid var(--edge); border-radius: 1rem; background: var(--panel-bg-color); align-items: center; }
+.support-funding h2 { margin-block-start: .5rem; text-wrap: balance; }
 .support-funding > div > p:not(.support-eyebrow) { color: var(--panel-muted-color); font-size: .95rem; }
 .support-funding ul { display: grid; gap: 1rem; list-style: none; padding: 0; margin: 0; }
-.support-funding li { border-inline-start: 2px solid var(--accent-color); padding-inline-start: 1rem; }
+.support-funding li { display: flex; align-items: start; gap: .85rem; }
+.support-funding li svg { margin-top: .1rem; color: var(--field-label-color); }
 .support-funding h3 { font-size: 1rem; margin-block-end: .25rem; }
-.support-funding li p { font-size: .85rem; color: var(--panel-muted-color); }
+.support-funding li p { font-size: .92rem; color: var(--panel-muted-color); }
 
-.support-questions details { border-bottom: 1px solid var(--panel-border-color); }
+.support-questions details { background: var(--panel-bg-color); padding-inline: 1.15rem; border: 1px solid var(--edge); border-radius: .75rem; }
+.support-questions details + details { margin-top: .53rem; }
 .support-questions summary {
   display: flex;
   align-items: center;
@@ -357,14 +385,15 @@ const perks = computed(() => [
   .support-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .support-perks .support-perk { grid-column: auto; }
   .support-perks .support-perk:last-child { grid-column: 1 / -1; }
-  .support-hero { gap: 1.4rem; grid-template-columns: 1fr 1fr; }
+  .support-hero { gap: 1rem; grid-template-columns: 1fr 1fr; }
   .support-choice { padding: 1.1rem; }
   .support-actions .long-label { display: none; }
 }
 @media (max-width: 760px) {
   .support-hero { grid-template-columns: 1fr; gap: 1rem; }
-  .support-intro { max-inline-size: 60ch; font-size: 1rem; }
-  .support-page { padding-block-start: 1.5rem; }
+  .support-page .support-intro { max-inline-size: 60ch; font-size: 1rem; }
+  .support-page { padding-block-start: 1rem; }
+  .support-hero header h1 { font-size: clamp(1.95rem, 8.8vw, 2.4rem); margin: .5rem 0 .58rem; }
   .support-page h1 { margin-block: 0 .75rem; }
   .support-actions { margin-top: .8rem; gap: .2rem 1rem; }
   .support-section { margin-top: 2rem; }
@@ -374,8 +403,8 @@ const perks = computed(() => [
   .support-funding { grid-template-columns: 1fr; gap: 1.5rem; padding: 1.25rem; }
   .support-choice { padding: 1rem; }
   .support-choice h2 { font-size: 1.25rem; margin-bottom: .75rem; }
-  .support-actions { justify-content: flex-start; gap: .2rem 1rem; }
-  .support-actions :is(a,button) { font-size: .9rem; gap: .3rem; }
+  .support-actions { justify-content: flex-start; gap: .3rem .78rem; }
+  .support-actions :is(a,button) { font-size: .88rem; gap: .3rem; }
   .support-explore { padding-inline: .65rem; }
   .support-description { margin-block: .85rem; }
   .support-perks { grid-template-columns: 1fr; gap: .75rem; }

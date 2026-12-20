@@ -14,7 +14,8 @@
       <div class="archive-controls">
         <div class="list-heading">
           <h2>{{ listLabel }}</h2>
-          <span class="count" role="status" aria-atomic="true">{{ filtered.length }}<span class="sr"> {{ filtered.length === 1 ? listLabel.slice(0, -1) : listLabel }}</span></span>
+          <span v-if="hasSeasonIntro" class="count with-intro" role="status" aria-atomic="true">{{ filtered.length - 1 }}<span class="sr"> episodes</span> + intro</span>
+          <span v-else class="count" role="status" aria-atomic="true">{{ filtered.length }}<span class="sr"> {{ filtered.length === 1 ? listLabel.slice(0, -1) : listLabel }}</span></span>
           <button v-if="ready && library.authReady && !library.userId" class="sign-in" type="button"
             aria-label="Sign in to track your reading" title="Sign in to track your reading" @click="openLibrarySignIn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
@@ -173,6 +174,10 @@ export default {
           const scene = status === 'in_progress' ? target.hash.slice('#scene-'.length) : '';
           return { ...entry, target, scene };
         });
+    },
+    hasSeasonIntro() {
+      return this.editionId === 's5' && this.filtered.length === this.seasonEntries.length &&
+        this.seasonEntries[0]?.intro && this.seasonEntries.length > 1;
     },
     groups() { return archiveGroups(this.filtered, this.order); },
   },

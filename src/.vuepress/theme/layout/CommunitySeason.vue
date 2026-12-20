@@ -50,7 +50,7 @@
           <template v-if="released">
             <h3>{{ episode.title }}</h3>
             <small>{{ episode.narrator }} · Turn {{ episode.turn }}</small>
-            <p><router-link :to="sceneLink(episode.number)">Read the episode →</router-link></p>
+            <p><router-link :to="sceneLink(episode.number)">Read the episode</router-link></p>
           </template>
           <template v-else>
             <h3>Your picks</h3>

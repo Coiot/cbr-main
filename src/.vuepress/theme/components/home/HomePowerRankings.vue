@@ -1,7 +1,7 @@
 <template>
   <section class="home-panel home-rankings">
     <div class="home-heading">
-      <h2>Power Rankings <span v-if="ranking.isNew" class="home-new">New</span></h2>
+      <h2><ReaderIcon name="chart" :size="21" />Power Rankings <span v-if="ranking.isNew" class="home-new">New</span></h2>
       <router-link class="home-link" :to="{ path: '/albums/', query: { edition: 'pr' } }" aria-label="View all power rankings">
         View all<ReaderIcon name="next" :size="16" />
       </router-link>
@@ -14,13 +14,13 @@
       <div>
         <h3 class="spoiler-preview">
           <router-link v-if="episode" :to="episode.path" :aria-label="'Read the episode for these rankings, ' + label">
-            {{ label }}<SpoilerBadge placement="text" :to="episode.path" />
+            {{ label }}<SpoilerBadge placement="inline" :to="episode.path" />
           </router-link>
           <template v-else>{{ label }}</template>
         </h3>
         <p>{{ ranking.date }} · {{ ranking.scenes }}&nbsp;scenes</p>
         <router-link class="home-link" :to="ranking.to">
-          {{ ranking.scene > 1 ? 'Resume rankings' : 'Read rankings' }} <SpoilerBadge placement="text" :to="ranking.path" /><ReaderIcon name="next" :size="16" />
+          {{ ranking.scene > 1 ? 'Resume rankings' : 'Read rankings' }} <SpoilerBadge placement="inline" :to="ranking.path" /><ReaderIcon name="next" :size="16" />
         </router-link>
       </div>
     </div>

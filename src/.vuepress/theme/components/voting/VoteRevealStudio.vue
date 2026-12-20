@@ -8,7 +8,7 @@
       <div class="release-actions">
         <button v-if="!replay || stale" :disabled="!!busy" @click="load">Refresh preview</button>
         <button v-if="replay" :disabled="!!busy || released || stale" @click="release">{{ released ? 'Released' : 'Publish replay' }}</button>
-        <router-link :to="{ path:$page.frontmatter.votingBase + 'hub/', query:released ? { region:region.id } : {} }">Voting Results →</router-link>
+        <router-link :to="{ path:$page.frontmatter.votingBase + 'hub/', query:released ? { region:region.id } : {} }">Voting Results</router-link>
       </div>
     </div>
   </div>
