@@ -1,18 +1,40 @@
 <template>
   <div class="showcase-content">
     <header class="showcase-identity">
-      <span class="supporter-emblem" :style="civStyle(profile.favorite_civ)" aria-hidden="true"></span>
-      <div><p class="supporter-eyebrow">{{ profile.is_showrunner ? 'CBR showrunner' : profile.active ? 'CBR supporter' : 'CBR community' }}</p><h1>{{ profile.display_name }}</h1><p v-if="profile.flair" class="supporter-flair">{{ profile.flair }}</p></div>
-    </header>
-    <p v-if="profile.introduction" class="showcase-introduction">{{ profile.introduction }}</p>
-    <section v-if="competitors.length" class="showcase-section"><h2>Rooting for</h2><ul class="supporter-chips"><li v-for="civ in competitors" :key="civ"><span class="supporter-dot" :style="civStyle(civ)" aria-hidden="true"></span>{{ civ }}</li></ul></section>
-    <section v-if="allScenes.length" class="showcase-section">
-      <h2>Moments worth another look</h2>
-      <div class="supporter-controls">
-        <label>Season<select v-model="season"><option v-for="item in seasons" :key="item" :value="item">Season {{ item.slice(1) }}</option></select></label>
-        <label>Show through<select v-model="through"><option value="all">All released episodes</option><option v-for="episode in episodeOptions" :key="episode" :value="String(episode)">Episode {{ episode }}</option></select></label>
+      <div class="identity-copy">
+        <div class="identity-name">
+          <FavoriteCivIcon :civ="profile.favorite_civ || ''" class="showcase-crest">
+            <span class="showcase-crest fallback" :style="civStyle(profile.favorite_civ)" aria-hidden="true"><ReaderIcon name="star" filled :size="30" /></span>
+          </FavoriteCivIcon>
+          <div>
+            <h1>{{ profile.display_name }}</h1>
+            <p>{{ profile.is_showrunner ? 'CBR showrunner' : profile.active ? 'CBR supporter' : 'CBR community' }}<template v-if="profile.flair"> · {{ profile.flair }}</template></p>
+          </div>
+        </div>
+        <p v-if="profile.introduction" class="showcase-introduction">{{ profile.introduction }}</p>
       </div>
-      <p class="supporter-muted">Highlights contain spoilers. Choose the episode you’ve reached to hide later moments.</p>
+      <section v-if="competitors.length" class="showcase-teams">
+        <h2>Rooting for</h2>
+        <ul class="supporter-chips">
+          <li v-for="civ in competitors" :key="civ">
+            <FavoriteCivIcon :civ="civ">
+              <span class="supporter-dot" :style="civStyle(civ)" aria-hidden="true"></span>
+            </FavoriteCivIcon>{{ civ }}
+          </li>
+        </ul>
+      </section>
+    </header>
+    <section v-if="allScenes.length" class="showcase-section">
+      <div class="highlight-tools">
+        <div>
+          <h2>Moments worth another look</h2>
+          <p class="supporter-muted"><SpoilerBadge placement="legend" concealed label="Spoilers" /> Highlights contain spoilers. Choose the episode you’ve reached to hide later moments.</p>
+        </div>
+        <div class="supporter-controls">
+          <label>Season<select v-model="season"><option v-for="item in seasons" :key="item" :value="item">Season {{ item.slice(1) }}</option></select></label>
+          <label>Show through<select v-model="through"><option value="all">All released episodes</option><option v-for="episode in episodeOptions" :key="episode" :value="String(episode)">Episode {{ episode }}</option></select></label>
+        </div>
+      </div>
       <div v-if="visibleScenes.length" class="showcase-scenes">
         <SpotlightScene v-for="scene in visibleScenes" :key="scene.id" class="is-showcase" :scene="scene" />
       </div>
@@ -22,7 +44,14 @@
     <p v-else-if="contentError" role="status">Public contributions could not be loaded. <button @click="loadContent">Try again</button></p>
     <section v-if="publicContent?.collections?.length" class="showcase-section">
       <h2>My scene collections</h2>
-      <div class="supporter-grid"><article v-for="collection in publicContent.collections" :key="collection.id" class="supporter-panel"><h3>{{ collection.title }}</h3><p v-if="collection.description">{{ collection.description }}</p><p class="supporter-muted">{{ collection.scene_count }} scenes</p><router-link :to="collectionLink(collection.id)">Read collection →<SpoilerBadge placement="text" /></router-link></article></div>
+      <div class="supporter-grid">
+        <article v-for="collection in publicContent.collections" :key="collection.id" class="supporter-panel">
+          <p class="scene-count"><ReaderIcon name="layers" /> {{ collection.scene_count }} scenes</p>
+          <h3>{{ collection.title }}</h3>
+          <p v-if="collection.description">{{ collection.description }}</p>
+          <router-link :to="collectionLink(collection.id)">Read collection → <SpoilerBadge placement="text" /></router-link>
+        </article>
+      </div>
     </section>
     <section v-if="mapViews.length" class="showcase-section">
       <h2>My map views</h2>
@@ -35,19 +64,21 @@
     </section>
     <section v-if="mapPins.length" class="showcase-section">
       <h2>My shared map pins</h2>
-      <div class="supporter-grid"><article v-for="pin in mapPins" :key="showcasePinKey(pin)" class="supporter-panel"><h3>{{ pin.name }}</h3><p class="supporter-muted">{{ [pin.city_name, pin.owner_name, `Tile ${pin.tile_key}`].filter(Boolean).join(' · ') }}</p><router-link :to="showcaseMapLink(pin)">Open pin on the map →<SpoilerBadge placement="text" /></router-link></article></div>
+      <div class="supporter-grid"><article v-for="pin in mapPins" :key="showcasePinKey(pin)" class="supporter-panel"><h3>{{ pin.name }}</h3><p class="supporter-muted">{{ [pin.city_name, pin.owner_name, `Tile ${pin.tile_key}`].filter(Boolean).join(' · ') }}</p><router-link :to="showcaseMapLink(pin)">Open pin on the map<SpoilerBadge placement="text" /></router-link></article></div>
     </section>
     <section v-if="publicContent?.map_notes?.length" class="showcase-section">
       <h2>My map notes</h2>
-      <div class="supporter-grid"><article v-for="(note,index) in publicContent.map_notes" :key="`${note.map_id}:${note.tile_key}:${index}`" class="supporter-panel"><h3>Tile {{ note.tile_key }}</h3><p class="supporter-muted">{{ note.source_label }}</p><p class="showcase-public-text">{{ note.note }}</p><router-link :to="showcaseMapLink(note)">Open location on the map →<SpoilerBadge placement="text" /></router-link></article></div>
+      <div class="supporter-grid"><article v-for="(note,index) in publicContent.map_notes" :key="`${note.map_id}:${note.tile_key}:${index}`" class="supporter-panel"><h3>Tile {{ note.tile_key }}</h3><p class="supporter-muted">{{ note.source_label }}</p><p class="showcase-public-text">{{ note.note }}</p><router-link :to="showcaseMapLink(note)">Open location on the map<SpoilerBadge placement="text" /></router-link></article></div>
     </section>
     <section v-if="publicContent?.comments?.length" class="showcase-section">
       <h2>Episode discussions</h2>
-      <div class="supporter-grid"><article v-for="comment in publicContent.comments" :key="comment.id" class="supporter-panel"><h3>{{ commentAlbumLabel(comment) }}</h3><p class="showcase-public-text">{{ comment.message }}</p><router-link :to="{ path: comment.page_path, hash: '#comments-title' }">Read discussion →<SpoilerBadge placement="text" /></router-link></article></div>
+      <div class="supporter-grid"><article v-for="comment in publicContent.comments" :key="comment.id" class="supporter-panel"><h3>{{ commentAlbumLabel(comment) }}</h3><p class="showcase-public-text">{{ comment.message }}</p><router-link :to="{ path: comment.page_path, hash: '#comments-title' }">Read discussion<SpoilerBadge placement="text" /></router-link></article></div>
     </section>
   </div>
 </template>
 <script>
+import FavoriteCivIcon from '../account/FavoriteCivIcon.vue';
+import ReaderIcon from '../albums/ReaderIcon.vue';
 import { collectionLink } from '../collections/collectionModel.mjs';
 import { getShowcaseContent } from './showcaseApi.mjs';
 import SpotlightScene from '../spotlight/SpotlightScene.vue';
@@ -56,7 +87,7 @@ import { sceneCards, civStyle, showcasePinKey, showcaseMapLink, showcaseMapViews
 import { setSavedViewFollow } from '../community/map/savedViewsApi.mjs';
 import { savedViewLabel } from '../community/map/savedViewSettings.mjs';
 export default {
-  components: { SpotlightScene, EmailSignInForm },
+  components: { SpotlightScene, EmailSignInForm, FavoriteCivIcon, ReaderIcon },
   props: { profile: Object, episodes: { type: Array, default: () => [] }, client: Object, user: Object, preview: Boolean },
   data: () => ({ publicContent: null, contentLoading: false, contentError: false, season: '', through: 'all', following: {}, busy: {}, message: '', signInId: '' }),
   computed: {

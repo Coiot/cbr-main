@@ -15,7 +15,7 @@
         <p v-else-if="!error" role="status">Counting ballots…</p>
       </div>
     </div>
-    <router-link v-if="historical" :to="{ path:$page.frontmatter.votingBase + 'hub/', query:{ region:region.id, view:'archive' } }">Watch archived result →</router-link>
+    <router-link v-if="historical" :to="{ path:$page.frontmatter.votingBase + 'hub/', query:{ region:region.id, view:'archive' } }">Watch archived result</router-link>
     <VoteRevealStudio v-else :region="region" :client="client" :preview="preview" :current-revision="revision"
       @preview-status="$emit('preview-status', $event)" @release-status="$emit('release-status')" />
   </section>

@@ -51,7 +51,7 @@
         <span v-if="!scene.personal" class="total">{{ total.toLocaleString() }} {{ total === 1 ? 'reaction' : 'reactions' }}</span>
       </div>
       <div v-if="!selecting && onOpenScene" class="scene-actions">
-        <span v-if="featured" class="read" aria-hidden="true">Read scene</span>
+        <span v-if="featured" class="read" aria-hidden="true">Read scene <span aria-hidden="true">→</span></span>
         <button v-else-if="canPreview" class="preview" type="button" :aria-expanded="expanded"
           :aria-label="(expanded ? 'Hide narration for ' : 'Preview narration for ') + label" @click="expanded = !expanded">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
@@ -173,7 +173,7 @@ watch(() => props.scene.to, () => {
   min-width: 0;
   color: var(--panel-text-color);
   background: var(--panel-bg-color);
-  border: 1px solid var(--panel-border-color);
+  border: 1px solid var(--edge, var(--panel-border-color));
   border-radius: .95rem;
   scroll-margin-block: calc(var(--navbar-height) + 1rem) 5rem;
 }
@@ -183,6 +183,7 @@ watch(() => props.scene.to, () => {
   display: grid;
   grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
   border-radius: 1.15rem;
+  border-color: color-mix(in srgb, var(--field-label-color) 50%, var(--panel-border-color));
 }
 .spotlight-scene.is-showcase {
   display: grid;
@@ -306,7 +307,8 @@ svg {
   align-items: center;
 }
 .feature-top { gap: .5rem; justify-content: space-between; flex-wrap: wrap; }
-.feature-top > span { color: var(--field-label-color); font-weight: 800; font-size: .81rem; letter-spacing: .09em; text-transform: uppercase; }
+.feature-top > span::before { content: ""; width: .52rem; height: .52rem; background: currentColor; transform: rotate(45deg); }
+.feature-top > span { display: inline-flex; gap: .52rem; align-items: center; color: var(--field-label-color); font-weight: 800; font-size: .81rem; letter-spacing: .09em; text-transform: uppercase; }
 .controls { gap: .45rem; }
 .spotlight-scene h2 { font-size: 1.2rem; line-height: 1.25; font-weight: 700; letter-spacing: -.012em; text-shadow: none; }
 .is-featured h2 { font-size: clamp(1.65rem, 2.85cqi, 2.55rem); line-height: 1.09; letter-spacing: -.035em; }
@@ -372,7 +374,7 @@ svg {
 .preview svg { width: 1rem; height: 1rem; }
 .scene-actions button:hover, .scene-actions button[aria-expanded=true], .actions :deep(.collection-icon.active),
 .actions :deep(.collection-icon:hover) { color: var(--field-label-color); background: var(--tint); }
-.read { padding: .72rem 1.2rem; font-size: .95rem; font-weight: 800; color: #191919; background: var(--accent-color); border-radius: 999px; }
+.read { padding: .72rem 1.2rem; font-size: .95rem; font-weight: 800; color: #191919; background: var(--accent-color); border-radius: .6rem; }
 .spotlight-scene:has(.spotlight-scene-link:hover) .read { background: color-mix(in srgb, var(--accent-color) 83%, white); }
 @media (pointer: coarse) {
   .spotlight-scene .enlarge, .scene-actions button, .actions :deep(.collection-icon) { min-width: 44px; min-height: 44px; }
@@ -404,6 +406,10 @@ svg {
 @container scene-card (max-width: 31rem) {
   .is-showcase .artwork, .is-showcase .scene-info { grid-column: 1 / -1; }
   .is-showcase .artwork { height: auto; border-radius: .9rem .9rem 0 0; }
+}
+@container scene-card (max-width: 19rem) {
+  .feature-top { gap: .3rem; }
+  .feature-top > span { font-size: .72rem; gap: .34rem; letter-spacing: .055em; }
 }
 @container scene-card (max-width: 26rem) {
   .scene-info, .is-featured .scene-info { padding: .9rem; }

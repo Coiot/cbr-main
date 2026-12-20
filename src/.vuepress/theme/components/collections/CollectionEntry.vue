@@ -15,7 +15,7 @@
         <div v-if="content.reporter" class="collection-entry-reporter" v-html="content.reporter"></div>
       </template>
       <p v-if="card.note" class="collection-entry-note"><strong>Curator’s note</strong><br />{{ card.note }}</p>
-      <router-link class="collection-entry-original" :to="card.to">Open original album →</router-link>
+      <router-link class="collection-entry-original" :to="card.to">Open original album</router-link>
     </div>
   </article>
 </template>
@@ -43,8 +43,10 @@ export default {
 .collection-entry-narration :deep(details) { margin-block:.8rem; padding:.7rem; border:1px solid var(--panel-border-color); border-radius:8px; }
 .collection-entry-narration :deep(summary) { cursor:pointer; font-weight:700; }
 .collection-entry-reporter { font-size:1.05rem; line-height:1.6; }
-.collection-entry .collection-entry-note { white-space:pre-wrap; border-inline-start:3px solid var(--accent-color); padding:.6rem 1rem; margin-block:1rem; }
-.collection-entry-original { display:inline-block; margin-block-start:.75rem; font-size:.9rem; }
+.collection-entry .collection-entry-note { white-space:pre-wrap; border:var(--line); border-radius:.75rem; background:var(--panel-bg-color); padding:.85rem 1rem; margin-block:1rem; }
+.collection-entry-note strong { color:var(--gold); }
+.collection-entry-original { display:inline-flex; gap:.55rem; align-items:center; margin-block-start:.6rem; min-height:44px; font-size:.97rem; font-weight:700; color:var(--gold); text-decoration:none; }
+.collection-entry-original:hover { text-decoration:underline; text-underline-offset:.2em; }
 .collection-entry-status { min-block-size:4rem; color:var(--color-text-muted); }
 .collection-entry--text .collection-entry-text { padding:1rem; }
 .collection-entry--text .collection-entry-narration { font-size:1.05rem; }

@@ -15,8 +15,8 @@
         <template v-else-if="state.accessError"><p>Your supporter access could not be checked.</p><button @click="store.refresh()">Check again</button></template>
         <template v-else-if="!state.allowed">
           <p>{{ state.expired ? 'Your supporter access has ended. Your existing collections are still available.' : 'Scene collections are a supporter feature.' }}</p>
-          <router-link to="/support/">{{ state.expired ? 'Support CBR again anytime' : 'See supporter perks' }}</router-link>
-          <router-link v-if="state.expired" to="/spotlight/?view=collections&library=mine" @click="open=false">My collections →</router-link>
+          <router-link to="/support/" class="perks">{{ state.expired ? 'Support CBR again anytime' : 'See supporter perks' }} <ReaderIcon name="next" :size="17" /></router-link>
+          <router-link v-if="state.expired" to="/spotlight/?view=collections&library=mine" @click="open=false">My collections</router-link>
           <template v-if="!state.user"><p>Already a supporter? Sign in with your Ko-fi payment email.</p><EmailSignInForm :scene-number="scenes.length === 1 ? Number(scenes[0].number) : 0" /></template>
         </template>
         <template v-else-if="state.error"><p role="status">{{ state.error }}</p><button @click="store.refresh()">Try again</button></template>
@@ -138,7 +138,10 @@ export default {
 .collection-icon.unavailable { color: var(--panel-muted-color); border-color: var(--panel-border-color); }
 .collection-icon:focus-visible { outline: 3px solid var(--field-label-color); outline-offset: 3px; }
 .collection-picker { display:grid; gap:.75rem; grid-template-columns:minmax(0,1fr); font-size:.96rem; font-weight:400; }
-.collection-picker p { margin:0; }
+.collection-picker p { margin:0; line-height:1.4; text-wrap:pretty; }
+.collection-picker .perks { display:inline-flex; align-items:center; gap:.6rem; justify-self:start; min-height:40px; margin-block:-.35rem; text-decoration:none; }
+.collection-picker .perks:hover { text-decoration:underline; text-underline-offset:.2em; }
+.collection-picker .perks svg { stroke-width:2.25; }
 .collection-picker a, .saved, .picker-feedback { color:var(--field-label-color); font-weight:700; }
 .picker-meta, .collection-picker small { color:var(--color-text-muted); font-size:.86rem; }
 .collection-picker :is(button,input) {

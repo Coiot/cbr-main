@@ -44,7 +44,7 @@ const date = computed(() => {
 }
 .comment-copy { flex:1; min-width:0; }
 header { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem .7rem; font-size:.87rem; color:var(--color-text-muted); }
-strong { color:var(--panel-text-color); font-size:1.1rem; }
+strong { color:var(--field-label-color); font-size:1.1rem; }
 .flair, .you { border:1px solid var(--panel-border-color); border-radius:.6rem; padding:.08rem .5rem; }
 .you { color:var(--field-label-color); font-weight:bold; }
 time { margin-inline-start:auto; font-size:.82rem; }

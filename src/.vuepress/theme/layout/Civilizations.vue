@@ -1,5 +1,5 @@
 <template>
-  <div class="histories" :key="$page.path">
+  <div class="histories" :class="{directory: !profile}" :key="$page.path">
     <AlbumsNav compact label="History navigation" :archive="backLink" :related="mapReturn || votingReturn ? directoryLink : null" />
     <template v-if="profile">
       <header class="identity">
@@ -13,7 +13,7 @@
       <nav class="summary" aria-label="History sections">
         <a href="#appearances"><strong>{{ profile.episodeCount }}</strong> {{ unit }}{{ profile.episodeCount === 1 ? '' : 's' }} with mentions</a>
         <a v-if="profile.ranks.length" href="#history"><strong>#{{ bestRank }}</strong> best recorded rank</a>
-        <router-link v-if="votingReplay" :to="votingReplay">Voting replay →</router-link>
+        <router-link v-if="votingReplay" :to="votingReplay">Voting replay</router-link>
       </nav>
       <div v-if="profile.ranks.length || hasTerritory" id="history" class="charts">
         <HistoryChart v-if="profile.ranks.length" :rows="profile.ranks" ranking />
@@ -44,9 +44,12 @@
       </section>
     </template>
     <template v-else>
-      <header>
-        <p class="kicker">Civ Battle Royale</p>
-        <h1>Civilization Histories</h1>
+      <header class="frieze">
+        <p class="kicker">
+          <svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 0 0 8h32zM4 10h5v12H4zm9.5 0h5v12h-5zm9.5 0h5v12h-5zM1 24h30v4H1z"/></svg>
+          Civ Battle Royale
+        </p>
+        <h1>Civilization <span>Histories</span></h1>
         <p class="credit">Find a civilization or leader to explore their history across the season.</p>
       </header>
       <nav class="seasons" aria-label="Choose an edition">
@@ -55,7 +58,10 @@
       </nav>
       <div class="section-head directory-head">
         <h2>{{ edition.title }} <span class="count" role="status">{{ filtered.length }} {{ filtered.length === 1 ? 'civilization' : 'civilizations' }}</span></h2>
-        <input type="search" v-model="query" aria-label="Find a civilization or leader" placeholder="Find a civilization or leader" />
+        <label class="directory-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6.5 6.5"/></svg>
+          <input type="search" v-model="query" aria-label="Find a civilization or leader" placeholder="Find a civilization or leader" />
+        </label>
       </div>
       <ul class="roster">
         <li v-for="civ in filtered" :key="civ.path">
@@ -172,25 +178,203 @@ input::placeholder { color:var(--panel-muted-color); }
 .civ > span:nth-child(2), .identity > div { min-width:0; overflow-wrap:anywhere; }
 .civ strong { font-size:1.08rem; overflow-wrap:anywhere; }
 small { display:block; overflow-wrap:anywhere; margin-top:.12rem; font-size:.94rem; }
-.identity { gap:clamp(1rem,3vw,1.75rem); margin-bottom:1.25rem; }
-.identity .crest { width:clamp(4.5rem,11vw,8rem); font-size:2rem; }
-.summary { margin-bottom:1.8rem; gap:1.5rem; padding-block:1rem; border-block:1px solid var(--panel-border-color); }
-.summary strong { color:var(--field-label-color); font-size:1.2rem; }
+.histories:not(.directory) {
+  --edge:color-mix(in srgb,var(--meta-value-color) 30%,var(--panel-border-color));
+  --gutter:clamp(1rem,2.7vw,1.9rem);
+  padding-block-start:1.5rem;
+  hyphens:none;
+}
+.identity {
+  gap:clamp(1rem,2.3vw,1.55rem);
+  margin-bottom:0;
+  padding:var(--gutter);
+  background:linear-gradient(112deg,#1b2337 10%,#392c46 62%,#654057);
+  border:1px solid #a78a56;
+  border-radius:1rem 1rem 0 0;
+  color:#fff8ec;
+}
+.identity .crest {
+  width:clamp(4.4rem,9vw,6.6rem);
+  box-shadow:0 0 0 1px #e3bd74;
+  font-size:1.9rem;
+}
+.identity .kicker { color:#ffdc97; margin-bottom:.4rem; }
+.identity h1 { font-size:clamp(2.1rem,4.7vw,3.45rem); color:inherit; text-wrap:balance; }
+.identity .credit { margin-top:.5rem; font-size:1.03rem; color:#f2e9eb; }
+.summary {
+  gap:.3rem clamp(1rem,3vw,2.2rem);
+  margin-bottom:1.25rem;
+  padding:.45rem var(--gutter);
+  border:1px solid var(--edge);
+  border-top:none;
+  border-radius:0 0 1rem 1rem;
+  background:var(--panel-bg-color);
+}
+.summary a { display:flex; align-items:center; gap:.4rem; min-height:44px; font-size:1rem; }
+.summary a:last-child:not(:has(strong)) { margin-left:auto; font-weight:700; color:var(--meta-value-color); }
+.summary strong { color:var(--meta-value-color); font-size:1.2rem; }
 .charts { grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); }
-.explanation { margin-bottom:1.15rem; }
-details { border-top:1px solid var(--panel-border-color); }
-summary { padding:1rem .15rem; line-height:1.5; }
-summary span { float:right; color:var(--panel-muted-color); font-weight:400; }
-.scene-links { padding-bottom:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:.5rem; }
-.scene-links a { padding:.65rem; border:1px solid var(--panel-border-color); background:var(--panel-bg-color); border-radius:.45rem; }
-.scene-links b { color:var(--field-label-color); margin-right:.4rem; }
+.explanation { margin-bottom:1rem; text-wrap:pretty; color:var(--color-text-muted); }
+#appearances .section-head { margin-bottom:.45rem; }
+.sort { border-color:var(--edge); min-height:44px; color:var(--meta-value-color); }
+details {
+  margin-bottom:.56rem;
+  border:1px solid var(--panel-border-color);
+  border-radius:.7rem;
+  background:var(--panel-bg-color);
+}
+details[open], details:has(summary:hover) { border-color:var(--edge); }
+summary {
+  display:flex; gap:.85rem; align-items:center;
+  list-style:none; border-radius:inherit;
+  min-height:3.5rem; padding:.72rem 1.1rem; line-height:1.35;
+}
+summary::-webkit-details-marker { display:none; }
+summary::before {
+  content:""; flex:none; width:.5rem; height:.5rem;
+  border:solid var(--meta-value-color); border-width:0 3px 3px 0;
+  transform:rotate(-45deg);
+}
+details[open] summary::before { transform:translateY(-2px) rotate(45deg); }
+summary strong { display:flex; align-items:center; gap:.65rem; min-width:0; overflow-wrap:anywhere; color:var(--panel-text-color); }
+summary strong :deep(.spoiler-badge) { position:relative; inset:auto; --spoiler-size:18px; }
+details[open] summary strong, summary:hover strong { color:var(--meta-value-color); }
+summary > span { flex:none; margin-left:auto; font-size:.94rem; color:var(--color-text-muted); font-weight:400; }
+.scene-links {
+  padding:0 1rem 1rem; grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr)); gap:.6rem;
+}
+.scene-links a {
+  display:flex; align-items:center; gap:.65rem;
+  overflow-wrap:anywhere;
+  min-height:44px; padding:.65rem .8rem;
+  background:var(--panel-bg-soft-color);
+  border:1px solid var(--edge);
+  border-radius:.54rem;
+}
+.scene-links a :deep(.spoiler-badge) { position:relative; inset:auto; margin-left:auto; --spoiler-size:18px; }
+.scene-links b { color:var(--meta-value-color); }
 :is(.civ,.seasons a,.scene-links a,.sort):hover { border-color:var(--field-label-color); }
 .summary a:hover { text-decoration:underline; }
 :focus-visible { outline:3px solid var(--field-label-color); outline-offset:3px; }
 @media(max-width:650px) {
   .directory-head input { width:100%; }
-  .summary { gap:.7rem 1rem; }
-  summary span { float:none; display:block; font-size:.88rem; margin-left:1rem; }
+  .histories:not(.directory) { padding:1rem .92rem 2rem; }
+  .identity { padding:1.12rem .95rem; gap:.8rem; }
+  .identity .crest { width:clamp(3.2rem,15vw,4.4rem); }
+  .identity .credit { font-size:.94rem; line-height:1.4; }
+  .summary { gap:0 .9rem; padding:.4rem .84rem; }
+  .summary a { font-size:.92rem; }
+  .summary strong { font-size:1.05rem; }
+  summary { padding:.74rem .78rem; gap:.72rem; }
+  summary > span { font-size:.85rem; }
+  .scene-links { padding:0 .72rem .72rem; }
+  #appearances h2 { font-size:1.32rem; }
+  .sort { font-size:.9rem; padding-inline:.65rem; }
+  #appearances .section-head { gap:.4rem; }
   .seasons a { padding:.6rem .8rem; }
+}
+
+/* Civilization directory, separate from the individual history pages. */
+.directory { --gilt:color-mix(in srgb,var(--field-label-color) 44%,var(--panel-bg-color)); padding-top:1.35rem; }
+.directory .frieze {
+  position:relative; overflow:hidden; isolation:isolate;
+  background:linear-gradient(105deg,#251e33,#402941 58%,#654052);
+  color:#fff9ec; padding:1.55rem 1.88rem; border-radius:.82rem .82rem 0 0;
+  border:1px solid #aa8852; border-bottom:0; margin-bottom:0;
+}
+.frieze::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("../components/history/palmette.svg") right center / 6.25rem auto repeat;
+  mask-image: linear-gradient(90deg, transparent 5%, #0002 46%, #000 89%);
+}
+
+.frieze .kicker { display:flex; align-items:center; gap:.5rem; color:#ffdb98; margin-bottom:.52rem; font-size:.75rem; }
+.frieze .kicker svg { width:1.38rem; height:1.25rem; fill:currentColor; }
+.frieze h1 { font-size:clamp(2.35rem,4.8vw,3.55rem); letter-spacing:-.032em; line-height:1.03; color:inherit; padding:0; }
+.frieze h1 span { color:#ffdb98; }
+.frieze .credit { color:#f3e8ee; font-size:1.06rem; margin-top:.52rem; }
+.directory .seasons {
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:.35rem; gap:.25rem;
+  background:var(--panel-bg-color); border:1px solid var(--gilt); border-radius:0 0 .82rem .82rem; margin-bottom:1.45rem;
+}
+.directory .seasons a {
+  min-height:2.75rem; display:grid; place-items:center; text-align:center; padding:.25rem;
+  border:0; border-radius:.44rem; color:var(--panel-text-color); font-size:1rem;
+}
+.directory .seasons a:hover { background:var(--panel-bg-soft-color); color:var(--field-label-color); }
+.directory .seasons [aria-current=page] { color:#21171d; background:var(--accent-color); }
+.directory .directory-head { margin-bottom:.88rem; }
+.directory-head h2 { display:flex; align-items:center; gap:.85rem; }
+.directory-head .count { margin-left:0; font-size:1rem; }
+.directory-search {
+  display:flex; align-items:center; gap:.58rem; width:min(100%,22rem); min-height:2.85rem;
+  background:var(--panel-bg-elevated-color); border:1px solid var(--panel-border-color); border-radius:.55rem;
+  color:var(--field-label-color); padding:0 .86rem;
+}
+.directory-search:focus-within { border-color:var(--field-label-color); }
+.directory-search svg { flex:none; width:1.16rem; height:1.16rem; stroke:currentColor; fill:none; stroke-width:3; }
+.directory-search input { width:100%; min-width:0; padding:0; min-height:2.6rem; border:0; background:none; outline:none; }
+.directory .roster {
+  gap:1px; margin:0; border:1px solid var(--panel-border-color);
+  background:var(--panel-bg-soft-color); border-radius:.8rem; overflow:hidden;
+}
+.directory .roster:empty { display:none; }
+.directory .roster li { background:var(--panel-bg-color); box-shadow:0 0 0 1px var(--panel-border-color); }
+.directory .civ {
+  padding:.85rem 1rem; gap:.87rem; border-radius:0; border:0;
+  color:var(--panel-text-color); min-height:4.88rem;
+}
+.directory .civ strong { color:inherit; font-size:1.12rem; }
+.directory :is(.civ small,.count), .directory-search input::placeholder {
+  color:color-mix(in srgb, var(--panel-text-color) 75%, var(--panel-bg-color));
+}
+.directory .civ small { line-height:1.28; margin-top:.18rem; font-size:.94rem; }
+.directory .crest { width:2.92rem; box-shadow:0 0 0 1px #b18e50; }
+.directory .civ:after {
+  content:""; margin-left:auto; margin-right:.3rem; flex:none; transform:rotate(45deg);
+  width:.48rem; height:.48rem; border:solid var(--gilt); border-width:2px 2px 0 0;
+}
+.directory .civ:has(.spoiler-badge):after { content:none; }
+.directory .civ > :deep(.spoiler-badge) { position:relative; inset:auto; margin-left:auto; --spoiler-size:1.28rem; }
+.directory .civ:is(:hover,:focus-visible) {
+  background:color-mix(in srgb,var(--panel-bg-color) 91%,var(--field-label-color)); color:var(--field-label-color);
+}
+.directory .civ:focus-visible, .directory .seasons a:focus-visible { outline-offset:-3px; }
+@media(max-width:650px) {
+  .histories.directory { padding:1rem .95rem 2rem; }
+
+  .frieze .kicker { font-size:.7rem; margin-bottom:.39rem; }
+  .frieze .credit { display:none; }
+  .directory .seasons { grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:1.25rem; gap:.1rem; }
+  .directory .seasons a { font-size:.96rem; }
+  .directory .directory-head { gap:.68rem; margin-bottom:.78rem; }
+  .directory-head h2 { width:100%; justify-content:space-between; }
+  .directory-search { width:100%; }
+  .directory .civ { padding:.68rem .98rem; min-height:4.3rem; }
+  .directory .crest { width:2.8rem; }
+  .directory .civ:after { border-color:var(--field-label-color); }
+}
+
+.directory .frieze .credit { max-width: 54%; hyphens: none; text-wrap: balance; }
+@media (min-width: 651px) and (max-width: 950px) {
+  .frieze h1 { font-size: clamp(2rem, 4.45vw, 3rem); }
+  .directory .frieze { padding: 1.3rem 1.45rem; }
+  .directory .frieze .credit { max-width: 52%; font-size: .98rem; }
+}
+@media (max-width: 650px) {
+  .directory .frieze { padding: 1.03rem 1rem; }
+  .directory .frieze::before {
+    background-size: 4.6875rem auto;
+    mask-image: linear-gradient(90deg, transparent 13%, #0002 46%, #000 86%);
+  }
+  .directory .frieze h1 { line-height: .99; font-size: clamp(1.7rem, 8.2vw, 2.3rem); }
+  .directory .frieze h1 span { display: block; }
+  .directory .frieze .kicker { font-size: clamp(.61rem, 2.68vw, .72rem); gap: .37rem; }
+  .directory .seasons { margin-bottom: 1rem; }
+  .directory .civ { padding-block: .58rem; }
 }
 </style>

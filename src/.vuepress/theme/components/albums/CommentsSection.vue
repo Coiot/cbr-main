@@ -10,7 +10,7 @@
     </h2>
     <div id="comments-content" v-show="expanded">
       <p class="hint" v-if="!commentWindowOpen">
-        Comments closed{{ commentWindowLabel ? ' on ' + commentWindowLabel : '' }}.
+        Closed{{ commentWindowLabel ? ' on ' + commentWindowLabel : '' }}.
       </p>
       <p class="hint" v-else>
         One public comment per supporter. {{ commentWindowLabel ? 'Post or edit by ' + commentWindowLabel + '.' : '' }}
@@ -109,15 +109,21 @@ export default {
 
 <style scoped>
 .album-comments {
-  container:comments / inline-size; margin:1.5rem 0; padding:1rem clamp(1rem,3vw,1.6rem);
+  container:comments / inline-size; margin:1.5rem 0; --gutter:clamp(1rem,3vw,1.6rem); padding-inline:var(--gutter);
   border:1px solid var(--panel-border-color); border-radius:1rem; background:var(--panel-bg-color);
   color:var(--panel-text-color); overflow-wrap:anywhere; text-shadow:none;
 }
-.album-comments h2 { margin:0; scroll-margin-top:calc(var(--navbar-height) + 1rem); font-size:clamp(1.1rem,2.6cqi,1.45rem); line-height:1.2; color:inherit; }
+.album-comments h2 { margin:0 calc(-1 * var(--gutter)); scroll-margin-top:calc(var(--navbar-height) + 1rem); font-size:clamp(1.1rem,2.6cqi,1.45rem); line-height:1.2; color:inherit; }
 .album-comments button { cursor:pointer; color:inherit; font:inherit; min-height:44px; display:flex; align-items:center; gap:.6rem; }
 .album-comments button:disabled { opacity:.55; cursor:default; }
 .album-comments :is(button,textarea):focus-visible { outline:2px solid var(--field-label-color); outline-offset:3px; }
-.comments-toggle { width:100%; border:0; padding:0; background:none; text-align:start; }
+.album-comments .comments-toggle {
+  width:100%; box-sizing:border-box; border:0; padding:.92rem var(--gutter); text-align:start;
+  background:linear-gradient(104deg,#2b2940,#44374e); color:#fff7e8; border-radius:.94rem;
+  --field-label-color:var(--accent-color);
+}
+.comments-toggle[aria-expanded="true"] { border-radius:.94rem .94rem 0 0; }
+#comments-content { padding-block:1rem; }
 .comments-toggle svg { margin-left:auto; }
 .count { padding:.18rem .6rem; border-radius:2rem; background:color-mix(in srgb,var(--accent-color) 12%,transparent); font-size:.9rem; color:var(--field-label-color); }
 .album-comments .hint, .empty, small { font-size:.94rem; font-weight:400; color:var(--color-text-muted); margin:0 0 .8rem; }

@@ -1,24 +1,26 @@
 <template>
   <div class="start-here">
-    <IllustratedIntro class="start-intro">
-      <template #title>
-        <p class="start-eyebrow">New to Civ Battle Royale?</p>
-        <h1>There Can Be Only One</h1>
-      </template>
-      <template #drawing>
-        <img src="../assets/sailor.png" width="565" height="469" alt="" />
-      </template>
-      <div class="start-description">
-        <p>
-          Historical civilizations compete in a CPU-only game of Civilization V.
-          <span class="intro-detail">Empires fumble, alliances misfire, and the world gradually turns a few colors.</span>
-        </p>
-        <p>
-          Follow the action through screenshots and playful narration.
-          <span class="intro-detail">Pick a few favorites and enjoy the chaos.</span>
-        </p>
-      </div>
-    </IllustratedIntro>
+    <div class="welcome">
+      <header class="start-intro">
+        <img class="sailor" src="../assets/sailor.png" width="565" height="469" alt="" />
+        <p class="start-eyebrow"><ReaderIcon name="compass" :size="20" /> New to Civ Battle Royale?</p>
+        <h1>There Can Be <span>Only One</span></h1>
+        <p class="start-description">Historical civilizations compete in a CPU-only game of Civilization V. Empires fumble, alliances misfire, and the world gradually turns a few colors. Follow the action through screenshots and playful narration. Pick a few favorites and enjoy the chaos.</p>
+      </header>
+      <section class="protection" aria-label="Spoiler settings">
+        <label>
+          <SpoilerBadge placement="legend" concealed label="Horus Eye" aria-hidden="true" />
+          Hide spoilers
+          <input type="checkbox" role="switch" :checked="spoilers.hidden" aria-describedby="spoiler-info"
+            @change="spoilers.setHidden($event.target.checked)" />
+        </label>
+        <div class="spoiler-copy">
+          <h2>Following from the beginning?</h2>
+          <p id="spoiler-info">Hide future episode titles, screenshots and unread scene previews as you catch up.</p>
+          <p>Look for the Horus Eye on links that may reveal spoilers.</p>
+        </div>
+      </section>
+    </div>
 
     <EpisodeFeature v-if="opening" opening :episode="opening" :image="opening.post.frontmatter.image"
       :description="openingDescription" :action="'Read ' + opening.label" />
@@ -26,32 +28,18 @@
     <nav v-if="intro || reading?.to" class="reading-links" aria-label="More ways to start">
       <router-link v-if="intro" :to="intro.path">
         <ReaderIcon name="flag" :size="22" />
-        <span>Want to meet the competitors first?<strong>{{ intro.label }} · {{ intro.title }}</strong></span>
+        <span>Want to meet the competitors first?<strong>{{ intro.label }} {{ intro.title }}</strong></span>
         <ReaderIcon name="next" />
       </router-link>
       <router-link v-if="reading?.to" :to="reading.to">
         <span class="spoiler-icon"><ReaderIcon name="book" :size="22" /><SpoilerBadge :to="reading.to" /></span>
         <span>{{ reading.label === 'Return to Bookmark' ? reading.label : 'Continue Reading' }}
-          <strong v-if="reading.scene">{{ reading.detail || 'Saved album' }} · Scene {{ reading.scene }}</strong>
-          <strong v-else>{{ activeSeasonLabel }} · {{ reading.detail }}</strong>
+          <strong v-if="reading.scene">{{ reading.detail?.replaceAll(' · ', ' ') || 'Saved album' }} Scene {{ reading.scene }}</strong>
+          <strong v-else>{{ activeSeasonLabel }} {{ reading.detail }}</strong>
         </span>
         <ReaderIcon name="next" />
       </router-link>
     </nav>
-
-    <section class="protection" aria-labelledby="spoiler-heading">
-      <div>
-        <h2 id="spoiler-heading">Following from the beginning?</h2>
-        <p id="spoiler-info">Hide future episode titles, screenshots and unread scene previews as you catch up.</p>
-        <p class="legend"><SpoilerBadge placement="legend" concealed label="Horus Eye" />
-          Look for the Horus Eye on links that may reveal spoilers.</p>
-      </div>
-      <label>
-        Hide spoilers
-        <input type="checkbox" role="switch" :checked="spoilers.hidden" aria-describedby="spoiler-info"
-          @change="spoilers.setHidden($event.target.checked)" />
-      </label>
-    </section>
 
     <section class="guidance" aria-labelledby="start-guidance-title">
       <h2 id="start-guidance-title">How to follow along</h2>
@@ -102,7 +90,6 @@
 import { computed, inject, onMounted } from 'vue';
 import { legacyPages as pages } from '@temp/legacyPages.js';
 import { activeSeasonLabel } from '../../../shared/seasons.mjs';
-import IllustratedIntro from '../components/IllustratedIntro.vue';
 import ReaderIcon from '../components/albums/ReaderIcon.vue';
 import { readingLibrary } from '../components/albums/library/readingLibrary.js';
 import { community } from '../components/community/communityLinks.js';
@@ -130,36 +117,85 @@ const questions = [
 <style scoped>
 .start-here {
   --link: var(--meta-value-color);
+  --edge: color-mix(in srgb, var(--field-label-color) 29%, var(--panel-border-color));
   hyphens: none;
   inline-size: min(1040px, calc(100% - 3rem));
   margin-inline: auto;
-  padding-block: 3rem 1rem;
+  padding-block: 1.65rem 1rem;
+}
+.welcome {
+  --inset: clamp(1.4rem, 3vw, 2.15rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid #a68c58;
+  margin-bottom: 1.1rem;
+  background: var(--panel-bg-color);
+  color: var(--panel-text-color);
 }
 .start-intro {
-  margin-block-end: 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(9rem, 20vw, 13rem);
+  column-gap: var(--inset);
+  align-items: center;
+  padding: 1.12rem var(--inset);
+  background:
+    linear-gradient(100deg, #102637 4%, #13374bf5 43%, #19556555 93%),
+    repeating-conic-gradient(from 262deg at 96% 132%, #ffd9903d 0deg 4deg, transparent 4deg 12deg),
+    linear-gradient(110deg, #184555, #286763);
+  color: #fff9e9;
+}
+.sailor {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .start-eyebrow {
-  margin-block: 0 0.75rem;
-  color: var(--field-label-color);
-  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 0 0 .62rem;
+  color: #ffdb91;
+  font-size: .77rem;
+  line-height: 1.25;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: .13em;
   text-transform: uppercase;
 }
+.start-eyebrow svg, .steps svg, .reading-links svg { stroke-width: 2.25; flex: none; }
 h1 {
-  margin-block: 0 1.25rem;
-  font-size: clamp(2.15rem, 5.4vw, 4rem);
-  line-height: 1.06;
-  letter-spacing: -0.025em;
+  margin: 0 0 .68rem;
+  font-size: clamp(2.1rem, 5vw, 3.45rem);
+  line-height: 1.04;
+  letter-spacing: -.025em;
+  color: inherit;
+  text-wrap: pretty;
 }
-.start-description {
-  max-inline-size: 75ch;
-  font-size: 1.1rem;
-  line-height: 1.65;
+h1 span { color: #ffdb91; white-space: nowrap; }
+.start-description { max-inline-size: 63ch; font-size: 1.05rem; line-height: 1.46; margin: 0; text-wrap: pretty; }
+.protection {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: .6rem var(--inset);
 }
-.start-description p {
-  margin-block: 0 0.75rem;
+.protection h2 { font-size: 1rem; margin: 0 0 .2rem; line-height: 1.35; }
+.protection p { font-size: .93rem; line-height: 1.4; margin: 0; color: var(--color-text-muted); }
+.protection label {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  flex: none;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
 }
+.protection input { margin-left: .22rem; }
+.start-here .opening { border-color: #997d4b; }
+.start-here .opening :deep(.home-label), .start-here .opening :deep(.home-byline svg) { color: #ffdc95; }
+.start-here .opening :deep(.home-button) { background: var(--accent-color); color: #191713; border-color: transparent; }
+.start-here .opening :deep(.home-feature-link:hover .home-button) { background: #ffda8c; }
 .reading-links, .community-links, .steps {
   display: grid;
   gap: 1rem;
@@ -168,13 +204,13 @@ h1 {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
   margin-block-start: .7rem;
 }
-.reading-links a, .community-links a, .protection, .questions {
-  border: 1px solid var(--panel-border-color);
+.reading-links a, .community-links a, .questions {
+  border: 1px solid var(--edge);
   border-radius: 14px;
   background: var(--panel-bg-color);
   color: var(--panel-text-color);
 }
-.reading-links a, .community-links a, .protection {
+.reading-links a, .community-links a {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -189,31 +225,9 @@ h1 {
   border-color: var(--link);
   background: var(--panel-bg-soft-color);
 }
-.protection {
-  justify-content: space-between;
-  padding: 1.3rem 1.5rem;
-  margin-block-start: 1.35rem;
-}
-.protection h2 { font-size: 1.25rem; margin: 0; }
-.protection p, .steps p, .community p, details p {
-  margin: .45rem 0 0;
-  line-height: 1.55;
-  color: var(--color-text-muted);
-}
-.protection .legend, .protection label, .steps h3, .about-link, summary {
-  display: flex;
-  align-items: center;
-  gap: .65rem;
-}
-.protection .legend { font-size: .93rem; margin-block-start: .7rem; }
-.protection label { flex: none; }
-.protection label, summary {
-  box-sizing: border-box;
-  justify-content: space-between;
-  cursor: pointer;
-  font-weight: bold;
-  min-height: 44px;
-}
+.steps p, .community p, details p { margin: .45rem 0 0; line-height: 1.5; color: var(--color-text-muted); }
+.steps h3, .about-link, summary { display: flex; align-items: center; gap: .65rem; }
+summary { justify-content: space-between; cursor: pointer; font-weight: 700; min-height: 44px; box-sizing: border-box; }
 .protection input {
   appearance: none;
   margin: 0;
@@ -234,11 +248,12 @@ h1 {
   background: white;
   border-radius: 50%;
 }
-.protection input:checked { background: var(--control-magenta); }
-.protection input:checked::before { transform: translateX(20px); }
-.guidance, .faq, .community { margin-block-start: 2.75rem; }
+.protection input:checked { background: var(--accent-color); }
+.protection input:checked::before { background: #191713; transform: translateX(20px); }
+.guidance, .faq, .community { margin-block-start: 2rem; }
 .guidance h2, .faq h2, .community h2 { margin: 0 0 1rem; font-size: 1.7rem; }
-.steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .95rem; }
+.steps p { font-size: .95rem; }
 .steps h3 { margin: 0; font-size: 1.15rem; }
 details + details { border-top: 1px solid var(--panel-border-color); }
 summary {
@@ -269,29 +284,33 @@ details p { margin: 0 1.2rem 1.1rem; max-width: 75ch; }
 }
 .start-here summary:focus-visible { outline-offset: -4px; border-radius: 12px; }
 @media (max-width: 760px) {
-  .start-here { inline-size: calc(100% - 2rem); padding-block-start: 1.5rem; }
-  .start-intro { margin-block-end: 1rem; }
-  .start-eyebrow { font-size: .75rem; margin-bottom: .45rem; }
-  h1 { margin-bottom: .85rem; }
-  .start-description { font-size: 1rem; line-height: 1.5; }
-  .steps { grid-template-columns: 1fr; gap: 1.25rem; }
+  .start-here { inline-size: calc(100% - 2rem); padding-block-start: 1rem; }
+  .welcome { --inset: 1rem; margin-bottom: .85rem; }
+  .start-eyebrow { font-size: .71rem; letter-spacing: .1em; }
+  h1 { font-size: 2.15rem; }
+  .start-description { font-size: .98rem; }
+  .steps { grid-template-columns: 1fr; gap: .72rem; }
   .reading-links { gap: .7rem; }
-  .reading-links a, .protection { gap: .75rem; padding: 1rem; }
-  .reading-links a { font-size: .95rem; }
-  .protection { flex-direction: column; align-items: stretch; }
-  .protection label { width: 100%; border-top: 1px solid var(--panel-border-color); padding-top: .7rem; }
+  .reading-links a { font-size: .95rem; gap: .75rem; padding: .95rem; }
+  .protection { flex-direction: column; align-items: stretch; gap: .12rem; padding-block: .32rem .88rem; }
+  .protection p { font-size: .87rem; text-wrap: pretty; }
+  .protection label { width: 100%; }
+  .protection input { margin-inline-start: auto; }
   .guidance, .faq, .community { margin-block-start: 2rem; }
   .guidance h2, .faq h2, .community h2 { font-size: 1.5rem; }
 }
 @media (max-width: 600px) {
-  .start-description p { display: inline; }
-  .start-description .intro-detail { display: none; }
-  .reading-links a { text-wrap: balance; }
+  .start-intro { grid-template-columns: minmax(0, 1fr) 25vw; column-gap: .6rem; }
+  .sailor { grid-row: 2; }
+  .start-eyebrow, .start-description { grid-column: 1 / -1; }
+  h1 { font-size: clamp(1.7rem, 8.7vw, 2.35rem); margin: 0; }
+  h1 span { display: block; }
+  .start-description { margin-top: .6rem; }
+  .reading-links a { text-wrap: pretty; }
 }
 @media (max-width: 360px) {
   .start-here { padding-block-start: 1rem; }
   .start-eyebrow { font-size: .7rem; letter-spacing: .08em; }
-  h1 { font-size: 1.7rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .reading-links a, .community-links a { transition: border-color .18s ease, background-color .18s ease; }

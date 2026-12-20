@@ -32,5 +32,12 @@
   {"text":"Maybe in a few parts they’ll even be above Tlingit.","expected":"replace","source":"s5pr34.md, scene 36"},
   {"text":"In the next part of this article, we explain the combat mechanics.","expected":"keep","source":"synthetic article subdivision"},
   {"text":"They shipped the spare parts to the factory.","expected":"keep","source":"synthetic ordinary plural"},
-  {"text":"They held this part of the coast for 15 turns.","expected":"keep","source":"synthetic geographic subdivision"}
+  {"text":"They held this part of the coast for 15 turns.","expected":"keep","source":"synthetic geographic subdivision"},
+  {"text":"Valhalla (Part 1)","field":"scene_title","expected":"keep","source":"Episode42.md, scene 27"},
+  {"text":"Stats (part 2)","field":"scene_title","expected":"keep","source":"Episode42.md, scene 156"},
+  {"text":"Encore, Pt. 3; Valhalla (Part 9)","field":"scene_title","expected":"keep","source":"Episode42.md, scene 200"},
+  {"text":"The Fall of the Capital (Part 2)","field":"scene_title","expected":"keep","source":"synthetic scene subdivision"},
+  {"text":"Previously on CBRX Season 5, Part 41","field":"scene_title","expected":"replace","source":"synthetic scene title referring to a past release"},
+  {"text":"As we saw last part, when viewers first met the Valhalla combatants, their cities were still intact.","expected":"replace","source":"synthetic narration referring to a past release"},
+  {"text":"For part two of this episode’s Stats segment, we turn to production.","expected":"keep","source":"synthetic narration referring to an in-episode subdivision"}
 ]

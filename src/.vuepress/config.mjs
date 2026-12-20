@@ -7,6 +7,7 @@ import { votingPath, votingSeasons } from "../shared/votingSeasons.mjs";
 import { defineUserConfig } from "vuepress";
 import { viteBundler } from "@vuepress/bundler-vite";
 import { localTheme } from "./theme/index.mjs";
+import { exchangeLab } from "../../scripts/exchange-lab.mjs";
 import { themeHeadScript } from "./theme/themeMode.mjs";
 import { spoilerHeadScript } from "./theme/components/spoilers/preferences.mjs";
 import { albumDescription } from './data/socialMetadata.mjs';
@@ -908,7 +909,7 @@ export default defineUserConfig({
   },
   bundler: viteBundler({
     viteOptions: {
-      plugins: [{
+      plugins: [exchangeLab(path.resolve(__dirname, "../../.tools/exchange")), {
         name: "loopback-community-season",
         apply: "serve",
         configureServer(server) {

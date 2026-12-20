@@ -1,7 +1,7 @@
 <template>
   <div class="community-spotlight" ref="page">
     <header class="heading">
-      <h1>Spotlight</h1>
+      <h1><span class="spark" aria-hidden="true"></span>Spotlight</h1>
       <template v-if="ready && seasons.length && (!collectionView || readingCollection)">
         <select v-if="!collectionView || seasons.length > 1" class="season" aria-label="Season"
           :value="season" @change="change({season: $event.target.value})">
@@ -49,6 +49,7 @@
       @collection="collection = $event" @open-account="openAccount" />
     <div v-else-if="error" class="notice" role="alert">{{ error.message }} <button @click="error.retry()">Try again</button></div>
     <section v-else-if="ready && personal && !userId" class="empty">
+      <div class="favourite-emblem" aria-hidden="true"><ReaderIcon name="star" filled :size="32" /></div>
       <h2>Keep your favourite moments close</h2>
       <p>Sign in to revisit scenes you’ve starred or hearted across every season.</p>
       <button class="primary" @click="openAccount">Sign in</button>
@@ -159,6 +160,7 @@ import { useRoute, useRouter } from 'vue-router';
 import CollectionButton from '../components/collections/CollectionButton.vue';
 import { getCollectionStore } from '../components/collections/collectionStore.js';
 import { validCollectionPath } from '../components/collections/collectionModel.mjs';
+import ReaderIcon from '../components/albums/ReaderIcon.vue';
 import SpotlightFilters from '../components/spotlight/SpotlightFilters.vue';
 import SpotlightScene from '../components/spotlight/SpotlightScene.vue';
 import SpotlightStatistics from '../components/spotlight/statistics/SpotlightStatistics.vue';
@@ -318,8 +320,10 @@ watch(waiting, async busy => {
 
 <style scoped>
 .community-spotlight {
-  --line: 1px solid var(--panel-border-color);
-  --soft: var(--panel-muted-color);
+  --edge: color-mix(in srgb, var(--field-label-color) 28%, var(--panel-border-color));
+  --line: 1px solid var(--edge);
+  --soft: color-mix(in srgb, var(--panel-text-color) 77%, var(--panel-bg-color));
+  hyphens: none;
   --gold: var(--field-label-color);
   color: var(--panel-text-color);
   max-width: 1288px;
@@ -329,7 +333,7 @@ watch(waiting, async busy => {
 }
 .community-spotlight, .community-spotlight * { box-sizing: border-box; }
 h1, h2, p { margin: 0; padding: 0; }
-h1 { margin-right: auto; font-size: clamp(2rem, 3.3vw, 2.65rem); letter-spacing: -.035em; line-height: 1.15; }
+h1 { display: flex; align-items: center; gap: .7rem; color: #fff5e6; margin-right: auto; font-size: clamp(2rem, 3.3vw, 2.65rem); letter-spacing: -.035em; line-height: 1.15; }
 h2 { font-size: 1.5rem; line-height: 1.25; }
 svg { height: 1.1rem; width: 1.1rem; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 button, select, .search {
@@ -339,7 +343,7 @@ button, select, .search {
   font: inherit;
   font-size: .95rem;
   border-radius: .65rem;
-  min-height: 2.55rem;
+  min-height: 44px;
   padding: .45rem .85rem;
   cursor: pointer;
 }
@@ -351,35 +355,60 @@ button:disabled { opacity: .55; cursor: default; }
 .heading, .toolbar, .find, nav, .moods, .cycle, .gallery-head, .more, .selection, .freshness, .personal-hint {
   display: flex; align-items: center; flex-wrap: wrap; gap: .75rem;
 }
-.heading { gap: .6rem; }
-.season { font-weight: 700; }
-.season-name { font-size: .95rem; color: var(--soft); }
+.heading {
+  gap: .6rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid #a58857;
+  border-radius: 1rem;
+  background:
+    linear-gradient(116deg, #291e3a 0%, #49304de6 36%, #6f3f5711 90%),
+    repeating-linear-gradient(115deg, #f4b58516 0 14px, transparent 14px 43px),
+    linear-gradient(126deg, #503854, #9a535f);
+}
+.spark {
+  width: 1.02em;
+  height: 1.02em;
+  flex: none;
+  background: linear-gradient(130deg, #ffebb0 10%, #e9a84c);
+  clip-path: polygon(50% 0,60% 30%,85% 15%,70% 40%,100% 50%,70% 60%,85% 85%,60% 70%,50% 100%,40% 70%,15% 85%,30% 60%,0 50%,30% 40%,15% 15%,40% 30%);
+}
+.season { font-weight: 700; color: #fff8e9; background: #1e1831dc; border-color: #ffd69077; }
+.season option { color: var(--panel-text-color); background: var(--panel-bg-color); }
+.season-name { font-size: .95rem; color: #ffdc97; }
+.heading :is(.season,.surprise):focus-visible { outline-color: white; }
 .primary, .surprise { font-weight: 700; color: #201b13; background: var(--accent-color); border-color: transparent; }
 .primary:hover, .surprise:hover:not(:disabled) { filter: brightness(1.08); }
-.toolbar { justify-content: space-between; border-bottom: var(--line); margin: .85rem 0 1.25rem; }
-nav { align-self: stretch; gap: 1.5rem; }
+.surprise svg { stroke-width: 2.3; }
+.toolbar { justify-content: space-between; margin: .95rem 0 1.15rem; }
+nav {
+  align-self: stretch;
+  gap: 3px;
+  padding: 4px;
+  border: var(--line);
+  background: var(--panel-bg-soft-color);
+  border-radius: .82rem;
+}
 nav button {
   display: inline-flex;
   align-items: center;
-  padding: .75rem 0;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--soft);
-  background: none;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  text-decoration: none;
-  margin-bottom: -1px;
-  align-self: stretch;
+  min-height: 40px;
+  padding: .6rem .95rem;
+  font-size: .94rem;
+  font-weight: 700;
+  border-radius: .55rem;
+  background: transparent;
+  border: none;
 }
-nav .spoiler-badge { --spoiler-size: 20px; right: -10px; top: -6px; }
-nav [aria-pressed=true], nav button:hover { color: var(--gold); border-color: var(--gold); }
-.find { margin-bottom: .7rem; flex-wrap: nowrap; gap: .5rem; }
+nav .spoiler-badge { --spoiler-size: 18px; right: -6px; top: -5px; }
+nav button:hover { color: var(--gold); background: var(--panel-bg-color); }
+nav button[aria-pressed=true] { color: #1b1915; background: var(--accent-color); }
+nav button:focus-visible { outline-offset: 1px; }
+.find { flex-wrap: nowrap; gap: .55rem; }
+.search svg { stroke-width: 2.45; color: var(--gold); flex: none; }
 .search { cursor: text; min-width: 0; color: var(--soft); justify-content: flex-start; }
 .search svg { flex-shrink: 0; }
 .search input { background: none; font: inherit; outline: none; border: 0; padding: 0; color: var(--panel-text-color); min-width: 0; width: 13.4rem; }
-.search input::placeholder { color: var(--soft); opacity: .9; }
+.search input::placeholder { color: var(--soft); opacity: 1; }
 .civilization { max-width: 12rem; }
 .notice, .selection, .empty { border: var(--line); border-radius: .9rem; padding: 1rem 1.15rem; background: var(--panel-bg-color); margin-bottom: 1.25rem; }
 .check { cursor: pointer; min-height: 2.35rem; font-size: .9rem; white-space: nowrap; }
@@ -403,7 +432,7 @@ nav [aria-pressed=true], nav button:hover { color: var(--gold); border-color: va
 .cycle button { border-radius: 50%; width: 2.25rem; min-height: 2.25rem; padding: 0; font-size: 1.2rem; }
 .cycle button:hover { color: var(--gold); }
 .moods { margin: 1.5rem 0; gap: .5rem; }
-.moods :is(button, select) { flex: none; border-radius: 2rem; font-size: .91rem; gap: .4rem; padding-inline: .73rem; min-height: 2.35rem; }
+.moods :is(button, select) { flex: none; border-radius: .6rem; font-size: .91rem; gap: .4rem; padding-inline: .73rem; min-height: 2.35rem; }
 .moods select { text-align: center; }
 .moods [aria-pressed=true], .moods select.active {
   color: var(--gold); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--panel-bg-color));
@@ -421,36 +450,42 @@ nav [aria-pressed=true], nav button:hover { color: var(--gold); border-color: va
 .more button { border-color: var(--gold); color: var(--panel-text-color); font-weight: 700; }
 .freshness { font-size: .8rem; gap: .2rem; }
 .freshness button { font-size: inherit; color: inherit; }
-.notice { border-left: 3px solid var(--gold); }
+.notice { border-color: var(--gold); }
 .notice button { margin-left: .5rem; }
 .empty { text-align: center; padding: 3rem 1rem; }
-.empty p { color: var(--soft); margin: .75rem auto 1.25rem; }
+.empty p { color: var(--soft); margin: .75rem auto 1.25rem; max-width: 44ch; text-wrap: pretty; }
+.favourite-emblem { display: inline-grid; place-items: center; color: var(--gold); margin-bottom: .7rem; }
+.favourite-emblem svg { width: 2rem; height: 2rem; fill: currentColor; stroke-width: 1.6; }
 .empty a, .personal-hint a { color: var(--gold); }
 .placeholder { border: var(--line); border-radius: 1rem; height: clamp(13rem,25vw,23rem); background: var(--panel-bg-color); animation: pulse 1.3s ease-in-out alternate infinite; }
 .loading > .placeholder { margin: 1.25rem 0; }
 @keyframes pulse { to { opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { .placeholder { animation: none; } }
 @media (max-width: 1110px) { .gallery { grid-template-columns: repeat(3,minmax(0,1fr)); } }
-@media (max-width: 980px) {
-  .toolbar { border: 0; gap: .85rem; }
-  nav { width: 100%; border-bottom: var(--line); }
+@media (max-width: 1110px) {
+  .toolbar { gap: .7rem; }
+  nav { width: 100%; flex-wrap: nowrap; }
+  nav button { flex: 1 1 auto; }
   .find { width: 100%; margin: 0; }
   .search, .search input { flex: 1; }
 }
 @media (max-width: 825px) {
   .gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .community-spotlight { padding: 1rem 1rem 3rem; }
-  .heading { display: grid; grid-template-columns: 1fr auto; }
+  .heading { display: grid; grid-template-columns: minmax(0,1fr) auto; padding: 1rem; }
   .season { justify-self: end; }
   .surprise { justify-self: end; }
   .moods { flex-wrap: nowrap; overflow-x: auto; padding: .35rem 1rem; margin: .9rem -1rem; scrollbar-width: thin; }
 }
 @media (max-width: 610px) {
-  .heading { gap: .65rem .35rem; }
+  .heading { gap: .6rem .35rem; padding: .75rem; }
+  .heading h1 { font-size: clamp(1.5rem,7.9vw,2rem); gap: .4rem; }
+  .heading .season { min-height: 40px; }
+  .heading .surprise { font-size: .88rem; padding-inline: .66rem; }
   .heading button, select, .search { padding-inline: .6rem; font-size: .91rem; gap: .35rem; }
-  .toolbar { margin: .4rem 0 .9rem; }
-  nav { gap: .25rem; justify-content: space-between; }
-  nav button { font-size: clamp(.76rem, 3.65vw, .95rem); }
+  .toolbar { margin: .65rem 0 .8rem; gap: .65rem; }
+  nav { gap: 2px; padding: 3px; }
+  nav button { font-size: clamp(.78rem, 3.35vw, .94rem); padding: .45rem .15rem; }
   .civilization { max-width: 46%; }
   .search input { font-size: 1rem; }
   .search input::placeholder { font-size: clamp(.77rem, 3.4vw, .9rem); }
@@ -463,8 +498,11 @@ nav [aria-pressed=true], nav button:hover { color: var(--gold); border-color: va
   .more { flex-direction: column; }
 }
 @media (max-width: 550px) { .gallery { grid-template-columns: minmax(0,1fr); } }
-@media (max-width: 375px) {
-  .heading button { padding-inline: .45rem; }
+@media (max-width: 369px) {
+  .cycle { font-size: .79rem; gap: .35rem; }
+  .heading .surprise { padding-inline: .43rem; }
+  nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  nav button { font-size: .88rem; }
   .search svg { display: none; }
   .civilization { max-width: 48%; }
   .heading button > svg { display: none; }

@@ -74,8 +74,8 @@ const options = [
   min-inline-size: 0;
   padding: 3px;
   background: var(--panel-bg-soft-color);
-  border: 1px solid var(--panel-border-color);
-  border-radius: 12px;
+  border: 1px solid var(--panel-edge, var(--panel-border-color));
+  border-radius: .75rem;
 }
 .theme-options button {
   flex: 1 1 0;
@@ -83,7 +83,7 @@ const options = [
   align-items: center;
   justify-content: center;
   gap: .3rem;
-  min-block-size: 36px;
+  min-block-size: 40px;
   padding: .35rem;
   border: 0;
   border-radius: 8px;
@@ -94,11 +94,14 @@ const options = [
   font-weight: 700;
   cursor: pointer;
 }
-.theme-options svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.theme-options svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .theme-options button:hover { background: var(--panel-border-color); }
 .theme-options button[aria-pressed="true"] { background: var(--accent-color); color: #1a1a1a; }
 .spoiler-options button[aria-pressed="true"] { background: var(--control-magenta); color: #fff; }
 .theme-options button:focus-visible { outline: 2px solid var(--field-label-color); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .theme-options button { min-block-size: 44px; }
+}
 @media (max-width: 350px) {
   .preferences { margin-block-start: .2rem; padding-block-start: .65rem; }
   .theme-options button { padding: .35rem .15rem; }

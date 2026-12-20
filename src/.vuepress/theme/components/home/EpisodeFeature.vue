@@ -4,7 +4,7 @@
     <slot name="controls" />
     <div class="home-caption">
       <div class="home-label">
-        {{ activeSeasonLabel }} · {{ episode.hidden ? 'Latest episode' : episode.label }}
+        {{ activeSeasonLabel }} {{ episode.hidden ? 'Latest episode' : episode.label }}
         <slot name="status" />
       </div>
       <component :is="opening ? 'h2' : 'h1'" class="spoiler-preview">{{ episode.hidden ? episode.label : episode.title }}</component>
@@ -19,7 +19,7 @@
       <router-link class="home-feature-link" :to="episode.to || episode.path">
         <span class="home-button">
           {{ action }}
-          <SpoilerBadge :to="episode.path" label="This episode is ahead of your reading progress" />
+          <SpoilerBadge :placement="opening ? 'corner' : 'inline'" :to="episode.path" label="This episode is ahead of your reading progress" />
           <ReaderIcon name="next" />
         </span>
       </router-link>

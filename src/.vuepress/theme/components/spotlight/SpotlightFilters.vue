@@ -10,7 +10,9 @@
 
     <section v-show="expanded" ref="panel" :id="id" class="filter-panel" role="dialog"
       :aria-labelledby="id + '-title'">
-      <h2 :id="id + '-title'">{{ season === 'all' ? 'Spoiler limits' : unit + ' filters' }}</h2>
+      <PanelHeading close-label="Close filters" @close="close()">
+        <h2 :id="id + '-title'">{{ season === 'all' ? 'Spoiler limits' : unit + ' filters' }}</h2>
+      </PanelHeading>
       <div v-if="season !== 'all'" class="bounds">
         <label>From
           <select :value="filters.from" @change="emit('change', {from: $event.target.value, episode: null})">
@@ -35,12 +37,12 @@
       <label class="check">
         <input type="checkbox" :aria-describedby="id + '-hint'" :checked="filters.progress" :disabled="$spoilers.hidden"
           @change="emit('change', {progress: $event.target.checked ? '1' : '0'})">
-        Through my reading progress
+        Only show scenes I’ve read
       </label>
       <p :id="id + '-hint'">{{ $spoilers.hidden ?
         'Hide spoilers is on. Change it in the account menu to see unread scenes.' :
         season === 'all' ? 'Each season also keeps its own spoiler limits.' : filters.progress ?
-        'Unread scenes and later results are hidden.' : 'May contain spoilers. Your limit is saved for this season.' }}</p>
+        'Unread scenes and later results are hidden.' : 'Spotlight may show spoilers up to your saved limit.' }}</p>
       <div class="actions">
         <button v-if="filtered" type="button" class="clear" @click="clearFilters">Clear filters</button>
         <button type="button" class="done" @click="close()">Done</button>
@@ -51,6 +53,7 @@
 
 <script setup>
 import { computed, ref, useId, watch } from 'vue';
+import PanelHeading from '../PanelHeading.vue';
 import { reactionSignInPosition } from '../albums/reactionSignInPosition.mjs';
 
 const props = defineProps({
@@ -154,41 +157,42 @@ button, select {
   border-radius: .65rem;
   background-color: var(--panel-bg-color);
   padding: .45rem .85rem;
-  min-height: 2.55rem;
+  min-height: 44px;
   min-width: 0;
   cursor: pointer;
 }
 button:hover, select:hover { border-color: var(--field-label-color); }
 :is(button, select, input):focus-visible { outline: 2px solid var(--field-label-color); outline-offset: 3px; }
-.filters-toggle { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.filters-toggle { color: #fff7e8; background: #1e1831da; border-color: #ffd69077; font-weight: 700; display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
 .filters-toggle svg {
-  height: 1.1rem; width: 1.1rem; stroke: currentColor; stroke-width: 1.9;
+  height: 1.1rem; width: 1.1rem; stroke: #ffda93; stroke-width: 2.3;
   fill: none; stroke-linecap: round; flex: none;
 }
 .filters-toggle span {
-  font-size: .86rem; padding-left: .55rem; border-left: 1px solid var(--panel-border-color);
-  color: var(--field-label-color); overflow: hidden; text-overflow: ellipsis;
+  font-size: .86rem; padding-left: .55rem; border-left: 1px solid #ffda9360;
+  color: #ffda93; overflow: hidden; text-overflow: ellipsis;
 }
 .filters-toggle[aria-expanded=true] {
-  color: var(--field-label-color);
-  border-color: currentColor;
-  background-color: color-mix(in srgb, currentColor 9%, var(--panel-bg-color));
+  border-color: #ffda93;
+  background-color: #171526;
 }
 .filter-panel {
   position: fixed;
   z-index: 30;
   width: 26rem;
-  padding: 1.15rem;
+  --panel-pad: 1.05rem;
+  padding: 0 var(--panel-pad) var(--panel-pad);
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--panel-border-color);
+  border: 1px solid #aa8a51;
   border-radius: 1rem;
   background: var(--panel-bg-color);
   box-shadow: 0 .75rem 2.5rem rgb(0 0 0 / 30%);
 }
-h2 { font-size: 1.2rem; margin: 0 0 1rem; padding: 0; line-height: 1.25; }
+.filter-panel > header { margin-inline: calc(-1 * var(--panel-pad)); margin-bottom: 1rem; }
+.filters-toggle:focus-visible { outline-color: white; }
 .bounds { display: grid; grid-template-columns: 1fr 1.2fr; gap: .85rem .75rem; margin-bottom: 1.1rem; }
-.bounds label { min-width: 0; font-size: .9rem; color: var(--panel-muted-color); }
+.bounds label { min-width: 0; font-size: .94rem; font-weight: 700; }
 .bounds label:last-child { grid-column: 1 / -1; }
 select { display: block; width: 100%; margin-top: .3rem; color: var(--panel-text-color); background-color: var(--panel-bg-soft-color); }
 .check { display: flex; align-items: center; gap: .55rem; cursor: pointer; }
@@ -198,12 +202,15 @@ p { margin: .2rem 0 0 1.65rem; font-size: .85rem; color: var(--panel-muted-color
 .done { background: var(--accent-color); font-weight: 700; color: #201b13; margin-left: auto; padding-inline: 1.35rem; }
 .clear { border-color: transparent; color: var(--field-label-color); }
 @media (max-width: 825px) {
+  .filter-anchor { justify-self: stretch; }
   .filter-anchor:last-child { grid-column: 1/-1; }
+  .filters-toggle { max-width: 100%; }
+  .filters-toggle span { min-width: 0; white-space: normal; line-height: 1.18; text-wrap: balance; }
 }
 @media (max-width: 610px) {
   .filters-toggle { padding-inline: .6rem; font-size: .91rem; gap: .35rem; }
   .filters-toggle span { padding-left: .35rem; font-size: .79rem; }
-  .filter-panel { padding: 1rem; }
+  .filter-panel { --panel-pad: .9rem; }
   .bounds { gap: .75rem .5rem; }
   select { padding-inline: .6rem; font-size: 1rem; }
 }

@@ -88,7 +88,7 @@ export default {
       ? {
           MyPowerRankings: defineAsyncComponent(() => import("./layout/MyPowerRankings.vue")),
           CommunitySeason: defineAsyncComponent(() => import("./layout/CommunitySeason.vue")),
-          PredictionMarket: defineAsyncComponent(() => import("./layout/PredictionMarket.vue")),
+          PredictionMarket: defineAsyncComponent(() => import("./layout/ExchangeReader.vue")),
         }
       : {}),
     EditionList: defineAsyncComponent(() => import("./components/albums/EditionList.vue")),

@@ -4,6 +4,7 @@
 import argparse
 from contextlib import contextmanager
 from datetime import datetime
+from decimal import Decimal
 import fcntl
 import hashlib
 import io
@@ -21,6 +22,10 @@ from bs4 import BeautifulSoup
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from automation_files import atomic_json as save_json, publish_file
 import converter
+import market_resolutions
+import market_setup
+import prediction_drafts
+import ranking_briefs
 import terminology
 import workspace
 from validation import album_data, has_conflict_markers, uses_episode_credits, validate_structure
@@ -79,6 +84,15 @@ class Intake:
 
     def announce(self, title, message):
         notify(title, message, self.config.get("notifications", True))
+
+    def open_release_in_finder(self, directory):
+        if sys.platform != "darwin" or not self.config.get("open_release_in_finder", True):
+            return
+        try:
+            subprocess.run(["/usr/bin/open", "-b", "com.apple.finder", str(directory)],
+                           capture_output=True, timeout=10, check=True)
+        except (OSError, subprocess.SubprocessError):
+            print(f"Could not open the release folder in Finder: {directory}", file=sys.stderr)
 
     def parse_document(self, data, name):
         if len(data) > MAX_HTML:
@@ -148,7 +162,7 @@ class Intake:
             raise ValueError("Supporters generator did not produce an SVG.")
         return content
 
-    def prepare(self, source, content, digest, released):
+    def prepare(self, source, content, digest, released, *, arrival=None):
         soup, season, episode, ranking = self.load_document(source, content)
         target = converter.output_path(self.site, season, episode, ranking)
         markdown = converter.build_album(soup, season, episode, ranking, released,
@@ -166,9 +180,7 @@ class Intake:
                       "website_markdown": str(website), "source_copy": str(source_copy),
                       "folder": str(directory),
                       "note": "Markdown already matches; existing release and assets left unchanged."}
-            record["check"] = workspace.check(target, directory, self.config, record)
-            workspace.save_folder(directory, record, self.config, self.config_path)
-            return record
+            return self.finish_release(record, markdown, season, episode, ranking, arrival=arrival)
         markdown, terminology_result = terminology.review(
             markdown, self.site, self.automation / "terminology-cache")
         self.validate(markdown, ranking)
@@ -205,11 +217,25 @@ class Intake:
                 "note": "Review metadata and custom image URLs; upload scene images before publishing."}
         if supporters_path:
             record["supporters_upload"] = workspace.upload_supporters(supporters_path, review_dir, self.config)
-        record["check"] = workspace.check(target, directory, self.config, record)
+        return self.finish_release(record, markdown, season, episode, ranking, arrival=arrival)
+
+    def finish_release(self, record, markdown, season, episode, ranking, *, arrival=None):
+        directory = Path(record["folder"])
+        if not ranking:
+            record["power_rankings"] = ranking_briefs.review(
+                markdown, self.site, self.automation, directory, season, episode)
+            record["predictions"] = prediction_drafts.review(
+                markdown, self.site, self.automation, directory, season, episode, record["power_rankings"])
+            record["market_resolution"] = market_resolutions.review(
+                markdown, self.site, self.automation, directory, season, episode, arrival=arrival)
+        return self.save_release_review(record, directory)
+
+    def save_release_review(self, record, directory):
+        record["check"] = workspace.check(Path(record["markdown"]), directory, self.config, record)
         workspace.save_folder(directory, record, self.config, self.config_path)
         return record
 
-    def check_release(self, source):
+    def release_record(self, source):
         if source.is_dir():
             directory = source
             record = json.loads((directory / "release.json").read_text())
@@ -223,16 +249,105 @@ class Intake:
             if record.get("markdown") != str(source):
                 # Do not attribute a candidate's AI review to a different file.
                 record = {key: value for key, value in record.items()
-                          if key not in ("terminology", "status")}
+                          if key not in ("terminology", "power_rankings", "predictions", "market_resolution", "status")}
             record.update(markdown=str(source), folder=str(directory),
                           release=f"S{season} {'PR' if ranking else 'Episode'} {episode}")
             website = converter.output_path(self.site, int(season), episode, ranking)
             record["website_markdown"] = str(website)
+        return source, directory, record
+
+    def check_release(self, source):
+        source, directory, record = self.release_record(source)
         result = workspace.check(source, directory, self.config, record)
         record["check"] = result
         workspace.save_folder(directory, record, self.config, self.config_path)
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return result
+
+    def recheck_power_rankings(self, source):
+        return self.recheck_draft(source, "power_rankings")
+
+    def market_approval_target(self, source):
+        candidate, directory, record = self.release_record(source)
+        raw = candidate.read_bytes()
+        season, episode, ranking = workspace.identity(candidate, album_data(raw.decode("utf-8")))
+        if ranking or record.get("predictions", {}).get("markdown_sha256") != workspace.sha(raw):
+            raise ValueError("Open a current episode release folder with a prediction draft.")
+        saved = market_resolutions.load_questions(directory, int(season), episode)
+        if not saved or not market_resolutions.approval_choices(saved[2]):
+            raise ValueError("This release has no cited scene-based questions to approve.")
+        return directory, record, int(season), episode, saved
+
+    def approve_market_questions(self, source, numbers, expected):
+        directory, record, season, episode, saved = self.market_approval_target(source)
+        if saved[:2] != expected:
+            raise ValueError("The prediction draft changed. Review the new wording before approving.")
+        if any(n > Decimal(episode) for n, _ in market_resolutions.episode_numbers(
+                self.site, directory.parent, season)):
+            raise ValueError("Approval closed when the following episode arrived.")
+        if self.inbox.is_dir():
+            for path in self.inbox.iterdir():
+                if (path.is_symlink() or not path.is_file() or path.suffix.lower() not in (".html", ".zip")
+                        or path.stat().st_size > MAX_INPUT):
+                    continue
+                try:
+                    _, next_season, next_episode, ranking = self.load_document(path, path.read_bytes())
+                except (OSError, ValueError, zipfile.BadZipFile):
+                    continue
+                if not ranking and next_season == season and Decimal(next_episode) > Decimal(episode):
+                    raise ValueError("Approval closed because the following narration is already in Inbox.")
+        approval = market_resolutions.save_approval(directory, season, episode, saved, numbers)
+        self.save_release_review(record, directory)
+        print(f"Saved approved draft questions to {approval}")
+        return approval
+
+    def review_market_setup(self, directory):
+        if directory.parent != (self.root / "Releases").resolve():
+            raise ValueError("Choose an episode folder in the configured Releases directory.")
+        with self.locked():
+            current = market_setup.prepare(directory)
+        if current is None:
+            raise ValueError("Approve a question slate before reviewing market setup.")
+        _, setup = current
+        if setup["review"]["status"] == "reviewed":
+            print("This market setup draft has already been reviewed.")
+            return 0
+        if not sys.stdin.isatty():
+            raise ValueError("Use the interactive review command to confirm the exact market setup.")
+        print(f"Draft market setup · Season {setup['season']}, Episode {setup['opening_episode']}")
+        for market in setup["markets"]:
+            print(f"\n{market['question_number']}. {market['question']}")
+            for outcome, rule in market["rules"].items():
+                print(f"  {outcome.title()} · {rule}")
+        if input("\nType reviewed to record editor review, or Return to cancel: ").strip().lower() != "reviewed":
+            return 0
+        with self.locked():
+            path, _ = market_setup.mark_reviewed(directory, setup["approval"]["sha256"])
+            _, _, record = self.release_record(directory)
+            self.save_release_review(record, directory)
+        print(f"Recorded editor review for draft setup {path}")
+        return 0
+
+    def recheck_draft(self, source, kind):
+        source, directory, record = self.release_record(source)
+        markdown = source.read_bytes().decode("utf-8")
+        data = album_data(markdown)
+        season, episode, ranking = workspace.identity(source, data)
+        if ranking:
+            raise ValueError("Editorial drafts require an episode narration.")
+        errors, _, _ = validate_structure(data)
+        if errors or has_conflict_markers(markdown):
+            raise ValueError("Resolve the release check errors before refreshing drafts.")
+        args = (markdown, self.site, self.automation, directory, int(season), episode)
+        if kind == "power_rankings":
+            record[kind] = ranking_briefs.review(*args)
+        elif kind == "predictions":
+            record[kind] = prediction_drafts.review(*args, record.get("power_rankings", {}))
+        else:
+            record[kind] = market_resolutions.review(*args)
+        self.save_release_review(record, directory)
+        print(json.dumps(record[kind], indent=2, ensure_ascii=False))
+        return record[kind]
 
     def recheck_terminology(self, source):
         # Preserve the original bytes, including CRLF and all unrelated fields.
@@ -295,7 +410,8 @@ class Intake:
         released = datetime.fromtimestamp(created).date()
         record = {"source": str(source), "hash": digest}
         try:
-            record.update(self.prepare(source, content, digest, released))
+            record.update(self.prepare(source, content, digest, released,
+                                       arrival=observation.get("first_seen", time.time())))
         except Exception as error:
             record.update(status="error", error=str(error),
                           retry=f'npm run releases:retry -- "{source}"')
@@ -309,9 +425,16 @@ class Intake:
                 message += f' | Supporters: {record["supporters"]}'
             if record.get("terminology"):
                 message += " | " + self.terminology_message(record["terminology"])
+            if record.get("power_rankings"):
+                message += " | Power-ranking briefs: " + record["power_rankings"]["status"]
+            if record.get("predictions"):
+                message += " | Prediction draft: " + record["predictions"]["status"]
+            if record.get("market_resolution", {}).get("status") in ("draft", "incomplete"):
+                message += " | Market resolution: " + record["market_resolution"]["status"]
             if record.get("supporters_upload"):
                 message += " | Supporters upload: " + record["supporters_upload"]["status"]
             self.announce("CBR release ready for review", message)
+            self.open_release_in_finder(record["folder"])
         else:
             self.announce("CBR release needs attention", f'{source.name}: {record["error"]}')
         return record
@@ -344,14 +467,41 @@ class Intake:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("scan", "retry", "status", "check", "terminology", "terminology-eval"))
+    parser.add_argument("command", choices=("scan", "retry", "status", "check", "power-rankings", "predictions",
+                                            "market-resolution", "approve-markets", "review-market-setup",
+                                            "terminology", "terminology-eval"))
     parser.add_argument("file", nargs="?")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--open", action="store_true", help="Open the release check report in the browser")
+    parser.add_argument("--questions", nargs="+", type=int, help="Scene-based question numbers to approve")
     args = parser.parse_args()
     try:
         intake = Intake(json.loads(args.config.read_text()))
         intake.config_path = args.config.resolve()
+        if args.command == "review-market-setup":
+            if not args.file:
+                parser.error("review-market-setup requires an episode release folder")
+            return intake.review_market_setup(Path(args.file).expanduser().resolve())
+        if args.command == "approve-markets":
+            if not args.file:
+                parser.error("approve-markets requires an episode release folder")
+            source = Path(args.file).expanduser().absolute()
+            *_, saved = intake.market_approval_target(source)
+            numbers = args.questions
+            if numbers is None:
+                if not sys.stdin.isatty():
+                    parser.error("use --questions followed by the question numbers")
+                for number, question in market_resolutions.approval_choices(saved[2]).items():
+                    print(f"\n{number}. {question['question']}")
+                    for label in ("yes", "no", "void"):
+                        print(f"  {label.title()} · {question[label]}")
+                choice = input("\nEnter the numbers to approve as the draft slate, or Return to cancel: ").strip()
+                if not choice:
+                    return 0
+                numbers = [int(n) for n in choice.replace(",", " ").split()]
+            with intake.locked():
+                intake.approve_market_questions(source, numbers, saved[:2])
+            return 0
         with intake.locked():
             if args.command == "status":
                 print(json.dumps(intake.state["jobs"], indent=2, ensure_ascii=False))
@@ -362,6 +512,17 @@ def main():
                 if args.open and sys.platform == "darwin":
                     subprocess.run(["/usr/bin/open", result["report"]], check=False)
                 return 1 if result["errors"] else 0
+            elif args.command == "power-rankings":
+                if not args.file:
+                    parser.error("power-rankings requires an episode Markdown file or release folder")
+                result = intake.recheck_power_rankings(Path(args.file).expanduser().absolute())
+                return 0 if result["status"] == "draft" else 1
+            elif args.command in ("predictions", "market-resolution"):
+                if not args.file:
+                    parser.error(f"{args.command} requires an episode Markdown file or release folder")
+                kind = "predictions" if args.command == "predictions" else "market_resolution"
+                result = intake.recheck_draft(Path(args.file).expanduser().absolute(), kind)
+                return 0 if result["status"] == "draft" else 1
             elif args.command == "terminology":
                 if not args.file:
                     parser.error("terminology requires a Markdown file path")
@@ -371,11 +532,15 @@ def main():
                 summary = intake.recheck_terminology(source)
                 return 0 if summary["status"] == "complete" else 1
             elif args.command == "terminology-eval":
-                key, model = terminology.settings(intake.site)
-                if not key:
-                    raise ValueError("Configure OPENAI_API_KEY in .env.releases before running the evaluation.")
-                result = terminology.evaluate(terminology.Client(key, model),
-                                              intake.automation / "terminology-cache", force=True)
+                cache = intake.automation / "terminology-cache"
+                with terminology.usage_log(cache, "evaluation") as usage:
+                    key, model, project, organization = terminology.settings(intake.site)
+                    if not key:
+                        raise terminology.ReviewUnavailable(
+                            "Configure OPENAI_API_KEY in .env.releases before running the evaluation.")
+                    client = terminology.Client(key, model, project, organization)
+                    result = terminology.evaluate(client, cache, force=True, usage=usage)
+                    usage["status"] = "complete"
                 print(json.dumps(result, indent=2))
             elif args.command == "retry":
                 if not args.file:

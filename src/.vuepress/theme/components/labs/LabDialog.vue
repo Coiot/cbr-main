@@ -2,8 +2,8 @@
   <dialog ref="dialog" class="lab-dialog" :aria-label="title" @close="$emit('dismiss')"
     @click.self="dialog.close()">
     <div>
-      <div class="lab-line">
-        <h2>{{ title }}</h2>
+      <div class="lab-line lab-dialog-title">
+        <slot name="heading"><h2>{{ title }}</h2></slot>
         <button type="button" aria-label="Close" autofocus @click="dialog.close()"><ReaderIcon name="close" /></button>
       </div>
       <slot />

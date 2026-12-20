@@ -71,7 +71,7 @@ function commit(event) {
 <style scoped>
 .reader-bar {
   padding: .64rem .85rem .16rem;
-  border: 1px solid var(--panel-border-color);
+  border: 1px solid color-mix(in srgb, var(--field-label-color) 30%, var(--panel-border-color));
   border-radius: .9rem;
   background: var(--panel-bg-color);
   margin: 0 0 1rem;
@@ -102,7 +102,7 @@ button:hover:enabled, button[aria-pressed=true] { border-color: var(--panel-bord
 button:disabled { opacity: .36; cursor: default; }
 .view-mode-buttons { gap: 2px; padding: 3px; background: var(--panel-bg-soft-color); border-radius: .65rem; border: 1px solid var(--panel-border-color); justify-self: start; }
 .view-mode-buttons button { min-height: 34px; padding: 0 .9rem; font-size: .88rem; border-radius: .43rem; }
-.view-mode-buttons button[aria-pressed=true] { background: var(--control-magenta); border-color: var(--control-magenta); color: #fff; }
+.view-mode-buttons button[aria-pressed=true] { background: var(--accent-color); border-color: var(--accent-color); color: #181512; }
 .utilities { gap: .35rem; justify-content: end; }
 .letters { font-size: 1.14rem; letter-spacing: -.04em; }
 .scene-steps { gap: 3px; }

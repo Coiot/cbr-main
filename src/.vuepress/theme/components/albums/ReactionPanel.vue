@@ -26,9 +26,9 @@
     <dialog v-if="picker" ref="picker" class="reaction-picker" :aria-label="'React to Scene ' + sceneNumber"
       @cancel.prevent="closePicker" @click.self="closePicker" @keydown.stop>
       <div class="picker-body">
-        <div class="picker-title">React to Scene {{ sceneNumber }}
-          <button type="button" aria-label="Close reactions" @click="closePicker"><ReaderIcon name="close" /></button>
-        </div>
+        <PanelHeading close-label="Close reactions" @close="closePicker">
+          <span>React to Scene {{ sceneNumber }}</span>
+        </PanelHeading>
         <div class="picker-grid">
           <button v-for="item of orderedReactions" :key="item.key" type="button" :class="{ favourite: item.key === 'star' }" :aria-label="item.label"
             :aria-pressed="isActiveReaction(item.key)" :title="item.label" @click="choose(item.key)">
@@ -41,8 +41,11 @@
       </div>
     </dialog>
     <div v-if="showSignupPrompt" class="reaction-signup">
-      <p class="reaction-signup-title">Have a favourite moment?</p>
-      <p>Create an account to react to scenes, revisit your favourites in Spotlight, and sync your reading progress.</p>
+      <ReaderIcon name="star" :size="24" filled />
+      <div>
+        <p class="reaction-signup-title">Have a favourite moment?</p>
+        <p>Create an account to react to scenes, revisit your favourites in Spotlight, and sync your reading progress.</p>
+      </div>
       <button type="button" class="reaction-signup-button" aria-haspopup="dialog"
         :aria-expanded="accountOpen && accountAnchorKey === 'signup'" :aria-controls="accountOpen ? accountPopoverId : null"
         @click.stop="openAccount($event, 'signup')">Create an account or sign in</button>
@@ -54,13 +57,14 @@
 
 <script>
 import { markRaw, useId } from 'vue';
+import PanelHeading from '../PanelHeading.vue';
 import ReaderIcon from './ReaderIcon.vue';
 import { visibleReactions } from './readerModel.mjs';
 import ReactionSignInPopover from './ReactionSignInPopover.vue';
 
 export default {
   name: "ReactionPanel",
-  components: { ReactionSignInPopover, ReaderIcon },
+  components: { ReactionSignInPopover, ReaderIcon, PanelHeading },
   setup() { return { accountPopoverId: `reaction-signin-${useId()}` }; },
   data() {
     return {
@@ -261,16 +265,22 @@ export default {
 </script>
 
 <style scoped>
-.scene-reactions { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--panel-border-color); }
+.scene-reactions {
+  --brass: color-mix(in srgb, var(--field-label-color) 38%, var(--panel-border-color));
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--panel-border-color);
+}
 .reaction-list { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
-.reaction-pill, .reaction-picker button {
+.reaction-pill, .picker-grid button {
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font: inherit;
   gap: .32rem; border: 1px solid var(--panel-border-color); color: var(--panel-text-color);
-  background: var(--panel-bg-soft-color); border-radius: 2rem;
-  min-height: 38px; min-width: 40px; padding: .28rem .55rem; line-height: 1.1;
+  background: var(--panel-bg-soft-color); border-radius: .62rem;
+  min-height: 42px; min-width: 40px; padding: .28rem .55rem; line-height: 1.1;
 }
-.reaction-pill:hover, .reaction-picker button:hover { border-color: var(--field-label-color); }
-.reaction-pill.active, .reaction-picker button[aria-pressed=true] {
+.scene-reactions button:focus-visible { outline: 2px solid var(--field-label-color); outline-offset: 2px; }
+.reaction-pill:hover, .picker-grid button:hover { border-color: var(--field-label-color); }
+.reaction-pill.active, .picker-grid button[aria-pressed=true] {
   border-color: var(--field-label-color); background: color-mix(in srgb, var(--accent-color) 14%,var(--panel-bg-color));
   color: var(--field-label-color);
 }
@@ -284,42 +294,58 @@ export default {
 :global(html:has(.reaction-picker[open])) { overflow: hidden; }
 .reaction-picker {
   position: fixed; margin: auto 0 0; width: 100%; max-width: none; max-height: 92dvh; box-sizing: border-box;
-  border: 1px solid var(--panel-border-color); border-top: 3px solid var(--accent-color);
+  border: 1px solid #a98a54;
   border-radius: 1rem 1rem 0 0; padding: 0; color: var(--panel-text-color); background: var(--panel-bg-color);
 }
 .reaction-picker::backdrop { background: #0009; backdrop-filter: blur(2px); }
-.picker-body { max-width: 26rem; margin: auto; padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); }
-.picker-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; font-weight: 700; font-size: 1.25rem; }
-.picker-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .4rem; }
-.picker-grid .favourite { order: 1; grid-column: 1/-1; }
+.picker-body { padding-bottom: calc(1.1rem + env(safe-area-inset-bottom)); }
+.picker-body > header { padding-inline: max(1rem, (100% - 26rem) / 2); }
+.picker-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .46rem; margin: 1rem auto; max-width: min(26rem, 100% - 2rem); }
+.picker-grid .favourite {
+  order: 1;
+  grid-column: 1/-1;
+  gap: .6rem;
+  border-color: var(--brass);
+  color: var(--field-label-color);
+  background: color-mix(in srgb, var(--accent-color) 9%, var(--panel-bg-soft-color));
+}
 .picker-grid .favourite span { font-size: .95rem; font-weight: 700; }
 .picker-grid button { padding: 0; min-height: 48px; border-radius: .6rem; font-size: 1.35rem; }
-.reaction-picker p { margin: 1rem 0 0; font-size: .9rem; }
+.reaction-picker p {
+  text-align: center;
+  color: var(--panel-muted-color);
+  margin: 0 auto;
+  text-wrap: balance;
+  max-width: min(38ch, 100% - 2rem);
+  font-size: .93rem;
+  line-height: 1.4;
+}
 @media(max-width: 700px) {
   .reaction-pill.extra { display: none; }
   .reaction-pill { flex: 1; padding-inline: .3rem; min-height: 42px; }
-  .reaction-pill.more { display: inline-flex; flex: 1.5; min-width: 5rem; background: transparent; font-size: .89rem; font-weight: 700; }
+  .reaction-pill.more { display: inline-flex; flex: 1.5; min-width: 5rem; background: transparent; color: var(--field-label-color); border-color: var(--brass); font-size: .89rem; font-weight: 700; }
 }
 .reaction-signup {
   margin-top: .85rem;
-  flex-basis: 100%;
-  padding: 0.9rem 1rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem 1rem;
+  padding: .95rem 1rem;
   background: var(--panel-bg-soft-color);
   color: var(--panel-text-color);
-  border: 1px solid var(--panel-border-color);
-  border-inline-start: 3px solid var(--accent-color);
-  border-radius: 8px;
-  font-size: 0.85rem;
-  line-height: 1.5;
+  border: 1px solid var(--brass);
+  border-radius: .8rem;
+  font-size: .92rem;
 }
-.reaction-signup p { margin: 0; line-height: 1.5; }
-.reaction-signup .reaction-signup-title { margin-block-end: 0.3rem; font-weight: 800; }
+.reaction-signup > svg { color: var(--field-label-color); }
+.reaction-signup p { margin: 0; line-height: 1.4; color: var(--panel-muted-color); }
+.reaction-signup .reaction-signup-title { color: var(--panel-text-color); font-weight: 800; font-size: 1.04rem; margin-bottom: .18rem; }
 .reaction-signup-button {
-  margin-block-start: 0.7rem;
   min-height: 44px;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--accent-color);
-  border-radius: 999px;
+  padding: .55rem .95rem;
+  border: none;
+  border-radius: .58rem;
   background: var(--accent-color);
   color: #1a1a1a;
   font: inherit;
@@ -327,5 +353,10 @@ export default {
   cursor: pointer;
 }
 .reaction-signup-button:hover { filter: brightness(1.05); }
-.reaction-signup-button:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 3px; }
+@container (max-width: 43rem) {
+  .reaction-signup { grid-template-columns: auto 1fr; gap: .7rem; }
+  .reaction-signup > svg { align-self: start; }
+  .reaction-signup-button { grid-column: 1/-1; }
+}
+
 </style>

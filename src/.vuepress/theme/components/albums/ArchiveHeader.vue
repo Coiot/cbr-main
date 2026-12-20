@@ -1,13 +1,38 @@
 <template>
-  <header class="season-header">
+  <header class="season-header" :class="{complete: finale, legacy: ['s1','s2','s3','s4','mk2','pr'].includes(edition.id)}">
     <div class="banner">
       <img v-if="cover && !$spoilers.warns(coverEntry.path)" :key="cover" :src="cover" alt=""
         fetchpriority="high" class="cover spoiler-preview" @error="fallbackCover" />
+
+      <svg v-if="finale" class="marquee" aria-hidden="true" aria-focusable="false">
+        <defs>
+          <linearGradient id="scallop" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#ffcd81"/><stop offset=".78" stop-color="#fcac5340"/>
+          </linearGradient>
+          <g id="shell">
+            <path fill="#512513" d="M0 0a65 65 0 0 1 130 0l-65 50Z"/>
+            <path fill="url(#scallop)" opacity=".82" d="M0 0a65 65 0 0 1 130 0l-65 50Z"/>
+            <path fill="#763d22" d="M2 0a63 63 0 0 1 126 0l-63 47Z"/>
+            <path fill="url(#scallop)" opacity=".48" d="m65 21-8-77 8-5 8 5zm0 0L28-38l2-11 12 3zm0 0-54-32-3-12 12 1zm0 0 37-59-2-11-12 3zm0 0 54-32 3-12-12 1z"/>
+          </g>
+          <pattern id="marquee" width="130" height="94" patternUnits="userSpaceOnUse">
+            <use href="#shell" y="0"/>
+            <use href="#shell" x="-65" y="47"/>
+            <use href="#shell" x="65" y="47"/>
+            <use href="#shell" y="94"/>
+            <use href="#shell" x="-65" y="141"/>
+            <use href="#shell" x="65" y="141"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#marquee)"/>
+      </svg>
       <div class="kicker">
         <b>{{ edition.id.startsWith('s') ? 'CBRX' : 'CBR' }}</b>
-        <span>{{ shortDate(edition.subtitle) }}</span>
+        <span v-if="finale">{{ entries[0].date.replace(/, \d{4}$/, '') }} – {{ latest.date }}</span>
+        <span v-else>{{ shortDate(edition.subtitle) }}</span>
       </div>
-      <h1>{{ edition.title }}</h1>
+      <h1 v-if="finale">Season <span>Five</span></h1>
+      <h1 v-else>{{ edition.title }}</h1>
       <div v-if="latest" class="actions">
         <router-link v-if="current || opening" class="primary" :to="current ? resume.to : opening.path"
           @click="remember(current || opening, $event)">
@@ -71,6 +96,7 @@ const props = defineProps({
 const emit = defineEmits(['roster', 'read']);
 const remember = (entry, event) => emit('read', entry, event);
 const latest = computed(() => props.entries.at(-1));
+const finale = computed(() => props.edition.id === 's5' && Number(latest.value?.number) === 42);
 const opening = computed(() => {
   if (['pr', 'others'].includes(props.edition.id)) return null;
   if (props.edition.id === activeEditionId) {
@@ -113,6 +139,7 @@ const resumeDetail = computed(() => {
   return props.resume.fromStart ? label : label + ' · Scene ' + scene;
 });
 const latestLabel = computed(() => {
+  if (finale.value) return 'Finale · Ep. ' + latest.value.number;
   if (props.edition.id === 'others') return 'Latest album';
   if (latest.value.number === null) return props.edition.id === 'pr' ? 'Latest ranking' : 'Latest episode';
   return 'Latest · ' + latest.value.label.replace(/^Episode /, 'Ep. ').replace(/^Season /, 'S');
@@ -237,5 +264,58 @@ h1 {
   .actions svg { display: none; }
   .resources > * { padding-left: .4rem; font-size: .81rem; gap: .25rem; }
   .resources svg { width: .9rem; height: .9rem; }
+}
+
+/* Season Five archive */
+.season-header.complete { border-color:color-mix(in srgb,var(--archive-accent) 42%,var(--panel-bg-color)); border-radius:.82rem; }
+.complete .banner {
+  background:linear-gradient(115deg,#271c1a 5%,#643724 63%,#9c6332);
+  border-bottom:1px solid #ad8040;
+}
+.complete .cover { z-index:-3; opacity:.24; mix-blend-mode:luminosity; }
+.complete .marquee {
+  display:block; z-index:-2; position:absolute; inset:0; height:100%; width:100%;
+  opacity:.59; pointer-events:none; stroke:none;
+}
+.complete .banner::after {
+  background:linear-gradient(90deg,#291b1a 9%,#42261efe 24%,#4f2c21a3 49%,#88471c14 78%),
+    linear-gradient(0deg,#2e181991,transparent 73%);
+}
+.complete .kicker { color:#ffebc9; gap:.72rem; font-size:.94rem; }
+.complete .kicker b { display:flex; align-items:center; gap:.69rem; color:#ffda88; font-size:.8rem; }
+.complete .kicker b::after { content:''; width:.39rem; height:.39rem; transform:rotate(45deg); background:currentColor; margin:0; }
+.complete h1 { font-size:clamp(2.4rem,5vw,3.95rem); line-height:1.02; margin:.48rem 0 1.2rem; color:#fffaee; }
+.complete h1 span { color:#ffdb94; }
+.complete .actions a { border-radius:.46rem; min-height:2.88rem; }
+.complete .actions a:not(.primary) { background:#2a1c18de; color:#ffdf9e; border-color:#c4985d; }
+.complete .actions a:not(.primary):hover { background:#1d1613; color:white; }
+.complete .actions svg, .complete .resources svg:not(.marquee) { stroke-width:2.35; }
+.complete .resources > * { font-weight:600; }
+.complete .resources small { font-weight:400; }
+@media (max-width:850px) {
+ .complete .marquee { width:138%; left:-38%; }
+ .complete .banner::after { background:linear-gradient(90deg,#2e1c1a 0%,#3e251de8 34%,#66321c3b 85%),linear-gradient(0deg,#3018199e,transparent 72%); }
+ .complete .kicker { gap:.54rem; font-size:.86rem; }
+ .complete h1 { font-size:clamp(2.3rem,11vw,3.25rem); margin-bottom:1.08rem; }
+ .complete .resources { padding:.22rem .14rem; }
+ .complete .resources > * { gap:.36rem; padding-left:.68rem; }
+ .complete .resources > :last-child:nth-child(odd) { justify-content:center; }
+}
+@media (max-width:372px) {
+ .complete .resources > * { gap:.25rem; font-size:.81rem; padding-left:.33rem; }
+ .complete .banner { padding-inline:.75rem; }
+}
+
+.season-header.legacy {
+  border-color:color-mix(in srgb,#caa35c 57%,var(--panel-border-color));
+}
+.legacy h1 { color:#fff8e8; letter-spacing:-.02em; }
+.legacy .kicker { color:#fff1d6; font-weight:500; }
+.legacy .kicker b { display:inline-flex; align-items:center; gap:.68rem; color:#ffd180; }
+.legacy .kicker b::after { content:""; background:currentColor; width:.36rem; height:.36rem; transform:rotate(45deg); margin:0; }
+.legacy .actions a:not(.primary) { border-color:#c8aa72; color:#ffe4ac; }
+.legacy .actions a:not(.primary):hover { color:white; border-color:white; }
+@media(max-width:680px) {
+  .legacy .kicker { font-size:.8rem; }
 }
 </style>

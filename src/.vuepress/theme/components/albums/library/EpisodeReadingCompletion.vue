@@ -7,7 +7,7 @@
       <div class="actions">
         <template v-if="library.userId">
           <template v-if="library.loaded">
-            <span v-if="finished"><ReaderIcon name="check" /> Finished</span>
+            <span v-if="finished" class="reading-finished"><ReaderIcon name="check" /> Finished</span>
             <button type="button" :disabled="busy" @click="saveStatus(finished ? 'not_started' : 'finished')">
               <ReaderIcon v-if="!finished" name="check" />
               {{ busy ? 'Saving…' : finished ? 'Mark not started' : 'Mark finished' }}
@@ -86,9 +86,6 @@ h2, h3 { color: inherit; font-weight: 700; text-wrap: balance; line-height: 1.22
 h2 { margin: .65rem 0 1rem; font-size: 1.65rem; }
 h3 { font-size: 1.16rem; margin: .35rem 0 .2rem; }
 small, .progress { color: color-mix(in srgb, var(--panel-text-color) 78%, transparent); font-size: .9rem; }
-progress { flex: 1; height: 6px; width: 100%; min-width: 0; accent-color: var(--accent-color); border: none; border-radius: 1rem; overflow: hidden; background: var(--timeline-track-bg); }
-progress::-webkit-progress-bar { background: var(--timeline-track-bg); }
-progress::-webkit-progress-value { background: var(--accent-color); }
 .actions { margin-top: .6rem; flex-wrap: wrap; gap: .4rem 1.2rem; }
 .actions p { flex-basis: 100%; margin: 0; }
 button, .primary { font: inherit; font-weight: 700; border: none; cursor: pointer; min-height: 42px; }
@@ -105,4 +102,19 @@ button:disabled { cursor: wait; opacity: .6; }
   .next { padding: 1.1rem 0 0; border-inline: 0; border-top: 1px solid var(--panel-border-color); }
   .actions { justify-content: space-between; }
 }
+
+.summary .progress { color:var(--panel-text-color); gap:.85rem; font-weight:600; font-variant-numeric:tabular-nums; }
+.summary progress {
+  flex:1; width:100%; min-width:0; accent-color:var(--accent-color);
+  appearance:none; border:0; height:.57rem; border-radius:2px; overflow:hidden;
+  background:color-mix(in srgb,var(--panel-text-color) 18%,var(--panel-bg-color));
+  clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,4px 100%,0 50%);
+  --fill:linear-gradient(90deg,#c9892e,#ffce65);
+}
+.summary progress::-webkit-progress-bar { background:transparent; }
+.summary progress::-webkit-progress-value { background:var(--fill); }
+.summary progress::-moz-progress-bar { background:var(--fill); }
+.summary:has(.reading-finished) progress { --fill:linear-gradient(90deg,#3e9685,#85d8a4); }
+.summary .reading-finished { color:color-mix(in srgb,#17ae86 54%,var(--panel-text-color)); font-weight:700; }
+.summary .reading-finished svg { stroke-width:3; }
 </style>

@@ -23,8 +23,8 @@
               </li></ul><small>{{ results[q.key].total }} votes</small>
             </template>
             <p v-else-if="q.key !== 'rank' || status === 'closed'"><b>{{ solutions[q.key].join(' or ') }}</b>
-              <router-link v-if="q.key === 'rank'" :to="prLink(ep.number)">Official Rankings →</router-link>
-              <router-link v-for="n in evidence(q.key)" :key="n" :to="sceneLink(ep.number,n)">Scene {{ n }} →</router-link></p>
+              <router-link v-if="q.key === 'rank'" :to="prLink(ep.number)">Official Rankings</router-link>
+              <router-link v-for="n in evidence(q.key)" :key="n" :to="sceneLink(ep.number,n)">Scene {{ n }}</router-link></p>
             <p v-else>Awaiting the official Power Rankings.</p>
           </template>
           <div v-if="canVote && q.scenes" class="sources"><router-link v-for="[n, title] in q.scenes" :key="n" :to="sceneLink(ep.number,n)" :title="title">Scene {{ n }}</router-link></div>
@@ -74,7 +74,7 @@
     <details v-if="status !== 'picks'"><summary>Reveal Confirmed Squares</summary>
       <p>{{ lineLabel(lines(card, confirmed)) }} confirmed{{ status === 'ballot' ? ' · PRs pending' : '' }}</p>
       <ul><li v-for="key in card.filter(k => confirmed.includes(k))" :key="key">{{ squares[key] }} ·
-        <router-link :to="key === 'podium' ? prLink(ep.number) : sceneLink(ep.number, ep.bingo[key])">Evidence →</router-link></li></ul></details>
+        <router-link :to="key === 'podium' ? prLink(ep.number) : sceneLink(ep.number, ep.bingo[key])">Evidence</router-link></li></ul></details>
   </template>
 </template>
 <script setup>

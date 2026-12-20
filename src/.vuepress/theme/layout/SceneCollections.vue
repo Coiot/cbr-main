@@ -53,7 +53,7 @@
               </button>
               <p v-if="dirty" class="edit-help">Unsaved changes</p>
               <p v-if="message" class="edit-status" role="status">{{ message }}</p>
-              <router-link :to="collectionLink(id)">View saved collection →</router-link>
+              <router-link :to="collectionLink(id)">View saved collection</router-link>
             </section>
             <details class="edit-panel">
               <summary>Manage collection</summary>

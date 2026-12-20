@@ -2,16 +2,20 @@
   <Teleport :to="teleportTarget"><section ref="panel" :id="popoverId" class="reaction-login-popover" :popover="nativePopover ? (tooltip ? 'manual' : 'auto') : null"
     :role="tooltip ? 'tooltip' : 'dialog'" :aria-labelledby="tooltip ? undefined : `${popoverId}-title`" :style="positionStyle" @toggle="handleToggle"
     @keydown.esc.stop.prevent="close()" @keydown.stop @click.stop @pointerdown.stop @pointerup.stop>
-    <div v-if="!tooltip" class="reaction-login-header"><h4 :id="`${popoverId}-title`">{{ title }}</h4><button type="button" class="reaction-login-close" :aria-label="closeLabel" @click="close()">×</button></div>
+    <PanelHeading v-if="!tooltip" class="collection-panel-heading" :close-label="closeLabel" @close="close()">
+      <h4 :id="`${popoverId}-title`">{{ title }}</h4>
+    </PanelHeading>
     <slot />
   </section></Teleport>
 </template>
 
 <script>
+import PanelHeading from '../PanelHeading.vue';
 import { reactionSignInPosition } from '../albums/reactionSignInPosition.mjs';
 
 export default {
   name: 'CollectionPopover',
+  components: { PanelHeading },
   props: {
     tooltip: Boolean,
     anchor: { type: Object, required: true },
@@ -75,10 +79,8 @@ export default {
 </script>
 
 <style scoped>
-.reaction-login-popover { position: fixed; inset: auto; margin: 0; z-index: 1000; box-sizing: border-box; inline-size: min(24rem, calc(100vw - 24px)); min-inline-size: 0; padding: 1rem; border: 1px solid var(--panel-border-color); border-radius: 1rem; background: var(--panel-bg-color); color: var(--panel-text-color); box-shadow: 0 8px 28px rgb(0 0 0 / .25); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; white-space: normal; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.5; text-align: start; text-shadow: none; }
-.reaction-login-header { display: flex; align-items: center; gap: .5rem; margin-block-end: .85rem; }
-.reaction-login-header h4 { flex: 1; min-inline-size: 0; margin: 0; font-size: 1.25rem; line-height: 1.4; color: var(--panel-text-color); }
-.reaction-login-close { flex: 0 0 40px; min-block-size: 40px; border: 1px solid var(--panel-border-color); border-radius: 50%; padding: 0; background: var(--panel-bg-soft-color); color: var(--panel-text-color); font: inherit; font-size: 1.3rem; cursor: pointer; }
-.reaction-login-intro { margin: 0 0 .85rem; color: var(--panel-muted-color); font-size: .85rem; line-height: 1.5; }
-.reaction-login-close:focus-visible { outline: 3px solid var(--field-label-color); outline-offset: 3px; }
+.reaction-login-popover { position: fixed; inset: auto; margin: 0; z-index: 1000; box-sizing: border-box; inline-size: min(24rem, calc(100vw - 24px)); min-inline-size: 0; padding: 0 1rem 1rem; border: 1px solid #a98a54; border-radius: .85rem; background: var(--panel-bg-color); color: var(--panel-text-color); box-shadow: 0 8px 28px rgb(0 0 0 / .25); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; white-space: normal; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.5; text-align: start; text-shadow: none; }
+.reaction-login-popover[role="tooltip"] { padding: .65rem .9rem; }
+.reaction-login-popover[role="tooltip"] :slotted(p) { margin: 0; font-size: .9rem; }
+.collection-panel-heading { margin: 0 -1rem .9rem; background: linear-gradient(115deg,#252740,#51384f); }
 </style>

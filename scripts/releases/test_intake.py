@@ -43,7 +43,7 @@ class IntakeTest(unittest.TestCase):
                        "site_root": str(self.base / "site"),
                        "downloads_dir": str(self.base / "Downloads"),
                        "cdn_config": str(self.base / "missing-cdn-config.json"),
-                       "node": "node", "notifications": False}
+                       "node": "node", "notifications": False, "open_release_in_finder": False}
         self.intake = Intake(self.config)
         self.intake.inbox.mkdir(parents=True)
         (self.intake.site / "src/albums/s5").mkdir(parents=True)
@@ -101,6 +101,26 @@ class IntakeTest(unittest.TestCase):
         self.assertTrue(uses_episode_credits(5, "42.5", False))
         self.assertTrue(uses_episode_credits(6, "0", False))
         self.assertFalse(uses_episode_credits(6, "1", True))
+
+    def test_finder_opens_completed_release_once_and_failure_is_nonblocking(self):
+        self.config["open_release_in_finder"] = True
+        source = self.put()
+        folder = self.intake.root / "Releases/s5-ep35"
+
+        def open_folder(command, **kwargs):
+            self.assertEqual(command, ["/usr/bin/open", "-b", "com.apple.finder", str(folder)])
+            self.assertTrue((folder / "index.html").is_file())
+            self.assertTrue((folder / "Check release.html").is_file())
+            self.assertFalse(source.exists())
+            raise OSError("Finder unavailable")
+
+        with (patch("intake.sys.platform", "darwin"),
+              patch("intake.subprocess.run", side_effect=open_folder) as launch,
+              self.intake.locked()):
+            self.assertEqual(self.intake.process(source)["status"], "ready")
+            self.assertEqual(self.intake.process(self.put())["status"], "ready")
+            self.assertEqual(self.intake.process(self.put(content=b"<html>bad</html>"))["status"], "error")
+        launch.assert_called_once()
 
     @patch("workspace.upload_supporters")
     @patch("converter.fetch_public_credits")

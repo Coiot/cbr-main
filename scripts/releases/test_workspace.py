@@ -98,7 +98,7 @@ class WorkspaceTests(unittest.TestCase):
         self.assertTrue(svg.exists())
 
     def test_intake_upload_failure_still_finishes_and_duplicate_does_not_upload(self):
-        self.config.update(notifications=False, cdn_config=str(self.root / 'missing.json'))
+        self.config.update(notifications=False, open_release_in_finder=False, cdn_config=str(self.root / 'missing.json'))
         self.intake.inbox.mkdir(parents=True)
         source = self.intake.inbox / 'Episode35.html'
         source.write_bytes(html())

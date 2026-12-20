@@ -2,7 +2,9 @@
   <section class="collection-reader" aria-label="Collection reader">
     <div v-if="!metadataLoading && cards.length" class="collection-tools">
       <div class="collection-segments" role="group" aria-label="Collection view">
-        <button v-for="view in views" :key="view.id" type="button" :aria-pressed="mode === view.id" @click="setMode(view.id)">{{ view.label }}</button>
+        <button v-for="view in views" :key="view.id" type="button" :aria-pressed="mode === view.id" @click="setMode(view.id)">
+          <ReaderIcon :name="view.icon" :size="16" />{{ view.label }}
+        </button>
       </div>
       <button ref="fullscreenButton" type="button" class="collection-fullscreen" aria-label="Fullscreen" :aria-pressed="fullscreen" @click="openFullscreen()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" /></svg><span>Fullscreen</span>
@@ -17,9 +19,13 @@
     <p v-else-if="!cards.length" role="status">{{ collection.scenes.length ? 'No entries match these filters. Check your season and episode limits.' : 'This collection has no scenes yet.' }}</p>
     <template v-else>
       <div v-if="mode === 'overview'" ref="overview" class="collection-overview">
-        <a v-for="card in cards" :key="card.id" :href="hashFor(card.entryNumber)" class="collection-overview-card" :aria-label="`Read entry ${card.entryNumber}: ${card.title}, ${albumLabel(card)}`" @click.prevent="openEntry(card)">
+        <a v-for="card in cards" :key="card.id" :href="hashFor(card.entryNumber)" class="collection-overview-card" :aria-label="`Read entry ${card.entryNumber}: ${card.title}, ${albumLabel(card)}, Scene ${card.sceneNumber}`" @click.prevent="openEntry(card)">
           <img v-if="card.previewUrl" :src="$assetUrl(card.previewUrl)" alt="" loading="lazy" decoding="async" />
-          <span class="collection-overview-text"><span class="collection-entry-kicker">{{ card.entryNumber }} · Season {{ card.season.slice(1) }} · {{ albumLabel(card) }}</span><strong>{{ card.title }}</strong></span>
+          <span class="entry-index" aria-hidden="true">{{ card.entryNumber }}</span>
+          <span class="collection-overview-text">
+            <span class="collection-entry-kicker">S{{ card.season.slice(1) }} · {{ albumLabel(card) }} · Scene {{ card.sceneNumber }}</span>
+            <strong>{{ card.title }}</strong>
+          </span>
         </a>
       </div>
       <div v-else-if="mode === 'horizontal'" ref="horizontal" class="collection-horizontal">
@@ -39,6 +45,7 @@
   </section>
 </template>
 <script>
+import ReaderIcon from '../albums/ReaderIcon.vue';
 import SceneCarousel from '../albums/SceneCarousel.vue';
 import CinematicFullscreen from '../albums/CinematicFullscreen.vue';
 import SceneJumpControl from '../albums/SceneJumpControl.vue';
@@ -48,9 +55,9 @@ import { safeLocalStorage } from '../../browserStorage.mjs';
 import { collectionEntries, createCollectionSceneLoader, entryHash, entryNumberFromHash, retainedEntryIndex, readingMode } from './collectionReading.mjs';
 const emptyState = Object.freeze({ status: 'idle', content: null });
 export default {
-  components: { SceneCarousel, CinematicFullscreen, SceneJumpControl, CollectionEntry },
+  components: { ReaderIcon, SceneCarousel, CinematicFullscreen, SceneJumpControl, CollectionEntry },
   props: { collection: Object, episodes: Array, metadataLoading: Boolean },
-  data: () => ({ mode: 'vertical', lastReadingMode: 'vertical', position: 0, fullscreen: false, narrationLayout: 'side', sceneStates: {}, views: [{ id: 'vertical', label: 'Vertical' }, { id: 'horizontal', label: 'Horizontal' }, { id: 'overview', label: 'Overview' }] }),
+  data: () => ({ mode: 'vertical', lastReadingMode: 'vertical', position: 0, fullscreen: false, narrationLayout: 'side', sceneStates: {}, views: [{ id: 'vertical', label: 'Scroll', icon: 'scroll' }, { id: 'horizontal', label: 'Slides', icon: 'slides' }, { id: 'overview', label: 'Overview', icon: 'layers' }] }),
   computed: {
     cards() { return collectionEntries(this.episodes, this.collection.scenes); },
     active() { return this.cards[this.position]; },
@@ -238,20 +245,19 @@ export default {
 </script>
 <style scoped>
 .collection-reader { margin-block-start:1.25rem; }
-.collection-reader > p { margin:0; color:var(--panel-muted-color); }
+.collection-reader > p { margin:0; color:var(--soft); }
 .collection-tools {
   display:flex;
   align-items:center;
   flex-wrap:wrap;
   gap:.65rem 1rem;
-  padding-block:.9rem;
   margin-block-end:1rem;
-  border-block:1px solid var(--panel-border-color);
 }
 .collection-tools .scene-jump {
   flex-direction:row;
   align-items:center;
-  flex:0 1 24rem;
+  flex:1 1 18rem;
+  max-inline-size:25rem;
   min-inline-size:0;
 }
 .collection-tools :deep(.jump-controls) { min-inline-size:0; flex:1; }
@@ -259,8 +265,8 @@ export default {
   max-inline-size:none;
   min-inline-size:0;
   inline-size:100%;
-  min-block-size:2.55rem;
-  border-color:var(--panel-border-color);
+  min-block-size:44px;
+  border-color:var(--edge);
   border-radius:.65rem;
   font:inherit;
   font-size:.92rem;
@@ -269,27 +275,35 @@ export default {
 .collection-tools :deep(.scene-jump.compact .jump-controls select:hover) { border-color:var(--field-label-color); }
 .collection-tools :deep(.scene-jump.compact .jump-label), .collection-count {
   font-size:.88rem;
-  color:var(--panel-muted-color);
+  color:var(--soft);
   white-space:nowrap;
   font-weight:400;
   text-transform:none;
   letter-spacing:normal;
 }
 .collection-count { margin-inline-start:auto; font-variant-numeric:tabular-nums; }
-.collection-fullscreen { gap:.45rem; }
+.collection-tools .collection-segments button, .collection-fullscreen { gap:.45rem; }
+.collection-tools .collection-segments svg { stroke-width:2.2; }
 .collection-fullscreen svg { inline-size:1.08rem; block-size:1.08rem; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .collection-overview { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr)); gap:1rem; scroll-margin-block-start:6rem; }
-.collection-overview-card { display:block; overflow:hidden; border:1px solid var(--panel-border-color); border-radius:.95rem; background:var(--panel-bg-color); color:var(--panel-text-color); text-decoration:none; }
+.collection-overview-card { display:block; position:relative; overflow:hidden; border:var(--line); border-radius:.95rem; background:var(--panel-bg-color); color:var(--panel-text-color); text-decoration:none; }
 .collection-overview-card:hover { border-color:var(--field-label-color); }
 .collection-overview-card img { display:block; inline-size:100%; aspect-ratio:16/9; object-fit:cover; }
 .collection-overview-text { display:grid; gap:.5rem; padding:1rem; overflow-wrap:anywhere; }
-.collection-entry-kicker { font-size:.84rem; color:var(--field-label-color); }
-.collection-overview-text strong { font-size:1.2rem; }
+.entry-index {
+  position:absolute; inset: .65rem auto auto .65rem; display:grid; place-items:center;
+  min-width:2rem; padding:.25rem; color:#1a1924; background:#ffd98a;
+  font-size:.97rem; font-weight:800; font-variant-numeric:tabular-nums;
+  clip-path:polygon(20% 0,80% 0,100% 20%,100% 80%,80% 100%,20% 100%,0 80%,0 20%);
+}
+.collection-overview-card:not(:has(img)) .collection-overview-text { padding-inline-start:3.6rem; }
+.collection-entry-kicker { font-size:.8rem; color:var(--field-label-color); font-weight:700; letter-spacing:.045em; text-transform:uppercase; }
+.collection-overview-text strong { font-size:1.24rem; line-height:1.18; color:var(--panel-text-color); }
 .collection-vertical-entry { scroll-margin-block-start:6rem; min-block-size:24rem; border-block-end:1px solid var(--panel-border-color); margin-block-end:2rem; }
 .collection-horizontal { scroll-margin-block-start:6rem; }
 .collection-reader :is(a,button,select):focus-visible { outline:2px solid var(--field-label-color); outline-offset:3px; }
 @media(max-width:64rem) {
-  .collection-tools .scene-jump { flex:1 1 16rem; }
+  .collection-tools .scene-jump { flex:1 1 16rem; max-inline-size:none; }
   .collection-tools :deep(.jump-label) { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
 }
 @media(max-width:56rem) {
@@ -298,10 +312,15 @@ export default {
   .collection-segments button { flex:1; }
   .collection-count { margin-inline-start:0; }
 }
-@media(max-width:33rem) {
+@media(max-width:36rem) {
+  .collection-tools .collection-segments svg { display:none; }
   .collection-tools { gap:.55rem; }
   .collection-tools .collection-fullscreen { inline-size:2.75rem; block-size:2.75rem; padding:0; }
   .collection-fullscreen span { display:none; }
-  .collection-tools .collection-segments button { padding-inline:.35rem; font-size:.85rem; }
+  .collection-tools .collection-segments button { padding-inline:.25rem; font-size:.88rem; }
+  .collection-tools .collection-segments button:last-child { flex-grow:1.35; }
+}
+@media(max-width:360px) {
+  .collection-tools .collection-segments button { font-size:.81rem; padding-inline:.12rem; }
 }
 </style>

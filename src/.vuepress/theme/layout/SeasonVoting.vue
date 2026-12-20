@@ -3,13 +3,13 @@
     <AlbumsNav v-if="resultsPage && admin && (!$page.frontmatter.votingArchived || preview)" compact label="Voting navigation"
       :archive="{ to:{ path:$page.frontmatter.votingBase, query:preview ? { ...weekQuery, trial:'1' } : weekQuery }, label:preview ? 'Trial ballot' : 'Back to ballot' }" />
     <AlbumsNav v-else-if="!resultsPage" compact label="Voting navigation" :archive="backLink" />
-    <header v-if="archivedBallot" class="vote-heading">
+    <header v-if="archivedBallot" class="vote-heading vote-banner ballot-banner">
       <div><VotingSeasonNav /><h1>Regional Voting</h1>
         <p>Voting has closed. Explore the final lineup and replay each region’s vote.</p>
       </div>
-      <div class="supporter-actions">
-        <router-link :to="archiveResults" class="supporter-button supporter-primary">View voting results →</router-link>
-        <router-link v-if="art" :to="{path:archiveResults.path,query:{view:'archive',mode:'map'}}" class="supporter-button">Lineup map</router-link>
+      <div class="supporter-actions banner-actions">
+        <router-link :to="archiveResults" class="supporter-button supporter-primary">View results <ReaderIcon name="next" :size="18" /></router-link>
+        <router-link v-if="art" :to="{path:archiveResults.path,query:{view:'archive',mode:'map'}}" class="supporter-button"><ReaderIcon name="map" :size="18" /> Lineup map</router-link>
       </div>
     </header>
     <header v-else class="vote-heading">
@@ -19,11 +19,11 @@
       </div>
       <div class="supporter-actions">
         <router-link :to="{ path:$page.frontmatter.votingBase + 'hub/', query:historicalResults && resultsPage ? {view:'archive',week:weekQuery.week} : {} }" class="supporter-button">Voting Results</router-link>
-        <router-link v-if="admin && !resultsPage" :to="{ path:$page.frontmatter.votingBase + 'results/', query:weekQuery }" class="supporter-button">Results dashboard →</router-link>
+        <router-link v-if="admin && !resultsPage" :to="{ path:$page.frontmatter.votingBase + 'results/', query:weekQuery }" class="supporter-button">Results dashboard</router-link>
       </div>
     </header>
-    <details v-if="!resultsPage" class="vote-help">
-      <summary>How voting works</summary>
+    <details v-if="archivedBallot || !resultsPage" class="vote-help" :class="{ 'archive-guide': archivedBallot }">
+      <summary><ReaderIcon v-if="archivedBallot" name="book" /> How voting works <ReaderIcon v-if="archivedBallot" name="right" :size="17" /></summary>
       <ol>
         <li>Rank every candidate in a region, favourite first, or skip that region.</li>
         <li>Save each ranking on this device. Review the week before casting your final ballot.</li>
@@ -736,7 +736,17 @@ async function castWeek() {
 .rank-count { margin-inline-start:.5rem; font-weight:700; white-space:nowrap; }
 .week-deadline { display:grid; font-size:.9rem; }
 .week-results { display:grid; gap:1.5rem; }
-.ballot-history { margin-block:1rem; }
+.voting-page .ballot-history {
+  display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto;
+  gap:.4rem 1.35rem; margin-block:1rem; border-color:var(--vote-edge);
+}
+.ballot-history h2 { margin:0; font-size:1.8rem; }
+.ballot-history p,.ballot-history label { margin:0; grid-column:1; color:var(--color-text-muted); }
+.ballot-history > button { grid-column:2; grid-row:1/3; color:var(--field-label-color); border-color:var(--vote-edge); }
+@container voting (max-width:48rem) {
+  .voting-page .ballot-history { grid-template-columns:1fr; gap:.8rem; padding:1.1rem; }
+  .ballot-history > button { grid-column:auto; grid-row:auto; }
+}
 .ballot-history label { max-width:25rem; }
 .region-picker { flex:1 1 13rem; max-width:23rem; display:grid; gap:.4rem; width:min(24rem,100%); }
 .ballot-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:1rem; }
@@ -746,6 +756,19 @@ async function castWeek() {
 .vote-help { border-block:1px solid var(--panel-border-color); margin:1rem 0; }
 .vote-help summary { cursor:pointer; font-weight:bold; padding:.75rem 0; color:var(--field-label-color); }
 .vote-help ol { padding-inline-start:1.4rem; margin:0 0 1rem; }
+.archive-guide { border:1px solid var(--vote-edge); border-radius:1rem; background:var(--panel-bg-soft-color); }
+.archive-guide summary { display:flex; align-items:center; gap:.75rem; padding:1rem 1.3rem; line-height:1.3; list-style:none; }
+.archive-guide summary::-webkit-details-marker { display:none; }
+.archive-guide summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:1rem; }
+.archive-guide summary svg:last-child { margin-left:auto; }
+.archive-guide[open] summary svg:last-child { transform:rotate(90deg); }
+.archive-guide ol { padding:0 1.3rem 0 2.55rem; margin-bottom:1.35rem; display:grid; gap:.6rem; }
+.archive-guide li { color:var(--color-text-muted); line-height:1.45; }
+.archive-guide li::marker { color:var(--field-label-color); font-weight:700; }
+@container voting (max-width:46rem) {
+  .archive-guide summary { padding:.9rem 1rem; gap:.52rem; }
+  .archive-guide ol { padding-inline:2.25rem 1rem; }
+}
 .sign-in-prompt { margin-bottom:1rem; }
 .week-deadline { margin-left:auto; }
 .week-deadline strong,.rank-count { color:var(--field-label-color); }
@@ -778,4 +801,15 @@ async function castWeek() {
   .ranking-panel :deep(.choice) { scroll-margin-block:4rem; }
   :global(html:has(dialog.ranking-panel[open])) { overflow:hidden; }
 }
+
+.voting-ui .sign-in-prompt,.voting-ui .voting-eligibility {
+  display:flex; align-items:center; flex-wrap:wrap; gap:1rem; padding:1rem 1.2rem;
+  border:1px solid color-mix(in srgb,var(--field-label-color) 38%,var(--panel-border-color)); border-radius:.9rem;
+  color:var(--panel-text-color); background:linear-gradient(108deg,color-mix(in srgb,#386588 18%,var(--panel-bg-color)),var(--panel-bg-color));
+  line-height:1.5; text-wrap:pretty;
+}
+.voting-ui .sign-in-prompt p {flex:1 1 25rem; margin:0}
+.voting-ui .voting-eligibility { display:grid; grid-template-columns:auto 1fr; font-weight:600; background:color-mix(in srgb,#42987f 11%,var(--panel-bg-color)); }
+.voting-ui .voting-eligibility::before { content:""; width:1.7rem; height:1.7rem; background:var(--field-label-color); mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' width='28' height='28'%3E%3Cpath d='M2 7 5 4h18l3 3v14l-3 3H5l-3-3zM3 7l11 8L25 7' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat; }
+@media(max-width:500px){.voting-ui .voting-eligibility {align-items:start;gap:.7rem; padding:.95rem;}}
 </style>

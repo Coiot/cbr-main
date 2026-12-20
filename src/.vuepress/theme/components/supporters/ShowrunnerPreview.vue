@@ -20,7 +20,7 @@
         <dd v-if="section.detail">{{ section.detail }}</dd>
       </div>
     </dl>
-    <router-link v-if="profile.id" class="showrunner-preview-link" :to="showcaseLink(profile.id)">Explore showcase →</router-link>
+    <router-link v-if="profile.id" class="showrunner-preview-link" :to="showcaseLink(profile.id)">Explore showcase</router-link>
   </article>
 </template>
 <script>
