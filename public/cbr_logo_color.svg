@@ -1,18 +1,160 @@
-<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="1.41421">
-  <path fill="none" d="M0 0h140v140H0z"/>
-  <clipPath id="a">
-    <path d="M0 0h140v140H0z"/>
-  </clipPath>
-  <g clip-path="url(#a)">
-    <path fill="#ffbf46" d="M0 0h140v140H0z"/>
-    <path d="M69.689 12.5l49.796 28.75v57.5L69.689 127.5 19.892 98.75v-57.5L69.689 12.5z" fill="#fff"/>
-    <path d="M122.105 40.155v59.69L69.683 129.67 17.896 99.839V40.161L69.683 10.33l52.422 29.825zM19.78 41.25v57.5l49.909 28.75 50.533-28.75v-57.5L69.689 12.5 19.78 41.25z"/>
-    <path d="M69.689 12.5l50.533 28.75v57.5L69.689 127.5l49.909-28.75-.001-57.5L69.689 12.5zm0 0L19.78 41.25v57.5l49.909 28.75-15.183-8.746L19.78 98.75v-57.5L69.689 12.5zm-.083 112.731l-.558-.321L57.173 21.931l10.693-6.159 1.74 109.459zm12.599-103.3L70.33 124.91l-.558.321 1.74-109.459 10.693 6.159zm12.829 7.39l-23.826 95.083-.682.392L85.44 23.795l9.594 5.526zm-26.182 95.475l-.682-.392-23.826-95.083 9.594-5.526 14.914 101.001zM106.94 36.18l-34.598 87.571-.887.51 26.54-93.234 8.945 5.153zm-39.017 88.081l-.887-.51L32.438 36.18l8.945-5.153 26.54 93.234zm49.747-81.9v1.727l-43.745 78.75-1.251.721L109.752 37.8l7.918 4.561zM29.625 37.8l37.078 85.759-1.251-.721-43.744-78.75v-1.727l7.918-4.561zm88.043 27.933l-41.272 55.681-1.98 1.14 43.253-72.341-.001 15.52zm-52.709 56.821l-1.979-1.14-41.274-55.681.001-15.52 43.252 72.341zm52.71-41.697l-36.656 37.897-3.776 2.176 40.432-51.066-.001 10.993zm-55.53 40.073l-3.776-2.176-36.655-37.897V69.864L62.14 120.93zm55.53-28.568L93.468 111.58l-10.621 6.118 34.821-33.78v8.444zm-61.141 25.336l-10.62-6.118-24.201-19.218v-8.444l34.821 33.78zm61.141-20.059l-17.003 9.795 17.003-12.641v2.846zm-95.962-2.846l17.003 12.641-17.003-9.795v-2.846z"/>
-    <path d="M46.742 37.192l16.991 9.824v19.65L46.742 76.49 29.75 66.666v-19.65l16.992-9.824z"/>
-    <path d="M65.233 46.151v21.38L46.742 78.223 28.25 67.531v-21.38l18.492-10.692 18.491 10.692zm-35.483.865v19.65l16.992 9.824 16.991-9.824v-19.65l-16.991-9.824-16.992 9.824z" fill="#fff"/>
-    <path d="M91.978 37.192l16.991 9.824v19.65L91.978 76.49l-16.992-9.824v-19.65l16.992-9.824z"/>
-    <path d="M110.469 46.151v21.38L91.978 78.223 73.486 67.531v-21.38l18.492-10.692 18.491 10.692zm-35.483.865v19.65l16.992 9.824 16.991-9.824v-19.65l-16.991-9.824-16.992 9.824z" fill="#fff"/>
-    <path d="M69.689 76.49l16.992 9.825v19.649l-16.992 9.825-16.992-9.825V86.315l16.992-9.825z"/>
-    <path d="M88.181 85.45v21.38l-18.492 10.692-18.492-10.692V85.45l18.492-10.692L88.181 85.45zm-35.484.865v19.649l16.992 9.825 16.992-9.825V86.315L69.689 76.49l-16.992 9.825z" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 300 300" role="img">
+  <title>Civ Battle Royale — V4 · A2 · 1.00 px at 56 px · Amber</title>
+  <style>
+    @media (min-width: 0px) {
+      .cbr-master { display: none }
+      .cbr-symbol { display: inline }
+    }
+    @media (min-width: 24px) {
+      .cbr-symbol { display: none }
+      .cbr-compact { display: inline }
+    }
+    @media (min-width: 44px) {
+      .cbr-compact { display: none }
+      .cbr-nav { display: inline }
+    }
+    @media (min-width: 96px) {
+      .cbr-nav { display: none }
+      .cbr-master { display: inline }
+    }
+  </style>
+  <g class="cbr-master">
+    <rect x="-150" y="-150" width="300" height="300" fill="#ffbf46"/>
+    <path fill="#171615" d="M0 -126.332 109.407 -63.166 109.407 63.166 0 126.332 -109.407 63.166 -109.407 -63.166Z" fill-rule="evenodd"/>
+    <path fill="#fff4dc" d="M0 -120.332 104.211 -60.166 104.211 60.166 0 120.332 -104.211 60.166 -104.211 -60.166ZM0 -116.432 100.833 -58.216 100.833 58.216 0 116.432 -100.833 58.216 -100.833 -58.216Z" fill-rule="evenodd"/>
+    <path transform="translate(-47.6314 -27.5) scale(2.2714286) translate(-46.742 -56.841)" d="M65.233 46.151v21.38L46.742 78.223 28.25 67.531v-21.38l18.492-10.692 18.491 10.692zm-35.483.865v19.65l16.992 9.824 16.991-9.824v-19.65l-16.991-9.824-16.992 9.824z" fill-rule="evenodd" fill="#fff4dc"/>
+    <path transform="translate(47.6314 -27.5) scale(2.2714286) translate(-46.742 -56.841)" d="M65.233 46.151v21.38L46.742 78.223 28.25 67.531v-21.38l18.492-10.692 18.491 10.692zm-35.483.865v19.65l16.992 9.824 16.991-9.824v-19.65l-16.991-9.824-16.992 9.824z" fill-rule="evenodd" fill="#fff4dc"/>
+    <path transform="translate(0 55) scale(2.2714286) translate(-46.742 -56.841)" d="M65.233 46.151v21.38L46.742 78.223 28.25 67.531v-21.38l18.492-10.692 18.491 10.692zm-35.483.865v19.65l16.992 9.824 16.991-9.824v-19.65l-16.991-9.824-16.992 9.824z" fill-rule="evenodd" fill="#fff4dc"/>
+    <g transform="rotate(0) translate(0 -6.74264) scale(1 0.894646)">
+      <path fill="#ffbf46" d="M0 -114 8 -109 4 -66 0 -64 -4 -66 -8 -109Z" fill-rule="evenodd"/>
+      <path fill="#fff4dc" d="M16 -104 30 -96 13 -72 9 -70Z" fill-rule="evenodd"/>
+      <g transform="scale(-1 1)">
+        <path fill="#fff4dc" d="M16 -104 30 -96 13 -72 9 -70Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(120) translate(0 -6.74264) scale(1 0.894646)">
+      <path fill="#ffbf46" d="M0 -114 8 -109 4 -66 0 -64 -4 -66 -8 -109Z" fill-rule="evenodd"/>
+      <path fill="#fff4dc" d="M16 -104 30 -96 13 -72 9 -70Z" fill-rule="evenodd"/>
+      <g transform="scale(-1 1)">
+        <path fill="#fff4dc" d="M16 -104 30 -96 13 -72 9 -70Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(-120) translate(0 -6.74264) scale(1 0.894646)">
+      <path fill="#ffbf46" d="M0 -114 8 -109 4 -66 0 -64 -4 -66 -8 -109Z" fill-rule="evenodd"/>
+      <path fill="#fff4dc" d="M16 -104 30 -96 13 -72 9 -70Z" fill-rule="evenodd"/>
+      <g transform="scale(-1 1)">
+        <path fill="#fff4dc" d="M16 -104 30 -96 13 -72 9 -70Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(0)">
+      <path fill="#fff4dc" d="M-1.7 101.686 1.7 101.686 1.7 117.332 -1.7 117.332Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(120)">
+      <path fill="#fff4dc" d="M-1.7 101.686 1.7 101.686 1.7 117.332 -1.7 117.332Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(-120)">
+      <path fill="#fff4dc" d="M-1.7 101.686 1.7 101.686 1.7 117.332 -1.7 117.332Z" fill-rule="evenodd"/>
+    </g>
+  </g>
+  <g class="cbr-nav" display="none">
+    <rect x="-150" y="-150" width="300" height="300" fill="#ffbf46"/>
+    <path fill="#080a0f" d="M0 -141.8 122.802 -70.9 122.802 70.9 0 141.8 -122.802 70.9 -122.802 -70.9Z" fill-rule="evenodd"/>
+    <path fill="#ffffff" d="M0 -131.47 113.856 -65.735 113.856 65.735 0 131.47 -113.856 65.735 -113.856 -65.735ZM0 -125.284 108.499 -62.642 108.499 62.642 0 125.284 -108.499 62.642 -108.499 -62.642Z" fill-rule="evenodd"/>
+    <g transform="rotate(0)">
+      <path fill="#ffffff" d="M-2.679 107.624 2.679 107.624 2.679 128.377 0 129.377 -2.679 128.377Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(120)">
+      <path fill="#ffffff" d="M-2.679 107.624 2.679 107.624 2.679 128.377 0 129.377 -2.679 128.377Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(-120)">
+      <path fill="#ffffff" d="M-2.679 107.624 2.679 107.624 2.679 128.377 0 129.377 -2.679 128.377Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(0)">
+      <g transform="translate(0 59)">
+        <path fill="#ffffff" d="M0 -51.717 44.788 -25.858 44.788 25.858 0 51.717 -44.788 25.858 -44.788 -25.858ZM0 -45.531 39.431 -22.765 39.431 22.765 0 45.531 -39.431 22.765 -39.431 -22.765Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(120)">
+      <g transform="translate(0 59)">
+        <path fill="#ffffff" d="M0 -51.717 44.788 -25.858 44.788 25.858 0 51.717 -44.788 25.858 -44.788 -25.858ZM0 -45.531 39.431 -22.765 39.431 22.765 0 45.531 -39.431 22.765 -39.431 -22.765Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(-120)">
+      <g transform="translate(0 59)">
+        <path fill="#ffffff" d="M0 -51.717 44.788 -25.858 44.788 25.858 0 51.717 -44.788 25.858 -44.788 -25.858ZM0 -45.531 39.431 -22.765 39.431 22.765 0 45.531 -39.431 22.765 -39.431 -22.765Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(0)">
+      <path fill="#ffcb45" d="M0 -115 10.5 -108.94 4.6 -70.06 0 -67.4 -4.6 -70.06 -10.5 -108.94Z" fill-rule="evenodd"/>
+      <path fill="#ffffff" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+      <g transform="scale(-1 1)">
+        <path fill="#ffffff" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(120)">
+      <path fill="#ffcb45" d="M0 -115 10.5 -108.94 4.6 -70.06 0 -67.4 -4.6 -70.06 -10.5 -108.94Z" fill-rule="evenodd"/>
+      <path fill="#ffffff" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+      <g transform="scale(-1 1)">
+        <path fill="#ffffff" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(-120)">
+      <path fill="#ffcb45" d="M0 -115 10.5 -108.94 4.6 -70.06 0 -67.4 -4.6 -70.06 -10.5 -108.94Z" fill-rule="evenodd"/>
+      <path fill="#ffffff" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+      <g transform="scale(-1 1)">
+        <path fill="#ffffff" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+  </g>
+  <g class="cbr-compact" display="none">
+    <rect x="-150" y="-150" width="300" height="300" fill="#ffbf46"/>
+    <path fill="#080a0f" d="M0 -145 125.574 -72.5 125.574 72.5 0 145 -125.574 72.5 -125.574 -72.5Z" fill-rule="evenodd"/>
+    <path fill="#ffffff" d="M0 -132.591 114.827 -66.296 114.827 66.296 0 132.591 -114.827 66.296 -114.827 -66.296ZM0 -123.114 106.62 -61.557 106.62 61.557 0 123.114 -106.62 61.557 -106.62 -61.557Z" fill-rule="evenodd"/>
+    <g transform="rotate(0)">
+      <path fill="#ffffff" d="M-3.954 102.557 3.954 102.557 3.954 127.853 0 128.853 -3.954 127.853Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(120)">
+      <path fill="#ffffff" d="M-3.954 102.557 3.954 102.557 3.954 127.853 0 128.853 -3.954 127.853Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(-120)">
+      <path fill="#ffffff" d="M-3.954 102.557 3.954 102.557 3.954 127.853 0 128.853 -3.954 127.853Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(0)">
+      <g transform="translate(0 57.8)">
+        <path fill="#ffffff" d="M0 -49.323 42.715 -24.661 42.715 24.661 0 49.323 -42.715 24.661 -42.715 -24.661ZM0 -40.192 34.808 -20.096 34.808 20.096 0 40.192 -34.808 20.096 -34.808 -20.096Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(120)">
+      <g transform="translate(0 57.8)">
+        <path fill="#ffffff" d="M0 -49.323 42.715 -24.661 42.715 24.661 0 49.323 -42.715 24.661 -42.715 -24.661ZM0 -40.192 34.808 -20.096 34.808 20.096 0 40.192 -34.808 20.096 -34.808 -20.096Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(-120)">
+      <g transform="translate(0 57.8)">
+        <path fill="#ffffff" d="M0 -49.323 42.715 -24.661 42.715 24.661 0 49.323 -42.715 24.661 -42.715 -24.661ZM0 -40.192 34.808 -20.096 34.808 20.096 0 40.192 -34.808 20.096 -34.808 -20.096Z" fill-rule="evenodd"/>
+      </g>
+    </g>
+    <g transform="rotate(0)">
+      <path fill="#ffcb45" d="M0 -112 20 -100.45 7 -70.04 0 -66 -7 -70.04 -20 -100.45Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(120)">
+      <path fill="#ffcb45" d="M0 -112 20 -100.45 7 -70.04 0 -66 -7 -70.04 -20 -100.45Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(-120)">
+      <path fill="#ffcb45" d="M0 -112 20 -100.45 7 -70.04 0 -66 -7 -70.04 -20 -100.45Z" fill-rule="evenodd"/>
+    </g>
+  </g>
+  <g class="cbr-symbol" display="none">
+    <rect x="-150" y="-150" width="300" height="300" fill="#ffbf46"/>
+    <path fill="#080a0f" d="M0 -146.25 126.656 -73.125 126.656 73.125 0 146.25 -126.656 73.125 -126.656 -73.125Z" fill-rule="evenodd"/>
+    <g transform="rotate(0)">
+      <path fill="#ffffff" d="M0 21.651 37.5 43.301 37.5 86.603 0 108.253 -37.5 86.603 -37.5 43.301Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(120)">
+      <path fill="#ffffff" d="M0 21.651 37.5 43.301 37.5 86.603 0 108.253 -37.5 86.603 -37.5 43.301Z" fill-rule="evenodd"/>
+    </g>
+    <g transform="rotate(-120)">
+      <path fill="#ffffff" d="M0 21.651 37.5 43.301 37.5 86.603 0 108.253 -37.5 86.603 -37.5 43.301Z" fill-rule="evenodd"/>
+    </g>
   </g>
 </svg>

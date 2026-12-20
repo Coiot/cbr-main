@@ -20,6 +20,7 @@
     "predev": "npm run build:album-data",
     "dev": "vuepress dev src",
     "build:album-data": "node scripts/build-album-data.js",
+    "build:logos": "node scripts/build-logo-assets.js",
     "build:social-card": "node scripts/build-home-social-card.js && node scripts/build-voting-social-cards.js",
     "build:episode-snapshots": "node scripts/build-episode-snapshots.js",
     "build": "npm run build:album-data && npm run build:social-card && npm run build:episode-snapshots && vuepress build src",

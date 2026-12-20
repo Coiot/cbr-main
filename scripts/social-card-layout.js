@@ -1,13 +1,15 @@
 // Shape once with the website font and draw the same outlines in both SVG and PNG.
 const fontkit = require("fontkit");
-const fs = require("node:fs");
 const path = require("node:path");
 
 const publicDir = path.join(__dirname, "../src/.vuepress/public");
 const font = fontkit.openSync(
   process.env.SOCIAL_CARD_FONT_FILE || path.join(publicDir, "fonts/Futura.woff2")
 );
-const logo = fs.readFileSync(path.join(publicDir, "cbr_logo_color.svg")).toString("base64");
+const { logoSvg } = require("./logo-art");
+const logoData = layer => "data:image/svg+xml;base64," + Buffer.from(logoSvg(layer)).toString("base64");
+const headerLogo = logoData("nav");
+const largeLogo = logoData("master");
 
 function xml(text) {
   return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -117,7 +119,6 @@ function buildCardSvg({ title, season, date, imageData, homepage, width, height,
   }
   const image = (href, x, y, iw, ih, mode) =>
     '<image xlink:href="' + href + '" x="' + x + '" y="' + y + '" width="' + iw + '" height="' + ih + '" preserveAspectRatio="xMidYMid ' + mode + '"/>';
-  const mark = "data:image/svg+xml;base64," + logo;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${w} 630" role="img" aria-labelledby="description">
   <title id="description">${xml([brand, season, title, date].filter(Boolean).join(" · "))}</title>
   <defs>${type.definitions()}
@@ -127,11 +128,11 @@ function buildCardSvg({ title, season, date, imageData, homepage, width, height,
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#100f0d" stop-opacity=".72"/><stop offset="1" stop-color="#100f0d" stop-opacity="0"/></linearGradient>
   </defs>
   <rect width="${w}" height="630" fill="#392e20"/>
-  ${imageData ? `<use xlink:href="#art"/><g clip-path="url(#window)"><use xlink:href="#art" x="${panel / 2}"/></g>` : image(mark,panel + p,112,Math.max(1,w-panel-2*p),340,"meet")}
+  ${imageData ? `<use xlink:href="#art"/><g clip-path="url(#window)"><use xlink:href="#art" x="${panel / 2}"/></g>` : image(largeLogo,panel + p,112,Math.max(1,w-panel-2*p),340,"meet")}
   <rect width="${w}" height="170" fill="url(#sky)"/>
   <path d="M0 0 H${panel + 78} L${panel - 8} 558 H0Z" fill="url(#shade)"/>
   <path d="M${panel + 78} 0 L${panel - 8} 558" stroke="${accent}" stroke-opacity=".65" stroke-width="2"/>
-  ${image(mark,p,45,logoSize,logoSize,"meet")}
+  ${image(headerLogo,p,45,logoSize,logoSize,"meet")}
   <rect y="558" width="${w}" height="72" fill="#191714"/>
   <path d="M0 558 H${w}" stroke="#86734f"/>
   ${kickerPlate}

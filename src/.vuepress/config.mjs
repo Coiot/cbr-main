@@ -357,14 +357,15 @@ const addHeadOnce = (head, tagName, attrs, matcher) => {
   }
 };
 
-const cardVersions = new Map();
-const socialCardUrl = (asset) => {
-  if (!cardVersions.has(asset)) {
+const assetVersions = new Map();
+const versionedAsset = (asset) => {
+  if (!assetVersions.has(asset)) {
     const bytes = fs.readFileSync(path.join(__dirname, "public", asset));
-    cardVersions.set(asset, createHash("sha256").update(bytes).digest("hex").slice(0, 12));
+    assetVersions.set(asset, createHash("sha256").update(bytes).digest("hex").slice(0, 12));
   }
-  return toAbsoluteUrl(asset) + "?v=" + cardVersions.get(asset);
+  return asset + "?v=" + assetVersions.get(asset);
 };
+const socialCardUrl = asset => toAbsoluteUrl(versionedAsset(asset));
 
 const socialMetaEnhancer = () => ({
   name: "social-meta-enhancer",
@@ -1045,12 +1046,14 @@ export default defineUserConfig({
       {
         rel: "apple-touch-icon",
         sizes: "180x180",
-        href: "/apple-touch-icon.png",
+        href: versionedAsset("/apple-touch-icon.png"),
       },
     ],
-    ["link", { rel: "icon", sizes: "32x32", href: "/favicon-32x32.png" }],
-    ["link", { rel: "icon", sizes: "16x16", href: "/favicon-16x16.png" }],
-    ["link", { rel: "manifest", href: "/manifest.json" }],
+    ["link", { rel: "icon", sizes: "32x32", href: versionedAsset("/favicon-32x32.png") }],
+    ["link", { rel: "icon", sizes: "16x16", href: versionedAsset("/favicon-16x16.png") }],
+    ["link", { rel: "mask-icon", href: versionedAsset("/safari-pinned-tab2.svg"), color: "#FFBF46" }],
+    ["link", { rel: "manifest", href: versionedAsset("/manifest.json") }],
+    ["meta", { name: "msapplication-config", content: versionedAsset("/browserconfig.xml") }],
     ["meta", { name: "msapplication-TileColor", content: "#FFBF46" }],
     ["meta", { name: "theme-color", content: "#FFBF46" }],
   ],
