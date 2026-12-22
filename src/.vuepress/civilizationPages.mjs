@@ -35,7 +35,7 @@ function attachTerritory(profiles) {
   }
 }
 
-export function civilizationPages() {
+export function civilizationPages(onSeasonFive,onSeasonSix) {
   const albums = [];
   return {
     name: 'civilization-history',
@@ -61,7 +61,11 @@ export function civilizationPages() {
       for (const edition of editions.filter(e => e.competitors?.length)) {
         const profiles = buildHistories(edition, albums);
         const emblems = edition.id === 's5' ? seasonFiveEmblems() : new Map();
-        if (edition.id === 's5') attachTerritory(profiles);
+        if (edition.id === 's6') onSeasonSix?.(profiles);
+        if (edition.id === 's5') {
+          onSeasonFive?.(profiles);
+          attachTerritory(profiles);
+        }
         const roster = profiles.map(profile => {
           profile.emblem = emblems.get(normalizeName(profile.name)) || null;
           if (profile.emblem) icons[profile.path] = profile.emblem;
@@ -82,10 +86,10 @@ export function civilizationPages() {
           await add('/civilizations/', 'Civilization Histories',
             'Find civilizations, leaders, episode mentions and rankings from Civ Battle Royale.', { seasonId: edition.id, roster });
         }
-        await add('/civilizations/' + edition.id + '/', season + ' · Civilization Histories',
+        await add('/civilizations/' + edition.id + '/', season + ', Civilization Histories',
           'Browse all ' + roster.length + ' civilizations and their histories in ' + season + '.', { seasonId: edition.id, roster });
         for (const profile of profiles) {
-          await add(profile.path, profile.name + ' · ' + season,
+          await add(profile.path, profile.name + ', ' + season,
             'Follow ' + profile.name + ' under ' + profile.leader + ' through ' + season + '. Browse the episodes and scenes that mention this civilization.',
             { seasonId: edition.id, profile });
         }

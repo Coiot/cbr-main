@@ -58,10 +58,10 @@
               <div>
                 <h2>{{ row.title }}<SpoilerBadge placement="inset" /></h2>
                 <p class="byline">
-                  <template v-if="single">{{ size(row) }} {{ size(row) === 1 ? 'scene' : 'scenes' }} · </template>
+                  <template v-if="single">{{ collectionEntryCount(size(row)) }}, </template>
                   <template v-if="mine">{{ row.is_hidden ? 'Hidden' : row.published ? 'Public' : 'Private' }}</template>
                   <template v-else>{{ row.display_name || 'CBR reader' }}</template>
-                  <span v-if="mine && row.featured"> · Featured</span>
+                  <span v-if="mine && row.featured">, Featured</span>
                 </p>
               </div>
             </div>
@@ -79,7 +79,7 @@
       <div v-else-if="!creating" class="empty">
         <h2>{{ search ? 'No matching collections' : mine ? 'No collections yet' : 'No public collections yet' }}</h2>
         <p v-if="search">Try a different collection title.</p>
-        <p v-else-if="mine && state.allowed">Create a private collection or add scenes while reading.</p>
+        <p v-else-if="mine && state.allowed">Create a private collection, add scenes while reading, or save a turn from the map.</p>
         <router-link v-if="search || offset" :to="target({search:null,offset:null})">Show all collections</router-link>
       </div>
       <nav v-if="!mine && (total > 24 || offset)" aria-label="Collection pages">
@@ -96,6 +96,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CollectionCount from './CollectionCount.vue';
 import ReaderIcon from '../albums/ReaderIcon.vue';
+import { collectionEntryCount } from './collectionModel.mjs';
 import { collectionRoute } from '../spotlight/collectionRoutes.mjs';
 
 const props = defineProps({ mine: Boolean, rows: Array, state: Object, busy: Boolean,

@@ -1,6 +1,6 @@
 <template>
   <section class="draft-results" aria-labelledby="draft-results-heading">
-    <p class="supporter-eyebrow">Season {{ setup.season }} · Private draft</p>
+    <p class="supporter-eyebrow">Season {{ setup.season }}, Private draft</p>
     <h2 id="draft-results-heading">Episode {{ resolution.episode }} results</h2>
     <p class="results-context">Picks from Episode {{ setup.episode }}. This preview stays in this tab.</p>
     <ul class="results-list" role="list">
@@ -9,10 +9,13 @@
           {{ resolution.results[index].outcome }}
         </strong>
         <h3>{{ market.question }}</h3>
-        <p v-if="picks[market.number]" class="reader-pick">Your pick · {{ picks[market.number] }}</p>
-        <p>{{ resolution.results[index].reason }}</p>
+        <p v-if="picks[market.number]" class="reader-pick">Your pick, {{ picks[market.number] }}</p>
+        <p>{{ marketEvidence(resolution.results[index].reason) }}</p>
         <p v-if="resolution.results[index].citations.length" class="citations">
-          <a v-for="(cite, i) in resolution.results[index].citations" :key="i" :href="cite.url">{{ cite.label }}</a>
+          <template v-for="(cite, i) in resolution.results[index].citations" :key="i">
+            <a v-if="cite.url" :href="cite.url">{{ cite.label }}</a>
+            <span v-else>{{ cite.label }}</span>
+          </template>
         </p>
         <DraftMarketRules :rules="market.rules" />
       </li>
@@ -21,6 +24,7 @@
 </template>
 
 <script setup>
+import { marketEvidence } from './marketEvidence.mjs';
 import DraftMarketRules from './DraftMarketRules.vue';
 
 defineProps({

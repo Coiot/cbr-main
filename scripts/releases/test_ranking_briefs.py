@@ -88,6 +88,12 @@ class RankingBriefTests(unittest.TestCase):
                 self.assertEqual(stats["T100-48"]["url"], briefs.SITE_URL + "/community-tile-map/?turn=100")
                 self.assertEqual(briefs.published_statistics(site, 6, "34", "35"), {})
                 self.assertEqual(fetch.call_count, 4)
+            roster["release"]["bookmarks"] = manifest["active"]["bookmarks"]
+            with patch.object(briefs, "public_json", return_value=current) as fetch:
+                pinned = briefs.published_statistics(site, 5, None, "35", timeline=roster)
+                self.assertEqual(pinned["T100-48"], stats["T100-48"])
+                self.assertEqual(fetch.call_count, 1)
+                self.assertEqual(fetch.call_args.args[1], {"action": "statistics", "id": "release", "turn": 100})
             with patch.object(briefs, "public_json", side_effect=[manifest, {**current, "turn": 101}]):
                 with self.assertRaises(ReviewUnavailable):
                     briefs.published_statistics(site, 5, "34", "35")

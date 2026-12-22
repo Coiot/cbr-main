@@ -1,4 +1,4 @@
-import { collectionScenes, sceneKey } from './collectionModel.mjs';
+import { collectionEntryKey, collectionMapLink, collectionMapSeason, collectionScenes, isMapTurn, validMapTurn } from './collectionModel.mjs';
 
 export const entryHash = number => `#entry-${number}`;
 export const entryNumberFromHash = hash => {
@@ -6,9 +6,25 @@ export const entryNumberFromHash = hash => {
   return match ? Number(match[1]) : null;
 };
 export const readingMode = value => value === 'horizontal' ? 'horizontal' : 'vertical';
-export function collectionEntries(albums, selections, season = '', through = 'all') {
-  const positions = new Map(selections.map((scene, index) => [sceneKey(scene), index + 1]));
-  return collectionScenes(albums, selections, season, through).map(card => ({ ...card, entryNumber: positions.get(card.id) }));
+export function collectionEntries(albums, selections, season = '', through = 'all', map = {}) {
+  const scenes = new Map(collectionScenes(albums, selections, season, through).map(card => [card.id, card]));
+  return selections.flatMap((entry, index) => {
+    const card = isMapTurn(entry) ? mapEntry(entry, map) : scenes.get(collectionEntryKey(entry));
+    return card ? [{ ...card, entryNumber: index + 1 }] : [];
+  });
+}
+
+function mapEntry(entry, { active, scope }) {
+  if (!validMapTurn(entry) || !active || !scope || entry.history !== active.history
+    || entry.turn < active.first_turn || entry.turn > active.last_turn) return null;
+  const episode = active.bookmarks?.find(marker => marker.turn >= entry.turn)?.episode;
+  if (episode == null || (scope.season !== 'all' && scope.season !== collectionMapSeason)
+    || (scope.from !== 'all' && Number(episode) < Number(scope.from))
+    || (scope.through !== 'all' && Number(episode) > Number(scope.through))
+    || (scope.episode !== 'all' && Number(episode) !== Number(scope.episode))
+    || (scope.completed != null && Number(episode) > scope.completed)) return null;
+  return { ...entry, id: collectionEntryKey(entry), title: `Turn ${entry.turn}`, season: collectionMapSeason, episode,
+    to: collectionMapLink(entry) };
 }
 export function retainedEntryIndex(cards, previousId, hash = '') {
   const number = entryNumberFromHash(hash);

@@ -41,7 +41,7 @@
             <router-link v-if="points[i].land"
               :to="episodeMapRoute(episode, player.name)"
               :aria-label="'View map at Turn ' + points[i].land.turn">
-              Map · Turn {{ points[i].land.turn }}
+              Map, Turn {{ points[i].land.turn }}
             </router-link>
           </div>
         </div>

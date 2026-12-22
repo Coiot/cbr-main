@@ -1,10 +1,10 @@
 <template>
   <div class="rounds">
     <section v-for="(rounds, slot) in count.seats" :key="slot" class="seat">
-      <h3><template v-if="seats > 1">Seat {{ slot + 1 }} · </template>{{ outcome(rounds.at(-1)) }}</h3>
+      <h3><template v-if="seats > 1">Seat {{ slot + 1 }}, </template>{{ outcome(rounds.at(-1)) }}</h3>
       <p v-if="rounds.some(round => round.lowerPlaceTie)" class="supporter-muted">A tie for a lower place leaves the runner-up undecided.</p>
       <p v-for="pair in rounds.at(-1)?.comparisons ?? []" :key="pair.a + '-' + pair.b" class="supporter-muted">
-        Head-to-head · {{ label(pair.a) }} {{ pair.aVotes }}–{{ pair.bVotes }} {{ label(pair.b) }}
+        Head-to-head, {{ label(pair.a) }} {{ pair.aVotes }}–{{ pair.bVotes }} {{ label(pair.b) }}
       </p>
       <p v-if="results[slot].deciding != null" class="supporter-muted">Round {{ results[slot].deciding + 1 }} shows the deciding tally. <template v-if="results[slot].deciding < rounds.length - 1">The last column includes the final transfer.</template></p>
       <div class="round-picker">
@@ -72,7 +72,7 @@ function label(id) {
 }
 function outcome(round) {
   if (round.winner) return label(round.winner);
-  if (round.tied) return 'Unresolved Tie · ' + round.tied.map(label).join(' / ');
+  if (round.tied) return 'Unresolved Tie, ' + round.tied.map(label).join(' / ');
   if (round.unresolvedTie) return 'Unresolved Tie';
   return 'No Continuing Ballots';
 }

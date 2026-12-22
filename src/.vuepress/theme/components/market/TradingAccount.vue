@@ -10,7 +10,7 @@
           <article v-for="m in positions" :key="m.id" class="position">
             <div class="identity">
               <span class="emblem" aria-hidden="true" :style="emblem(m)"></span>
-              <div><h3>{{ m.title }}</h3><small>Episode {{ frames[m.round].episode }} · {{ m.reading(frames[m.round]) }}</small></div>
+              <div><h3>{{ m.title }}</h3><small>Episode {{ frames[m.round].episode }}, {{ m.reading(frames[m.round]) }}</small></div>
             </div>
             <div class="orders">
               <div class="order" v-for="order in offers(m)" :key="order.side">
@@ -33,13 +33,13 @@
     </template>
 
     <template v-else-if="view === 'Results'">
-      <ExchangeEmpty v-if="!state.round" icon="payouts" :title="'Finish Episode ' + next.episode + ' to see payouts'"
-        :action="positions.length ? 'Review shares' : 'Browse shares'" @action="$emit('go',positions.length ? 'My shares' : 'Markets')">
-        Your gain or loss includes sales and payouts minus what you spent.
+      <ExchangeEmpty v-if="!state.round" icon="payouts" :title="'Finish Episode ' + next.episode + ' to see results'"
+        :action="positions.length ? 'Review shares' : 'Browse markets'" @action="$emit('go',positions.length ? 'My shares' : 'Markets')">
+        Check your free picks and any trades here. Trading results include sales and payouts minus what you spent.
       </ExchangeEmpty>
       <template v-else>
         <div class="section-head">
-          <h2>{{ state.round > 1 ? 'Your payouts' : 'Episode ' + frame.episode + ' payouts' }}</h2>
+          <h2>{{ 'Episode ' + frame.episode + ' results' }}</h2>
           <label v-if="state.round > 1" class="picker">
             <select v-model.number="round" aria-label="Choose an episode">
               <option v-for="r in state.round" :key="r" :value="state.round-r">Episode {{ frames[state.round-r+1].episode }}</option>
@@ -47,6 +47,22 @@
             <ReaderIcon name="right" :size="16" />
           </label>
         </div>
+        <section v-if="picks.length" class="pick-results supporter-panel" aria-label="Free pick results">
+          <div class="pick-total">
+            <h3>Free picks</h3>
+            <strong>{{ picks.filter(p => p.correct).length }} of {{ picks.length }} correct</strong>
+          </div>
+          <ul>
+            <li v-for="item in picksWithoutTrade" :key="item.market.id">
+              <div>
+                <b>{{ item.market.title }}</b>
+                <small>{{ item.market.reading(frame) }}</small>
+              </div>
+              <span>Your pick, {{ item.pick }}</span>
+              <b :class="item.correct ? 'gain' : 'loss'">{{ item.correct ? 'Correct' : 'Missed' }}, {{ item.outcome }}</b>
+            </li>
+          </ul>
+        </section>
         <template v-if="impact.rows.length">
           <div class="impact supporter-panel" role="status" :class="{ profit: impact.net > 0, deficit: impact.net < 0 }">
             <div class="headline">
@@ -69,6 +85,9 @@
                 <span class="description">
                   <strong>{{ row.market.title }}</strong>
                   <small>{{ result(row.market) }}</small>
+                  <small v-if="tradedPicks.has(row.market.id)" :class="tradedPicks.get(row.market.id).correct ? 'gain' : 'loss'">
+                    Free pick, {{ tradedPicks.get(row.market.id).pick }}, {{ tradedPicks.get(row.market.id).correct ? 'Correct' : 'Missed' }}
+                  </small>
                 </span>
                 <span class="held">
                   <span v-for="side in sides.filter(s => row[s])" :key="side" :class="side">{{ row[side] }} {{ sideName(row.market,side) }}</span>
@@ -86,7 +105,7 @@
             </details>
           </div>
         </template>
-        <ExchangeEmpty v-else icon="payouts" :title="'No trades in Episode ' + frame.episode">
+        <ExchangeEmpty v-else-if="!picks.length" icon="payouts" :title="'No picks or trades in Episode ' + frame.episode">
           Open <b>All market results</b> below to see how each market finished.
         </ExchangeEmpty>
         <details class="all-results" :key="'all'+round">
@@ -95,7 +114,7 @@
             <li v-for="m in reviewed" :key="m.id">
               <div><strong>{{ m.title }}</strong><small>{{ m.reading(frame) }}</small></div>
               <div v-if="m.stock" class="rank-result">
-                <b v-for="side in sides" :key="side" :class="side">{{ sideName(m,side) }} · {{ rankPayout(frame.officialRanks[m.civs[0]],side) }}</b>
+                <b v-for="side in sides" :key="side" :class="side">{{ sideName(m,side) }}, {{ rankPayout(frame.officialRanks[m.civs[0]],side) }}</b>
                 <small>Credits per share</small>
               </div>
               <b v-else :class="m.wins(frame) ? 'yes' : 'no'">{{ m.wins(frame) ? 'Yes' : 'No' }}</b>
@@ -113,7 +132,7 @@
             <summary>
               <span class="symbol"><ExchangeGlyph name="trade" /></span>
               <span class="description">
-                <strong>{{ group.label }} <span v-if="group.replay !== (state.replay ?? 0)" class="earlier">· Earlier replay</span></strong>
+                <strong>{{ group.label }} <span v-if="group.replay !== (state.replay ?? 0)" class="earlier">(earlier replay)</span></strong>
                 <small v-if="open(group)">{{ group.net < 0 ? 'Net spending so far' : 'Credit change so far' }}</small>
                 <small v-else class="path">Balance {{ fmt(group.before) }} <span class="sr-only">to</span><ReaderIcon name="next" :size="15" /> {{ fmt(group.after) }}</small>
               </span>
@@ -147,18 +166,25 @@ import ExchangeCoin from './ExchangeCoin.vue';
 import ExchangeEmpty from './ExchangeEmpty.vue';
 import { rosterEmblem } from '../voting/rosterEmblem.js';
 import { frames, markets, emblems, quote, sideName, rankPayout, shareValue, redemption } from './exchange.mjs';
+import { replayResults } from './replayPicks.mjs';
 import { episodeImpact, walletHistory } from './tradingHistory.mjs';
 
-const props = defineProps({ state: Object, wallet: Object, view: String, positions: Array });
+const props = defineProps({ state: Object, wallet: Object, view: String, positions: Array, account: String });
 defineEmits(['go', 'sell']);
 const sides = ['yes', 'no'];
 const limit = ref(6);
 const round = ref(Math.max(0, props.state.round - 1));
 const next = computed(() => frames[props.state.round + 1]);
 const frame = computed(() => frames[round.value + 1]);
+const picks = computed(() => replayResults(props.state,props.account,round.value));
 const reviewed = computed(() => markets(round.value).sort((a,b) => Number(!!b.stock) - Number(!!a.stock)));
 const history = computed(() => walletHistory(props.state, props.wallet));
 const impact = computed(() => episodeImpact(history.value, props.state.replay ?? 0, round.value));
+const tradedPicks = computed(() => {
+  const ids = new Set(impact.value.rows.map(row => row.market.id));
+  return new Map(picks.value.filter(row => ids.has(row.market.id)).map(row => [row.market.id,row]));
+});
+const picksWithoutTrade = computed(() => picks.value.filter(row => !tradedPicks.value.has(row.market.id)));
 const hasSales = computed(() => impact.value.rows.some(row => row.entries.some(e => e.kind === 'sale')));
 const fmt = n => n.toLocaleString('en');
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
@@ -177,7 +203,7 @@ function offers(m) {
 }
 
 function result(m) {
-  return (m.stock ? '' : 'Result ' + (m.wins(frame.value) ? 'Yes' : 'No') + ' · ') + m.reading(frame.value);
+  return (m.stock ? '' : 'Result ' + (m.wins(frame.value) ? 'Yes' : 'No') + ', ') + m.reading(frame.value);
 }
 
 function payoutText(row) {
@@ -244,6 +270,18 @@ function action(entry) {
 }
 .order button:enabled:hover { background:var(--accent-color); color:#171713; }
 .order button svg { stroke-width:2.6; }
+.account .pick-results { padding-block:0; margin-bottom:1rem; }
+.pick-total { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding-block:.9rem; }
+.pick-total strong { color:var(--field-label-color); }
+.pick-results ul { padding:0; }
+.pick-results li { display:grid; grid-template-columns:minmax(0,1fr) 8rem 8rem; align-items:center; gap:.65rem; padding-block:.85rem; border-top:var(--lab-rule); }
+.pick-results li b:last-child { text-align:right; }
+.pick-results li span,.pick-results li small { color:var(--muted); }
+@container lab (max-width:40rem) {
+  .pick-results li { grid-template-columns:1fr auto; gap:.4rem; }
+  .pick-results li div { grid-column:1/-1; }
+  .pick-results li span,.pick-results li b:last-child { font-size:.9rem; }
+}
 .account .impact {
   --result:var(--field-label-color);
   margin-bottom:.95rem; padding:0; gap:0; align-items:stretch;
@@ -326,7 +364,6 @@ details[open] > summary .chevron { transform:rotate(90deg); }
   .line .market-outcome { grid-template-columns:auto 1fr auto 1rem; row-gap:.3rem; }
   .held { grid-area:2/2/auto/-1; font-size:.9rem; align-items:baseline; }
   .held small { width:auto; }
-  .held small::before { content:'·'; margin-right:.5rem; }
   .all-results li { flex-direction:column; align-items:stretch; gap:.75rem; }
   .holdings { grid-template-columns:1fr; gap:.85rem; }
   .position { padding:1.1rem 1.15rem .95rem; gap:.85rem; }

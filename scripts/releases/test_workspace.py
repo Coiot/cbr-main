@@ -28,6 +28,18 @@ class WorkspaceTests(unittest.TestCase):
             self.source.write_text(text)
         return w.check(self.source, self.directory, self.config, record)
 
+    def test_exchange_shortcut_requires_material_and_opens_the_interactive_rehearsal(self):
+        directory = self.root / "s6-ep3"
+        shortcut = directory / "Stage Exchange.command"
+        config = {**self.config, "node": "/path with spaces/node"}
+        w.save_folder(directory, {}, config, self.root / "config")
+        self.assertFalse(shortcut.exists())
+        w.save_folder(directory, {"market_resolution": {"approved": True}}, config, self.root / "config")
+        self.assertIn("'/path with spaces/node'", shortcut.read_text())
+        self.assertIn("stage-exchange.mjs --interactive", shortcut.read_text())
+        self.assertNotIn("--write", shortcut.read_text())
+        self.assertIn("Stage questions or results", (directory / "index.html").read_text())
+
     def test_exact_reddit_template_and_current_metadata(self):
         data = {"title": "Episode 34: Those Who Remain", "narrated_by": "Cocaloid"}
         draft, known = w.reddit_text(data, '5', '34', False, {})

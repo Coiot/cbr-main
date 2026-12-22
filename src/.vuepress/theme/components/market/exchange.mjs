@@ -1,7 +1,8 @@
 import data from './s5MarketFrames.json' with { type: 'json' };
+import { poolCost as cost, poolQuote, scheduledStartingCredits, scheduledShareValue } from '../../../../shared/scheduledTrading.mjs';
 
 export const frames = data.frames;
-export const startingCredits = 1000, supporterWelcome = 250, monthlyCredits = 50;
+export const startingCredits = scheduledStartingCredits, supporterWelcome = 250, monthlyCredits = 50;
 export const exchangeStoreKey = 'cbr.localExchange.v1';
 export const walletId = (user, demo) => user ? 'user:' + user.id : 'demo:' + demo;
 
@@ -12,7 +13,7 @@ export function availableCredits(state, account) {
   if (!wallet) return startingCredits;
   return Number.isFinite(wallet.cash) ? wallet.cash : null;
 }
-export const shareValue = 100;
+export const shareValue = scheduledShareValue;
 export const emblems = {
   Seychelles: [20, 5], Pakistan: [28, 6], Tang: [33, 8],
   'New South Wales': [41, 5], Yanomami: [52, 6], Tlingit: [43, 5],
@@ -59,7 +60,7 @@ export function markets(round) {
     }] : []),
     { key: 'double', category: 'Episode Specials', label: 'Double Expansion', civs: ['Seychelles','Yanomami'],
       title: 'Will Seychelles gain cities and Yanomami’s army get stronger?',
-      reading: f => number(f.seychellesCities) + ' cities · ' + number(f.yanomamiArmy) + ' military strength',
+      reading: f => number(f.seychellesCities) + ' cities, ' + number(f.yanomamiArmy) + ' military strength',
       wins: f => f.seychellesCities > start.seychellesCities && f.yanomamiArmy > start.yanomamiArmy },
     ...(end.officialRanks ? [{
       key: 'crown', category: 'Episode Specials', label: 'Crown Defence',
@@ -94,12 +95,6 @@ export function grant(state, account, supporter, month) {
   return wallet;
 }
 
-// Logarithmic market scoring rule. Each winning share redeems for 100 credits.
-// Subtract the larger inventory before exponentiation for numerical stability.
-function cost(yes, no) {
-  const liquidity = 12;
-  return shareValue * (Math.max(yes, no) + liquidity * Math.log1p(Math.exp(-Math.abs(yes - no) / liquidity)));
-}
 const pair = () => ({ yes: 0, no: 0 });
 // Seed rank shares from the most recent published rank; buy/sell prices then follow the pool.
 function openingPool(market) {
@@ -119,18 +114,14 @@ export function rankPayout(rank, side) {
 // Prior replays store formatted trade descriptions in the wallet and tape.
 export function activityText(text) {
   return text.replace(/\bBack\b/g, 'High rank').replace(/\bFade\b/g, 'Low rank')
-    .replace(/\bStock\b/g, 'ranking');
+    .replace(/\bStock\b/g, 'ranking').replace(/ · /g, ' — ');
 }
 export function redemption(market, frame) {
   return market.stock ? market.value(frame) : (market.wins(frame) ? shareValue : 0);
 }
 export function quote(state, market, side, qty, sell = false) {
-  if (!['yes', 'no'].includes(side) || !Number.isSafeInteger(qty) || qty < 1 || qty > 100)
-    throw new Error('Choose 1–100 whole shares.');
   const pool = state.pools[market.id] || openingPool(market);
-  const next = { ...pool };
-  next[side] += sell ? -qty : qty;
-  return Math.ceil(cost(next.yes, next.no) - cost(pool.yes, pool.no));
+  return poolQuote(pool, side, qty, sell);
 }
 
 // Value a portfolio at the credits obtained by unwinding both sides at today's pool.
@@ -163,7 +154,7 @@ export function trade(state, account, market, side, qty, sell, expected) {
     side: sideName(market, side), sell, qty, quote: quote(state, market, 'yes', 1), delta: charge };
   tape.unshift(print);
   if (tape.length > 36) tape.pop();
-  record(wallet, `${sell ? 'Sold' : 'Bought'} ${qty} ${sideName(market, side)} · ${market.label} · Episode ${frames[state.round+1].episode}`, -charge,
+  record(wallet, `${sell ? 'Sold' : 'Bought'} ${qty} ${sideName(market, side)} — ${market.label} — Episode ${frames[state.round+1].episode}`, -charge,
     { kind: sell ? 'sale' : 'purchase', marketId: market.id, replay: state.replay ?? 0, side, qty });
 }
 
@@ -177,7 +168,7 @@ export function settle(state, round) {
       const position = wallet.positions[market.id];
       if (!position) continue;
       if (position.yes || position.no)
-        record(wallet, `${market.label} · ${outcome} · Episode ${end.episode} payout`, position.yes * value + position.no * (shareValue - value),
+        record(wallet, `${market.label} — ${outcome} — Episode ${end.episode} payout`, position.yes * value + position.no * (shareValue - value),
           { kind: 'payout', marketId: market.id, replay: state.replay ?? 0 });
       delete wallet.positions[market.id];
     }
@@ -215,6 +206,7 @@ export function reopen(state) {
   state.replay = (state.replay ?? 0) + 1;
   state.round = 0;
   state.pools = {};
+  delete state.replayPicks;
   state.tape = [];
   state.lastTick = Date.now();
   // Start each simulated desk with a fresh budget. Player balances carry over.

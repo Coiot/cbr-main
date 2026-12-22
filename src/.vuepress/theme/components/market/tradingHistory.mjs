@@ -6,13 +6,13 @@ const byId = new Map(allMarkets.map(market => [market.id, market]));
 // Older wallets saved only a human-readable label and a signed credit amount.
 // Recognize the two formats used before structured receipts were introduced.
 function legacyEntry(label) {
-  const match = label.match(/^(.+) · (?:Episode (\d+)( payout)?|T(\d+))$/);
+  const match = label.match(/^(.+) — (?:Episode (\d+)( payout)?|T(\d+))$/);
   if (!match) return {};
   const [, body, episode, payout, turn] = match;
   const round = frames.findIndex(f => episode ? f.episode === +episode : f.turn === +turn) - 1;
-  const order = body.match(/^(Bought|Sold) (\d+) (Yes|No|High rank|Low rank) · (.+)$/);
+  const order = body.match(/^(Bought|Sold) (\d+) (Yes|No|High rank|Low rank) — (.+)$/);
   if (!order && !payout && !body.includes(' settled ')) return {};
-  const name = order ? order[4] : body.split(/ · | settled /)[0];
+  const name = order ? order[4] : body.split(/ — | settled /)[0];
   const market = allMarkets.find(m => m.round === round && m.label === name);
   if (!market) return {};
   if (!order) return { market, kind: 'payout' };

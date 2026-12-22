@@ -1848,16 +1848,19 @@ const mk2Competitors = [
   },
 ];
 
+// The dev server can read the prepared field while the public edition stays gated.
+// Stage confidential lineups in the server-only roster file until publication.
+export const seasonSixCompetitors = [];
+
+const seasonSix = { id: "s6", navLabel: "CBRX Season 6", title: "Season Six" };
+
 export const editions = publishedEditions([
-  // Prepared for the next season. Hidden until it has a roster and is active.
   {
-    id: "s6",
-    navLabel: "CBRX Season 6",
-    title: "Season Six",
+    ...seasonSix,
     pathPrefixes: ["/albums/s6"],
     sortOrder: "asc",
     featuredCount: 1,
-    competitors: [],
+    competitors: seasonSixCompetitors,
     listMeta: { showStartingTurn: false },
   },
   {
@@ -2147,6 +2150,11 @@ export const editionsById = editions.reduce((acc, edition) => {
 export const editionNavItems = editions.filter(
   (edition) => edition.showInEditions !== false
 );
+
+// Albums can advertise the next season before its roster or episodes are published.
+const albumPreview = editionsById[seasonSix.id] ? [] : [{ ...seasonSix, upcoming: true }];
+export const albumEditions = [...albumPreview, ...editions];
+export const albumNavItems = [...albumPreview, ...editionNavItems];
 
 export const getEdition = (id) => editionsById[id];
 

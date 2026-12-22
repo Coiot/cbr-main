@@ -233,10 +233,12 @@ def save_folder(directory, record, config, config_path):
     links.extend(resolution_links(record.get("market_resolution", {}), check.get("sha256")))
     approval = market_setup.latest_approval(directory)
     setup_issue = ""
+    reviewed = False
     if approval:
         links.append(("Approved market wording (draft JSON)", str(approval)))
         try:
             setup_path, setup = market_setup.prepare(directory)
+            reviewed = setup["review"]["status"] == "reviewed"
             preview = setup_path.with_name("review.html")
             write_text(preview, page("Market setup draft", market_setup.preview_body(setup, setup_path)))
             review_action = directory / "Review market setup.command"
@@ -257,6 +259,13 @@ def save_folder(directory, record, config, config_path):
         write_text(approval_action, "#!/bin/sh\nexec " + shlex.join(command) + "\n")
         approval_action.chmod(0o755)
         links.append(("Approve market questions", str(approval_action)))
+    if reviewed or record.get("market_resolution", {}).get("approved"):
+        action = directory / "Stage Exchange.command"
+        command = [config.get("node", "node"), str(Path(__file__).with_name("stage-exchange.mjs")),
+                   "--interactive", str(directory)]
+        write_text(action, "#!/bin/sh\nexec " + shlex.join(command) + "\n")
+        action.chmod(0o755)
+        links.append(("Stage questions or results in the local Exchange", str(action)))
     body = f"<h1>{escape(record.get('release', directory.name))}</h1><ul>"
     body += file_links(links)
     body += "</ul>" + setup_issue + "<p>Double-click <b>Check release.command</b> in this folder after editing the Markdown to refresh the check and Reddit draft.</p>"

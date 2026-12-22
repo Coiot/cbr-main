@@ -18,7 +18,7 @@
     popover-id="region-choices" @close="open = false">
     <button v-for="row in regions" :key="row.id" class="region-item" type="button" :aria-current="region.id === row.id ? 'step' : undefined"
       @click="open = false; $emit('select',row.id)">
-      <span>{{ row.number }} · {{ row.name }}</span>
+      <span>{{ row.number }}. {{ row.name }}</span>
       <small v-if="unfinished(row)">{{ drafts[row.id] ? 'Draft' : 'Not started' }}</small>
       <small v-else>{{ saved[row.id]?.length ? '✓ Ranked' : 'Skipped' }}</small>
     </button>

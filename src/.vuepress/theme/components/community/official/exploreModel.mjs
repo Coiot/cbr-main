@@ -99,7 +99,7 @@ export function mapResults(query, release, turn, ranges, records, end) {
     if (!terms.every(word=>matches.includes(word))) continue;
     results.push({type:'city', id:city.owner, name:city.name, key:tileKey(city.index,release.map),
       turn:city.destroyed == null ? turn : Math.max(city.founded, city.destroyed - 1),
-      detail:city.destroyed == null ? 'City · ' + owner : owner + ' · Destroyed T' + city.destroyed});
+      detail:city.destroyed == null ? 'City, ' + owner : owner + ', Destroyed T' + city.destroyed});
   }
   for (const marker of ranges) {
     if (normalizeText('Episode ' + marker.episode + ' ' + marker.title).includes(q)) results.push(episodeResult(marker));
@@ -109,7 +109,7 @@ export function mapResults(query, release, turn, ranges, records, end) {
 }
 
 function episodeResult(m) {
-  return { type:'episode',name:'Episode '+m.episode,detail:[m.title,'Turn '+m.turn].filter(Boolean).join(' · '),turn:m.turn };
+  return { type:'episode',name:'Episode '+m.episode,detail:[m.title,'Turn '+m.turn].filter(Boolean).join(', '),turn:m.turn };
 }
 
 // Index locations and participants in event order, before ownership changes.

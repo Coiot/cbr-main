@@ -1,7 +1,7 @@
 <template>
   <section class="ceremony" ref="stage" aria-label="Award winners">
     <div class="vote-row ceremony-heading">
-      <p><strong>{{ results.voters }} {{ results.voters === 1 ? 'reader' : 'readers' }} voted</strong> · Scroll to meet the winners</p>
+      <p><strong>{{ results.voters }} {{ results.voters === 1 ? 'reader' : 'readers' }} voted</strong>. Scroll to meet the winners.</p>
       <button v-if="!allVisible" @click="showAll">Reveal all <ReaderIcon name="down" /></button>
     </div>
     <details class="scoring">
@@ -11,7 +11,7 @@
     <article v-for="{award, rows, winners, ballots} of entries" :key="award.key" :data-award="award.key"
       class="supporter-panel result" :class="{ revealed: revealed.has(award.key) }">
       <div class="stage">
-        <span class="supporter-eyebrow">Award {{ String(award.number).padStart(2, '0') }} · {{ award.group }}</span>
+        <span class="supporter-eyebrow">Award {{ String(award.number).padStart(2, '0') }}, {{ award.group }}</span>
         <h2>{{ award.title }}</h2>
         <p v-if="!winners.length">No votes in this category.</p>
         <template v-else>
@@ -28,13 +28,13 @@
               <MomentEmblems v-else-if="row.participants" :participants="row.participants" :versus="award.type === 'rivalry'" />
               <AwardCrest v-else small />
               <strong>{{ row.name }}</strong><span v-if="row.leader">{{ row.leader }}</span>
-              <small>{{ winners.length > 1 ? 'Joint winner · ' : '' }}{{ row.points }} {{ row.points === 1 ? 'point' : 'points' }}</small>
+              <small>{{ winners.length > 1 ? 'Joint winner, ' : '' }}{{ row.points }} {{ row.points === 1 ? 'point' : 'points' }}</small>
             </div>
           </div>
         </template>
       </div>
       <details v-if="rows.length" @toggle="reveal(award.key)">
-        <summary>Full results · {{ ballots }} {{ ballots === 1 ? 'ballot' : 'ballots' }}</summary>
+        <summary>Full results, {{ ballots }} {{ ballots === 1 ? 'ballot' : 'ballots' }}</summary>
         <AwardTally :rows="rows" :type="award.type"/>
       </details>
     </article>

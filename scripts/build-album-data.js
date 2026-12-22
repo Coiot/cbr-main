@@ -116,7 +116,7 @@ function run() {
     ]
       .filter(Boolean)
       .map(String)
-      .join(" · ");
+      .join(", ");
 
     fs.mkdirSync(path.dirname(outputPath), { recursive: true });
     fs.writeFileSync(

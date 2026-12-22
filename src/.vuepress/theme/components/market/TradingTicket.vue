@@ -1,10 +1,12 @@
 <template>
-  <ExchangeDialog :variant="sell ? 'sell' : 'buy'" :title="market.title"
-    :kicker="(sell ? 'Sell' : 'Buy') + ' shares · Episode ' + frames[market.round + 1].episode" @dismiss="$emit('dismiss')">
+  <ExchangeDialog :variant="sell ? 'sell' : 'buy'" :title="market.trade ? market.question : market.title"
+    :kicker="(sell ? 'Sell' : 'Buy') + ' shares, Episode ' + (market.trade ? episode : frames[market.round + 1].episode)" @dismiss="$emit('dismiss')">
     <template #mark>
-      <span class="emblem" :style="rosterEmblem(...emblems[market.civs[0]])"></span>
+      <ExchangeCoin v-if="market.trade" class="ticket-coin" />
+      <span v-else class="emblem" :style="rosterEmblem(...emblems[market.civs[0]])"></span>
     </template>
     <form class="ticket" @submit.prevent="place">
+      <small v-if="market.trade" class="independent">{{ freePick ? 'Your free pick (' + freePick + ') won’t change.' : 'You can make a free pick separately.' }}</small>
       <div v-if="held.yes || held.no || sell" class="modes" role="group" aria-label="Order type">
         <button type="button" :aria-pressed="!sell" @click="setMode(false)">Buy</button>
         <button type="button" :aria-pressed="sell" @click="setMode(true)">Sell</button>
@@ -12,7 +14,7 @@
       <div class="sides" role="group" aria-label="Side">
         <button v-for="s in sides" :key="s" type="button" :aria-pressed="side === s"
           :disabled="sell && !held[s]" @click="choose(s)">
-          <ExchangeCheck v-if="side === s" />{{ sideName(market,s) }}
+          <ExchangeCheck v-if="side === s" />{{ sideName(market,s) }}<span v-if="market.trade && (!sell || held[s])">, {{ unitPrice(s) }} cr</span>
         </button>
       </div>
       <div class="lab-line quantity">
@@ -64,11 +66,12 @@
           </tr></tbody>
         </table>
       </details>
+      <small v-if="market.trade && !reason && !sell" class="hint">A Void result refunds the cost of shares you still hold.</small>
       <small v-if="!reason && sell && preview.cost != null" class="hint">Cost uses your average price, rounded to whole credits.</small>
       <small v-else-if="!reason && !sell && qty > 1" class="hint">Each share changes the price of the next.</small>
       <div v-if="priceChanged && !reason" role="status" class="lab-notice">The price changed. Review the new total before confirming.</div>
-      <div v-if="error || reason" role="alert">{{ reason || error }}</div>
-      <button v-if="priceChanged && !reason" type="button" @click="priceChanged = false">Accept new price</button>
+      <div v-if="reason || (error && !priceChanged)" role="alert">{{ reason || error }}</div>
+      <button v-if="priceChanged && !reason" type="button" @click="priceChanged = false; $emit('revised')">Accept new price</button>
       <button v-else type="submit" class="primary" :disabled="busy || !!reason">
         <template v-if="price != null">{{ sell ? 'Sell' : 'Buy' }} {{ qty }} {{ sideName(market,side) }} {{ qty === 1 ? 'share' : 'shares' }} for {{ credits(Math.abs(price)) }}</template>
         <template v-else>{{ sell ? 'Sell shares' : 'Buy shares' }}</template>
@@ -78,6 +81,7 @@
 </template>
 
 <script setup>
+import { scheduledMaxQty, scheduledQuote } from '../../../../shared/scheduledTrading.mjs';
 import { computed, ref, watch } from 'vue';
 import { emblems, frames, sideName } from './exchange.mjs';
 import { rosterEmblem } from '../voting/rosterEmblem.js';
@@ -89,18 +93,22 @@ import ReaderIcon from '../albums/ReaderIcon.vue';
 
 const props = defineProps({
   market: Object, state: Object, wallet: Object, busy: Boolean, error: String,
-  initialSide: String, selling: Boolean,
+  initialSide: String, selling: Boolean, episode: String, freePick: String,
 });
-const emit = defineEmits(['order', 'dismiss']);
+const emit = defineEmits(['order', 'dismiss', 'revised']);
 const sides = ['yes', 'no'];
 const places = ['1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th','11th or lower'];
 const fmt = value => value.toLocaleString('en');
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + fmt(Math.abs(value));
 const tone = value => value > 0 ? 'gain' : value < 0 ? 'loss' : '';
 const credits = value => fmt(value) + (value === 1 ? ' credit' : ' credits');
-const held = computed(() => props.wallet.positions[props.market.id] || { yes: 0, no: 0 });
+const held = computed(() => props.market.trade?.held || props.wallet.positions[props.market.id] || { yes: 0, no: 0 });
 const sell = ref(props.selling), side = ref(props.initialSide);
-const limit = computed(() => sell.value ? Math.min(100, held.value[side.value]) : 100);
+const maximum = props.market.trade ? scheduledMaxQty : 100;
+const limit = computed(() => sell.value ? Math.min(maximum, held.value[side.value]) : maximum);
+function unitPrice(s) {
+  return Math.abs(scheduledQuote(props.market.trade,sideName(props.market,s),1,sell.value));
+}
 const qty = ref(sell.value ? limit.value : 1);
 function setMode(selling) {
   if (selling === sell.value) return;
@@ -130,7 +138,9 @@ const profitableRanks = computed(() => {
 });
 const priceChanged = ref(false);
 watch([price, qty, side, sell], ([total, n, choice, mode], [oldTotal, oldN, oldChoice, oldMode]) => {
-  priceChanged.value = total !== oldTotal && n === oldN && choice === oldChoice && mode === oldMode;
+  const revised = n !== oldN || choice !== oldChoice || mode !== oldMode;
+  if (revised && props.market.trade) emit('revised');
+  priceChanged.value = total !== oldTotal && !revised;
 });
 const reason = computed(() => {
   if (sell.value && !held.value[side.value]) return 'You no longer own shares on this side.';
@@ -146,6 +156,8 @@ function place() {
 </script>
 
 <style scoped>
+.ticket-coin { width:2rem; }
+.independent { text-align:center; }
 .emblem {
   width:2.95rem; aspect-ratio:1; border-radius:50%; background-repeat:no-repeat;
   box-shadow:0 0 0 3px var(--banner),0 0 0 4px #d8b465;

@@ -22,7 +22,7 @@
           <p>Sign in with any CBR account when voting opens. Here are the {{ awards.length }} awards up for grabs.</p>
           <ol class="award-preview">
             <li v-for="a in awards" :key="a.key" class="supporter-panel">
-              <span class="supporter-eyebrow">{{ a.number }} · {{ a.group }}</span><h3>{{ a.title }}</h3><p>{{ a.prompt }}</p>
+              <span class="supporter-eyebrow">{{ a.number }}, {{ a.group }}</span><h3>{{ a.title }}</h3><p>{{ a.prompt }}</p>
             </li>
           </ol>
         </template>

@@ -40,6 +40,8 @@
     Cache-Control = "public, max-age=2260000"
 
 [build]
+  command = "npm run build"
+  publish = "public"
   environment = { NODE_OPTIONS = "--max_old_space_size=4096", NODE_VERSION = "22.14.0" }
 
 # Search payload names contain a content hash; the small manifest tracks releases.

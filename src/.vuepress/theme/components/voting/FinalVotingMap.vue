@@ -20,7 +20,7 @@
             <p v-if="!matches.length" role="status">No matching winners.</p>
             <button v-for="pin in matches" :key="pin.key" type="button" @mousedown.prevent @click="choose(pin)">
               <span class="vote-crest" aria-hidden="true" :style="pin.paint" />
-              <span>{{ pin.name }} <small>{{ pin.leader }} · {{ pin.region }}</small></span>
+              <span>{{ pin.name }} <small>{{ pin.leader }}, {{ pin.region }}</small></span>
             </button>
           </div>
         </div>
@@ -43,8 +43,8 @@
       </div>
         <div v-if="current" ref="card" class="pin-info" :style="cardStyle" aria-live="polite">
           <span class="vote-crest" aria-hidden="true" :style="current.paint" />
-          <div><strong>{{ current.name }}</strong> · {{ current.leader }}
-            <small>{{ current.region }}<template v-if="current.result?.margin != null"> · {{ current.result.votes }}–{{ current.result.second }}</template></small>
+          <div><strong>{{ current.name }}</strong>, {{ current.leader }}
+            <small>{{ current.region }}<template v-if="current.result?.margin != null">, {{ current.result.votes }}–{{ current.result.second }}</template></small>
           </div>
           <button type="button" @click="$emit('watch', current.regionId)">Replay</button>
           <button type="button" class="vote-icon" aria-label="Clear selection" @click="clear"><ReaderIcon name="close" /></button>
@@ -100,7 +100,7 @@ const pins = computed(() => props.progress.winners.map(w => {
   const key = w.number+'-'+w.id;
   return { ...w, key, x:100*(left+cx)/world.width, y:100*(top+cy)/world.height,
     result:props.entries.find(row => row.id === w.regionId)?.results.find(r => r.winner === w.id),
-    label:w.name+' · '+w.leader+' · '+w.region, paint:props.art.emblem(w.number,w.id) };
+    label:w.name+', '+w.leader+', '+w.region, paint:props.art.emblem(w.number,w.id) };
 }));
 const sites = computed(() => {
   const locations = new Map();

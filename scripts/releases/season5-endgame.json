@@ -1,0 +1,2759 @@
+{
+  "season": 5,
+  "format": "endgame",
+  "rounds": [
+    {
+      "episode": 35,
+      "target": 36,
+      "draft": "3e43328092cd5deae2e2e06a4399d2c8ba9c9dfec5597ffdf41b0c45b6c2aa5b",
+      "markets": [
+        {
+          "question": "Will at least two of Hansa, Yunnan and Caral lose their last city?",
+          "yes": "At least two have no cities on the published closing map. A revival counts if it holds a city.",
+          "no": "At least two still have cities at the close.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Cities left · Hansa 1 · Yunnan 1 · Caral 3",
+          "topic": "Last stand",
+          "subjects": [
+            "Hansa",
+            "Yunnan",
+            "Caral"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 1,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode35/#scene-1",
+              "title": "Fasten Your Seatbelts",
+              "quote": "Hanseatic League"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 61,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode35/#scene-61",
+              "title": "Me and Yunnan",
+              "quote": "Yunnan"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 6,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode35/#scene-6",
+              "title": "Caral Returns to Nothing",
+              "quote": "Caral"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 645,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                15,
+                59,
+                6
+              ],
+              "names": [
+                "Hansa",
+                "Yunnan",
+                "Caral"
+              ],
+              "values": [
+                1,
+                1,
+                3
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "survival",
+            "season": 5,
+            "openingTurn": 645,
+            "reading": "Cities left · Hansa 1 · Yunnan 1 · Caral 3",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              15,
+              59,
+              6
+            ],
+            "start": [
+              1,
+              1,
+              3
+            ]
+          }
+        },
+        {
+          "question": "Will Yanomami control at least 8 original capitals?",
+          "yes": "Yanomami holds at least 8 original capitals on the published closing map. Each civilization’s first city counts once.",
+          "no": "Yanomami holds fewer. Razed capitals do not count.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Yanomami controls 7 of 61 original capitals still on the map.",
+          "topic": "Capital race",
+          "subjects": [
+            "Yanomami"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 6,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode35/#scene-6",
+              "title": "Caral Returns to Nothing",
+              "quote": "Yanomami"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 645,
+              "period": "episode",
+              "key": "capitals",
+              "owners": [
+                58
+              ],
+              "names": [
+                "Yanomami"
+              ],
+              "values": [
+                7
+              ],
+              "total": 61,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "capitals",
+            "season": 5,
+            "openingTurn": 645,
+            "reading": "Yanomami controls 7 of 61 original capitals still on the map.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              58
+            ],
+            "start": [
+              7
+            ],
+            "target": 8,
+            "total": 61
+          }
+        },
+        {
+          "question": "Will Tang reach 125 known technologies this episode?",
+          "yes": "A published reading in the episode shows at least 125 technologies known, even if Tang later falls.",
+          "no": "Tang finishes below 125 with no earlier reading at or above the target.",
+          "void": "There is no qualifying observation and no verified closing technology count.",
+          "rationale": "Tang knows 123 technologies and needs 2 more.",
+          "topic": "Tech tree",
+          "subjects": [
+            "Tang"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 61,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode35/#scene-61",
+              "title": "Me and Yunnan",
+              "quote": "Tang"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 645,
+              "period": "episode",
+              "key": "technologies",
+              "owners": [
+                48
+              ],
+              "names": [
+                "Tang"
+              ],
+              "values": [
+                123
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "tech",
+            "season": 5,
+            "openingTurn": 645,
+            "reading": "Tang knows 123 technologies and needs 2 more.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              48
+            ],
+            "start": [
+              123
+            ],
+            "target": 125
+          }
+        },
+        {
+          "question": "Will Wallachia finish with more cities than Circassia?",
+          "yes": "Wallachia holds more cities than Circassia on the published closing map.",
+          "no": "Circassia finishes ahead or they tie, including zero each.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Cities · Wallachia 5 · Circassia 6",
+          "topic": "City duel",
+          "subjects": [
+            "Wallachia",
+            "Circassia"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 73,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode35/#scene-73",
+              "title": "Walk Through Wallachians",
+              "quote": "Wallachia"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 1,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode35/#scene-1",
+              "title": "Fasten Your Seatbelts",
+              "quote": "Circassia"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 645,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                54,
+                9
+              ],
+              "names": [
+                "Wallachia",
+                "Circassia"
+              ],
+              "values": [
+                5,
+                6
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "empire",
+            "season": 5,
+            "openingTurn": 645,
+            "reading": "Cities · Wallachia 5 · Circassia 6",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              54,
+              9
+            ],
+            "start": [
+              5,
+              6
+            ]
+          }
+        }
+      ],
+      "endpoint": {
+        "turn": 710
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "Will at least two of Hansa, Yunnan and Caral lose their last city?",
+          "yes": "At least two have no cities on the published closing map. A revival counts if it holds a city.",
+          "no": "At least two still have cities at the close.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "No",
+          "reason": "Turn 710 · Cities at the close · Hansa 1 · Yunnan 1 · Caral 4",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 710,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                15,
+                59,
+                6
+              ],
+              "values": [
+                1,
+                1,
+                4
+              ],
+              "total": 896,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Will Yanomami control at least 8 original capitals?",
+          "yes": "Yanomami holds at least 8 original capitals on the published closing map. Each civilization’s first city counts once.",
+          "no": "Yanomami holds fewer. Razed capitals do not count.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "No",
+          "reason": "Turn 710 · Yanomami held 7 of 61 original capitals.",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 710,
+              "period": "episode",
+              "key": "capitals",
+              "owners": [
+                58
+              ],
+              "values": [
+                7
+              ],
+              "total": 61,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "question": "Will Tang reach 125 known technologies this episode?",
+          "yes": "A published reading in the episode shows at least 125 technologies known, even if Tang later falls.",
+          "no": "Tang finishes below 125 with no earlier reading at or above the target.",
+          "void": "There is no qualifying observation and no verified closing technology count.",
+          "outcome": "Yes",
+          "reason": "Turn 658 · Tang knew 125 technologies. The target was 125.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 658,
+              "period": "episode",
+              "key": "technologies",
+              "values": [
+                125
+              ],
+              "owners": [
+                48
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=658"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "question": "Will Wallachia finish with more cities than Circassia?",
+          "yes": "Wallachia holds more cities than Circassia on the published closing map.",
+          "no": "Circassia finishes ahead or they tie, including zero each.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "No",
+          "reason": "Turn 710 · Cities at the close · Wallachia 1 · Circassia 6",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 710,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                54,
+                9
+              ],
+              "values": [
+                1,
+                6
+              ],
+              "total": 896,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode": 36,
+      "target": 37,
+      "draft": "a11dde2bc59609ab53f3590395ff4227c7176ca881f9f4be7bb175fc441d14b6",
+      "markets": [
+        {
+          "question": "Will Karankawa be out of cities at the close?",
+          "yes": "Karankawa has no cities on the published closing map.",
+          "no": "Karankawa has at least one city, even after a revival.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Karankawa holds one city.",
+          "topic": "Last stand",
+          "subjects": [
+            "Karankawa"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 39,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-39",
+              "title": "Circle of Screaming",
+              "quote": "Karankawa"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 710,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                21
+              ],
+              "names": [
+                "Karankawa"
+              ],
+              "values": [
+                1
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "survival",
+            "season": 5,
+            "openingTurn": 710,
+            "reading": "Karankawa holds one city.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              21
+            ],
+            "start": [
+              1
+            ]
+          }
+        },
+        {
+          "question": "Will Portugal overtake Mysore in military strength?",
+          "yes": "Portugal has higher military strength than Mysore on the final turn.",
+          "no": "Mysore leads or they tie on the final turn.",
+          "void": "The closing snapshot or either reading is missing.",
+          "rationale": "Portugal 377,235 · Mysore 421,288",
+          "topic": "Stat race",
+          "subjects": [
+            "Portugal",
+            "Mysore"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 42,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-42",
+              "title": "Tired Of Running In Circles",
+              "quote": "Portugal"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 38,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-38",
+              "title": "Mysolated",
+              "quote": "Mysore"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 710,
+              "period": "episode",
+              "owner": 37,
+              "civilization": "Portugal",
+              "values": {
+                "military": 377235
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 710,
+              "period": "episode",
+              "owner": 28,
+              "civilization": "Mysore",
+              "values": {
+                "military": 421288
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "stat",
+            "season": 5,
+            "openingTurn": 710,
+            "reading": "Portugal 377,235 · Mysore 421,288",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              37,
+              28
+            ],
+            "metric": "military",
+            "hold": false
+          }
+        },
+        {
+          "question": "Will New South Wales hold at least 10% of all cities?",
+          "yes": "At least 10% of the cities on the published closing map belong to New South Wales. The exact ratio decides.",
+          "no": "New South Wales finishes below 10%. The total can change as cities are founded or razed.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "New South Wales holds 103 of 896 cities (11.5%).",
+          "topic": "City share",
+          "subjects": [
+            "New South Wales"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 28,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-28",
+              "title": "What Remains Of Caral",
+              "quote": "New South Wales"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 710,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                29
+              ],
+              "names": [
+                "New South Wales"
+              ],
+              "values": [
+                103
+              ],
+              "total": 896,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "share",
+            "season": 5,
+            "openingTurn": 710,
+            "reading": "New South Wales holds 103 of 896 cities (11.5%).",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              29
+            ],
+            "start": [
+              103
+            ],
+            "total": 896,
+            "target": 10
+          }
+        },
+        {
+          "question": "Will Bangladesh beat Ket in at least two of three stats?",
+          "yes": "Bangladesh finishes ahead in at least two of science, game score and culture.",
+          "no": "Bangladesh leads in one or none. A tied stat gives neither side a win.",
+          "void": "The closing snapshot or a required reading is missing.",
+          "rationale": "Science 1,891–1,433 · Game score 1,495–1,616 · Culture 437–721",
+          "topic": "Best of three",
+          "subjects": [
+            "Bangladesh",
+            "Ket"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 67,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-67",
+              "title": "Dhaka House of Worship",
+              "quote": "Bangladesh"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 35,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-35",
+              "title": "Speaking of Drones",
+              "quote": "Ket"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 710,
+              "period": "episode",
+              "owner": 3,
+              "civilization": "Bangladesh",
+              "values": {
+                "science": 1891
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 710,
+              "period": "episode",
+              "owner": 3,
+              "civilization": "Bangladesh",
+              "values": {
+                "score": 1495
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 710,
+              "period": "episode",
+              "owner": 3,
+              "civilization": "Bangladesh",
+              "values": {
+                "culture": 437
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 710,
+              "period": "episode",
+              "owner": 22,
+              "civilization": "The Ket",
+              "values": {
+                "science": 1433
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 710,
+              "period": "episode",
+              "owner": 22,
+              "civilization": "The Ket",
+              "values": {
+                "score": 1616
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 710,
+              "period": "episode",
+              "owner": 22,
+              "civilization": "The Ket",
+              "values": {
+                "culture": 721
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "series",
+            "season": 5,
+            "openingTurn": 710,
+            "reading": "Science 1,891–1,433 · Game score 1,495–1,616 · Culture 437–721",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              3,
+              22
+            ],
+            "metrics": [
+              "science",
+              "score",
+              "culture"
+            ]
+          }
+        }
+      ],
+      "endpoint": {
+        "turn": 799
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "Will Karankawa be out of cities at the close?",
+          "yes": "Karankawa has no cities on the published closing map.",
+          "no": "Karankawa has at least one city, even after a revival.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "No",
+          "reason": "Turn 799 · Cities at the close · Karankawa 1",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 799,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                21
+              ],
+              "values": [
+                1
+              ],
+              "total": 897,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Will Portugal overtake Mysore in military strength?",
+          "yes": "Portugal has higher military strength than Mysore on the final turn.",
+          "no": "Mysore leads or they tie on the final turn.",
+          "void": "The closing snapshot or either reading is missing.",
+          "outcome": "Yes",
+          "reason": "Turn 799 · Portugal 498,264 · Mysore 208,310.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 799,
+              "period": "episode",
+              "owner": 37,
+              "civilization": "Portugal",
+              "values": {
+                "military": 498264
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 799,
+              "period": "episode",
+              "owner": 28,
+              "civilization": "Mysore",
+              "values": {
+                "military": 208310
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "question": "Will New South Wales hold at least 10% of all cities?",
+          "yes": "At least 10% of the cities on the published closing map belong to New South Wales. The exact ratio decides.",
+          "no": "New South Wales finishes below 10%. The total can change as cities are founded or razed.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "Yes",
+          "reason": "Turn 799 · New South Wales held 105 of 897 cities (11.71%).",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 799,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                29
+              ],
+              "values": [
+                105
+              ],
+              "total": 897,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "question": "Will Bangladesh beat Ket in at least two of three stats?",
+          "yes": "Bangladesh finishes ahead in at least two of science, game score and culture.",
+          "no": "Bangladesh leads in one or none. A tied stat gives neither side a win.",
+          "void": "The closing snapshot or a required reading is missing.",
+          "outcome": "No",
+          "reason": "Bangladesh won 0 of 3. Science 319–4,696 · Game score 1,201–2,205 · Culture 144–1,658.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 799,
+              "period": "episode",
+              "owner": 3,
+              "civilization": "Bangladesh",
+              "values": {
+                "science": 319
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 799,
+              "period": "episode",
+              "owner": 3,
+              "civilization": "Bangladesh",
+              "values": {
+                "score": 1201
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 799,
+              "period": "episode",
+              "owner": 3,
+              "civilization": "Bangladesh",
+              "values": {
+                "culture": 144
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 799,
+              "period": "episode",
+              "owner": 22,
+              "civilization": "The Ket",
+              "values": {
+                "science": 4696
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 799,
+              "period": "episode",
+              "owner": 22,
+              "civilization": "The Ket",
+              "values": {
+                "score": 2205
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 799,
+              "period": "episode",
+              "owner": 22,
+              "civilization": "The Ket",
+              "values": {
+                "culture": 1658
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode": 37,
+      "target": 38,
+      "draft": "deed047c39b25df5f8e505fd46e2efac858fb14090f22f52c705d3e780930d99",
+      "markets": [
+        {
+          "question": "Will at least two of Umhaill, Rouran and Wallachia lose their last city?",
+          "yes": "At least two have no cities on the published closing map. A revival counts if it holds a city.",
+          "no": "At least two still have cities at the close.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Cities left · Umhaill 1 · Rouran 1 · Wallachia 1",
+          "topic": "Last stand",
+          "subjects": [
+            "Umhaill",
+            "Rouran",
+            "Wallachia"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 18,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-18",
+              "title": "The Emerald Isle?",
+              "quote": "Umhaill"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 79,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-79",
+              "title": "3 Turns to Go, By the Way",
+              "quote": "Rouran"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 57,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-57",
+              "title": "Say, What’s Campulung’s Defence Value Again?",
+              "quote": "Wallachia"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 799,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                52,
+                41,
+                54
+              ],
+              "names": [
+                "Umhaill",
+                "Rouran",
+                "Wallachia"
+              ],
+              "values": [
+                1,
+                1,
+                1
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "survival",
+            "season": 5,
+            "openingTurn": 799,
+            "reading": "Cities left · Umhaill 1 · Rouran 1 · Wallachia 1",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              52,
+              41,
+              54
+            ],
+            "start": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "question": "Will Pakistan control at least 5 original capitals?",
+          "yes": "Pakistan holds at least 5 original capitals on the published closing map. Each civilization’s first city counts once.",
+          "no": "Pakistan holds fewer. Razed capitals do not count.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Pakistan controls 5 of 61 original capitals still on the map.",
+          "topic": "Capital race",
+          "subjects": [
+            "Pakistan"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 23,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-23",
+              "title": "Bogura? I Hardly Know ’Er!",
+              "quote": "Pakistan"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 799,
+              "period": "episode",
+              "key": "capitals",
+              "owners": [
+                31
+              ],
+              "names": [
+                "Pakistan"
+              ],
+              "values": [
+                5
+              ],
+              "total": 61,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "capitals",
+            "season": 5,
+            "openingTurn": 799,
+            "reading": "Pakistan controls 5 of 61 original capitals still on the map.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              31
+            ],
+            "start": [
+              5
+            ],
+            "target": 5,
+            "total": 61
+          }
+        },
+        {
+          "question": "Will New South Wales reach 125 known technologies this episode?",
+          "yes": "A published reading in the episode shows at least 125 technologies known, even if New South Wales later falls.",
+          "no": "New South Wales finishes below 125 with no earlier reading at or above the target.",
+          "void": "There is no qualifying observation and no verified closing technology count.",
+          "rationale": "New South Wales knows 121 technologies and needs 4 more.",
+          "topic": "Tech tree",
+          "subjects": [
+            "New South Wales"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 41,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-41",
+              "title": "Hammer and… Hammer",
+              "quote": "New South Wales"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 799,
+              "period": "episode",
+              "key": "technologies",
+              "owners": [
+                29
+              ],
+              "names": [
+                "New South Wales"
+              ],
+              "values": [
+                121
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "tech",
+            "season": 5,
+            "openingTurn": 799,
+            "reading": "New South Wales knows 121 technologies and needs 4 more.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              29
+            ],
+            "start": [
+              121
+            ],
+            "target": 125
+          }
+        },
+        {
+          "question": "Will Anishinaabe finish with more cities than Bjarmia?",
+          "yes": "Anishinaabe holds more cities than Bjarmia on the published closing map.",
+          "no": "Bjarmia finishes ahead or they tie, including zero each.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Cities · Anishinaabe 59 · Bjarmia 57",
+          "topic": "City duel",
+          "subjects": [
+            "Anishinaabe",
+            "Bjarmia"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 33,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-33",
+              "title": "",
+              "quote": "Anishinaabe"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 7,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-7",
+              "title": "Great Danes of Fire",
+              "quote": "Bjarmia"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 799,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                0,
+                4
+              ],
+              "names": [
+                "Anishinaabe",
+                "Bjarmia"
+              ],
+              "values": [
+                59,
+                57
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "empire",
+            "season": 5,
+            "openingTurn": 799,
+            "reading": "Cities · Anishinaabe 59 · Bjarmia 57",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              0,
+              4
+            ],
+            "start": [
+              59,
+              57
+            ]
+          }
+        }
+      ],
+      "endpoint": {
+        "turn": 809
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "Will at least two of Umhaill, Rouran and Wallachia lose their last city?",
+          "yes": "At least two have no cities on the published closing map. A revival counts if it holds a city.",
+          "no": "At least two still have cities at the close.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "Yes",
+          "reason": "Turn 809 · Cities at the close · Umhaill 0 · Rouran 0 · Wallachia 0",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 809,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                52,
+                41,
+                54
+              ],
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "total": 752,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Will Pakistan control at least 5 original capitals?",
+          "yes": "Pakistan holds at least 5 original capitals on the published closing map. Each civilization’s first city counts once.",
+          "no": "Pakistan holds fewer. Razed capitals do not count.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "Yes",
+          "reason": "Turn 809 · Pakistan held 9 of 61 original capitals.",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 809,
+              "period": "episode",
+              "key": "capitals",
+              "owners": [
+                31
+              ],
+              "values": [
+                9
+              ],
+              "total": 61,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "question": "Will New South Wales reach 125 known technologies this episode?",
+          "yes": "A published reading in the episode shows at least 125 technologies known, even if New South Wales later falls.",
+          "no": "New South Wales finishes below 125 with no earlier reading at or above the target.",
+          "void": "There is no qualifying observation and no verified closing technology count.",
+          "outcome": "No",
+          "reason": "Turn 809 · New South Wales knew 121 technologies. The target was 125.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 809,
+              "period": "episode",
+              "key": "technologies",
+              "values": [
+                121
+              ],
+              "owners": [
+                29
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "question": "Will Anishinaabe finish with more cities than Bjarmia?",
+          "yes": "Anishinaabe holds more cities than Bjarmia on the published closing map.",
+          "no": "Bjarmia finishes ahead or they tie, including zero each.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "No",
+          "reason": "Turn 809 · Cities at the close · Anishinaabe 67 · Bjarmia 86",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 809,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                0,
+                4
+              ],
+              "values": [
+                67,
+                86
+              ],
+              "total": 752,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode": 38,
+      "target": 39,
+      "draft": "83a702d46eb3b249b89f707e099803a5ddc1a3abe38d70d1a45b97a344051736",
+      "markets": [
+        {
+          "question": "Will Japan be out of cities at the close?",
+          "yes": "Japan has no cities on the published closing map.",
+          "no": "Japan has at least one city, even after a revival.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Japan holds one city.",
+          "topic": "Last stand",
+          "subjects": [
+            "Japan"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 115,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-115",
+              "title": "Gojira missed a spot",
+              "quote": "Japan"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 809,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                19
+              ],
+              "names": [
+                "Japan"
+              ],
+              "values": [
+                1
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "survival",
+            "season": 5,
+            "openingTurn": 809,
+            "reading": "Japan holds one city.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              19
+            ],
+            "start": [
+              1
+            ]
+          }
+        },
+        {
+          "question": "Will Aurès keep its lead over Itelmen in science?",
+          "yes": "Aurès has higher science than Itelmen on the final turn.",
+          "no": "Itelmen leads or they tie on the final turn.",
+          "void": "The closing snapshot or either reading is missing.",
+          "rationale": "Aurès 3,612 · Itelmen 3,209",
+          "topic": "Stat race",
+          "subjects": [
+            "Aurès",
+            "Itelmen"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 70,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-70",
+              "title": "Goodbye, Lisbon",
+              "quote": "Aures"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 109,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-109",
+              "title": "Tyrannosaurus Takedown",
+              "quote": "Itelmen"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 809,
+              "period": "episode",
+              "owner": 1,
+              "civilization": "The Aurès",
+              "values": {
+                "science": 3612
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 809,
+              "period": "episode",
+              "owner": 18,
+              "civilization": "The Itelmen",
+              "values": {
+                "science": 3209
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "stat",
+            "season": 5,
+            "openingTurn": 809,
+            "reading": "Aurès 3,612 · Itelmen 3,209",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              1,
+              18
+            ],
+            "metric": "science",
+            "hold": true
+          }
+        },
+        {
+          "question": "Will Chono hold at least 5% of all cities?",
+          "yes": "At least 5% of the cities on the published closing map belong to Chono. The exact ratio decides.",
+          "no": "Chono finishes below 5%. The total can change as cities are founded or razed.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Chono holds 44 of 752 cities (5.9%).",
+          "topic": "City share",
+          "subjects": [
+            "Chono"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 95,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-95",
+              "title": "The Wide Atlantic",
+              "quote": "Chono"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 809,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                8
+              ],
+              "names": [
+                "Chono"
+              ],
+              "values": [
+                44
+              ],
+              "total": 752,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "share",
+            "season": 5,
+            "openingTurn": 809,
+            "reading": "Chono holds 44 of 752 cities (5.9%).",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              8
+            ],
+            "start": [
+              44
+            ],
+            "total": 752,
+            "target": 5
+          }
+        },
+        {
+          "question": "Will Yanomami beat Tlingit in at least two of three stats?",
+          "yes": "Yanomami finishes ahead in at least two of game score, culture and military strength.",
+          "no": "Yanomami leads in one or none. A tied stat gives neither side a win.",
+          "void": "The closing snapshot or a required reading is missing.",
+          "rationale": "Game score 2,940–2,705 · Culture 3,827–3,963 · Military strength 1,317,896–830,031",
+          "topic": "Best of three",
+          "subjects": [
+            "Yanomami",
+            "Tlingit"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 70,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-70",
+              "title": "Goodbye, Lisbon",
+              "quote": "Yanomami"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 51,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-51",
+              "title": "Deadly Waters",
+              "quote": "Tlingit"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 809,
+              "period": "episode",
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "score": 2940
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 809,
+              "period": "episode",
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "culture": 3827
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 809,
+              "period": "episode",
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "military": 1317896
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 809,
+              "period": "episode",
+              "owner": 51,
+              "civilization": "The Tlingit",
+              "values": {
+                "score": 2705
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 809,
+              "period": "episode",
+              "owner": 51,
+              "civilization": "The Tlingit",
+              "values": {
+                "culture": 3963
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 809,
+              "period": "episode",
+              "owner": 51,
+              "civilization": "The Tlingit",
+              "values": {
+                "military": 830031
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "series",
+            "season": 5,
+            "openingTurn": 809,
+            "reading": "Game score 2,940–2,705 · Culture 3,827–3,963 · Military strength 1,317,896–830,031",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              58,
+              51
+            ],
+            "metrics": [
+              "score",
+              "culture",
+              "military"
+            ]
+          }
+        }
+      ],
+      "endpoint": {
+        "turn": 824
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "Will Japan be out of cities at the close?",
+          "yes": "Japan has no cities on the published closing map.",
+          "no": "Japan has at least one city, even after a revival.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "Yes",
+          "reason": "Turn 824 · Cities at the close · Japan 0",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 824,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                19
+              ],
+              "values": [
+                0
+              ],
+              "total": 623,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Will Aurès keep its lead over Itelmen in science?",
+          "yes": "Aurès has higher science than Itelmen on the final turn.",
+          "no": "Itelmen leads or they tie on the final turn.",
+          "void": "The closing snapshot or either reading is missing.",
+          "outcome": "No",
+          "reason": "Turn 824 · Aurès 1,540 · Itelmen 2,705.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 824,
+              "period": "episode",
+              "owner": 1,
+              "civilization": "The Aurès",
+              "values": {
+                "science": 1540
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 824,
+              "period": "episode",
+              "owner": 18,
+              "civilization": "The Itelmen",
+              "values": {
+                "science": 2705
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "question": "Will Chono hold at least 5% of all cities?",
+          "yes": "At least 5% of the cities on the published closing map belong to Chono. The exact ratio decides.",
+          "no": "Chono finishes below 5%. The total can change as cities are founded or razed.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "No",
+          "reason": "Turn 824 · Chono held 20 of 623 cities (3.21%).",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 824,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                8
+              ],
+              "values": [
+                20
+              ],
+              "total": 623,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "question": "Will Yanomami beat Tlingit in at least two of three stats?",
+          "yes": "Yanomami finishes ahead in at least two of game score, culture and military strength.",
+          "no": "Yanomami leads in one or none. A tied stat gives neither side a win.",
+          "void": "The closing snapshot or a required reading is missing.",
+          "outcome": "Yes",
+          "reason": "Yanomami won 3 of 3. Game score 3,146–2,175 · Culture 4,382–1,685 · Military strength 1,338,226–626,180.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 824,
+              "period": "episode",
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "score": 3146
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 824,
+              "period": "episode",
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "culture": 4382
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 824,
+              "period": "episode",
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "military": 1338226
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 824,
+              "period": "episode",
+              "owner": 51,
+              "civilization": "The Tlingit",
+              "values": {
+                "score": 2175
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 824,
+              "period": "episode",
+              "owner": 51,
+              "civilization": "The Tlingit",
+              "values": {
+                "culture": 1685
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 824,
+              "period": "episode",
+              "owner": 51,
+              "civilization": "The Tlingit",
+              "values": {
+                "military": 626180
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode": 39,
+      "target": 40,
+      "draft": "d92057b0544373bd2a136010887aad2c60c8f60c44e7f0d7f30e828e68d29ead",
+      "markets": [
+        {
+          "question": "Will at least two of Qara Khitai, Vyatka and Rouran lose their last city?",
+          "yes": "At least two have no cities on the published closing map. A revival counts if it holds a city.",
+          "no": "At least two still have cities at the close.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Cities left · Qara Khitai 1 · Vyatka 1 · Rouran 1",
+          "topic": "Last stand",
+          "subjects": [
+            "Qara Khitai",
+            "Vyatka",
+            "Rouran"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 40,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-40",
+              "title": "King Olgit the merciful",
+              "quote": "Qara-Khitai"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 82,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-82",
+              "title": "Final one, i promise",
+              "quote": "Vyatka"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 68,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-68",
+              "title": "Spoilers",
+              "quote": "Rouran"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 824,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                39,
+                53,
+                41
+              ],
+              "names": [
+                "Qara Khitai",
+                "Vyatka",
+                "Rouran"
+              ],
+              "values": [
+                1,
+                1,
+                1
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "survival",
+            "season": 5,
+            "openingTurn": 824,
+            "reading": "Cities left · Qara Khitai 1 · Vyatka 1 · Rouran 1",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              39,
+              53,
+              41
+            ],
+            "start": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "question": "Will Bjarmia control at least 12 original capitals?",
+          "yes": "Bjarmia holds at least 12 original capitals on the published closing map. Each civilization’s first city counts once.",
+          "no": "Bjarmia holds fewer. Razed capitals do not count.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Bjarmia controls 11 of 61 original capitals still on the map.",
+          "topic": "Capital race",
+          "subjects": [
+            "Bjarmia"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 2,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-2",
+              "title": "A little self-promotion never hurt anyone",
+              "quote": "Bjarmia"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 824,
+              "period": "episode",
+              "key": "capitals",
+              "owners": [
+                4
+              ],
+              "names": [
+                "Bjarmia"
+              ],
+              "values": [
+                11
+              ],
+              "total": 61,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "capitals",
+            "season": 5,
+            "openingTurn": 824,
+            "reading": "Bjarmia controls 11 of 61 original capitals still on the map.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              4
+            ],
+            "start": [
+              11
+            ],
+            "target": 12,
+            "total": 61
+          }
+        },
+        {
+          "question": "Will Chono reach 125 known technologies this episode?",
+          "yes": "A published reading in the episode shows at least 125 technologies known, even if Chono later falls.",
+          "no": "Chono finishes below 125 with no earlier reading at or above the target.",
+          "void": "There is no qualifying observation and no verified closing technology count.",
+          "rationale": "Chono knows 120 technologies and needs 5 more.",
+          "topic": "Tech tree",
+          "subjects": [
+            "Chono"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 31,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-31",
+              "title": "Pacific counterattack",
+              "quote": "Chono"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 824,
+              "period": "episode",
+              "key": "technologies",
+              "owners": [
+                8
+              ],
+              "names": [
+                "Chono"
+              ],
+              "values": [
+                120
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "tech",
+            "season": 5,
+            "openingTurn": 824,
+            "reading": "Chono knows 120 technologies and needs 5 more.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              8
+            ],
+            "start": [
+              120
+            ],
+            "target": 125
+          }
+        },
+        {
+          "question": "Will Tang finish with more cities than Pakistan?",
+          "yes": "Tang holds more cities than Pakistan on the published closing map.",
+          "no": "Pakistan finishes ahead or they tie, including zero each.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Cities · Tang 41 · Pakistan 48",
+          "topic": "City duel",
+          "subjects": [
+            "Tang",
+            "Pakistan"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 18,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-18",
+              "title": "Hot tourist destination",
+              "quote": "Tang"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 88,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-88",
+              "title": "Across the Suez",
+              "quote": "Pakistan"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 824,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                48,
+                31
+              ],
+              "names": [
+                "Tang",
+                "Pakistan"
+              ],
+              "values": [
+                41,
+                48
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "empire",
+            "season": 5,
+            "openingTurn": 824,
+            "reading": "Cities · Tang 41 · Pakistan 48",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              48,
+              31
+            ],
+            "start": [
+              41,
+              48
+            ]
+          }
+        }
+      ],
+      "endpoint": {
+        "turn": 900
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "Will at least two of Qara Khitai, Vyatka and Rouran lose their last city?",
+          "yes": "At least two have no cities on the published closing map. A revival counts if it holds a city.",
+          "no": "At least two still have cities at the close.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "Yes",
+          "reason": "Turn 900 · Cities at the close · Qara Khitai 0 · Vyatka 0 · Rouran 0",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 900,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                39,
+                53,
+                41
+              ],
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "total": 730,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Will Bjarmia control at least 12 original capitals?",
+          "yes": "Bjarmia holds at least 12 original capitals on the published closing map. Each civilization’s first city counts once.",
+          "no": "Bjarmia holds fewer. Razed capitals do not count.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "Yes",
+          "reason": "Turn 900 · Bjarmia held 13 of 61 original capitals.",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 900,
+              "period": "episode",
+              "key": "capitals",
+              "owners": [
+                4
+              ],
+              "values": [
+                13
+              ],
+              "total": 61,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "question": "Will Chono reach 125 known technologies this episode?",
+          "yes": "A published reading in the episode shows at least 125 technologies known, even if Chono later falls.",
+          "no": "Chono finishes below 125 with no earlier reading at or above the target.",
+          "void": "There is no qualifying observation and no verified closing technology count.",
+          "outcome": "No",
+          "reason": "Turn 900 · Chono knew 123 technologies. The target was 125.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 900,
+              "period": "episode",
+              "key": "technologies",
+              "values": [
+                123
+              ],
+              "owners": [
+                8
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "question": "Will Tang finish with more cities than Pakistan?",
+          "yes": "Tang holds more cities than Pakistan on the published closing map.",
+          "no": "Pakistan finishes ahead or they tie, including zero each.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "Yes",
+          "reason": "Turn 900 · Cities at the close · Tang 82 · Pakistan 52",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 900,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                48,
+                31
+              ],
+              "values": [
+                82,
+                52
+              ],
+              "total": 730,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode": 40,
+      "target": 41,
+      "draft": "e1d970715f42d0fd8a38f50e3096502b3e4b0e553062acfe011981182128002e",
+      "markets": [
+        {
+          "question": "Will Yanomami finish with at least 80 cities?",
+          "yes": "Yanomami controls 80 or more cities on the closing turn, anywhere on the map.",
+          "no": "Yanomami controls fewer than 80 cities on that turn.",
+          "void": "The closing snapshot or a required reading is missing.",
+          "rationale": "Yanomami lost Alfaro on turn 900 and ended with 80 cities.",
+          "topic": "Front line",
+          "subjects": [
+            "Yanomami"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 9,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-9",
+              "title": "The burning desert",
+              "quote": "Yanomami"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 74,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-74",
+              "title": "Blueballing",
+              "quote": "Alfaro"
+            },
+            {
+              "kind": "turn_log",
+              "turn": 900,
+              "period": "episode",
+              "site": "10408",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 900,
+              "period": "episode",
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "cities": 80
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "front",
+            "season": 5,
+            "openingTurn": 900,
+            "reading": "Yanomami lost Alfaro on turn 900 and ended with 80 cities.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              58
+            ],
+            "target": 80
+          }
+        },
+        {
+          "question": "Will Chono overtake Seychelles in production?",
+          "yes": "Chono has higher production than Seychelles on the final turn.",
+          "no": "Seychelles leads or they tie on the final turn.",
+          "void": "The closing snapshot or either reading is missing.",
+          "rationale": "Chono 6,109 · Seychelles 6,525",
+          "topic": "Stat race",
+          "subjects": [
+            "Chono",
+            "Seychelles"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 65,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-65",
+              "title": "Beaten to it again",
+              "quote": "Chono"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 24,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-24",
+              "title": "Recolonization",
+              "quote": "Seychelles"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 900,
+              "period": "episode",
+              "owner": 8,
+              "civilization": "The Chono",
+              "values": {
+                "production": 6109
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 900,
+              "period": "episode",
+              "owner": 45,
+              "civilization": "Seychelles",
+              "values": {
+                "production": 6525
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "stat",
+            "season": 5,
+            "openingTurn": 900,
+            "reading": "Chono 6,109 · Seychelles 6,525",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              8,
+              45
+            ],
+            "metric": "production",
+            "hold": false
+          }
+        },
+        {
+          "question": "Will Anishinaabe hold at least 10% of all cities?",
+          "yes": "At least 10% of the cities on the published closing map belong to Anishinaabe. The exact ratio decides.",
+          "no": "Anishinaabe finishes below 10%. The total can change as cities are founded or razed.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Anishinaabe holds 69 of 730 cities (9.5%).",
+          "topic": "City share",
+          "subjects": [
+            "Anishinaabe"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 52,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-52",
+              "title": "More UN stuff",
+              "quote": "Anishinaabe"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 900,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                0
+              ],
+              "names": [
+                "Anishinaabe"
+              ],
+              "values": [
+                69
+              ],
+              "total": 730,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "share",
+            "season": 5,
+            "openingTurn": 900,
+            "reading": "Anishinaabe holds 69 of 730 cities (9.5%).",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              0
+            ],
+            "start": [
+              69
+            ],
+            "total": 730,
+            "target": 10
+          }
+        },
+        {
+          "question": "Will Bjarmia beat New South Wales in at least two of three stats?",
+          "yes": "Bjarmia finishes ahead in at least two of game score, culture and military strength.",
+          "no": "Bjarmia leads in one or none. A tied stat gives neither side a win.",
+          "void": "The closing snapshot or a required reading is missing.",
+          "rationale": "Game score 4,881–4,961 · Culture 10,846–9,130 · Military strength 2,322,401–2,908,126",
+          "topic": "Best of three",
+          "subjects": [
+            "Bjarmia",
+            "New South Wales"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 71,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-71",
+              "title": "The purple seas",
+              "quote": "Bjarmia"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 52,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-52",
+              "title": "More UN stuff",
+              "quote": "NSW"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 900,
+              "period": "episode",
+              "owner": 4,
+              "civilization": "Bjarmia",
+              "values": {
+                "score": 4881
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 900,
+              "period": "episode",
+              "owner": 4,
+              "civilization": "Bjarmia",
+              "values": {
+                "culture": 10846
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 900,
+              "period": "episode",
+              "owner": 4,
+              "civilization": "Bjarmia",
+              "values": {
+                "military": 2322401
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 900,
+              "period": "episode",
+              "owner": 29,
+              "civilization": "New South Wales",
+              "values": {
+                "score": 4961
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 900,
+              "period": "episode",
+              "owner": 29,
+              "civilization": "New South Wales",
+              "values": {
+                "culture": 9130
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 900,
+              "period": "episode",
+              "owner": 29,
+              "civilization": "New South Wales",
+              "values": {
+                "military": 2908126
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "series",
+            "season": 5,
+            "openingTurn": 900,
+            "reading": "Game score 4,881–4,961 · Culture 10,846–9,130 · Military strength 2,322,401–2,908,126",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              4,
+              29
+            ],
+            "metrics": [
+              "score",
+              "culture",
+              "military"
+            ]
+          }
+        }
+      ],
+      "endpoint": {
+        "turn": 914
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "Will Yanomami finish with at least 80 cities?",
+          "yes": "Yanomami controls 80 or more cities on the closing turn, anywhere on the map.",
+          "no": "Yanomami controls fewer than 80 cities on that turn.",
+          "void": "The closing snapshot or a required reading is missing.",
+          "outcome": "No",
+          "reason": "Turn 914 · Yanomami finished with 54 cities.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 914,
+              "period": "episode",
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "cities": 54
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Will Chono overtake Seychelles in production?",
+          "yes": "Chono has higher production than Seychelles on the final turn.",
+          "no": "Seychelles leads or they tie on the final turn.",
+          "void": "The closing snapshot or either reading is missing.",
+          "outcome": "No",
+          "reason": "Turn 914 · Chono 3,764 · Seychelles 5,627.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 914,
+              "period": "episode",
+              "owner": 8,
+              "civilization": "The Chono",
+              "values": {
+                "production": 3764
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 914,
+              "period": "episode",
+              "owner": 45,
+              "civilization": "Seychelles",
+              "values": {
+                "production": 5627
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "question": "Will Anishinaabe hold at least 10% of all cities?",
+          "yes": "At least 10% of the cities on the published closing map belong to Anishinaabe. The exact ratio decides.",
+          "no": "Anishinaabe finishes below 10%. The total can change as cities are founded or razed.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "Yes",
+          "reason": "Turn 914 · Anishinaabe held 58 of 568 cities (10.21%).",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 914,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                0
+              ],
+              "values": [
+                58
+              ],
+              "total": 568,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "question": "Will Bjarmia beat New South Wales in at least two of three stats?",
+          "yes": "Bjarmia finishes ahead in at least two of game score, culture and military strength.",
+          "no": "Bjarmia leads in one or none. A tied stat gives neither side a win.",
+          "void": "The closing snapshot or a required reading is missing.",
+          "outcome": "Yes",
+          "reason": "Bjarmia won 3 of 3. Game score 5,552–4,556 · Culture 11,814–9,394 · Military strength 4,275,486–2,172,682.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 914,
+              "period": "episode",
+              "owner": 4,
+              "civilization": "Bjarmia",
+              "values": {
+                "score": 5552
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 914,
+              "period": "episode",
+              "owner": 4,
+              "civilization": "Bjarmia",
+              "values": {
+                "culture": 11814
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 914,
+              "period": "episode",
+              "owner": 4,
+              "civilization": "Bjarmia",
+              "values": {
+                "military": 4275486
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 914,
+              "period": "episode",
+              "owner": 29,
+              "civilization": "New South Wales",
+              "values": {
+                "score": 4556
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 914,
+              "period": "episode",
+              "owner": 29,
+              "civilization": "New South Wales",
+              "values": {
+                "culture": 9394
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 914,
+              "period": "episode",
+              "owner": 29,
+              "civilization": "New South Wales",
+              "values": {
+                "military": 2172682
+              },
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode": 41,
+      "target": 42,
+      "draft": "d7fc71078dd593daaee3b236039530e5831b8d62578c98acfc36d25b9867089e",
+      "markets": [
+        {
+          "question": "Will Pomo be out of cities at the close?",
+          "yes": "Pomo has no cities on the published closing map.",
+          "no": "Pomo has at least one city, even after a revival.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Pomo holds one city.",
+          "topic": "Last stand",
+          "subjects": [
+            "Pomo"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 36,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-36",
+              "title": "Rip Archimedes for like Idk the 7th time?",
+              "quote": "POMO"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 914,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                35
+              ],
+              "names": [
+                "Pomo"
+              ],
+              "values": [
+                1
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "survival",
+            "season": 5,
+            "openingTurn": 914,
+            "reading": "Pomo holds one city.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              35
+            ],
+            "start": [
+              1
+            ]
+          }
+        },
+        {
+          "question": "Will Yanomami control at least 10 original capitals?",
+          "yes": "Yanomami holds at least 10 original capitals on the published closing map. Each civilization’s first city counts once.",
+          "no": "Yanomami holds fewer. Razed capitals do not count.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Yanomami controls 10 of 61 original capitals still on the map.",
+          "topic": "Capital race",
+          "subjects": [
+            "Yanomami"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 75,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-75",
+              "title": "The Reverse Sherman",
+              "quote": "Yanomami"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 914,
+              "period": "episode",
+              "key": "capitals",
+              "owners": [
+                58
+              ],
+              "names": [
+                "Yanomami"
+              ],
+              "values": [
+                10
+              ],
+              "total": 61,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "capitals",
+            "season": 5,
+            "openingTurn": 914,
+            "reading": "Yanomami controls 10 of 61 original capitals still on the map.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              58
+            ],
+            "start": [
+              10
+            ],
+            "target": 10,
+            "total": 61
+          }
+        },
+        {
+          "question": "Will Anishinaabe reach 120 known technologies this episode?",
+          "yes": "A published reading in the episode shows at least 120 technologies known, even if Anishinaabe later falls.",
+          "no": "Anishinaabe finishes below 120 with no earlier reading at or above the target.",
+          "void": "There is no qualifying observation and no verified closing technology count.",
+          "rationale": "Anishinaabe knows 118 technologies and needs 2 more.",
+          "topic": "Tech tree",
+          "subjects": [
+            "Anishinaabe"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 23,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-23",
+              "title": "More Shit Islands",
+              "quote": "Anishinaabe"
+            },
+            {
+              "kind": "map_statistics",
+              "turn": 914,
+              "period": "episode",
+              "key": "technologies",
+              "owners": [
+                0
+              ],
+              "names": [
+                "Anishinaabe"
+              ],
+              "values": [
+                118
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "tech",
+            "season": 5,
+            "openingTurn": 914,
+            "reading": "Anishinaabe knows 118 technologies and needs 2 more.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              0
+            ],
+            "start": [
+              118
+            ],
+            "target": 120
+          }
+        },
+        {
+          "question": "Will Bjarmia be the last civilization with cities?",
+          "yes": "Every remaining city on the published closing map belongs to Bjarmia. Babylon is excluded.",
+          "no": "Another civilization holds at least one city at the close.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "rationale": "Bjarmia leads with 183 of 568 cities. 11 civilizations still hold cities.",
+          "topic": "Last empire",
+          "subjects": [
+            "Bjarmia"
+          ],
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 75,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-75",
+              "title": "The Reverse Sherman",
+              "quote": "Bjarmia"
+            },
+            {
+              "kind": "map_cities",
+              "turn": 914,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                4
+              ],
+              "names": [
+                "Bjarmia"
+              ],
+              "values": [
+                183
+              ],
+              "total": 568,
+              "field": 11,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ],
+          "weekly": {
+            "version": 2,
+            "kind": "crown",
+            "season": 5,
+            "openingTurn": 914,
+            "reading": "Bjarmia leads with 183 of 568 cities. 11 civilizations still hold cities.",
+            "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+            "owners": [
+              4
+            ],
+            "start": [
+              183
+            ],
+            "total": 568,
+            "field": 11
+          }
+        }
+      ],
+      "endpoint": {
+        "turn": 1328
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "Will Pomo be out of cities at the close?",
+          "yes": "Pomo has no cities on the published closing map.",
+          "no": "Pomo has at least one city, even after a revival.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "Yes",
+          "reason": "Turn 1328 · Cities at the close · Pomo 0",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 1328,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                35
+              ],
+              "values": [
+                0
+              ],
+              "total": 631,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=1328"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Will Yanomami control at least 10 original capitals?",
+          "yes": "Yanomami holds at least 10 original capitals on the published closing map. Each civilization’s first city counts once.",
+          "no": "Yanomami holds fewer. Razed capitals do not count.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "No",
+          "reason": "Turn 1328 · Yanomami held 0 of 61 original capitals.",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 1328,
+              "period": "episode",
+              "key": "capitals",
+              "owners": [
+                58
+              ],
+              "values": [
+                0
+              ],
+              "total": 61,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=1328"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "question": "Will Anishinaabe reach 120 known technologies this episode?",
+          "yes": "A published reading in the episode shows at least 120 technologies known, even if Anishinaabe later falls.",
+          "no": "Anishinaabe finishes below 120 with no earlier reading at or above the target.",
+          "void": "There is no qualifying observation and no verified closing technology count.",
+          "outcome": "Yes",
+          "reason": "Turn 969 · Anishinaabe knew 125 technologies. The target was 120.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "turn": 969,
+              "period": "episode",
+              "key": "technologies",
+              "values": [
+                125
+              ],
+              "owners": [
+                0
+              ],
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=969"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "question": "Will Bjarmia be the last civilization with cities?",
+          "yes": "Every remaining city on the published closing map belongs to Bjarmia. Babylon is excluded.",
+          "no": "Another civilization holds at least one city at the close.",
+          "void": "The closing city census is incomplete or cannot be matched to this game.",
+          "outcome": "Yes",
+          "reason": "Turn 1328 · Bjarmia held all 631 cities.",
+          "evidence": [
+            {
+              "kind": "map_cities",
+              "turn": 1328,
+              "period": "episode",
+              "key": "cities",
+              "owners": [
+                4
+              ],
+              "values": [
+                631
+              ],
+              "total": 631,
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=1328"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,24 +1,42 @@
 <template>
   <ExchangeDialog :title="trade ? 'How to trade' : 'How to play'" :variant="trade ? 'trade' : 'play'"
-    :kicker="trade ? 'Play credits' : preview ? 'Draft preview' : 'Free predictions'" @dismiss="$emit('dismiss')">
+    :kicker="trade ? 'Play credits' : preview ? 'Draft preview' : replay ? 'Season 5 replay' : scheduled ? 'Season markets' : 'Free predictions'" @dismiss="$emit('dismiss')">
     <template #mark>
       <ExchangeCoin v-if="trade" />
       <ExchangeGlyph v-else name="compass" />
     </template>
     <div class="guide">
-      <template v-if="trade">
+      <template v-if="replay">
         <ol>
+          <li><h3>Pick an episode</h3><p>These questions were generated retrospectively from the prior episode. Follow the scene links to see what readers knew at the time.</p></li>
+          <li><h3>Predict for free or trade</h3><p>Choose Yes or No. Choose it again to clear it. Each episode has its own 1,000 play credits. A trade never changes your free pick.</p></li>
+          <li><h3>Reveal the results</h3><p>This closes the episode for you. Each winning share pays 100 credits. A Void refunds the cost of any shares still held and skips the free pick.</p></li>
+        </ol>
+        <p v-if="frontReplay">Border races count all controlled tiles including water. A contested city must still stand at its original site. Capture races count each site once per civilization when the holder changes between turns. The featured civilization wins a tie for first. Reveal results to see how each answer changed.</p>
+        <p v-else-if="activeReplay">Rivals must each hold at least one city when picks open. A revived civilization can return. Use Updated weeks to compare the revised questions with the earlier replay. A tie wins only when the question says “at least as many”.</p>
+        <p v-else-if="mapReplay">Map checks jump to four rivalries with gaps in the capture log. A site counts once per side. When a side has no logged capture, every turn’s map and city census must support the score. Founding a city or receiving one in a transfer earns no capture.</p>
+        <p v-if="endgame || mapReplay">Episodes 36–42 use the same four free picks. Check the closing map for cities and original capitals. A revived civilization with a city survives. A tech target counts as soon as the statistics record it, even if the civilization falls later. The regular weekly replay keeps its own wallet and results.</p>
+        <p v-else-if="weekly">Pick any episode from 2 to 42. Each week brings a question from the map, a close stat race, a milestone or ranking, and a head-to-head contest. Closing stats decide most results. Rivalries count distinct captured sites across all fronts in the turn log. Missing evidence makes a question Void and returns your credits.</p>
+        <p v-else>The original questions pay out on the automated calls. Open the turn log to check the scenes against recorded events. The separate closing stats experiment compares two civilizations on the last turn.</p>
+      </template>
+      <template v-else-if="trade">
+        <ol>
+          <li v-if="picks">
+            <h3>Make a free pick</h3>
+            <p>Choose Yes or No on any episode prediction. Choose it again to clear it. Your pick costs nothing.</p>
+          </li>
           <li>
-            <h3>Preview a trade</h3>
-            <p>Start with {{ startingCredits.toLocaleString('en') }} play credits. Pick a price and quantity to preview your gain or loss.</p>
+            <h3>{{ picks ? 'Trade if you like' : 'Preview a trade' }}</h3>
+            <p v-if="picks">Start with {{ startingCredits.toLocaleString('en') }} play credits. Choose <b>Trade</b> to preview a share purchase. Only confirming it spends credits.</p>
+            <p v-else>Start with {{ startingCredits.toLocaleString('en') }} play credits. Choose a price and quantity to preview your gain or loss.</p>
           </li>
           <li>
             <h3>Sell early or hold</h3>
-            <p>Sell in <b>My shares</b> or hold until you finish the episode. See your net result in <b>Payouts</b>.</p>
+            <p>Sell in <b>My shares</b> or hold until you finish the episode. Open <b>Results</b> for picks and payouts.</p>
           </li>
         </ol>
         <figure>
-          <figcaption>Example · One winning Yes share</figcaption>
+          <figcaption>Example, One winning Yes share</figcaption>
           <dl>
             <div><dt>You pay</dt><dd>{{ exampleCost }}</dd></div>
             <div><dt>Payout</dt><dd>{{ shareValue }}</dd></div>
@@ -60,8 +78,13 @@
           </li>
           <li v-else>
             <h3>Change your pick</h3>
-            <p>{{ deadline ? 'Switch answers as often as you like before the deadline.' : 'Pick by 11:59 PM UTC the day before release.' }}</p>
+            <p>{{ deadline ? 'Switch answers or choose your answer again to clear it.' : 'Pick by 11:59 PM UTC the day before release.' }}</p>
             <div v-if="deadline" class="deadline-note"><ReaderIcon name="clock" :size="17" />Pick by {{ deadline }} UTC</div>
+          </li>
+          <li v-if="scheduled">
+            <h3>Trade if you like</h3>
+            <p>You start with {{ startingCredits.toLocaleString('en') }} play credits for the season. Select <b>Trade</b> to see the cost and possible payout. Only a confirmed trade changes your shares. Your free answer is scored separately.</p>
+            <p>Prices move with each trade. Buy or sell until picks close, then check <b>Wallet</b> for your balance and history.</p>
           </li>
           <li v-if="preview">
             <h3>Try again</h3>
@@ -70,9 +93,10 @@
           <li v-else>
             <h3>Check results</h3>
             <p>After release, see the deciding scenes. If the episode doesn’t settle a question, it’s <b>Void</b> and doesn’t count.</p>
+            <p v-if="scheduled">Each winning share pays {{ shareValue }} credits. A miss pays zero. A Void refunds what you paid for shares you still hold.</p>
           </li>
         </ol>
-        <p v-if="!preview" class="note"><ExchangeCheck />Picks are free and saved for this browser.</p>
+        <p v-if="!preview" class="note"><ExchangeCheck />Free picks save automatically.</p>
       </template>
       <button class="primary done" type="button" @click="$emit('dismiss')">Got it</button>
     </div>
@@ -88,7 +112,7 @@ import ExchangeCoin from './ExchangeCoin.vue';
 import ExchangeCheck from './ExchangeCheck.vue';
 import { startingCredits, shareValue, supporterWelcome, monthlyCredits } from './exchange.mjs';
 
-const props = defineProps({ mode: { type:String, default:'play' }, deadline:String, locked:Boolean });
+const props = defineProps({ mode: { type:String, default:'play' }, deadline:String, locked:Boolean, picks:Boolean, scheduled:Boolean, replay:Boolean, weekly:Boolean, endgame:Boolean, mapReplay:Boolean, activeReplay:Boolean, frontReplay:Boolean });
 defineEmits(['dismiss']);
 const trade = computed(() => props.mode === 'trade');
 const preview = computed(() => props.mode === 'preview');

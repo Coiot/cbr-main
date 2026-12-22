@@ -1,13 +1,17 @@
 // Shape once with the website font and draw the same outlines in both SVG and PNG.
 const fontkit = require("fontkit");
-const fs = require("node:fs");
 const path = require("node:path");
 
 const publicDir = path.join(__dirname, "../src/.vuepress/public");
 const font = fontkit.openSync(
   process.env.SOCIAL_CARD_FONT_FILE || path.join(publicDir, "fonts/Futura.woff2")
 );
-const logo = fs.readFileSync(path.join(publicDir, "cbr_logo_color.svg")).toString("base64");
+const { logoSvg } = require("./logo-art");
+const logoData = artwork => "data:image/svg+xml;base64," + Buffer.from(artwork).toString("base64");
+const masterLogo = logoSvg("master");
+const logoBackground = masterLogo.match(/<rect[^>]*\bfill="([^"]+)"/)[1];
+const headerLogo = logoData(logoSvg("nav"));
+const largeLogo = logoData(masterLogo);
 
 function xml(text) {
   return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -85,7 +89,7 @@ function typography() {
   return { fit, draw, definitions, measure };
 }
 
-function buildCardSvg({ title, season, date, imageData, homepage, width, height, padding, accent, brand, kicker, domain }) {
+function buildCardSvg({ title, season, date, imageData, homepage, siteCard, width, height, padding, accent, brand, kicker, domain }) {
   // Work in a 630-unit-high canvas so all spacing scales with the output.
   const w = width * 630 / height;
   const p = Math.min(padding * 630 / height, w * .065, 58);
@@ -97,11 +101,11 @@ function buildCardSvg({ title, season, date, imageData, homepage, width, height,
   const textWidth = panel - p * 1.6;
   const titleBox = { width: textWidth - 2, height: 276 };
   const layout = type.fit(heading, titleBox, Number(process.env.SOCIAL_CARD_TITLE_SIZE) || 82);
-  const titleTop = 315 - (layout.height - 35) / 2;
+  const titleTop = (siteCard ? 291 : 315) - (layout.height - 35) / 2;
   const logoSize = 46;
   const brandX = p + logoSize + 14;
   const text = [
-    type.draw(brand, brandX, 78, 30, "#fff7e9", Math.max(1, panel - brandX - p), true),
+    siteCard ? "" : type.draw(brand, brandX, 78, 30, "#fff7e9", Math.max(1, panel - brandX - p), true),
     type.draw(label, p, titleTop - 28, 23, accent, textWidth, true),
     ...layout.lines.map((line, i) => type.draw(line, p, titleTop + layout.ascent + i * layout.step, layout.size, "#fff9ed", textWidth, true)),
     type.draw(date, p, 600, 26, "#eadfce", w * .43),
@@ -117,9 +121,11 @@ function buildCardSvg({ title, season, date, imageData, homepage, width, height,
   }
   const image = (href, x, y, iw, ih, mode) =>
     '<image xlink:href="' + href + '" x="' + x + '" y="' + y + '" width="' + iw + '" height="' + ih + '" preserveAspectRatio="xMidYMid ' + mode + '"/>';
-  const mark = "data:image/svg+xml;base64," + logo;
+  const artWidth = w - panel;
+  const emblemSize = Math.min(440, Math.round(artWidth * .87));
+  const emblemX = w - artWidth * .46 - emblemSize / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${w} 630" role="img" aria-labelledby="description">
-  <title id="description">${xml([brand, season, title, date].filter(Boolean).join(" · "))}</title>
+  <title id="description">${xml([brand, season, title, date].filter(Boolean).join(", "))}</title>
   <defs>${type.definitions()}
     ${imageData ? `<g id="art">${image(imageData,0,0,w,558,"slice")}</g>` : ""}
     <clipPath id="window"><path d="M${panel + 78} 0 H${w} V558 H${panel - 8}Z"/></clipPath>
@@ -127,11 +133,15 @@ function buildCardSvg({ title, season, date, imageData, homepage, width, height,
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#100f0d" stop-opacity=".72"/><stop offset="1" stop-color="#100f0d" stop-opacity="0"/></linearGradient>
   </defs>
   <rect width="${w}" height="630" fill="#392e20"/>
-  ${imageData ? `<use xlink:href="#art"/><g clip-path="url(#window)"><use xlink:href="#art" x="${panel / 2}"/></g>` : image(mark,panel + p,112,Math.max(1,w-panel-2*p),340,"meet")}
+  ${imageData ? `<use xlink:href="#art"/><g clip-path="url(#window)"><use xlink:href="#art" x="${panel / 2}"/></g>` : ""}
   <rect width="${w}" height="170" fill="url(#sky)"/>
+  ${imageData ? "" : `<g clip-path="url(#window)">
+    <rect width="${w}" height="558" fill="${logoBackground}"/>
+    ${image(largeLogo, emblemX, (558 - emblemSize) / 2, emblemSize, emblemSize, "meet")}
+  </g>`}
   <path d="M0 0 H${panel + 78} L${panel - 8} 558 H0Z" fill="url(#shade)"/>
   <path d="M${panel + 78} 0 L${panel - 8} 558" stroke="${accent}" stroke-opacity=".65" stroke-width="2"/>
-  ${image(mark,p,45,logoSize,logoSize,"meet")}
+  ${siteCard ? "" : image(headerLogo,p,45,logoSize,logoSize,"meet")}
   <rect y="558" width="${w}" height="72" fill="#191714"/>
   <path d="M0 558 H${w}" stroke="#86734f"/>
   ${kickerPlate}

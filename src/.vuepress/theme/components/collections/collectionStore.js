@@ -2,7 +2,7 @@
 import { reactive, computed } from 'vue';
 import { getSupabaseClient } from '../../supabaseClient';
 import { getAccountSync, subscribeAccountAuth } from '../../account/accountSync.js';
-import { sceneKey } from './collectionModel.mjs';
+import { collectionEntryKey } from './collectionModel.mjs';
 import { ownCollections, changeCollection } from './collectionApi.mjs';
 const stores = new WeakMap();
 export function getCollectionStore() {
@@ -15,7 +15,7 @@ export function createCollectionStore(client, { sync = getAccountSync(client), s
   const state = reactive({ user: null, rows: [], allowed: false, expired: false, loading: true, error: '', accessError: false });
   state.memberships = computed(() => {
     const memberships = new Map();
-    for (const row of state.rows) for (const scene of row.scenes) { const key = sceneKey(scene); if (!memberships.has(key)) memberships.set(key, new Set()); memberships.get(key).add(row.id); }
+    for (const row of state.rows) for (const entry of row.scenes) { const key = collectionEntryKey(entry); if (!memberships.has(key)) memberships.set(key, new Set()); memberships.get(key).add(row.id); }
     return memberships;
   });
   let refs = 0, auth, generation = 0, pending, alive = false, mutationVersion = 0;

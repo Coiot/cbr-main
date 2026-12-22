@@ -40,7 +40,7 @@ function sceneItem(album, number, resume = false) {
   return {
     ...album, id: `${resume ? 'resume' : 'recent'}:${path}`, type: 'scene',
     title: resume ? 'Continue Reading' : album.title,
-    subtitle: [album.season?.toUpperCase(), resume && album.title, `Scene ${number}`].filter(Boolean).join(' · '),
+    subtitle: [album.season?.toUpperCase(), resume && album.title, `Scene ${number}`].filter(Boolean).join(', '),
     path, to: { path: album.path, hash },
   };
 }

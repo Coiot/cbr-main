@@ -1,6 +1,5 @@
 """Prepare a draft check of the preceding episode's saved market questions."""
 
-from decimal import Decimal
 import json
 from pathlib import Path
 import re
@@ -8,7 +7,10 @@ import time
 
 import prediction_drafts as drafts
 import ranking_briefs as sources
+import weekly_markets as weekly
 from automation_files import atomic_json, publish_file
+from market_selection import TOPICS
+from market_setup import episode_numbers, previous_episode
 from terminology import Client, ReviewUnavailable, fingerprint, settings, usage_log
 from validation import album_data
 from workspace import md_text, sha
@@ -39,27 +41,6 @@ SCHEMA = {"type": "object", "required": ["resolutions"], "additionalProperties":
               "type": "object", "required": list(RESULT_FIELDS), "properties": RESULT_FIELDS,
               "additionalProperties": False,
           }}}}
-
-
-def episode_numbers(site, releases, season):
-    paths = (site / f"src/albums/s{season}").glob("Episode*.md")
-    folders = releases.glob(f"s{season}-ep*")
-    names = [p.stem.removeprefix("Episode") for p in paths]
-    names += [p.name.removeprefix(f"s{season}-ep") for p in folders if p.is_dir()]
-    return [(Decimal(n), n) for n in names if re.fullmatch(r"\d+(?:\.\d+)?", n)]
-
-
-def previous_episode(site, releases, season, episode):
-    current = Decimal(episode)
-    earlier = [(number, name) for number, name in episode_numbers(site, releases, season)
-               if number < current]
-    if earlier:
-        number, name = max(earlier)
-        # If an episode was skipped locally, avoid grading its predecessor
-        # against a narration outside the original next-episode window.
-        if current - number <= 1:
-            return name
-    return None
 
 
 def load_questions(directory, season, episode, *, cutoff=None):
@@ -95,10 +76,17 @@ def load_questions(directory, season, episode, *, cutoff=None):
 def approval_choices(markets):
     choices = {}
     for number, row in enumerate(markets, 1):
+        if "weekly" in row:
+            # Keep the exact selection and measurement rules for the next release.
+            if weekly.valid_market(row):
+                choices[number] = row
+            continue
         candidate = row.get("scene_alternative") if drafts.evidence_risk(row) else row
         if (candidate and not drafts.evidence_risk(candidate)
                 and any(e.get("kind") == "episode_scene" for e in candidate.get("evidence", []))):
             choices[number] = {key: candidate[key] for key in (*drafts.MARKET_FIELDS, "evidence")}
+            if candidate.get("topic") in TOPICS:
+                choices[number]["topic"] = candidate["topic"]
     return choices
 
 
@@ -106,7 +94,7 @@ def save_approval(directory, season, episode, saved, numbers):
     path, digest, markets = saved
     choices = approval_choices(markets)
     if not numbers or len(set(numbers)) != len(numbers) or not set(numbers) <= choices.keys():
-        raise ValueError("Choose one or more distinct scene-based question numbers shown in the draft.")
+        raise ValueError("Choose one or more distinct eligible question numbers shown in the draft.")
     now = time.time_ns()
     version = directory / "predictions" / "approvals" / f"{now}.json"
     approval = {"status": "draft", "season": season, "episode": episode, "approved_at": now / 1e9,
@@ -193,7 +181,7 @@ def render(report):
              "", f"[{'Approved wording' if report.get('approved') else 'Provisional draft questions'}]({Path(report['source']).as_uri()})", ""]
     for row in report["resolutions"]:
         links = drafts.citation_line(row, report["episode"])
-        if not links and report["endpoint"] and row.get("evidence_risk") == "endpoint_stats":
+        if not links and (report["endpoint"] or {}).get("url") and row.get("evidence_risk") == "endpoint_stats":
             endpoint = report["endpoint"]
             links = f"[Turn {endpoint['turn']} endpoint stats]({endpoint['url']})"
         lines += [f"## {row['id']}. {md_text(row['question'])}", "",
@@ -212,29 +200,52 @@ def review(markdown, site, automation, directory, season, episode, *, arrival=No
         if not saved or not saved[2]:
             return {**summary, "status": "skipped", "message": "No saved market questions for the preceding episode."}
         path, prior_digest, markets = saved
-        url = f"{sources.SITE_URL}/albums/s{season}/Episode{episode}/"
-        current = sources.scenes(album_data(markdown).get("scenes"), "E", url)
         endpoint = {}
-        try:
-            stats = sources.published_statistics(site, season, None, episode, closing_reference=endpoint)
-        except (OSError, ValueError, TypeError, KeyError, AttributeError, ReviewUnavailable):
-            stats = {}
-        key, _, project, organization = settings(site)
-        draft_key = fingerprint([VERSION, PROMPT, SCHEMA, sources.MODEL, project, organization,
-                                 digest, previous, prior_digest, current, stats, endpoint])
+        measured = any("weekly" in m for m in markets)
+        if measured:
+            # Never ask the narration checker to infer a measured outcome.
+            window = drafts.weekly_window(site, directory, season, episode)
+            if window is None:
+                raise ReviewUnavailable("Add this episode’s turn log and statistics to check the weekly questions.")
+            if not all(weekly.valid_market(m) and m["weekly"]["season"] == season
+                       and m["weekly"]["openingTurn"] == window["start"]
+                       and m["weekly"]["identity"] == window["identity"]
+                       for m in markets):
+                raise ReviewUnavailable("Match the saved weekly questions to the same timeline and the next turn window.")
+            endpoint["turn"] = window["end"]
+            if season == 5:
+                endpoint["url"] = f"{sources.SITE_URL}/community-tile-map/?turn={window['end']}"
+            resolutions = [weekly.settle(m, n, window) for n, m in enumerate(markets, 1)]
+            model, project = "weekly", ""
+            draft_key = fingerprint([VERSION, model, season, episode, digest, previous, prior_digest,
+                                     endpoint, resolutions])
+        else:
+            url = f"{sources.SITE_URL}/albums/s{season}/Episode{episode}/"
+            current = drafts.episode_scenes(album_data(markdown), url, episode)
+            try:
+                stats = sources.published_statistics(site, season, None, episode, closing_reference=endpoint)
+            except (OSError, ValueError, TypeError, KeyError, AttributeError, ReviewUnavailable):
+                stats = {}
+            key, _, project, organization = settings(site)
+            model = sources.MODEL
+            draft_key = fingerprint([VERSION, PROMPT, SCHEMA, model, project, organization,
+                                     digest, previous, prior_digest, current, stats, endpoint])
         output = directory / "market-resolution" / draft_key[:20]
         json_path, draft_path = output / "resolution.json", output / "resolution.md"
         with usage_log(automation / "market-resolution", "market_resolution",
                        log_directory="market-resolution-usage") as usage:
-            usage.update(model=sources.MODEL, project=project, season=season, episode=episode,
+            usage.update(model=model, project=project, season=season, episode=episode,
                          previous_episode=previous, draft_key=draft_key, cache_hit=json_path.exists())
             if json_path.exists():
                 report = json.loads(json_path.read_text())
+                if measured and (report["resolutions"] != resolutions or report["endpoint"] != endpoint):
+                    raise ReviewUnavailable("The cached weekly results have changed. Recheck this release.")
             else:
-                if not key:
-                    raise ReviewUnavailable("Configure OPENAI_API_KEY in .env.releases to check market questions.")
-                resolutions = resolve_draft(markets, current, stats, episode,
-                                            Client(key, sources.MODEL, project, organization), usage)
+                if not measured:
+                    if not key:
+                        raise ReviewUnavailable("Configure OPENAI_API_KEY in .env.releases to check market questions.")
+                    resolutions = resolve_draft(markets, current, stats, episode,
+                                                Client(key, model, project, organization), usage)
                 report = {"version": VERSION, "status": "draft", "draft_key": draft_key,
                           "season": season, "episode": episode, "previous_episode": previous,
                           "markdown_sha256": digest, "source": str(path), "source_sha256": prior_digest,

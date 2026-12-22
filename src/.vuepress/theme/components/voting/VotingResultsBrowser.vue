@@ -1,28 +1,19 @@
 <template>
   <section aria-label="Browse results" class="browser">
-    <button v-if="stats.length" type="button" class="highlights-toggle" :aria-expanded="highlights" aria-controls="season-highlights" @click="highlights = !highlights">
-      Race highlights <span aria-hidden="true">{{ highlights ? '−' : '+' }}</span>
-    </button>
-    <div v-if="stats.length" id="season-highlights" class="highlights" :class="{ expanded:highlights }">
-      <button v-for="item in stats" :key="item.sort" :class="item.sort" type="button" :title="'Sort by ' + item.label" :aria-label="item.name + ' · ' + item.row.name + ' · ' + item.value + '. Sort by ' + item.label" :aria-pressed="sort === item.sort" @click="update('sort', sort === item.sort ? '' : item.sort)">
-        <span>{{ item.name }}</span>
-        <strong>{{ item.row.name }}</strong>
-        <small>{{ item.value }}</small>
-      </button>
-    </div>
     <div class="filters">
-      <label>Search results
-        <input type="search" :value="search" @input="update('q',$event.target.value)" placeholder="Region, civilization or leader">
+      <label class="search">
+        <ReaderIcon name="search" />
+        <input type="search" aria-label="Search results" :value="search" @input="update('q',$event.target.value)" placeholder="Region, civ or leader">
       </label>
-      <label>Voting week
-        <select :value="filter" @change="update('filter',$event.target.value)">
+      <label class="vote-select">
+        <select aria-label="Voting week" :value="filter" @change="update('filter',$event.target.value)">
           <option value="">All weeks</option>
-          <option v-for="group in weeks" :key="group.number" :value="group.number">{{ group.number }} · {{ group.name }}</option>
+          <option v-for="group in weeks" :key="group.number" :value="group.number">{{ group.number }}, {{ group.name }}</option>
         </select>
       </label>
-      <label>Sort by
-        <select :value="sort" @change="update('sort',$event.target.value)">
-          <option value="">Region number</option>
+      <label class="vote-select">
+        <select aria-label="Sort by" :value="sort" @change="update('sort',$event.target.value)">
+          <option value="">Region #</option>
           <option value="name">Region A–Z</option>
           <option value="closest">Closest races</option>
           <option value="biggest">Biggest wins</option>
@@ -31,9 +22,20 @@
         </select>
       </label>
     </div>
-    <div class="vote-row count-row">
+    <div v-if="filter || search || sort" class="vote-row count-row">
       <span role="status">{{ rows.length }} {{ rows.length === 1 ? 'region' : 'regions' }}<template v-if="sort === 'comeback'"> won after trailing in round one</template></span>
-      <button v-if="filter || search || sort" type="button" @click="$emit('change',{ q:undefined,filter:undefined,sort:undefined,page:undefined })">Reset filters</button>
+      <button type="button" @click="$emit('change',{ q:undefined,filter:undefined,sort:undefined,page:undefined })">Reset filters</button>
+    </div>
+    <button v-if="stats.length" type="button" class="highlights-toggle" :aria-expanded="highlights" aria-controls="season-highlights" @click="highlights = !highlights">
+      Race highlights <span aria-hidden="true">{{ highlights ? '−' : '+' }}</span>
+    </button>
+    <div v-if="stats.length" id="season-highlights" class="highlights" :class="{ expanded:highlights }">
+      <button v-for="item in stats" :id="'highlight-' + item.key" :key="item.key" :class="item.key" type="button"
+        :aria-label="'Watch replay for ' + item.row.name + ', ' + item.name + ', ' + item.value" @click="$emit('watch', item.row.id, item.key)">
+        <span>{{ item.name }}</span>
+        <strong>{{ item.row.name }}</strong>
+        <small>{{ item.value }}</small>
+      </button>
     </div>
     <p v-if="!rows.length" class="supporter-panel">No results match. Try a different name or voting week.</p>
     <div v-else class="result-list supporter-panel">
@@ -41,7 +43,7 @@
       <article v-for="region in pageRows" :key="region.id" class="grid-row region-row" :id="'row-'+region.id">
         <div class="region-title">
           <h3>{{ region.name }}</h3>
-          <small>Week {{ region.week_number }}<template v-if="region.total != null"> · {{ region.total }} ballots</template></small>
+          <small>Week {{ region.week_number }}<template v-if="region.total != null">, {{ region.total }} ballots</template></small>
           <small v-if="region.seats > 1">{{ region.seats }} seats</small>
           <small v-if="matchedNames(region)" class="vote-accent">Matched {{ matchedNames(region) }}</small>
         </div>
@@ -55,7 +57,7 @@
               </div>
             </div>
             <div v-if="region.results[slot]?.margin != null" class="score">
-              <strong>{{ region.results[slot].votes }}–{{ region.results[slot].second }}</strong> · {{ region.results[slot].share.toFixed(1) }}%
+              <strong>{{ region.results[slot].votes }}–{{ region.results[slot].second }}</strong>, {{ region.results[slot].share.toFixed(1) }}%
               <small v-if="sort === 'comeback' && region.results[slot].deficit">Trailed by {{ region.results[slot].deficit }}</small>
               <small v-else-if="region.results[slot].margin === 0">Tied finish</small>
               <small v-else>vs {{ region.candidates[region.results[slot].runnerUp-1].name }}</small>
@@ -78,23 +80,24 @@
 </template>
 <script setup>
 import { computed, ref } from 'vue';
+import ReaderIcon from '../albums/ReaderIcon.vue';
 import { normalizeName } from '../../../data/historyLinks.mjs';
 import { marginLabel, resultsPerPage as perPage } from './votingResults.mjs';
-const props = defineProps({ entries:Array, rows:Array, weeks:Array, query:Object, art:Object });
+const props = defineProps({ rows:Array, weeks:Array, query:Object, art:Object, returnHighlight:String });
 const emit = defineEmits(['watch','change']);
-const highlights = ref(false);
+const highlights = ref(!!props.returnHighlight);
 const filter = computed(() => props.query.filter || '');
 const sort = computed(() => props.query.sort || '');
 const search = computed(() => props.query.q || '');
-const stats = computed(() => [
-  ['closest','Closest race','closest races',n => marginLabel(n)],
-  ['biggest','Biggest win','biggest wins',n => 'Won by ' + marginLabel(n)],
-  ['comeback','Biggest comeback','comebacks',n => 'Trailed by ' + marginLabel(n)],
-  ['total','Highest turnout','highest turnout',n => n + ' ballots'],
-].flatMap(([key,name,label,format]) => {
-  const options = props.entries.filter(r => r[key] != null && (key !== 'comeback' || r[key] > 0));
-  const row = options.sort((a,b) => key === 'closest' ? a[key]-b[key] : b[key]-a[key])[0];
-  return row ? [{ sort:key,name,label,row,value:format(row[key]) }] : [];
+const stats = computed(() => props.rows.length < 2 ? [] : [
+  ['closest','Closest race',marginLabel],
+  ['biggest','Biggest win',n => n ? 'Won by ' + marginLabel(n) : marginLabel(n)],
+  ['comeback','Biggest comeback',n => 'Trailed by ' + marginLabel(n)],
+  ['total','Highest turnout',n => n + (n === 1 ? ' ballot' : ' ballots')],
+].flatMap(([key,name,format]) => {
+  const options = props.rows.filter(r => r[key] != null && (key !== 'comeback' || r[key] > 0));
+  const row = options.sort((a,b) => (key === 'closest' ? a[key]-b[key] : b[key]-a[key]) || a.number-b.number)[0];
+  return row ? [{ key,name,row,value:format(row[key]) }] : [];
 }));
 function matchedNames(row) {
   const term = normalizeName(search.value);
@@ -111,11 +114,14 @@ function go(number) { emit('change',{ page:String(number) }, true); }
 <style scoped>
 .browser { container:results / inline-size; }
 .browser .highlights-toggle { display:none; }
-.highlights,.filters { display:grid; gap:.75rem; margin-top:1rem; grid-template-columns:repeat(4,minmax(0,1fr)); }
-.highlights { margin-top:0; }
+.highlights,.filters { display:grid; gap:.75rem; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.highlights { margin-top:1rem; }
+@container results (width > 34rem) {
+  .count-row ~ .highlights { margin-top:0; }
+}
 .highlights button {
   --tone: #428f90;
-  display:grid; grid-template-columns:minmax(0,1fr); align-content:start; text-align:left;
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:start; text-align:left; position:relative;
   gap:.24rem; padding:1rem; border:1px solid var(--vote-edge); border-radius:.9rem;
   background:color-mix(in srgb,var(--tone) 15%,var(--panel-bg-color));
 }
@@ -123,16 +129,22 @@ function go(number) { emit('change',{ page:String(number) }, true); }
 .highlights .comeback { --tone: #8974be; }
 .highlights .total { --tone: #5782ba; }
 .highlights button:hover { background:color-mix(in srgb,var(--tone) 26%,var(--panel-bg-color)); }
-.highlights button[aria-pressed="true"] { border-color:var(--field-label-color); background:color-mix(in srgb,var(--accent-color) 15%,var(--panel-bg-color)); }
-.highlights button span { color:var(--field-label-color); text-transform:uppercase; letter-spacing:.065em; font-size:.75rem; }
+.highlights button::after {
+  content:''; position:absolute; right:.85rem; top:1rem; border-block:.36rem solid transparent;
+  border-left:.58rem solid var(--field-label-color);
+}
+.highlights button span { padding-right:.8rem; color:var(--field-label-color); text-transform:uppercase; letter-spacing:.065em; font-size:.75rem; }
 .highlights strong { font-size:1.15rem; }
 .highlights small,.region-row small { display:block; font-size:.88rem; font-weight:400; color:var(--color-text-muted); }
 .filters { grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)); }
-.filters label { color:var(--field-label-color); font-size:.92rem; }
-.filters :is(input,select) { height:46px; font-size:1rem; font-weight:400; }
-.count-row { min-height:3.4rem; color:var(--color-text-muted); font-size:.94rem; }
+.filters :is(input,select) { height:44px; font-size:1rem; font-weight:400; text-overflow:ellipsis; }
+.filters .search { position:relative; min-width:0; }
+.filters .search svg { position:absolute; inset:50% auto auto .8rem; transform:translateY(-50%); color:var(--color-text-muted); pointer-events:none; }
+.filters .search input { padding-left:2.45rem; }
+.filters .search input::placeholder { color:var(--color-text-muted); }
+.count-row { color:var(--color-text-muted); font-size:.94rem; }
 .count-row button { color:var(--field-label-color); background:transparent; border:none; }
-.browser .result-list { padding:0; }
+.browser .result-list { padding:0; margin-top:1rem; }
 .grid-row,.race { display:grid; grid-template-columns:1.1fr 1.3fr 1fr 7rem; gap:1rem; align-items:center; padding:.8rem 1.1rem; }
 .column-head { border-radius:.95rem .95rem 0 0; }
 .region-row { border-top:1px solid var(--panel-border-color); line-height:1.35; scroll-margin-top:calc(var(--navbar-height,4rem) + .7rem); }
@@ -152,8 +164,8 @@ function go(number) { emit('change',{ page:String(number) }, true); }
   .browser .highlights-toggle { display:flex; padding-inline:.2rem; background:none; color:var(--field-label-color);
     width:100%; justify-content:space-between; border:0; border-bottom:1px solid var(--panel-border-color); border-radius:0; }
   .browser .highlights:not(.expanded) { display:none; }
-  .filters { margin-top:.75rem; }
-  .filters :is(input,select) { padding-inline:.55rem; }
+  .browser .result-list { margin-top:.75rem; }
+  .filters :is(input,select) { padding-inline-start:.55rem; }
 }
 @container results (max-width:48rem) {
   .highlights { grid-template-columns:1fr 1fr; gap:.5rem; }

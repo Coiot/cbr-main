@@ -90,7 +90,7 @@
           <button v-else type="button" class="support-link" @click="showCredits">{{ perk.action }} <ReaderIcon name="down" :size="16" /></button>
         </article>
       </div>
-      <p class="support-account-features"><strong>Free with a CBR account</strong> · React to scenes, save Spotlight favourites and sync your reading progress.</p>
+      <p class="support-account-features"><strong>Free with a CBR account</strong>. React to scenes, save Spotlight favourites and sync your reading progress.</p>
     </section>
 
     <SupporterRecognition class="support-section" :edition="activeEditionId" :entries="supporters" />
@@ -192,8 +192,8 @@ const perks = computed(() => [
   { icon: 'heart', title: 'Get your name in the credits',
     copy: 'See your public name and favourite civ in new episode credits while your support is active.',
     action: 'Credit visibility' },
-  { icon: 'layers', title: 'Curate scene collections',
-    copy: 'Arrange favourite scenes, add your own notes and publish a collection or keep it private.',
+  { icon: 'layers', title: 'Curate collections',
+    copy: 'Arrange favourite scenes and exact map turns, add your own notes and publish a collection or keep it private.',
     action: hasAccess.value ? 'My collections' : 'Browse collections', to: hasAccess.value ? collections : collectionRoute({}, {}) },
   { icon: 'profile', title: 'Create your showcase',
     copy: 'Give your favourite scenes, civs and public collections a home on your own supporter profile.',

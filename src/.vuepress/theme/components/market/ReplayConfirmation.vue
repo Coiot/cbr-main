@@ -9,24 +9,25 @@
           <div>
             <small>Your position</small>
             <strong v-if="shares">{{ count(shares, 'share') }} in {{ count(markets, 'market') }}</strong>
-            <strong v-else>No open shares</strong>
+            <strong v-else-if="!picks">No open shares</strong>
+            <strong v-if="picks">{{ count(picks, 'free pick') }}</strong>
           </div>
         </div>
         <div class="effect">
           <ExchangeGlyph name="horus" />
           <div>
-            <h3>Trading closes for everyone</h3>
-            <p>No one in this browser can buy or sell Episode {{ end.episode }} shares after you confirm.</p>
+            <h3>Picks and trades close</h3>
+            <p>All Episode {{ end.episode }} replay picks and shares lock for this replay when you confirm.</p>
           </div>
         </div>
         <div class="effect">
           <ExchangeCoin />
           <div>
             <h3>Results and payouts</h3>
-            <p>The Exchange settles shares in every wallet. Open <b>Payouts</b> to see the results{{ shares ? ' and your gain or loss' : '' }}.</p>
+            <p>Check <b>Results</b> for your correct picks and any gains or losses. The Exchange settles shares in every wallet.</p>
           </div>
         </div>
-        <p class="next"><ReaderIcon name="next" />{{ following ? 'Trading opens for Episode ' + following.episode + '.' : 'This ends the Season 5 replay.' }}</p>
+        <p class="next"><ReaderIcon name="next" />{{ following ? 'Markets open for Episode ' + following.episode + '.' : 'This ends the Season 5 replay.' }}</p>
       </template>
       <template v-else>
         <div class="summary">
@@ -37,14 +38,14 @@
           <ExchangeGlyph name="trade" />
           <div>
             <h3>Markets start fresh</h3>
-            <p>Prices and simulated traders reset for everyone in this browser. <b>Recent trades</b> and <b>Payouts</b> start empty.</p>
+            <p>This clears replay picks, recent trades and results for this replay. Prices and simulated traders reset.</p>
           </div>
         </div>
         <div class="effect">
           <ExchangeGlyph name="wallet" />
           <div>
             <h3>You keep your credits</h3>
-            <p>All players keep their balance and <b>Wallet</b> history. Free picks and their results stay unchanged.</p>
+            <p>All players keep their balance and <b>Wallet</b> history. Live season picks stay unchanged.</p>
           </div>
         </div>
         <p class="next"><ExchangeCoin />You carry over {{ count(balance, 'credit') }}.</p>
@@ -68,7 +69,7 @@ import ReaderIcon from '../albums/ReaderIcon.vue';
 import { frames } from './exchange.mjs';
 
 const props = defineProps({
-  finish:Boolean, round:Number, shares:Number, markets:Number,
+  finish:Boolean, round:Number, shares:Number, markets:Number, picks:Number,
   balance:Number, busy:Boolean, error:String,
 });
 defineEmits(['dismiss','confirm']);

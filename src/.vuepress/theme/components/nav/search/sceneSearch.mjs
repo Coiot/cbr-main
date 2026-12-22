@@ -105,7 +105,7 @@ export function createSceneSearchItems(payload) {
       const sceneTitle = title && title !== String(number) ? title : '';
       const label = `Scene ${number}` + (sceneTitle ? `: ${sceneTitle}` : '');
       items.push({
-        id: `scene:${album.path}#${number}`, type: 'scene', title: `${album.title} · ${label}`,
+        id: `scene:${album.path}#${number}`, type: 'scene', title: `${album.title}, ${label}`,
         albumPath: album.path, albumTitle: album.title, season, sceneNumber: number, sceneTitle,
         subtitle: album.subtitle || '', path: `${album.path}#scene-${number}`, sortDate: album.sortDate || 0,
         ...(scene.narration ? { narration: scene.narration, narrationText: normalizeText(scene.narration) } : {}),

@@ -25,12 +25,12 @@ const byRelease = (a, b) => b.sortDate - a.sortDate || b.number - a.number || a.
 
 export function sceneAlbumLabel(scene, withSeason = false) {
   const season = scene.season || albumSeason(scene.path);
-  const prefix = withSeason && season ? (season === 'mk2' ? 'Mark 2' : season.toUpperCase()) + ' · ' : '';
+  const prefix = withSeason && season ? (season === 'mk2' ? 'Mark 2' : season.toUpperCase()) + ', ' : '';
   const ranking = scene.isRanking || /^\/albums\/pr\//i.test(scene.path);
   if (ranking && scene.episodeNumber == null) return prefix + 'Final Power Rankings';
   const label = ranking ? 'Power Rankings' : season === 'mk2' ? 'Part' : 'Episode';
   const part = /episode[\d.]+part(\d+)\/$/i.exec(scene.path)?.[1];
-  return prefix + label + ' ' + scene.episodeNumber + (part ? ' · Part ' + part : '');
+  return prefix + label + ' ' + scene.episodeNumber + (part ? ', Part ' + part : '');
 }
 
 export function spotlightIndexes(index, { includePersonal = false } = {}) {

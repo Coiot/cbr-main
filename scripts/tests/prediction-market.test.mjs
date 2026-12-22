@@ -235,9 +235,9 @@ test('reader labels and payout examples match the two rank shares and existing r
     assert.equal(rankPayout(rank, 'yes'), high);
     assert.equal(rankPayout(rank, 'no'), low);
   }
-  assert.equal(activityText('Bought 2 Back · Pakistan Stock · T645'), 'Bought 2 High rank · Pakistan ranking · T645');
+  assert.equal(activityText('Bought 2 Back · Pakistan Stock · T645'), 'Bought 2 High rank — Pakistan ranking — T645');
   assert.equal(activityText('Fade'), 'Low rank');
-  assert.equal(activityText('Sold 1 No · City Count'), 'Sold 1 No · City Count');
+  assert.equal(activityText('Sold 1 No · City Count'), 'Sold 1 No — City Count');
 });
 
 test('the buy preview uses the executable total for each side and quantity without changing the wallet', () => {

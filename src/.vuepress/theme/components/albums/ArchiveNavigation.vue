@@ -2,7 +2,7 @@
   <nav class="edition-nav" aria-label="Albums">
     <div class="archive-width">
       <div class="desktop" @keydown="moveFocus">
-        <router-link v-for="item in editions" :key="item.id" :to="target(item)" custom v-slot="{ href, navigate }">
+        <router-link v-for="item in albumNavItems" :key="item.id" :to="target(item)" custom v-slot="{ href, navigate }">
           <a :href="href" @click="navigate" :aria-current="item.id === edition.id ? 'page' : null"
             :class="{ rankings: item.id === 'pr' }">{{ label(item) }}<SpoilerBadge v-if="item.id === 'pr'" /></a>
         </router-link>
@@ -17,7 +17,7 @@
             All seasons
           </summary>
           <div class="menu">
-            <router-link v-for="item in editions" :key="item.id" :to="target(item)" custom v-slot="{ href, navigate }">
+            <router-link v-for="item in albumNavItems" :key="item.id" :to="target(item)" custom v-slot="{ href, navigate }">
               <a :href="href" @click="closeMenu(true); navigate($event)" :aria-current="item.id === edition.id ? 'page' : null">
                 {{ item.navLabel }} <SpoilerBadge v-if="item.id === 'pr'" />
               </a>
@@ -35,14 +35,14 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { editionNavItems as editions } from '../../../data/editions';
+import { albumNavItems, editionNavItems } from '../../../data/editions';
 
 const props = defineProps({ edition: { type: Object, required: true } });
 const route = useRoute();
 const menu = ref(null);
 const mounted = ref(false);
-const first = computed(() => props.edition.id === 'pr' ? editions[0] : props.edition);
-const rankings = editions.find(item => item.id === 'pr');
+const first = computed(() => props.edition.id === 'pr' ? editionNavItems[0] : props.edition);
+const rankings = albumNavItems.find(item => item.id === 'pr');
 const label = item => item.navLabel.replace(/^CBRX /, '');
 function target(item) {
   if (item.id === props.edition.id) return mounted.value ? route.fullPath : route.path;

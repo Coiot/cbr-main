@@ -1,11 +1,12 @@
 <template>
   <section class="draft-markets" aria-labelledby="draft-markets-heading">
-    <p class="supporter-eyebrow">Season {{ setup.season }} · Private draft</p>
+    <p class="supporter-eyebrow">Season {{ setup.season }}, Private draft</p>
     <h2 id="draft-markets-heading">Episode {{ setup.episode }} market questions</h2>
     <p class="preview-context">{{ revealed ? 'Picks are locked. Reset the preview to hide results and pick again.' : 'Pick Yes or No for the next episode. Your picks stay in this tab and cost no credits.' }}</p>
     <ul class="draft-cards" role="list">
       <li v-for="market in setup.markets" :key="market.number" class="supporter-panel draft-card">
         <h3 :id="`draft-question-${market.number}`">{{ market.question }}</h3>
+        <p v-if="market.weekly">Turn {{ market.weekly.openingTurn }}, {{ marketEvidence(market.weekly.reading) }}</p>
         <ExchangeChoices :question-id="'draft-question-' + market.number" :pick="picks[market.number]"
           :disabled="revealed" @pick="$emit('pick',market.number,$event)" />
         <DraftMarketRules :rules="market.rules" />
@@ -25,6 +26,7 @@
 </template>
 
 <script setup>
+import { marketEvidence } from './marketEvidence.mjs';
 import ExchangeChoices from './ExchangeChoices.vue';
 import DraftMarketRules from './DraftMarketRules.vue';
 

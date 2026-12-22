@@ -2,7 +2,7 @@
   <section class="recognition" :aria-labelledby="headingId">
     <div class="recognition-heading">
       <div>
-        <h2 :id="headingId">Made possible by our supporters</h2>
+        <h2 :id="headingId">Made Possible by Our Supporters</h2>
         <p>Thank you to everyone keeping the cylinder spinning, including those who stay anonymous.</p>
       </div>
       <router-link class="directory" to="/supporters/">Meet the supporters <ReaderIcon name="next" /></router-link>

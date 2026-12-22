@@ -1,7 +1,10 @@
 <template>
   <div v-if="edition" class="album-list">
     <ArchiveNavigation :edition="edition" />
-    <div class="archive-width">
+    <div v-if="edition.upcoming" class="archive-width">
+      <ArchiveHeader :edition="edition" :entries="[]" :records="{}" />
+    </div>
+    <div v-else class="archive-width">
       <ArchiveHeader :edition="edition" :entries="seasonEntries" :resume="readingReturn" :records="records"
         @read="rememberReadingLocation" @roster="rosterOpen = true" />
 
@@ -73,7 +76,7 @@
               </span>
               <span class="episode-content">
                 <strong class="spoiler-preview">
-                  <span v-if="entry.part" class="part">Part {{ entry.part }} · </span>{{ entry.title }}
+                  <span v-if="entry.part" class="part">Part {{ entry.part }} — </span>{{ entry.title }}
                   <span v-if="entry.intro" class="intro">Intro</span>
                 </strong>
                 <span class="byline">
@@ -100,7 +103,7 @@
 </template>
 
 <script>
-import { getEdition } from '../../../data/editions';
+import { albumEditions } from '../../../data/editions';
 import { safeLocalStorage } from '../../browserStorage.mjs';
 import ArchiveNavigation from './ArchiveNavigation.vue';
 import ArchiveHeader from './ArchiveHeader.vue';
@@ -127,16 +130,16 @@ export default {
     };
   },
   computed: {
-    edition() { return getEdition(this.editionId); },
+    edition() { return albumEditions.find(edition => edition.id === this.editionId); },
     listLabel() {
       return { pr: 'Rankings', others: 'Albums', mk2: 'Parts' }[this.editionId] || 'Episodes';
     },
     searchPlaceholder() {
-      if (this.editionId === 'others') return 'Title, narrator or date';
-      if (this.editionId === 'mk2') return 'Part number, title or narrator';
-      return 'Episode number, title or narrator';
+      if (this.editionId === 'others') return 'Title, narrator, or date';
+      if (this.editionId === 'mk2') return 'Part number, title, or narrator';
+      return 'Episode number, title, or narrator';
     },
-    entries() { return archiveEntries(this.$site.pages, this.edition); },
+    entries() { return this.edition?.upcoming ? [] : archiveEntries(this.$site.pages, this.edition); },
     seasons() {
       if (this.editionId !== 'pr') return [];
       return [...new Set(this.entries.map(entry => entry.season).filter(Boolean))]
@@ -158,7 +161,7 @@ export default {
     },
     librarySummary() {
       const statuses = this.seasonEntries.map(entry => readingStatus(this.records[entry.path]));
-      return statuses.filter(status => status === 'finished').length + ' finished · ' +
+      return statuses.filter(status => status === 'finished').length + ' finished, ' +
         statuses.filter(status => status === 'in_progress').length + ' in progress';
     },
     filtered() {
@@ -191,6 +194,7 @@ export default {
     },
   },
   mounted() {
+    if (this.edition?.upcoming) return;
     this.ready = true;
     Object.assign(this, archiveControls(this.$route.query));
     const stored = safeLocalStorage.getItem(this.preferenceKey);
@@ -207,6 +211,7 @@ export default {
     window.addEventListener('storage', this.readGuestProgress);
   },
   beforeUnmount() {
+    if (!this.ready) return;
     this.disposed = true;
     cancelAnimationFrame(this.scrollFrame);
     window.removeEventListener('focus', this.refresh);

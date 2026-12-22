@@ -99,7 +99,7 @@ test('narration and title searches combine with civilization matches and keep th
 test('private favourites span ordinary episodes, Mark 2 and both numbered and unnumbered rankings', () => {
   const mine = [row(older, 1, 'heart'), row(older, 2, 'laugh'), row(ranking, 2, 'star'), row(markTwo, 1, 'star'), row(legacy, 1, 'heart'), row(final, 2, 'star')];
   const all = buildFavourites(eligibleEpisodes(personal, {season:'all'}), mine, {sort:'newest'});
-  assert.deepEqual(all.map(scene => sceneAlbumLabel(scene, true)), ['S1 · Final Power Rankings', 'S1 · Power Rankings 37', 'S5 · Power Rankings 1', 'S5 · Episode 1', 'Mark 2 · Part 10']);
+  assert.deepEqual(all.map(scene => sceneAlbumLabel(scene, true)), ['S1, Final Power Rankings', 'S1, Power Rankings 37', 'S5, Power Rankings 1', 'S5, Episode 1', 'Mark 2, Part 10']);
   assert.deepEqual(eligibleEpisodes(personal, { season:'s1', through:'37' }).map(e => e.path), [legacy.path]);
   assert.equal(sceneAlbumLabel(all[1]), 'Power Rankings 37');
   assert.ok(all.every(scene => scene.personal));

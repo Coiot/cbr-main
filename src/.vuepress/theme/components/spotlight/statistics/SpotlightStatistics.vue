@@ -20,8 +20,8 @@
       <div v-if="stats.total" class="community-grid">
         <section class="panel">
           <div class="trend-head">
-            <h3>Reactions by episode</h3>
-            <span>Ep. {{ selected.number }} · {{ count(selected.score, 'reaction') }}</span>
+            <h3>Reactions by Episode</h3>
+            <span>Ep. {{ selected.number }}, {{ count(selected.score, 'reaction') }}</span>
           </div>
           <div class="trend" @pointermove="inspectBar">
             <div v-for="(point,i) in stats.trend" :key="point.number" class="column" :class="{ current: i === selectedIndex }">
@@ -43,7 +43,7 @@
                 <span class="place">{{ index + 1 }}</span>
                 <span class="entry">
                   <span class="name">Episode {{ episode.number }}</span>
-                  <small>Top scene · {{ episode.best.title }}</small>
+                  <small>Top scene, {{ episode.best.title }}</small>
                 </span>
                 <span class="score">{{ count(episode.score, 'reaction') }}</span>
               </a>
@@ -62,9 +62,9 @@
                   :src="thumbnailUrl(scene.thumbnail)" @error="retryThumbnail($event, scene.preview)" />
                 <span class="entry">
                   <span class="name">{{ scene.title }}</span>
-                  <small>{{ scene.label }} · Scene&nbsp;{{ scene.position }}</small>
+                  <small>{{ scene.label }}, Scene&nbsp;{{ scene.position }}</small>
                 </span>
-                <span class="score" :title="reactionLabels[scene.topReaction] && 'Top reaction · ' + reactionLabels[scene.topReaction].label">
+                <span class="score" :title="reactionLabels[scene.topReaction] && 'Top reaction, ' + reactionLabels[scene.topReaction].label">
                   <span aria-hidden="true">{{ reactionLabels[scene.topReaction]?.emoji }}</span>
                   {{ scene.score.toLocaleString() }}<span class="visually-hidden"> {{ scene.score === 1 ? 'reaction' : 'reactions' }}</span>
                 </span>

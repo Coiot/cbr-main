@@ -275,7 +275,7 @@ class Intake:
             raise ValueError("Open a current episode release folder with a prediction draft.")
         saved = market_resolutions.load_questions(directory, int(season), episode)
         if not saved or not market_resolutions.approval_choices(saved[2]):
-            raise ValueError("This release has no cited scene-based questions to approve.")
+            raise ValueError("This release has no eligible questions to approve.")
         return directory, record, int(season), episode, saved
 
     def approve_market_questions(self, source, numbers, expected):
@@ -317,6 +317,8 @@ class Intake:
         print(f"Draft market setup · Season {setup['season']}, Episode {setup['opening_episode']}")
         for market in setup["markets"]:
             print(f"\n{market['question_number']}. {market['question']}")
+            if "weekly" in market:
+                print(f"  Turn {market['weekly']['openingTurn']} · {market['weekly']['reading']}")
             for outcome, rule in market["rules"].items():
                 print(f"  {outcome.title()} · {rule}")
         if input("\nType reviewed to record editor review, or Return to cancel: ").strip().lower() != "reviewed":
@@ -473,7 +475,7 @@ def main():
     parser.add_argument("file", nargs="?")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--open", action="store_true", help="Open the release check report in the browser")
-    parser.add_argument("--questions", nargs="+", type=int, help="Scene-based question numbers to approve")
+    parser.add_argument("--questions", nargs="+", type=int, help="Draft question numbers to approve")
     args = parser.parse_args()
     try:
         intake = Intake(json.loads(args.config.read_text()))
@@ -493,6 +495,8 @@ def main():
                     parser.error("use --questions followed by the question numbers")
                 for number, question in market_resolutions.approval_choices(saved[2]).items():
                     print(f"\n{number}. {question['question']}")
+                    if "weekly" in question:
+                        print(f"  Turn {question['weekly']['openingTurn']} · {question['weekly']['reading']}")
                     for label in ("yes", "no", "void"):
                         print(f"  {label.title()} · {question[label]}")
                 choice = input("\nEnter the numbers to approve as the draft slate, or Return to cancel: ").strip()

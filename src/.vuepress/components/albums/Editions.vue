@@ -4,7 +4,7 @@
 
 <script>
 import EditionList from '../../theme/components/albums/EditionList.vue';
-import { editionNavItems } from '../../data/editions';
+import { albumNavItems, editionNavItems } from '../../data/editions';
 
 export default {
   components: { EditionList },
@@ -14,7 +14,7 @@ export default {
     selected() {
       // The statically rendered landing page always starts on the current edition.
       const id = this.ready && this.$route.query.edition;
-      return editionNavItems.find(item => item.id === id)?.id || editionNavItems[0].id;
+      return albumNavItems.find(item => item.id === id)?.id || editionNavItems[0].id;
     },
   },
 };

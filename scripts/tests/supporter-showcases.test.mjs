@@ -4,6 +4,8 @@ import { normalizeShowcaseDraft, additionalCompetitors, sceneCards, showcaseLink
 import { listDirectory, listFullDirectory, listShowrunners, loadShowcaseAccess, getShowcaseContent, getShowcase, saveShowcase, unpublishShowcase, lookupShowcaseName, deleteShowcase } from '../../src/.vuepress/theme/components/supporters/showcaseApi.mjs';
 const a='00000000-0000-4000-8000-000000000001',b='00000000-0000-4000-8000-000000000002';
 import { showcasePreviewSelections, showcaseSummary, showcasePreviewSections } from '../../src/.vuepress/theme/components/supporters/showcasePreview.mjs';
+import { recapScene, showcaseRecapImage } from '../../src/.vuepress/theme/components/supporters/showcaseRecap.mjs';
+import { predictionRecap } from '../../src/shared/settledPredictions.mjs';
 const scene={path:'/albums/s5/Episode34/',number:5};
 test('additional competitors preserve saved choices and keep the favourite separate',()=>{
  assert.deepEqual(additionalCompetitors('Hyksos',['Pomo']),['Pomo']);
@@ -32,6 +34,31 @@ test('published scene curation preserves order and hides unknown scenes and late
  assert.deepEqual(sceneCards(episodes,selected).map(s=>s.title),['B','A','C']);
  assert.deepEqual(sceneCards(episodes,selected,'1','s5').map(s=>s.title),['C']);
  assert.deepEqual(sceneCards(episodes,selected,'all','s4'),[]);
+});
+test('showcase recaps use the selected published scene and the civ theme in the shared PNG model', () => {
+ const choice = { civ: 'Babylon', scene_path: scene.path, scene_number: scene.number,
+   prediction_record: { season: 5, through_episode: 34, played: 5, correct: 3, voids: 1 } };
+ const albums = [{ path: scene.path, season: 's5', number: 34, title: 'Episode title', scenes: [{ number: 5, title: 'A turning point' }] }];
+ const selected = recapScene(albums, choice);
+ const image = showcaseRecapImage('CBR reader', choice, selected);
+ assert.equal(selected.to, scene.path + '#scene-5');
+ assert.deepEqual(image.colors, { primary: '#244353', secondary: '#d4f9ff' });
+ assert.deepEqual(image.stats, [['Correct predictions', '3 / 5']]);
+ assert.equal(image.scene.title, 'A turning point');
+ assert.match(image.predictionNote, /Episode 34, 1 void pick/);
+ const unscored = showcaseRecapImage('CBR reader', { ...choice, prediction_record: null }, selected);
+ assert.deepEqual(unscored.stats, []);
+ assert.equal(unscored.predictionNote, 'No settled predictions yet');
+ assert.equal(recapScene([], choice), null);
+});
+
+test('recap scores omit pending, unanswered and practice picks and count voids separately', () => {
+ const marked = { key: 'settled', target: '4', markets: [{number: 1}, {number: 2}, {number: 3}], results: [{outcome: 'Yes'}, {outcome: 'Void'}, {outcome: 'No'}] };
+ const slate = { season: 6, previous: marked, current: { ...marked, target: '5', key: 'current' },
+   history: [{ ...marked, target: '3', key: 'pending', results: null }] };
+ assert.deepEqual(predictionRecap(slate, { settled: {1: 'Yes', 2: 'No'}, pending: {1: 'Yes'}, current: {1: 'Yes'} }),
+   { season: 6, through: 4, played: 1, correct: 1, voids: 1 });
+ assert.equal(predictionRecap(slate, { current: {1: 'Yes'} }), null);
 });
 test('showcase links and episode credit detection use safe, established routes',()=>{
  assert.equal(showcaseLink(a),`/supporters/profile/?id=${a}`);
@@ -115,7 +142,7 @@ test('showrunner image previews stay bounded, released and in curated order',()=
 });
 test('showcase preview summaries omit empty sections and use the visible public content counts',()=>{
  assert.equal(showcaseSummary({scenes:[scene],map_views:[]},0),'1 scene highlight');
- assert.equal(showcaseSummary({scenes:[scene,scene],map_views:[{}]},3),'2 scene highlights · 3 collections');
+ assert.equal(showcaseSummary({scenes:[scene,scene],map_views:[{}]},3),'2 scene highlights, 3 collections');
  assert.equal(showcaseSummary({},0),'');
 });
 
@@ -143,7 +170,7 @@ test('full public showcase content is fetched by showcase ID without accepting a
 });
 test('showcase summaries omit saved views and administrative snapshots but keep shared pins and map notes',()=>{
  const content={map_views:Array.from({length:5},()=>({})),map_pins:[{}],map_notes:[{},{}],snapshots:[{}],comments:[{}]};
- assert.equal(showcaseSummary({scenes:[scene],map_views:[]},2,content),'1 scene highlight · 2 collections · 1 shared pin · 2 map notes · 1 episode comment');
+ assert.equal(showcaseSummary({scenes:[scene],map_views:[]},2,content),'1 scene highlight, 2 collections, 1 shared pin, 2 map notes, 1 episode comment');
 });
 test('compact showcase previews omit saved views and show bounded details for other contributions',()=>{
  const content={
@@ -158,10 +185,10 @@ test('compact showcase previews omit saved views and show bounded details for ot
  assert.deepEqual(sections.map(row=>row.key),['scenes','collections','pins','notes','comments']);
  assert.deepEqual(sections.map(row=>row.count),[1,3,1,2,1]);
  assert.equal(sections[0].detail,'A last stand');
- assert.equal(sections[1].detail,'First collection · Second collection · +1 more');
+ assert.equal(sections[1].detail,'First collection, Second collection, +1 more');
  assert.equal(sections[2].detail,'Border watch');
  assert.ok(sections[3].detail.endsWith('…'));
- assert.equal(sections[4].detail,'Season 5 · Episode 34 — A memorable comeback.');
+ assert.equal(sections[4].detail,'Season 5, Episode 34 — A memorable comeback.');
  assert.ok(sections.every(row=>row.detail.length<=140 && !row.detail.includes('\n')));
  assert.ok(!JSON.stringify(sections).includes('private@example.test'));
 });

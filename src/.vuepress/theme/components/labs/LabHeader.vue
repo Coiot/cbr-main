@@ -1,29 +1,30 @@
 <template>
   <header class="lab-header">
-    <div class="lab-bar">
-      <span class="supporter-eyebrow">Season {{ season }} · Local preview</span>
-      <nav aria-label="Local previews">
-        <router-link v-for="item in pages" :key="item.slug" :to="'/labs/' + item.slug + '/'">
-          <ReaderIcon :name="item.icon" :size="16" />{{ item.label }}
-        </router-link>
-      </nav>
-    </div>
-    <div class="lab-line">
-      <div><h1>{{ title }}</h1><p>{{ description }}</p></div>
+    <div class="lab-line lab-masthead">
+      <div class="lab-intro">
+        <div class="lab-edition">
+          <template v-if="title !== 'Cylinder Exchange'">Cylinder Exchange, </template>
+          Season {{ season }} {{ editor ? '' : 'replay' }}<template v-if="edition && edition !== 'Replay'">, {{ edition }}</template>
+        </div>
+        <h1>{{ title.split(' ').slice(0,-1).join(' ') }} <span>{{ title.split(' ').at(-1) }}</span></h1>
+        <p v-if="description">{{ description }}</p>
+      </div>
       <slot />
+    </div>
+    <div v-if="!editor" class="lab-line lab-navigation">
+      <ExchangeNav :section="section" :profile="profile" :stage="stage" :index="index" />
+      <slot name="tools" />
     </div>
   </header>
 </template>
 
 <script setup>
-import ReaderIcon from '../albums/ReaderIcon.vue';
+import ExchangeNav from './ExchangeNav.vue';
 import '../supporters/supporterPages.css';
 import './labs.css';
 
-defineProps({ title: String, description: String, season: { type: Number, default: 5 } });
-const pages = [
-  { slug: 'my-power-rankings', icon: 'list', label: 'Rankings' },
-  { slug: 'community-season', icon: 'calendar', label: 'Season' },
-  { slug: 'prediction-market', icon: 'chart', label: 'Exchange' },
-];
+defineProps({
+  title:String, description:String, edition:String, season:{ type:Number, default:5 }, editor:Boolean,
+  profile:Object, section:{ type:String, default:'Rankings' }, stage:Number, index:Number,
+});
 </script>

@@ -2,7 +2,7 @@
   <section class="official-card" aria-label="City details">
     <template v-if="tile?.city">
       <h2>{{ tile.city.name }}</h2>
-      <p class="official-muted">Turn {{ turn }} · {{ ownerName }}<br />City and territory: verified game history</p>
+      <p class="official-muted">Turn {{ turn }}, {{ ownerName }}<br />City and territory: verified game history</p>
       <dl>
         <dt>Population</dt><dd>{{ tile.city.size ?? 'Not recorded' }}<small v-if="tile.city.attribution?.population">Added by {{ tile.city.attribution.population.name }}</small></dd>
         <dt>Majority religion</dt><dd>{{ tile.city.religion === undefined ? 'Not recorded' : tile.city.religion || 'No majority religion' }}<small v-if="tile.city.attribution?.religion">Added by {{ tile.city.attribution.religion.name }}</small></dd>
@@ -26,7 +26,7 @@
         </form>
       </details>
       <button v-if="admin && !preview" @click="loadHistory">Edit history</button>
-      <ol v-if="history.length"><li v-for="row in history" :key="row.id">{{row.record.field}}: {{row.record.value}} · {{row.record.author_name}}
+      <ol v-if="history.length"><li v-for="row in history" :key="row.id">{{row.record.field}}: {{row.record.value}}, {{row.record.author_name}}
         <button :disabled="busy" @click="restore(row)">Restore</button></li></ol>
       <p v-if="message" role="status">{{message}}</p>
     </template>

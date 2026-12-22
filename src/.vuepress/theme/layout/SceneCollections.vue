@@ -74,11 +74,11 @@
       <template v-else-if="collection">
         <header class="collection-heading">
           <h2>{{ collection.title }}</h2>
-          <p class="collection-byline">Curated by <router-link v-if="collection.showcase_id" :to="`/supporters/profile/?id=${collection.showcase_id}`">{{ collection.display_name }}</router-link><span v-else>{{ own ? 'you' : collection.display_name || 'CBR reader' }}</span><span aria-hidden="true"> · </span>{{ collection.scenes.length }} {{ collection.scenes.length === 1 ? 'scene' : 'scenes' }}{{ own && !own.published ? ' · Private' : '' }}</p>
+          <p class="collection-byline">Curated by <router-link v-if="collection.showcase_id" :to="`/supporters/profile/?id=${collection.showcase_id}`">{{ collection.display_name }}</router-link><span v-else>{{ own ? 'you' : collection.display_name || 'CBR reader' }}</span>, {{ collectionEntryCount(collection.scenes.length) }}{{ own && !own.published ? ', Private' : '' }}</p>
           <p v-if="collection.description" class="collection-description">{{ collection.description }}</p>
         </header>
         <p v-if="previewError" role="alert">{{ previewError.message }} <button @click="previewError.retry()">Retry</button></p>
-        <CollectionReader v-else :key="collection.id" :collection="collection" :episodes="episodes" :metadata-loading="previewLoading" />
+        <CollectionReader v-else :key="collection.id" :collection="collection" :episodes="episodes" :map="map" :metadata-loading="previewLoading" />
       </template>
       <section v-else-if="!error" class="unavailable">
         <h2>Collection unavailable</h2><p>This collection may be private or have been removed.</p>
@@ -92,7 +92,7 @@
 import { getSupabaseClient } from '../supabaseClient';
 import { getCollectionStore } from '../components/collections/collectionStore.js';
 import { getCollection, listCollections } from '../components/collections/collectionApi.mjs';
-import { blankCollection, loadCollectionEpisodes } from '../components/collections/collectionModel.mjs';
+import { blankCollection, collectionEntryCount, loadCollectionEpisodes } from '../components/collections/collectionModel.mjs';
 import { buildFavourites } from '../components/spotlight/spotlightModel.mjs';
 import { fetchReactionRows } from '../components/spotlight/spotlightData.mjs';
 import { collectionRoute } from '../components/spotlight/collectionRoutes.mjs';
@@ -107,7 +107,7 @@ import '../components/collections/collectionPresentation.css';
 export default {
   mixins: [editorGuard],
   components: { SceneSelection, ReaderIcon, AlbumsNav, CollectionReader, CollectionLibrary },
-  props: { episodes: Array, previewLoading: Boolean, previewError: Object },
+  props: { episodes: Array, map: Object, previewLoading: Boolean, previewError: Object },
   emits: ['collection', 'open-account'],
   data:()=>({store:null,state:null,client:null,loading:true,error:'',metadataError:'',metadataLoading:false,editorAlbums:[],rows:[],total:0,publicCollection:null,draft:blankCollection(),busy:false,message:'',confirmDelete:false,editorVersion:0,savedDraft:'',favourites:[],favouritesLoading:false,favouritesError:false}),
   computed:{
@@ -123,6 +123,7 @@ export default {
   mounted(){this._alive=true;this.client=getSupabaseClient();this.store=getCollectionStore();if(this.store){this.state=this.store.state;this._release=this.store.retain();}if(this.editing)this.loadMetadata();this.load();},
   beforeUnmount(){this._alive=false;this._request++;this._release?.();},
   methods:{
+    collectionEntryCount,
     collectionLink(id, edit = false) {
       return collectionRoute(this.$route.query, { id, edit: edit ? '1' : null });
     },

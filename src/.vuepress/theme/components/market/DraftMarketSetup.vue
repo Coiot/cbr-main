@@ -10,7 +10,7 @@
     <p v-if="error" role="alert">{{ error }}</p>
     <template v-if="setup">
       <p role="status" class="draft-state">
-        <strong>Draft · {{ setup.review === 'reviewed' ? 'Reviewed' : 'Awaiting editor review' }}</strong>
+        <strong>Draft, {{ setup.review === 'reviewed' ? 'Reviewed' : 'Awaiting editor review' }}</strong>
         <span>Season {{ setup.season }}, Episode {{ setup.episode }}</span>
       </p>
       <div v-if="setup.review === 'reviewed'" class="setup-picker">
@@ -25,6 +25,7 @@
       </div>
       <article v-for="(market, index) in setup.markets" :key="market.number">
         <h3>{{ market.number }}. {{ market.question }}</h3>
+        <p v-if="market.weekly">Turn {{ market.weekly.openingTurn }}, {{ marketEvidence(market.weekly.reading) }}</p>
         <dl>
           <template v-for="outcome in setupOutcomes" :key="outcome">
             <dt>{{ outcome }}</dt>
@@ -35,10 +36,13 @@
           <a v-for="(cite, i) in market.scenes" :key="i" :href="cite.url">Opening scene {{ cite.scene }}</a>
         </p>
         <section v-if="resolution" class="draft-outcome" aria-label="Draft resolution">
-          <h4>Episode {{ resolution.episode }} draft outcome · {{ resolution.results[index].outcome }}</h4>
-          <p>{{ resolution.results[index].reason }}</p>
+          <h4>Episode {{ resolution.episode }} draft outcome, {{ resolution.results[index].outcome }}</h4>
+          <p>{{ marketEvidence(resolution.results[index].reason) }}</p>
           <p v-if="resolution.results[index].citations.length" class="draft-scenes">
-            <a v-for="(cite, i) in resolution.results[index].citations" :key="i" :href="cite.url">{{ cite.label }}</a>
+            <template v-for="(cite, i) in resolution.results[index].citations" :key="i">
+              <a v-if="cite.url" :href="cite.url">{{ cite.label }}</a>
+              <span v-else>{{ cite.label }}</span>
+            </template>
           </p>
         </section>
       </article>
@@ -48,6 +52,7 @@
 </template>
 
 <script setup>
+import { marketEvidence } from './marketEvidence.mjs';
 import { ref, watch } from 'vue';
 import ExchangeDialog from './ExchangeDialog.vue';
 import ExchangeGlyph from './ExchangeGlyph.vue';

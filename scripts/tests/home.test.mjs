@@ -70,7 +70,7 @@ test('Home uses a recent guest bookmark for both the card and Continue Reading, 
     [episode(5).path]: { resume_scene: 2, resumeTime: 500 },
   };
   const reading = homeReading(pages, feed.episodes, records, null);
-  assert.equal(reading.detail, activeSeasonLabel + ' · Episode 3');
+  assert.equal(reading.detail, activeSeasonLabel + ', Episode 3');
   assert.equal(reading.label, 'Return to Bookmark');
   assert.equal(reading.scene, 21);
   assert.equal(reading.scenes, 80);
@@ -86,7 +86,7 @@ test('Home uses a recent guest bookmark for both the card and Continue Reading, 
 test('Home resumes other albums, clamps scene numbers and keeps power rankings identifiable with spoilers hidden', () => {
   const row = { page_path: ranking.path, resume_scene: 52, updated_at: '2026-02-01' };
   const reading = homeReading(pages, feed.episodes, { [ranking.path]: row }, 'reader');
-  assert.equal(reading.detail, activeSeasonLabel + ' · Power Rankings · Episode 5');
+  assert.equal(reading.detail, activeSeasonLabel + ', Power Rankings, Episode 5');
   assert.deepEqual(reading.to, { path: ranking.path, hash: '#scene-21' });
   assert.equal(homeCard(feed.ranking, { [ranking.path]: row }, true, []).hidden, true);
 });

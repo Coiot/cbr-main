@@ -2,7 +2,7 @@
   <div class="outcome-grid">
     <article v-for="result in results" :key="result.seat" class="decision">
       <div class="vote-row">
-        <span class="supporter-eyebrow">{{ region.seats > 1 ? 'Seat ' + result.seat : 'Result' }} · {{ count.total }} ballots</span>
+        <span class="supporter-eyebrow">{{ region.seats > 1 ? 'Seat ' + result.seat : 'Result' }}, {{ count.total }} ballots</span>
         <span v-if="result.margin != null" class="edge">{{ result.margin ? 'Won by ' + marginLabel(result.margin) : 'Tied finish' }}</span>
       </div>
       <template v-if="result.winner">

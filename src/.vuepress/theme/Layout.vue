@@ -34,7 +34,7 @@
           </div>
 
           <div v-else-if="$page.frontmatter.layout">
-            <component :is="$page.frontmatter.layout" :key="$page.frontmatter.election" />
+            <component :is="pageLayout" :key="$page.frontmatter.election" />
           </div>
 
           <Home v-else-if="$page.frontmatter.home" />
@@ -45,7 +45,7 @@
     </Suspense>
 
     <router-link v-if="shouldShowSupportLink"
-      class="site-support-link" :class="{ 'in-flow': ['CommunitySpotlight', 'SupporterProfile', 'MyPowerRankings', 'CommunitySeason', 'PredictionMarket'].includes($page.frontmatter.layout) }" to="/support/">
+      class="site-support-link" :class="{ 'in-flow': $page.frontmatter.localLab || ['CommunitySpotlight', 'SupporterProfile'].includes($page.frontmatter.layout) }" to="/support/">
       Keep the Show Going!
     </router-link>
     <SiteFooter :footer="$page.frontmatter.footer" />
@@ -86,9 +86,7 @@ export default {
     ...(import.meta.env.DEV && typeof location !== "undefined" &&
       ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
       ? {
-          MyPowerRankings: defineAsyncComponent(() => import("./layout/MyPowerRankings.vue")),
-          CommunitySeason: defineAsyncComponent(() => import("./layout/CommunitySeason.vue")),
-          PredictionMarket: defineAsyncComponent(() => import("./layout/ExchangeReader.vue")),
+          ReaderLab: defineAsyncComponent(() => import("./layout/ReaderLab.vue")),
         }
       : {}),
     EditionList: defineAsyncComponent(() => import("./components/albums/EditionList.vue")),
@@ -123,6 +121,10 @@ export default {
   },
 
   computed: {
+    pageLayout() {
+      const { layout, localLab } = this.$page.frontmatter;
+      return import.meta.env.DEV && localLab ? "ReaderLab" : layout;
+    },
     isAlbumReader() {
       return Boolean(this.$page.frontmatter.edition || this.$page.frontmatter.pr);
     },

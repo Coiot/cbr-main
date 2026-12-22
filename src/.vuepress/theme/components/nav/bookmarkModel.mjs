@@ -17,7 +17,7 @@ export function bookmarkEntries(rows, pages) {
     const total = Number(meta.scene_count || meta.scenes?.length);
     if (!Number.isSafeInteger(row.scene) || row.scene < 1 || !(total >= row.scene)) continue;
     const { edition, label, title } = episodeHeading(page);
-    const caption = [edition, label].filter(Boolean).join(' · ');
+    const caption = [edition, label].filter(Boolean).join(', ');
     const season = albumSeason(row.path);
     const number = label.match(/[\d.]+/)?.[0];
     const shortcut = number ? `${season}e${number} ${season} ep ${number}` : '';

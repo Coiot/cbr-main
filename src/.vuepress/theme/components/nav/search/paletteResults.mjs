@@ -14,7 +14,7 @@ export function buildArchiveItems(pages, editions, emblems) {
     const title = String(meta.title || fallback || '').trim();
     if (!title) continue;
     const season = albumSeason(path);
-    const subtitle = [seasonLabel(season), meta.release_date, meta.narrated_by].filter(Boolean).join(' · ');
+    const subtitle = [seasonLabel(season), meta.release_date, meta.narrated_by].filter(Boolean).join(', ');
     items.push({
       type: 'episode', id: 'episode:' + path, title, subtitle, path, season, isRanking: path.startsWith('/albums/pr/'),
       sortDate: Date.parse(meta.date || meta.release_date) || 0,
@@ -27,7 +27,7 @@ export function buildArchiveItems(pages, editions, emblems) {
       const to = historyPath(season, title);
       const leader = civ.leader.trim();
       const names = aliases[season]?.[title] || [];
-      const subtitle = [leader, seasonLabel(season)].filter(Boolean).join(' · ');
+      const subtitle = [leader, seasonLabel(season)].filter(Boolean).join(', ');
       items.push({
         type: 'competitor', id: 'competitor:' + to, title, subtitle, season, to, leader,
         emblem: emblems[to], initials: title.replace(/^The /, '').split(/[- ]/).slice(0, 2).map(w => w[0]).join(''),
@@ -40,7 +40,7 @@ export function buildArchiveItems(pages, editions, emblems) {
     const season = 's' + number;
     for (const hub of [false,true]) {
       const title = hub ? 'Voting Results' : archive ? 'My ballots' : 'Regional Voting';
-      const subtitle = seasonLabel(season) + (hub ? ' · Lineup and replays' : archive ? ' · Ballot history' : ' · Vote for civilizations');
+      const subtitle = seasonLabel(season) + (hub ? ', Lineup and replays' : archive ? ', Ballot history' : ', Vote for civilizations');
       items.push({ id:'voting:' + season + (hub ? ':hub' : ''), type:'voting', season, title, subtitle,
         active:!hub && !archive, to:hub ? { path:votingPath(number,'hub'), query:archive ? { view:'archive' } : {} } : votingPath(number),
         searchText:normalizeText([title,subtitle,season,'vote voting election',hub ? 'hub' : 'ballot'].join(' ')) });
@@ -67,7 +67,7 @@ export function sceneDisplay(item) {
   const title = item.sceneTitle && item.sceneTitle !== String(item.sceneNumber) ? item.sceneTitle : 'Scene ' + item.sceneNumber;
   const label = item.albumTitle.match(/^(?:power rankings:\s*)?(?:episode|part)\s*[\d.]+(?:\s*part\s*\d+)?/i)?.[0] || item.albumTitle;
   return { ...item, title, season, subtitle: [seasonLabel(season), label, title === 'Scene ' + item.sceneNumber ? '' :
-    'Scene ' + item.sceneNumber].filter(Boolean).join(' · ') };
+    'Scene ' + item.sceneNumber].filter(Boolean).join(', ') };
 }
 
 function scoreItem(item, query, terms, name, snapshotId) {
@@ -145,7 +145,7 @@ export function startSections(items, reading, latestMap, allow, protectedMode = 
     if (!item) continue;
     const kind = isRanking ? 'Power Rankings' : item.season === 'mk2' ? 'Part' : 'Episode';
     const title = protectedMode ? 'Available ' + kind : 'Latest ' + kind;
-    quick.push({ ...item, title, subtitle: seasonLabel(item.season) + ' · ' + item.title });
+    quick.push({ ...item, title, subtitle: seasonLabel(item.season) + ', ' + item.title });
   }
   const ballot = items.find(i => i.type === 'voting' && i.active && allow(i));
   if (ballot) quick.push(ballot);

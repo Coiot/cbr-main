@@ -18,9 +18,9 @@ export function archiveEntry(post, edition) {
   const part = Number(match?.[2]) || null;
   const unit = edition.id === 'mk2' ? 'Part' : 'Episode';
   const seasonName = season.startsWith('s') ? 'Season ' + season.slice(1) : edition.navLabel;
-  const detail = part ? ' · Part ' + part : '';
+  const detail = part ? ', Part ' + part : '';
   const label = other || number === null ? original :
-    isRanking ? seasonName + ' · Ep. ' + number : unit + ' ' + number + detail;
+    isRanking ? seasonName + ', Ep. ' + number : unit + ' ' + number + detail;
   let title = original;
   if (isRanking && number !== null) title = seasonName + ' Power Rankings';
   else if (!other && number !== null) {

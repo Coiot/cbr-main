@@ -5,7 +5,7 @@
       <h3>Community</h3>
       <p v-if="loading" role="status">Loading notes…</p>
       <article v-for="note in visibleNotes" :key="note.author" class="community-tile-note">
-        <strong>{{note.author_name}}</strong><span v-if="note.is_hidden" class="official-muted"> · Hidden</span>
+        <strong>{{note.author_name}}</strong><span v-if="note.is_hidden" class="official-muted">, Hidden</span>
         <p>{{note.body}}</p>
         <button v-if="moderator" type="button" :disabled="saving" @click="moderate(note)">{{note.is_hidden?'Restore':'Hide'}}</button>
       </article>

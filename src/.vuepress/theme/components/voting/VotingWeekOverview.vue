@@ -1,32 +1,40 @@
 <template>
-  <section class="supporter-panel week-overview" :class="{ 'released-week':released }" aria-labelledby="overview-title">
-    <header>
+  <section id="week-overview" class="supporter-panel week-overview vote-target" :class="{ 'released-week':released }"
+    tabindex="-1" aria-labelledby="overview-title">
+    <header :class="{ 'ballot-status': reviewing || receipt, reviewing }">
       <div>
-        <h2 id="overview-title" class="vote-target" tabindex="-1">{{ released ? 'Week ' + week + ' · ' + name : name + ' · ' + (results ? 'Regional Winners' : cast ? 'Your Cast Ballot' : readonly ? 'Voting closed' : 'Review your ballot') }}</h2>
-        <div v-if="receipt" class="cast-receipt" role="status">
-          <p><strong>Week {{ week }} ballot cast</strong>
-            <template v-if="receipt.submittedAt"> · <time :datetime="receipt.submittedAt">{{ submittedTime }}</time></template>
-          </p>
-          <router-link :to="receipt.to">View cast ballot ↓</router-link>
-        </div>
+        <h2 id="overview-title">
+          <ReaderIcon v-if="receipt" class="cast-check" name="check" :size="24" />{{ heading }}
+        </h2>
         <p v-if="!results" class="rank-summary">
-          <strong>{{ rankedCount }} ranked · {{ skipped.length }} skipped</strong><span v-if="unrankedCount"> · {{ unrankedCount }} unranked</span>
+          <span v-if="reviewing && !eligibilityReason && !submitting" class="vote-accent">Ready to cast. </span>
+          <strong>{{ rankedCount }} ranked, {{ skipped.length }} skipped</strong><span v-if="unrankedCount">, {{ unrankedCount }} unranked</span>
         </p>
-        <p v-if="released">{{ regions.length }} regions · {{ regions.reduce((n,r) => n + picks[r.id].length,0) }} elected</p>
-        <p v-if="cast && compared.length">First choices elected · {{ matched }} of {{ compared.length }} ranked {{ compared.length === 1 ? 'region' : 'regions' }} with results.</p>
-        <p v-if="mapOpen && artwork && !released">{{ results ? 'Each highlighted emblem marks a regional winner.' : 'Your top choice is highlighted in each region, or your top two where there are two slots.' }}</p>
+        <p v-if="receipt?.submittedAt" class="submitted-time"><time :datetime="receipt.submittedAt">{{ submittedTime }}</time></p>
+        <p v-if="released">{{ regions.length }} regions, {{ regions.reduce((n,r) => n + picks[r.id].length,0) }} elected</p>
       </div>
+      <BallotButton v-if="reviewing" class="supporter-primary" :reason="submitting ? 'Submitting your ballot…' : eligibilityReason" @activate="$emit('cast')">
+        {{ submitting ? 'Submitting…' : 'Cast Week ' + week + ' Ballot' }}
+      </BallotButton>
+      <BallotDownload v-else-if="receipt" :rows="downloadRows" :atlas="art?.world" :sprite-url="art?.url('roster-emblems.webp')"
+        :title="'Civ Battle Royale, Season ' + $page.frontmatter.seasonNumber + ' Ballot'"
+        :filename="'cbr-season-' + $page.frontmatter.seasonNumber + '-week-' + week + '-ballot.png'" />
+    </header>
+    <div v-if="artwork || receipt || (reviewing && skipped.length)" class="vote-row overview-tools">
+      <div v-if="reviewing && !submitting && skipped.length" class="skipped-regions">
+        <h3>Edit Skipped Regions</h3>
+        <ul>
+          <li v-for="region in skipped" :key="region.id">
+            <button type="button" :aria-label="'Rank ' + region.name" @click="$emit('edit', region.id)">{{ region.name }}</button>
+          </li>
+        </ul>
+      </div>
+      <router-link v-if="receipt" :to="receipt.to">View cast ballot ↓</router-link>
       <button v-if="artwork" type="button" class="map-toggle" :aria-expanded="mapOpen"
         aria-controls="week-map" @click="mapOpen = !mapOpen">{{ mapOpen ? 'Hide week map' : 'Show week map' }}</button>
-    </header>
-    <div v-if="!results && !readonly && skipped.length" class="skipped-regions">
-      <h3>Edit skipped regions</h3>
-      <ul>
-        <li v-for="region in skipped" :key="region.id">
-          <button type="button" :aria-label="'Rank ' + region.name" @click="$emit('edit', region.id)">{{ region.name }}</button>
-        </li>
-      </ul>
     </div>
+    <p v-if="cast && compared.length">Your first choice won in {{ matched }} of {{ compared.length }} ranked {{ compared.length === 1 ? 'region' : 'regions' }} with results.</p>
+    <p v-if="mapOpen && artwork && !released">{{ results ? 'Each highlighted emblem marks a regional winner.' : 'Your top choice is highlighted in each region, or your top two where there are two slots.' }}</p>
     <div class="overview-body" :class="{ portrait: mapOpen && !released && artwork && artwork.width < 1.2 * artwork.height }">
       <div v-if="artwork" v-show="mapOpen" id="week-map" class="map-viewport"
         role="region" :aria-label="name + ' voting map'">
@@ -66,7 +74,7 @@
             <span v-else-if="cast && !rankings[region.id]" class="supporter-muted">No ballot on record</span>
             <div v-if="cast && elections[region.id]?.length" class="comparison">
               <span v-if="elections[region.id].includes(rankings[region.id]?.[0])" class="vote-accent">✓ Your first choice won</span>
-              <span v-else>Elected · {{ elections[region.id].map(id => candidateLabel(region,id)).join(', ') }}</span>
+              <span v-else>Elected, {{ elections[region.id].map(id => candidateLabel(region,id)).join(', ') }}</span>
               <router-link :to="{ path:$page.frontmatter.votingBase+'hub/', query:{region:region.id,view:$page.frontmatter.votingArchived ? 'archive' : undefined} }">Watch replay</router-link>
             </div>
             <details v-if="(rankings[region.id]?.length ?? 0) > region.seats">
@@ -78,7 +86,7 @@
                 </li>
               </ol>
             </details>
-            <button v-if="!readonly && rankings[region.id]?.length !== 0" class="edit-link" type="button" :aria-label="'View ballot for ' + region.name" @click="$emit('edit', region.id)">Edit ranking</button>
+            <button v-if="reviewing && !submitting && rankings[region.id]?.length !== 0" class="edit-link" type="button" :aria-label="'Edit ranking for ' + region.name" @click="$emit('edit', region.id)">Edit ranking</button>
           </template>
         </section>
       </div>
@@ -88,14 +96,28 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import ReaderIcon from '../albums/ReaderIcon.vue';
+import BallotButton from './BallotButton.vue';
+import BallotDownload from '../BallotDownload.vue';
+import { weeklyBallotRows } from './weeklyBallot.mjs';
 import { regionArt } from './votingArtwork.js';
 import VotingMapImage from './VotingMapImage.vue';
 import { weekEmblems } from './mapEmblems.mjs';
 const props = defineProps({
-  week:Number, name:String, regions:Array, results:Boolean, released:Boolean, readonly:Boolean, cast:Boolean, receipt:Object, replayId:String, elections:{ type:Object, default:() => ({}) },
+  week:Number, name:String, regions:Array, results:Boolean, released:Boolean, readonly:Boolean, cast:Boolean, receipt:Object, submitting:Boolean, eligibilityReason:String,
+  replayId:String, elections:{ type:Object, default:() => ({}) },
   rankings:{ type:Object, default:() => ({}) }, outcomes:{ type:Object, default:() => ({}) },
 });
-const emit = defineEmits(['edit','replay']);
+const emit = defineEmits(['edit','replay','cast']);
+const reviewing = computed(() => !props.results && !props.readonly && !props.cast);
+const downloadRows = () => weeklyBallotRows(props.regions, props.rankings, props.week, props.name);
+const heading = computed(() => {
+  if (props.released) return 'Week ' + props.week + ', ' + props.name;
+  if (props.results) return props.name + ', Regional Winners';
+  if (props.receipt) return 'Week ' + props.week + ' ballot cast';
+  if (props.cast) return props.name + ', Your Cast Ballot';
+  return props.name + (props.readonly ? ', Voting closed' : ', Review your ballot');
+});
 const openReplay = computed(() => props.replayId);
 const mapOpen = ref(props.results && !props.released);
 function toggleReplay(id) { emit('replay', openReplay.value === id ? null : id); }
@@ -128,10 +150,32 @@ function candidateLabel(region, id) {
 .week-overview h2, .week-overview h3 { margin:0; }
 .week-overview p { margin:.15rem 0 0; color:var(--color-text-muted); }
 .week-overview .rank-summary { color:var(--panel-text-color); }
-.cast-receipt { border-inline-start:2px solid var(--accent-color); padding:.3rem .8rem; margin-block:.6rem; }
-.cast-receipt strong { color:var(--panel-text-color); }
-.cast-receipt a { display:inline-block; margin-block-start:.25rem; }
-.skipped-regions { margin-block:0 1rem; }
+.ballot-status {
+  padding:1rem 1.15rem; background:var(--vote-wash); border:1px solid var(--vote-edge); border-radius:.8rem;
+}
+.ballot-status.reviewing { background:color-mix(in srgb,var(--accent-color) 8%,var(--panel-bg-color)); }
+.ballot-status .vote-accent { font-weight:700; }
+.cast-check { margin-right:.5rem; color:var(--field-label-color); }
+.submitted-time { font-size:.9rem; }
+.ballot-status :deep(.ballot-download button) { flex:1 1 auto; border-color:var(--vote-edge); }
+.overview-tools { margin-bottom:.8rem; }
+.overview-tools .map-toggle { margin-left:auto; }
+.week-overview:not(:has(.ballot-status)) { display:grid; grid-template-columns:1fr auto; align-items:center; }
+.week-overview:not(:has(.ballot-status)) > :is(.overview-body,p) { grid-column:1/-1; }
+@media (min-height:600px) {
+  .ballot-status.reviewing { position:sticky; top:0; z-index:3; }
+  .reviewing ~ * :is(button,summary) { scroll-margin-top:12rem; }
+}
+@container voting (max-width:42rem) {
+  .week-overview:not(:has(.ballot-status)) { display:block; }
+  .ballot-status { padding:.85rem; }
+  .ballot-status h2 { font-size:1.25rem; }
+  .ballot-status :is(.rank-summary,.submitted-time) { font-size:.9rem; }
+  .ballot-status > * { width:100%; }
+}
+@container voting (max-width:20rem) {
+  .ballot-status :deep(.ballot-download button) { padding-inline:.35rem; font-size:.9rem; }
+}
 .skipped-regions h3 { font-size:.95rem; }
 .skipped-regions ul { display:flex; gap:.45rem; flex-wrap:wrap; list-style:none; margin:.35rem 0 0; padding:0; }
 .skipped-regions button { border-color:var(--panel-border-color); border-radius:6px; padding:.35rem .75rem; }

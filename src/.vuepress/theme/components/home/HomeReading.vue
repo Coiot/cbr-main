@@ -16,13 +16,13 @@
     </template>
     <template v-else-if="reading?.caughtUp">
       <div class="home-label"><ReaderIcon name="check" />All caught up</div>
-      <h2>You’ve finished the latest episode</h2>
+      <h2>You’ve Finished the Latest Episode</h2>
       <p>Revisit the {{ activeSeasonLabel }} archive or pick up an earlier season.</p>
       <router-link class="home-button" to="/albums/">Browse albums<ReaderIcon name="next" /></router-link>
     </template>
     <template v-else-if="reading">
       <div class="home-label"><ReaderIcon name="book" />{{ reading.label }}</div>
-      <h2>{{ hideSpoilers ? activeSeasonLabel + ' · ' + reading.detail : reading.title }}</h2>
+      <h2>{{ hideSpoilers ? activeSeasonLabel + ', ' + reading.detail : reading.title }}</h2>
       <p>{{ reading.remaining }} {{ reading.remaining === 1 ? 'episode' : 'episodes' }} to catch up on</p>
       <router-link class="home-button" :to="reading.to">Read {{ reading.detail }}<SpoilerBadge :to="reading.to" /><ReaderIcon name="next" /></router-link>
     </template>

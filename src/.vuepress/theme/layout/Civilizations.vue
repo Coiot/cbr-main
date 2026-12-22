@@ -7,7 +7,7 @@
         <div>
           <p class="kicker">{{ edition.navLabel }}</p>
           <h1>{{ profile.name }}</h1>
-          <p class="credit">Led by {{ profile.leader }} · Created by {{ profile.author }}</p>
+          <p class="credit">Led by {{ profile.leader }}, Created by {{ profile.author }}</p>
         </div>
       </header>
       <nav class="summary" aria-label="History sections">
@@ -29,7 +29,7 @@
         <p class="explanation">Scenes matched by name in titles, narration and reports. Mentions can include references to earlier events.</p>
         <details v-for="entry in ordered" :key="entry.path">
           <summary>
-            <strong v-if="$spoilers.warns(entry.path)">{{ unit }} {{ entry.number }}{{ entry.part ? ' · Part ' + entry.part : '' }}<SpoilerBadge placement="text" /></strong>
+            <strong v-if="$spoilers.warns(entry.path)">{{ unit }} {{ entry.number }}{{ entry.part ? ', Part ' + entry.part : '' }}<SpoilerBadge placement="text" /></strong>
             <strong v-else class="spoiler-preview">{{ entry.title }}</strong>
             <span>{{ entry.scenes.length }} {{ entry.scenes.length === 1 ? 'scene' : 'scenes' }}</span>
           </summary>
@@ -103,7 +103,7 @@ export default {
     backLink() {
       if (this.votingReturn) return { to:this.votingReturn, label:'Back to voting results', onClick:this.backToResults };
       if (this.mapReturn) return {
-        to: this.mapReturn.to, protectedMap:true, label: 'Back to map · Turn ' + this.mapReturn.turn, onClick: this.returnToMap,
+        to: this.mapReturn.to, protectedMap:true, label: 'Back to map, Turn ' + this.mapReturn.turn, onClick: this.returnToMap,
       };
       if (this.profile) return this.directoryLink;
       return { to: { path: '/albums/', query: { edition: this.edition.id } }, label: this.edition.navLabel + ' albums' };

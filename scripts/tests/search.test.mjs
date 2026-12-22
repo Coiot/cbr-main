@@ -34,9 +34,9 @@ test('compact search payload omits image URLs and preserves scene labels and dee
   assert.equal(JSON.stringify(data).includes('large.jpg'), false);
   const items = createSceneSearchItems(data);
   assert.equal(items.length, 5);
-  assert.equal(items[0].title, 'Those Who Remain · Scene 1: Corpse Voyage');
+  assert.equal(items[0].title, 'Those Who Remain, Scene 1: Corpse Voyage');
   assert.equal(items[0].path, '/albums/s5/Episode34/#scene-1');
-  assert.equal(items[1].title, 'Those Who Remain · Scene 2');
+  assert.equal(items[1].title, 'Those Who Remain, Scene 2');
   assert.equal(items[2].path, '/albums/s5/Episode34/#scene-3');
   assert.throws(() => createSceneSearchItems({ version: 99, albums: [] }));
 });

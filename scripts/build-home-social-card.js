@@ -18,10 +18,9 @@ const OUTPUT_PNG_PATH =
 const EPISODE_CARD_DIR =
   process.env.SOCIAL_CARD_EPISODE_DIR ||
   path.join(PUBLIC_DIR, "social/episodes");
-const EPISODE_CARD_LIMIT = Number.parseInt(
-  process.env.SOCIAL_CARD_EPISODE_LIMIT || "3",
-  10
-);
+const EPISODE_CARD_LIMIT = process.env.SOCIAL_CARD_EPISODE_LIMIT;
+// Season 5 introduced dedicated episode cards. Older albums use their covers.
+const FIRST_SEASON_WITH_EPISODE_CARDS = 5;
 const WIDTH = Number.parseInt(process.env.SOCIAL_CARD_WIDTH || "1200", 10);
 const HEIGHT = Number.parseInt(process.env.SOCIAL_CARD_HEIGHT || "630", 10);
 const PADDING = Number.parseInt(process.env.SOCIAL_CARD_PADDING || "50", 10);
@@ -53,10 +52,10 @@ function walkMarkdown(dir) {
   return files;
 }
 
-function isSeasonAlbum(filePath) {
+function albumSeason(filePath) {
   const relative = path.relative(ALBUMS_DIR, filePath);
   const [top] = relative.split(path.sep);
-  return /^s\d+/i.test(top || "");
+  return Number(/^s(\d+)$/i.exec(top)?.[1] || 0);
 }
 
 function parseEpisode(filePath) {
@@ -168,45 +167,42 @@ async function buildSocialCard() {
   const allAlbums = published
     .filter(file => path.basename(file).toLowerCase() !== "readme.md")
     .map(parseEpisode).filter(Boolean).sort((a, b) => b.timestamp - a.timestamp);
-  const episodes = allAlbums.filter(album => isSeasonAlbum(album.filePath));
+  const episodes = allAlbums.filter(album => albumSeason(album.filePath) > 0);
   const covers = new Map();
   function coverFor(album) {
-    if (!covers.has(album.image)) covers.set(album.image, loadImageData(album.image));
+    if (!covers.has(album.image)) {
+      covers.set(album.image, loadImageData(album.image).catch(error => {
+        console.warn("Cover unavailable for " + album.title + ": " + error.message);
+        return "";
+      }));
+    }
     return covers.get(album.image);
   }
   const defaults = { width: 1200, height: 630, padding: 50, accent: ACCENT, brand: SITE_TITLE, domain: SITE_URL };
-  const site = buildCardSvg({ ...defaults, title: "Civ Battle Royale", season: "Civilization V", date: "" });
+  const site = buildCardSvg({ ...defaults, title: "Civ Battle Royale", season: "Civilization V", date: "", siteCard: true });
   writeChanged(path.join(PUBLIC_DIR, "social/site.png"), await renderPng(site));
 
   const indexes = published.filter(file => path.basename(file).toLowerCase() === "readme.md");
-  for (const file of indexes) {
+  await Promise.all(indexes.map(async file => {
     const index = yamlFrontMatter.loadFront(fs.readFileSync(file, "utf8"));
-    if (!index.image?.startsWith("/social/archive")) continue;
+    if (!index.image?.startsWith("/social/archive")) return;
     const album = allAlbums.find(item => item.image && item.filePath.startsWith(path.dirname(file) + path.sep));
-    if (!album) continue;
+    if (!album) return;
     const destination = path.join(PUBLIC_DIR, index.image);
-    let imageData;
-    try {
-      imageData = await coverFor(album);
-    } catch (error) {
-      if (!fs.existsSync(destination)) throw error;
-      console.warn("Keeping existing archive card for " + index.title + ": " + error.message);
-      continue;
-    }
+    const imageData = await coverFor(album);
+    if (!imageData && fs.existsSync(destination)) return;
     const svg = buildCardSvg({ ...defaults, title: file === path.join(ALBUMS_DIR, "README.md") ? "Episode Archive" : index.title,
       season: "Album Archive", date: "", imageData });
     writeChanged(destination, await renderPng(svg));
-  }
+  }));
   const latest = episodes[0];
-  const selected = episodes.slice(0, Math.max(0, EPISODE_CARD_LIMIT));
+  const selected = new Set(EPISODE_CARD_LIMIT
+    ? episodes.slice(0, Math.max(0, Number.parseInt(EPISODE_CARD_LIMIT, 10)))
+    : episodes.filter(album => albumSeason(album.filePath) >= FIRST_SEASON_WITH_EPISODE_CARDS));
   // The homepage still features the latest release when episode generation is disabled.
-  for (const episode of selected.length ? selected : [latest]) {
-    let imageData = "";
-    try {
-      imageData = episode ? await coverFor(episode) : "";
-    } catch (error) {
-      console.warn("Cover unavailable for " + episode.title + ": " + error.message);
-    }
+  const cards = [...new Set([latest, ...selected])];
+  async function writeEpisodeCards(episode) {
+    const imageData = episode ? await coverFor(episode) : "";
     const data = {
       title: episode?.title || SITE_TITLE, season: episode?.edition || "",
       date: String(episode?.release_date || "").replace(/\b0(\d),/, "$1,"),
@@ -219,11 +215,14 @@ async function buildSocialCard() {
       writeChanged(OUTPUT_PATH, svg);
       writeChanged(OUTPUT_PNG_PATH, png);
     }
-    if (episode && selected.length && (imageData || !fs.existsSync(path.join(EPISODE_CARD_DIR, toEpisodeSlug(episode.filePath) + ".png")))) {
-      const svg = buildCardSvg(data);
-      const png = await renderPng(svg);
-      writeChanged(path.join(EPISODE_CARD_DIR, toEpisodeSlug(episode.filePath) + ".png"), png);
+    if (!selected.has(episode)) return;
+    const destination = path.join(EPISODE_CARD_DIR, toEpisodeSlug(episode.filePath) + ".png");
+    if (imageData || !fs.existsSync(destination)) {
+      writeChanged(destination, await renderPng(buildCardSvg(data)));
     }
+  }
+  for (let offset = 0; offset < cards.length; offset += 6) {
+    await Promise.all(cards.slice(offset, offset + 6).map(writeEpisodeCards));
   }
 }
 

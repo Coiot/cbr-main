@@ -56,7 +56,7 @@ export function historicalReplay(region) {
     const beat = Math.min(600, Math.max(400, 60000 / recorded.total));
     function addArrival(votes, arrival) {
       frames.push({ at:Math.round(votes * beat), phase:'recorded', votes, counts:{ ...counts }, elected:[], arrival, scale:seatScales[0],
-        label:'Recorded first choices · ' + votes + ' of ' + recorded.total });
+        label:'Recorded first choices, ' + votes + ' of ' + recorded.total });
     }
     addArrival(0);
     arrivals[region.number].forEach((id, i) => { counts[id]++; addArrival(i + 1, id); });
@@ -66,7 +66,7 @@ export function historicalReplay(region) {
     const scale = seatScales[slot];
     let decisive;
     for (const [index, { counts, winner }] of rounds.entries()) {
-      const label = (slot ? 'Published second count · Round ' : 'Published round ') + (index + 1);
+      const label = (slot ? 'Published second count, Round ' : 'Published round ') + (index + 1);
       const scores = Object.values(counts);
       const frame = { at, counts, votes:total, elected:[...elected], label, seat:slot + 1, scale };
       if (index && scores.length > 1) {

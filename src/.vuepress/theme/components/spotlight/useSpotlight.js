@@ -15,6 +15,8 @@ import { completeThrough, idsForCivilization } from './spotlightPresentation.mjs
 import { isFavourite, personalReactions, toggleFavourite } from './spotlightStars.mjs';
 import { legacyCollectionRoute, leaveCollections } from './collectionRoutes.mjs';
 import { readPreferences, saveLimits, scopeFor, protectSpotlight } from './spotlightState.mjs';
+import { collectionMapSeason, isMapTurn } from '../collections/collectionModel.mjs';
+import { mapReleaseRequest } from '../community/official/mapReleaseApi.mjs';
 
 export function openAccount() {
   window.dispatchEvent(new CustomEvent('open-account-menu'));
@@ -111,7 +113,9 @@ export function useSpotlight(seed) {
     collection.value?.id === route.query.id ? collection.value?.scenes : null);
   const collectionSeasons = computed(() => {
     const paths = new Set(collectionScenes.value?.map(s => s.path));
-    return [...new Set(catalog.value?.favouriteAlbums.filter(album => paths.has(album.path)).map(e => e.season))];
+    const ids = new Set(catalog.value?.favouriteAlbums.filter(album => paths.has(album.path)).map(e => e.season));
+    if (collectionScenes.value?.some(isMapTurn)) ids.add(collectionMapSeason);
+    return [...ids];
   });
   const filters = computed(() => {
     const { episodes = [], favouriteAlbums = [] } = catalog.value || {};
@@ -208,7 +212,7 @@ export function useSpotlight(seed) {
   const previews = resource([catalog, season, personal, computed(() => personal.value ? account.data.value : null),
     collectionView, collectionScenes], (index, id, mine, rows, inLibrary, selections) => {
     if (!index || !id) return [];
-    if (inLibrary) return selections?.length ? index.loadCollection(selections) : [];
+    if (inLibrary) return selections?.length ? index.loadCollection(selections.filter(entry => !isMapTurn(entry))) : [];
     return mine ? index.loadFavourites(id, rows) : index.loadSeason(id);
   }, []);
   const progressLimits = computed(() => {
@@ -242,6 +246,21 @@ export function useSpotlight(seed) {
     });
   });
   const maxComplete = computed(() => completeThrough(range.value, bounds.value.progress ? progressLimits.value : null));
+  const hasMapTurns = computed(() => Boolean(collectionScenes.value?.some(isMapTurn)));
+  const manifest = resource([hasMapTurns], needed => needed ? mapReleaseRequest({ action: 'manifest' }).then(({ active }) => {
+    if (!active) throw new Error('The official map is unavailable.');
+    return active;
+  }) : null, null);
+  const collectionMap = computed(() => {
+    if (!hasMapTurns.value) return null;
+    const bound = bounds.value;
+    const scope = bound.season === 'all' ? scopeFor(collectionMapSeason, {}, preferences.value) : bound;
+    const completed = bound.progress || scope.progress
+      ? completeThrough((catalog.value?.episodes || []).filter(entry => entry.season === collectionMapSeason), progressLimits.value) ?? -1
+      : null;
+    return { active: manifest.data.value, scope: { ...bound, through: scope.through, completed },
+      failed: manifest.failed.value, retry: manifest.retry };
+  });
   const statsEpisodes = computed(() => {
     if (!bounds.value.progress) return eligible.value;
     const visible = new Map(eligible.value.map(e => [e.path,e]));
@@ -277,5 +296,5 @@ export function useSpotlight(seed) {
   });
   return { ready, preferences, collectionView, collection, filters, season, personal, statistics, seasons, numbers, ceilings, civilizations, change,
     account, userId, myReactions, starPending, writeError, toggleStar, community, eligible, results,
-    maxComplete, statsEpisodes, protectedMode, waiting, error };
+    maxComplete, statsEpisodes, protectedMode, waiting, error, collectionMap };
 }

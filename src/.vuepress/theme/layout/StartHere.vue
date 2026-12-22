@@ -34,7 +34,7 @@
       <router-link v-if="reading?.to" :to="reading.to">
         <span class="spoiler-icon"><ReaderIcon name="book" :size="22" /><SpoilerBadge :to="reading.to" /></span>
         <span>{{ reading.label === 'Return to Bookmark' ? reading.label : 'Continue Reading' }}
-          <strong v-if="reading.scene">{{ reading.detail?.replaceAll(' · ', ' ') || 'Saved album' }} Scene {{ reading.scene }}</strong>
+          <strong v-if="reading.scene">{{ reading.detail || 'Saved album' }}, Scene {{ reading.scene }}</strong>
           <strong v-else>{{ activeSeasonLabel }} {{ reading.detail }}</strong>
         </span>
         <ReaderIcon name="next" />

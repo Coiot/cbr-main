@@ -163,8 +163,7 @@
   text-transform: uppercase;
 }
 .album-list .byline, .album-list .date { color: var(--archive-muted); font-size: .94rem; }
-.album-list .byline { display: flex; flex-wrap: wrap; align-items: center; gap: .14rem .48rem; margin-top: .35rem; }
-.album-list .byline span + span::before { content: '·'; margin-right: .48rem; }
+.album-list .byline { display: flex; flex-wrap: wrap; align-items: center; gap: .14rem .85rem; margin-top: .35rem; }
 .album-list .short-date { display: none; }
 .album-list .progress { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .4rem; font-size: .85rem; color: var(--archive-accent); }
 .album-list progress { accent-color: var(--accent-color); width: 4.5rem; height: .42rem; }

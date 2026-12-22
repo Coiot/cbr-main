@@ -5,40 +5,34 @@
       <div>
         <VotingSeasonNav />
         <h1>Voting Results</h1>
-        <p v-if="ready && entries.length">{{ entries.length }} {{ entries.length === 1 ? 'region' : 'regions' }} · {{ totalWinners }} elected<template v-if="weeks.length"> · {{ weeks.length }} {{ weeks.length === 1 ? 'week' : 'weeks' }}</template></p>
+        <p v-if="ready && entries.length">{{ entries.length }} {{ entries.length === 1 ? 'region' : 'regions' }}, {{ totalWinners }} elected<template v-if="weeks.length">, {{ weeks.length }} {{ weeks.length === 1 ? 'week' : 'weeks' }}</template></p>
       </div>
-      <div class="supporter-actions" :class="{ 'banner-actions': browsingResults }">
-        <router-link v-if="backLink.to.split('?')[0] !== frontmatter.votingBase" class="supporter-button" :to="ballotLink">
+      <div v-if="backLink.to.split('?')[0] !== frontmatter.votingBase" class="supporter-actions banner-actions">
+        <router-link class="supporter-button" :to="ballotLink">
           {{ frontmatter.votingArchived ? 'My ballots' : 'Go to ballot' }}
         </router-link>
-        <button v-if="entries.length > 1" type="button" :class="{ 'supporter-primary': browsingResults }" @click="randomReplay">
-          <svg v-if="browsingResults" width="18" height="18" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
-            <path d="M2 10h7c13 0 15 24 26 24h2v-7l10 10-10 10v-7h-2C20 40 19 16 9 16H2zm0 24h7q4 0 9-7l4 5q-6 8-13 8H2zm24-18q4-6 10-6h1V3l10 10-10 10v-7h-1q-3 0-6 5z"/>
-          </svg>
-          Random replay
-        </button>
       </div>
     </header>
     <p v-if="listError" role="alert">Couldn’t load released results. <button @click="refresh">Retry</button></p>
     <p v-else-if="!ready" role="status">Loading results…</p>
     <template v-else-if="entries.length">
-      <div class="vote-row hub-nav" :class="{ 'results-nav': browsingResults }">
+      <div class="vote-row hub-nav" :class="{ 'results-nav': !route.query.region && !map }">
         <div class="vote-tabs" role="group" aria-label="Results view">
           <button type="button" :aria-pressed="!week && !map" @click="showRegion"><ReaderIcon name="list"/>By Region</button>
           <button v-if="weeks.length" type="button" :aria-pressed="!!week" @click="showWeek"><ReaderIcon name="calendar"/>By Week</button>
           <button v-if="progress" type="button" :aria-pressed="map" @click="showMap"><ReaderIcon name="map"/>Lineup Map</button>
         </div>
-        <label v-if="week" class="switcher">
+        <label v-if="week" class="switcher vote-select">
           <select aria-label="Voting week" :value="week.number" @change="chooseWeek($event.target.value)">
-            <option v-for="group in weeks" :key="group.number" :value="group.number">Week {{ group.number }} · {{ group.name }}</option>
+            <option v-for="group in weeks" :key="group.number" :value="group.number">Week {{ group.number }}, {{ group.name }}</option>
           </select>
         </label>
-        <label v-else-if="selected && !map" class="switcher">
+        <label v-else-if="selected && !map" class="switcher vote-select">
           <select aria-label="Released region" :value="selected.id" @change="chooseRegion($event.target.value)">
-            <option v-for="row in results" :key="row.id" :value="row.id">{{ row.number }} · {{ row.name }}</option>
+            <option v-for="row in results" :key="row.id" :value="row.id">{{ row.number }}. {{ row.name }}</option>
           </select>
         </label>
-        <button v-else-if="!map && recent" type="button" class="recent" @click="chooseRegion(recent.id)">Last viewed · {{ recent.name }}</button>
+        <button v-else-if="!map && recent" type="button" class="recent" @click="chooseRegion(recent.id)">Last viewed, {{ recent.name }}</button>
       </div>
       <FinalVotingMap v-if="map" :key="mapVersion" :progress="progress" :entries="results" :art="art"
         :selected="route.query.pin" :initial-zoom="mapZoom" @zoom="mapZoom = $event" @pick="change({pin:$event || undefined})" @watch="chooseRegion" />
@@ -60,7 +54,7 @@
         <VotingHubReplay v-if="selected" :entry="selected" :fetch-replay="fetchReplay" />
         <p v-else class="supporter-panel">This region has no released replay.</p>
       </section>
-      <VotingResultsBrowser v-else :entries="results" :rows="filtered" :query="route.query" :weeks="weeks" :art="art"
+      <VotingResultsBrowser v-else :rows="filtered" :query="route.query" :weeks="weeks" :art="art" :return-highlight="returnHighlight"
         @watch="chooseRegion" @change="change" />
     </template>
     <p v-else class="supporter-panel">Results will appear here as each region is released.</p>
@@ -119,7 +113,7 @@ const weekOutcomes = computed(() => Object.fromEntries((week.value?.regions ?? [
 })));
 const progress = computed(() => art.value?.world ? lineupProgress(entries.value, frontmatter.value.election, art.value.schedule) : null);
 const map = computed(() => !!progress.value && !week.value && !route.query.region && route.query.mode === 'map');
-const browsingResults = computed(() => !route.query.region && !map.value);
+const returnHighlight = ref('');
 const mapVersion = computed(() => JSON.stringify(entries.value.map(row => [row.id,row.version,row.accepting_votes])));
 const localVersions = new Map();
 let localRevision = 0, clearedAt = 0;
@@ -133,8 +127,9 @@ async function change(updates, page = false) {
   await navigate(updates, !page);
   if (page) document.querySelector('.result-list')?.scrollIntoView({ block:'start' });
 }
-async function chooseRegion(id) {
+async function chooseRegion(id, highlight = '') {
   if (!id) return;
+  returnHighlight.value = highlight;
   await navigate({ week:undefined, region:id, replay:undefined }, !!route.query.region);
   await nextTick();
   const target = document.getElementById('released-region');
@@ -161,20 +156,14 @@ function showMap() {
 async function closeRegion() {
   const id = selected.value?.id;
   const index = filtered.value.findIndex(r => r.id === id);
-  await navigate({ region:undefined, page:index < 0 || route.query.mode ? route.query.page : String(Math.floor(index / resultsPerPage) + 1) });
+  const page = index < 0 || route.query.mode || returnHighlight.value ? route.query.page : String(Math.floor(index / resultsPerPage) + 1);
+  await navigate({ region:undefined, page });
   await nextTick();
-  const row = document.getElementById('row-'+id);
+  const highlight = document.getElementById('highlight-' + returnHighlight.value);
+  const target = highlight || document.getElementById('row-'+id)?.querySelector('button');
   if (map.value) document.querySelector('.map-viewport')?.scrollIntoView({ block:'nearest' });
-  row?.scrollIntoView({ block:'center' });
-  row?.querySelector('button')?.focus({ preventScroll:true });
-}
-function randomReplay() {
-  const source = week.value?.regions || (!map.value && filtered.value.length > 1 ? filtered.value : results.value);
-  const pool = source.filter(r => r.id !== selected.value?.id && r.id !== route.query.replay);
-  if (!pool.length) return;
-  const region = pool[Math.floor(Math.random() * pool.length)];
-  if (week.value) toggleWeekReplay(region.id);
-  else chooseRegion(region.id);
+  target?.scrollIntoView({ block:'center' });
+  target?.focus({ preventScroll:true });
 }
 function toggleWeekReplay(id) {
   navigate({ replay:id || undefined }, true);
@@ -286,6 +275,12 @@ onBeforeUnmount(() => { active = false; clearInterval(poll); window.removeEventL
 <style scoped>
 .hub-nav,.region-nav { margin-bottom:1rem; }
 @container voting (max-width:34rem) {
+  .voting-hub .vote-banner {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; row-gap:.25rem; padding-top:.6rem;
+  }
+  .vote-banner > div:first-child { display:contents; }
+  .vote-banner :is(h1,p) { grid-column:1/-1; }
+  .vote-banner .banner-actions { grid-column:2; grid-row:1; }
   .hub-nav { margin-bottom:.4rem; }
   .results-nav { margin-bottom:.8rem; }
   .hub-nav .recent { font-size:.85rem; min-height:36px; padding-block:.3rem; }

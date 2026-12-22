@@ -59,7 +59,7 @@ export function buildVoteReveal(region, source) {
     rounds.forEach((round, i) => {
       if (round.winner) elected.push(round.winner);
       if (slot === 0 && i === 0 && rounds.length > 1) return;
-      let label = (slot ? 'Second Count · ' : '') + 'Round ' + (i+1);
+      let label = (slot ? 'Second Count, ' : '') + 'Round ' + (i+1);
       if (round.winner) label = '';
       else if (round.tied) label = 'Tie Needs a Ruling';
       // The preceding contested round shows the margin before the last transfer.
@@ -144,9 +144,9 @@ export function finishingPlaces(replay) {
 export function revealStageLabel(label) {
   if (/^Slot \d+ winner$/i.test(label)) return '';
   const round = /^Slot (\d+) · Round (\d+)$/.exec(label);
-  if (round) return (round[1] === '1' ? '' : 'Second Count · ') + 'Round ' + round[2];
+  if (round) return (round[1] === '1' ? '' : 'Second Count, ') + 'Round ' + round[2];
   if (label.includes('Tie needs a ruling')) return 'Tie Needs a Ruling';
-  return ({ 'First choices':'First Choices', 'Opening totals':'Opening Totals' })[label] ?? label;
+  return ({ 'First choices':'First Choices', 'Opening totals':'Opening Totals' })[label] ?? label.replaceAll(' · ', ', ');
 }
 
 // Split the published round's existing hold into elimination, transfer and settled standings.

@@ -1,4 +1,5 @@
-import { quote, rankPayout, shareValue } from './exchange.mjs';
+import { scheduledQuote } from '../../../../shared/scheduledTrading.mjs';
+import { quote, rankPayout, shareValue, sideName } from './exchange.mjs';
 import { walletHistory } from './tradingHistory.mjs';
 
 // Allocate the average cost of the remaining shares on this side. Credit amounts
@@ -24,10 +25,13 @@ function saleCost(state, wallet, market, side, qty) {
 
 // Only this order, at today's executable quote. Never read an unrevealed frame.
 export function orderPreview(state, wallet, market, side, qty, sell) {
-  const charge = quote(state, market, side, qty, sell);
+  const { trade } = market;
+  const charge = trade ? scheduledQuote(trade, sideName(market, side), qty, sell)
+    : quote(state, market, side, qty, sell);
   const balance = wallet.cash - charge;
   if (sell) {
-    const cost = saleCost(state, wallet, market, side, qty);
+    const cost = trade ? Math.round(trade.cost[side] * qty / trade.held[side])
+      : saleCost(state, wallet, market, side, qty);
     return { charge, balance, cost, net: cost == null ? null : -charge - cost };
   }
   const result = perShare => ({ payout: perShare * qty, net: perShare * qty - charge });

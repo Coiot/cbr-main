@@ -120,7 +120,7 @@ def published_ranking(season, episode):
     }
 
 
-def published_statistics(site, season, baseline, episode, *, closing_reference=None):
+def published_statistics(site, season, baseline, episode, *, closing_reference=None, timeline=None):
     # The current map-release endpoint serves Season 5. Other seasons use scene
     # evidence until their own published timeline is available.
     if season != 5:
@@ -128,7 +128,10 @@ def published_statistics(site, season, baseline, episode, *, closing_reference=N
     config = json.loads((site / "src/shared/publicConfig.json").read_text())
     endpoint = f"{config['SUPABASE_URL']}/functions/v1/map-release"
     headers = {"Content-Type": "application/json", "apikey": config["SUPABASE_ANON_KEY"]}
-    active = public_json(endpoint, {"action": "manifest"}, headers=headers).get("active")
+    # A multi-episode replay pins a single release and downloads its map only once.
+    active = ({"id": timeline["id"], "history": timeline["release"]["history"],
+               "bookmarks": timeline["release"]["bookmarks"]} if timeline is not None else
+              public_json(endpoint, {"action": "manifest"}, headers=headers).get("active"))
     if not active:
         return {}
     markers = {str(row["episode"]): row["turn"] for row in active["bookmarks"]}
@@ -153,8 +156,9 @@ def published_statistics(site, season, baseline, episode, *, closing_reference=N
         })
         if period == "episode" and not observations[period][1]:
             return {}
-    timeline = public_json(endpoint, {"action": "release", "id": active["id"]}, headers=headers,
-                           limit=12 * 1024 * 1024)
+    if timeline is None:
+        timeline = public_json(endpoint, {"action": "release", "id": active["id"]}, headers=headers,
+                               limit=12 * 1024 * 1024)
     if timeline.get("id") != active["id"] or timeline["release"]["history"] != active["history"]:
         raise ReviewUnavailable("Published stats and civilization names came from different map releases.")
     names = {civ["ownerId"]: civ["name"] for civ in timeline["release"]["civilizations"]}

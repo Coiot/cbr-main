@@ -15,7 +15,7 @@
             </label>
           </div>
           <p v-if="!account">Switch instantly. Each wallet keeps its credits, shares and history.</p>
-          <p v-else>This replay uses your wallet in this browser.</p>
+          <p v-else>Your replay wallet follows your reader account.</p>
         </section>
         <section v-if="open">
           <div class="line">
@@ -25,8 +25,8 @@
               <ExchangeGlyph :name="paused ? 'play' : 'pause'" />{{ paused ? 'Resume' : 'Pause' }}
             </button>
           </div>
-          <p v-if="paused">Paused for everyone in this browser. Resume to let traders place orders every {{ seconds }} seconds while Trading is visible.</p>
-          <p v-else>Traders place orders every {{ seconds }} seconds while Trading is visible. Pause stops them for everyone in this browser.</p>
+          <p v-if="paused">Paused for this replay. Resume to let traders place orders every {{ seconds }} seconds while Trading is visible.</p>
+          <p v-else>Traders place orders every {{ seconds }} seconds while Trading is visible. Pause stops them for this replay.</p>
         </section>
         <div v-if="open || !account" class="tools">
           <button v-if="open" ref="roundButton" type="button" :disabled="busy" @click="show('round')">
@@ -38,7 +38,7 @@
             <span>Advance demo month<small>{{ month }} → {{ nextMonth }}</small></span><ReaderIcon name="right" :size="16" />
           </button>
         </div>
-        <p class="saved" role="status"><ExchangeCheck />{{ notice || 'This replay is saved in this browser.' }}</p>
+        <p class="saved" role="status"><ExchangeCheck />{{ notice || 'This replay saves automatically.' }}</p>
         <p v-if="error" role="alert">{{ error }}</p>
         <div class="confirm-actions"><button type="button" class="primary" @click="$emit('dismiss')">Done</button></div>
       </template>
@@ -51,7 +51,7 @@
           <p>The episode and your shares stay the same.</p>
         </div>
         <div v-else class="effects">
-          <p>Simulated traders will place one batch of orders. Prices can change for everyone in this browser.</p>
+          <p>Simulated traders will place one batch of orders. Prices can change for this replay.</p>
           <p>Your credits and shares stay the same. Trading stays open and automatic orders {{ paused ? 'stay paused' : 'continue' }}.</p>
         </div>
         <p v-if="error" role="alert">{{ error }}</p>

@@ -14,12 +14,12 @@
         </div>
       </div>
       <button v-if="!signedIn" @click="signIn" class="supporter-primary">Sign in to vote <ReaderIcon name="next" /></button>
-      <button v-else :disabled="busy" @click="rules.showModal()" aria-haspopup="dialog"><ReaderIcon name="info" /> How to vote</button>
+      <button v-else :disabled="busy" @click="rules.showModal()" aria-haspopup="dialog"><ReaderIcon name="info" /> How to Vote</button>
     </div>
     <div ref="question" class="category-heading vote-target" tabindex="-1">
       <button class="vote-icon" aria-label="Previous category" :disabled="index === 0 || busy" @click="choose(index - 1)"><ReaderIcon name="left" /></button>
       <div>
-        <span class="supporter-eyebrow">{{ award.group }} · {{ award.number }} / {{ awards.length }}</span>
+        <span class="supporter-eyebrow">{{ award.group }}, {{ award.number }} / {{ awards.length }}</span>
         <h2>{{ award.title }}</h2>
         <p>{{ award.prompt }}</p>
       </div>
@@ -54,7 +54,7 @@
       </section>
       <div v-if="compact && signedIn" class="mobile-picks">
         <button data-ranking-toggle class="supporter-primary" @click="rankingPanel.showModal()" aria-haspopup="dialog">
-          <ReaderIcon name="list" /> {{ changed ? 'Review ranking' : 'Your ranking' }} · {{ ranking.length }}/3
+          <ReaderIcon name="list" /> {{ changed ? 'Review ranking' : 'Your ranking' }}, {{ ranking.length }}/3
         </button>
       </div>
       <component :is="compact && signedIn ? 'dialog' : 'section'" ref="rankingPanel" class="supporter-panel ranking" aria-labelledby="your-ranking">
@@ -65,7 +65,7 @@
         </div>
         <template v-if="signedIn">
           <p class="supporter-muted">{{ compact ? 'Drag the grips or use the arrows to reorder.' : 'Drag here or use + to rank up to three nominees.' }}</p>
-          <div class="medals"><span>1st · 3 pts</span><span>2nd · 2 pts</span><span>3rd · 1 pt</span></div>
+          <div class="medals"><span>1st (3 pts)</span><span>2nd (2 pts)</span><span>3rd (1 pt)</span></div>
           <BallotChoices :key="award.key" ranked :items="ranking" :candidates="list" :emblem="emblem"
             :compact="compact" :dragging="dragging" :locked-reason="busy ? 'Saving vote…' : ''"
             @drag="dragging = $event" @update:items="edit" @transfer="remove">
@@ -99,7 +99,7 @@
       <div class="vote-row"><h2 id="all-categories">{{ count === awards.length && !editedCount ? 'Your ballot is complete!' : 'All categories' }}</h2>
         <button aria-label="Close" class="vote-icon" @click="directory.close()"><ReaderIcon name="close" /></button>
       </div>
-      <p v-if="signedIn">{{ count }} of {{ awards.length }} recorded<span v-if="editedCount"> · {{ editedCount }} with unsaved changes</span></p>
+      <p v-if="signedIn">{{ count }} of {{ awards.length }} recorded<span v-if="editedCount">, {{ editedCount }} with unsaved changes</span></p>
       <BallotDownload v-if="signedIn && count" :mine="mine" :catalog="catalog" :busy="busy" :edited="!!editedCount" />
       <div class="category-list">
         <section v-for="group in groups" :key="group">
@@ -121,7 +121,7 @@
       </div>
     </dialog>
     <dialog ref="rules" class="supporter-panel awards-dialog" aria-labelledby="award-rules">
-      <div class="vote-row"><h2 id="award-rules">How to vote</h2>
+      <div class="vote-row"><h2 id="award-rules">How to Vote</h2>
         <button aria-label="Close" class="vote-icon" @click="rules.close()"><ReaderIcon name="close" /></button>
       </div>
       <p>Pick any category. Drag your favourites into the ranking or use +. You can reorder them with the arrows or drag the grips.</p>
@@ -219,7 +219,7 @@ async function submit() {
   const selection = [...keys.value], category = award.value;
   if (!await props.save(category.key, selection) || !root.value) return;
   restore();
-  notice.value = category.title + (selection.length ? ' · Vote recorded!' : ' · Vote withdrawn');
+  notice.value = category.title + (selection.length ? ', Vote recorded!' : ', Vote withdrawn');
   clearTimeout(timeout);
   timeout = setTimeout(() => { notice.value = ''; }, 2700);
   rankingPanel.value?.close?.();

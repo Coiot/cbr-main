@@ -4,7 +4,7 @@
     <svg viewBox="0 0 300 56" role="img" :aria-label="values.map(p=>p.name+' '+(p.value??'unavailable')).join(', ')">
       <path d="M4 52H296" stroke="currentColor" opacity=".25" />
       <path :d="path" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-      <circle v-for="p in points.filter(p=>p.value!=null)" :key="p.name" :cx="p.x" :cy="p.y" r="3" fill="currentColor"><title>{{p.name}} · {{p.value}}</title></circle>
+      <circle v-for="p in points.filter(p=>p.value!=null)" :key="p.name" :cx="p.x" :cy="p.y" r="3" fill="currentColor"><title>{{p.name}}, {{p.value}}</title></circle>
     </svg>
   </figure>
 </template>

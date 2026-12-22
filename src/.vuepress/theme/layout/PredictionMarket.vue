@@ -1,6 +1,6 @@
 <template>
   <section class="exchange" :class="embedded ? 'credit-trading' : 'supporter-page lab'">
-    <LabHeader v-if="!embedded" title="Cylinder Exchange" :season="viewingDraft ? draftPreview.setup.season : 5"
+    <LabHeader v-if="!embedded" editor title="Cylinder Exchange" :season="viewingDraft ? draftPreview.setup.season : 5"
       :description="viewingDraft ? 'Preview questions and results privately.' : 'Predict the next episode. Prices are in play credits per share.'">
       <div class="lab-actions exchange-actions">
         <button aria-haspopup="dialog" @click="dialog = 'rules'"><ReaderIcon name="info" />{{ viewingDraft ? 'How to play' : 'How to trade' }}</button>
@@ -12,6 +12,9 @@
       @draft-preview-change="setDraftPreview" @view-draft="openDraftView" />
     <p v-if="accessMessage" role="status">{{ accessMessage }}</p>
     <p v-if="error && !dialog && !selected" role="alert">{{ error }}</p>
+    <p v-else-if="embedded && state && route.query.market && !requestedMarket && view === 'Markets'" role="alert">
+      This replay market has closed. The latest questions are below.
+    </p>
     <template v-if="state && wallet">
       <section v-if="!viewingDraft" class="balance supporter-panel" :aria-label="embedded ? 'Current replay' : 'Current replay and balance'">
         <div v-if="!embedded" class="funds">
@@ -29,15 +32,21 @@
           <small v-else-if="end">Turns {{ start.turn }}–{{ end.turn }}</small>
           <small v-else>Turn {{ start.turn }}</small>
         </div>
-        <button v-if="end && view === 'Results' && state.round" @click="view = 'Markets'">{{ embedded ? 'Trade shares' : 'View markets' }} <ReaderIcon name="next" /></button>
+        <button v-if="end && view === 'Results' && state.round" @click="view = 'Markets'">View markets <ReaderIcon name="next" /></button>
         <button v-else-if="end" aria-haspopup="dialog" :disabled="busy" @click="dialog = 'settle'"><ReaderIcon name="eye" />{{ embedded ? 'Finish episode' : 'Reveal results' }}</button>
         <button v-else aria-haspopup="dialog" :disabled="busy" @click="dialog = 'replay'">Replay season</button>
       </section>
       <div ref="navigation" class="market-tabs">
-        <div class="section-tabs" role="group" :aria-label="embedded ? 'Trading sections' : 'Exchange sections'">
+        <label v-if="embedded" class="replay-view">
+          <ExchangeGlyph :name="sectionIcons[view]" />
+          <select v-model="view" aria-label="Replay view">
+            <option v-for="name in sections" :key="name" :value="name">{{ name }}{{ name === 'My shares' && shareCount ? ' (' + shareCount + ')' : '' }}</option>
+          </select>
+          <ReaderIcon name="right" :size="16"/>
+        </label>
+        <div v-else class="section-tabs" role="group" aria-label="Exchange sections">
           <button v-for="name in sections" :key="name" :aria-pressed="view === name" @click="view = name">
-            <ExchangeGlyph v-if="embedded" :name="sectionIcons[name]" />
-            {{ embedded && name === 'Markets' ? 'Trade' : embedded && name === 'Results' ? 'Payouts' : name }}<span v-if="name === 'My shares' && shareCount">{{ shareCount }}</span>
+            {{ name }}<span v-if="name === 'My shares' && shareCount">{{ shareCount }}</span>
           </button>
         </div>
         <div v-if="view === 'Markets' && draftPreview" class="lab-switch preview-views" role="group" aria-label="Markets view">
@@ -62,30 +71,54 @@
       <DraftMarketPreview v-if="viewingDraftMarkets" :setup="draftPreview.setup" :result-episode="draftPreview.resolution?.episode"
         :picks="draftPicks" :revealed="draftRevealed" @pick="setDraftPick" @reveal="openDraftView('Results')" @reset="resetDraftPreview" />
       <template v-else-if="view === 'Markets'">
+        <div v-if="embedded && (hasTeamMarkets || teamIndex >= 0)" class="team-filter">
+          <button v-if="hasTeamMarkets" :aria-pressed="teamOnly" @click="teamOnly = !teamOnly">
+            <ReaderIcon v-if="teamOnly" name="check" :size="16"/>My team
+          </button>
+          <small v-if="teamIndex >= 0 && Number(route.query.team) !== end?.episode" role="status">
+            Your Episode {{ route.query.team }} team is on a different replay week. Trading {{ end ? 'is on Episode ' + end.episode : 'has finished' }}.
+          </small>
+          <small v-else-if="hasTeamMarkets">{{ personal.team.join(', ') }}</small>
+          <router-link v-if="teamIndex >= 0" :to="weekLocation('Fantasy Draft',teamIndex)">Back to draft</router-link>
+        </div>
         <p v-if="end && !end.officialRanks">Episode {{ end.episode }} Power Rankings aren’t available yet. You can still trade on episode predictions.</p>
         <div v-if="filtered.length" class="market-groups">
           <section v-for="group in marketGroups" :key="group.title" class="market-group" :class="{ predictions: !group.stock }">
             <div class="group-heading">
               <h2><ExchangeGlyph :name="group.stock ? 'crown' : 'compass'" />{{ group.title }} <small>{{ group.markets.length }}</small></h2>
               <p>{{ group.hint }}</p>
-              <small class="unit">Credits per share</small>
+              <small v-if="group.stock || !embedded" class="unit">Credits per share</small>
+              <small v-else-if="pickCount" class="unit" role="status">{{ pickCount }} {{ pickCount === 1 ? 'pick' : 'picks' }} saved</small>
             </div>
             <div class="markets supporter-panel" :class="{ rankings: group.stock }">
-              <article v-for="m in group.markets" :key="m.id" class="market" :aria-label="m.title">
+              <article v-for="m in group.markets" :key="m.id" class="market" :aria-label="m.title"
+                :id="'replay-market-' + m.id" :class="{ featured:requestedMarket === m.id }" tabindex="-1">
                 <div class="market-head">
                   <div class="emblems">
                     <span v-for="civ in m.civs" :key="civ" class="emblem" :title="civ" :style="rosterEmblem(...emblems[civ])" aria-hidden="true"></span>
                   </div>
                   <div v-if="m.stock">
                     <h3>{{ m.civs[0] }}</h3>
+                    <small v-if="personal.ranks.has(rankKey(m.civs[0]))" class="personal-rank">
+                      Your Ep. {{ end.episode }} rank, #{{ personal.ranks.get(rankKey(m.civs[0])) }}
+                    </small>
                     <router-link :to="'/albums/pr/s5pr'+start.episode+'/'">#{{ start.officialRanks[m.civs[0]] }} in Episode {{ start.episode }}</router-link>
                   </div>
                   <div v-else>
-                    <h3>{{ m.title }}</h3>
-                    <small>{{ m.key === 'podium' || m.key === 'crown' ? 'Episode ' + start.episode : 'Turn ' + start.turn }} · {{ m.reading(start) }}</small>
+                    <h3 :id="'replay-question-' + m.id">{{ m.title }}</h3>
+                    <small>{{ m.key === 'podium' || m.key === 'crown' ? 'Episode ' + start.episode : 'Turn ' + start.turn }}, {{ m.reading(start) }}</small>
                   </div>
                 </div>
-                <div class="quotes">
+                <div v-if="embedded && !m.stock" class="pick-actions">
+                  <ExchangeChoices :question-id="'replay-question-' + m.id" :pick="pickFor(m)"
+                    :disabled="busy" @pick="answer(m,$event)" />
+                  <button class="offer" aria-haspopup="dialog" :aria-label="'Preview a trade on ' + m.title"
+                    @click="openTicket(m,pickFor(m)?.toLowerCase() || 'yes')">
+                    <span>Trade <ReaderIcon name="right" :size="15" /></span>
+                    <small v-if="pickFor(m)">{{ pickFor(m) }}, {{ quote(state,m,pickFor(m).toLowerCase(),1) }} cr</small>
+                  </button>
+                </div>
+                <div v-else class="quotes">
                   <button v-for="side in sides" :key="side" aria-haspopup="dialog"
                     :aria-label="'Buy ' + sideName(m,side) + ' on ' + m.label + ' for ' + quote(state,m,side,1) + ' credits per share'"
                     @click="openTicket(m,side)">
@@ -108,24 +141,24 @@
         <ExchangeEmpty v-else-if="end" icon="compass" title="No markets match these filters." action="Clear filters" @action="clearFilters">
           Try another civilization or category.
         </ExchangeEmpty>
-        <ExchangeEmpty v-else icon="flag" title="Trading has ended" action="View payouts" @action="view = 'Results'">
-          Check your payouts or replay the season with your current balance.
+        <ExchangeEmpty v-else icon="flag" title="Replay complete" action="View results" @action="view = 'Results'">
+          Review your picks and payouts or replay the season with your current balance.
         </ExchangeEmpty>
       </template>
       <DraftMarketResults v-else-if="viewingDraftResults" v-bind="draftPreview" :picks="draftPicks" />
       <TradingAccount v-else :key="[account, state.replay, state.round, view].join('/')" :view="view" :state="state"
-        :wallet="wallet" :positions="positions" @sell="(market,side) => openTicket(market,side,true)" @go="showExchangeSection" />
+        :wallet="wallet" :account="account" :positions="positions" @sell="(market,side) => openTicket(market,side,true)" @go="showExchangeSection" />
       <details v-if="view === 'Markets' && end && state.tape?.length && !viewingDraft" class="tape">
         <summary>Recent trades <ReaderIcon name="right" :size="16" /></summary>
         <ul class="entries supporter-panel"><li v-for="(print,i) in state.tape.slice(0,8)" :key="i">
-          <span><strong>{{ activityText(print.label) }}</strong><small>Turn {{ print.id.split('-')[0] }} · {{ print.actor }} {{ print.sell ? 'sold' : 'bought' }} {{ print.qty }} {{ activityText(print.side) }}</small></span><b>{{ fmt(Math.abs(print.delta)) }} {{ Math.abs(print.delta) === 1 ? 'credit' : 'credits' }}</b>
+          <span><strong>{{ activityText(print.label) }}</strong><small>Turn {{ print.id.split('-')[0] }}, {{ print.actor }} {{ print.sell ? 'sold' : 'bought' }} {{ print.qty }} {{ activityText(print.side) }}</small></span><b>{{ fmt(Math.abs(print.delta)) }} {{ Math.abs(print.delta) === 1 ? 'credit' : 'credits' }}</b>
         </li></ul>
       </details>
       <TradingTicket v-if="selected" :key="account + selected.market.id" :state="state" :wallet="wallet"
         v-bind="selected" :busy="busy" :error="error" @dismiss="closeDialog" @order="place"/>
       <ReplayConfirmation v-if="(dialog === 'settle' && end) || (dialog === 'replay' && !end)"
         :finish="dialog === 'settle'" :round="state.round" :balance="wallet.cash" :shares="shareCount"
-        :markets="positions.length" :busy="busy" :error="error" @dismiss="closeDialog"
+        :markets="positions.length" :picks="pickCount" :busy="busy" :error="error" @dismiss="closeDialog"
         @confirm="dialog === 'settle' ? advance() : restart()" />
     </template>
     <p v-else-if="!error" role="status">Loading the exchange…</p>
@@ -133,13 +166,20 @@
       :account="user ? (supporter ? 'Supporter' : 'Reader') : ''" :paused="!!state.paused" :seconds="tickMs / 1000"
       :month="monthLabel(0)" :next-month="monthLabel(1)" :has-supporter="!!state.wallets['demo:supporter']"
       :apply="applySetting" :error="error" @dismiss="closeDialog" />
-    <ExchangeGuide v-if="dialog === 'rules'" :mode="viewingDraft ? 'preview' : 'trade'" @dismiss="closeDialog" />
+    <ExchangeGuide v-if="dialog === 'rules'" :mode="viewingDraft ? 'preview' : 'trade'" :picks="embedded" @dismiss="closeDialog" />
   </section>
 </template>
 <script setup>
 import { computed, defineAsyncComponent, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { replayPick, setReplayPick } from '../components/market/replayPicks.mjs';
+import ExchangeChoices from '../components/market/ExchangeChoices.vue';
+import { readerReplay } from '../components/market/readerReplay.mjs';
+import { rankKey, rankingKey } from '../components/labs/rankings.mjs';
+import { seasonKey, weekLocation } from '../components/communitySeason/week.mjs';
+import { episodes } from '../components/communitySeason/seasonData.mjs';
 import { getSupabaseClient } from '../supabaseClient.js';
-import { subscribeAccountAuth } from '../account/accountSync.js';
+import { useReaderSession } from '../components/labs/readerSession.mjs';
 import { rosterEmblem } from '../components/voting/rosterEmblem.js';
 import ExchangeCheck from '../components/market/ExchangeCheck.vue';
 import ExchangeCoin from '../components/market/ExchangeCoin.vue';
@@ -158,7 +198,8 @@ import ReplayConfirmation from '../components/market/ReplayConfirmation.vue';
 import ReaderIcon from '../components/albums/ReaderIcon.vue';
 import { normalizeName } from '../../data/historyLinks.mjs';
 
-defineProps({ embedded: Boolean });
+const props = defineProps({ embedded: Boolean });
+const route = useRoute(), router = useRouter();
 const demo = defineModel('demo', { type: String, default: 'reader' });
 const walletRequested = defineModel('walletRequested', { type: Boolean, default: false });
 const emit = defineEmits(['balance-change']);
@@ -179,9 +220,18 @@ const wallet=computed(()=>state.value?.wallets[account.value]);
 const start=computed(()=>frames[state.value.round]), end=computed(()=>frames[state.value.round+1]);
 const current=computed(()=>state.value ? markets(state.value.round) : []);
 const category=ref('All Markets');
+const pickFor = market => replayPick(state.value,account.value,market);
+const pickCount = computed(() => current.value.filter(m => !m.stock && pickFor(m)).length);
+const requestedMarket = computed(() => {
+  const id = route.query.market;
+  if (!props.embedded || !state.value || !id || !current.value.some(m => m.id === id)) return null;
+  if (route.query.replay != null && String(state.value.replay ?? 0) !== route.query.replay) return null;
+  return id;
+});
 const categories=computed(()=>[...new Set(current.value.map(m=>m.category))].sort());
 const sectionIcons = { Markets:'trade', 'My shares':'shares', Results:'payouts', Wallet:'wallet' };
 const sections = Object.keys(sectionIcons);
+const sectionQueries = { 'My shares':'holdings', Results:'payouts', Wallet:'wallet' };
 const sides = ['yes', 'no'];
 const view = ref('Markets'), search = ref(''), dialog = ref('');
 const draftPreview = ref(null), draftPicks = ref({}), draftRevealed = ref(false);
@@ -190,21 +240,37 @@ const hasRevealedDraft = computed(() => draftRevealed.value && Boolean(draftPrev
 const viewingDraftMarkets = computed(() => view.value === 'Markets' && marketsView.value === 'draft' && draftPreview.value !== null);
 const viewingDraftResults = computed(() => view.value === 'Results' && resultsView.value === 'draft' && hasRevealedDraft.value);
 const viewingDraft = computed(() => viewingDraftMarkets.value || viewingDraftResults.value);
+const personal = ref({ team:[], ranks:new Map() });
+const teamIndex = computed(() => episodes.findIndex(ep => ep.number === Number(route.query.team)));
+const teamOnly = ref(false);
+const matchesTeam = market => market.civs.some(civ => personal.value.team.includes(civ));
+const hasTeamMarkets = computed(() => current.value.some(matchesTeam));
+function readPersonal() {
+  if (!props.embedded || !state.value) return;
+  personal.value = readerReplay(store,end.value?.episode,Date.now(),user.value?.id);
+  if (!hasTeamMarkets.value) teamOnly.value = false;
+}
+watch([() => state.value?.round, () => route.query.team, () => user.value?.id], () => {
+  readPersonal();
+  teamOnly.value = hasTeamMarkets.value && Number(route.query.team) === end.value?.episode;
+});
 const filtered = computed(() => {
   const term = normalizeName(search.value);
-  return current.value.filter(m => (category.value === 'All Markets' || m.category === category.value)
+  return current.value.filter(m => (!teamOnly.value || matchesTeam(m)) && (category.value === 'All Markets' || m.category === category.value)
     && normalizeName([m.title, m.label, m.category, ...m.civs, m.stock ? 'rank shares stock' : ''].join(' ')).includes(term));
 });
-const marketGroups = computed(() => [
-  {
+const marketGroups = computed(() => {
+  const rankShares = {
     title: 'Power Rankings', stock: true, markets: filtered.value.filter(m => m.stock),
     hint: 'High rank pays 100 for 1st. Low rank pays 100 for 11th or lower.',
-  },
-  {
+  };
+  const predictions = {
     title: 'Episode predictions', stock: false, markets: filtered.value.filter(m => !m.stock),
-    hint: 'Each winning share pays 100 credits. A losing share pays 0.',
-  },
-].filter(group => group.markets.length));
+    hint: props.embedded ? 'Pick Yes or No for free. Trade shares on the same question if you like.'
+      : 'Each winning share pays 100 credits. A losing share pays 0.',
+  };
+  return (props.embedded ? [predictions,rankShares] : [rankShares,predictions]).filter(group => group.markets.length);
+});
 const owned = m => sides.filter(side => wallet.value.positions[m.id]?.[side] > 0);
 const lastMarket = ref(''), navigation = ref(null);
 watch(() => wallet.value?.cash, () => emit('balance-change'));
@@ -213,7 +279,15 @@ watch([walletRequested, wallet], ([requested, currentWallet]) => {
   if (!requested || !currentWallet) return;
   walletRequested.value = false;
   view.value = 'Wallet';
-  nextTick(() => navigation.value?.querySelector('[aria-pressed=true]')?.focus({ preventScroll:true }));
+  nextTick(() => navigation.value?.querySelector('.replay-view select,[aria-pressed=true]')?.focus({ preventScroll:true }));
+});
+watch(requestedMarket, async id => {
+  if (!id || view.value !== 'Markets') return;
+  clearFilters();
+  await nextTick();
+  const question = document.getElementById('replay-market-' + id);
+  question?.focus({preventScroll:true});
+  question?.scrollIntoView({block:'center'});
 });
 function setDraftPreview(preview) {
   const changedSetup = preview?.setup !== draftPreview.value?.setup;
@@ -246,10 +320,11 @@ function openDraftView(section) {
 async function showExchangeSection(section) {
   view.value = section;
   await nextTick();
-  navigation.value?.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+  navigation.value?.querySelector('.replay-view select,[aria-pressed=true]')?.focus({ preventScroll: true });
   navigation.value?.scrollIntoView({ block: 'start' });
 }
 function clearFilters() {
+  teamOnly.value = false;
   category.value = 'All Markets';
   search.value = '';
 }
@@ -261,7 +336,16 @@ function closeDialog() {
   selected.value = null;
   dialog.value = error.value = '';
 }
-watch(view, () => { message.value = ''; }, { flush: 'sync' });
+watch(view, name => {
+  message.value = '';
+  if (!props.embedded || route.query.view !== 'trading' || sectionQueries[name] === route.query.section) return;
+  router.replace({path:route.path, query:{ ...route.query, section:sectionQueries[name], market:undefined, replay:undefined }});
+});
+watch(() => route.query.section, section => {
+  if (props.embedded && route.query.view === 'trading' && state.value) {
+    view.value = sections.find(name => sectionQueries[name] === section) ?? 'Markets';
+  }
+});
 const positions=computed(()=>current.value.filter(m=>{const p=wallet.value?.positions[m.id];return p && (p.yes || p.no)}));
 const shareCount = computed(() => positions.value.reduce((sum,m) => {
   const { yes, no } = wallet.value.positions[m.id];
@@ -276,12 +360,14 @@ function monthLabel(offset) {
   const month = monthIndex((state.value?.demoMonth || 0) + offset);
   return new Date(Date.UTC(Math.floor(month/12),month%12)).toLocaleDateString('en',{month:'short',year:'numeric',timeZone:'UTC'});
 }
-let auth,client,epoch=0,alive=true,lastVerifiedMonth=-1;
+const store=useReaderSession();
+let client,epoch=0,alive=true,lastVerifiedMonth=-1;
 function read() {
-  const raw=localStorage.getItem(storeKey);
+  const raw=store.getItem(storeKey);
   return raw ? JSON.parse(raw) : freshExchange();
 }
 function show(next) {
+  const initial = !state.value;
   if (next.round !== state.value?.round) {
     marketsView.value = 'replay';
     resultsView.value = 'replay';
@@ -289,6 +375,10 @@ function show(next) {
     clearFilters();
     message.value = '';
     view.value = frames[next.round + 1] ? 'Markets' : 'Results';
+    if (initial && props.embedded) {
+      const section = sections.find(name => sectionQueries[name] === route.query.section);
+      if (section && section !== 'Markets') view.value = section;
+    }
   }
   state.value=next;
   if (!categories.value.includes(category.value)) category.value='All Markets';
@@ -299,17 +389,25 @@ async function update(edit) {
   if(!ready.value)return;
   try {
     if(!navigator.locks)throw new Error('Open this lab on localhost with browser storage enabled.');
-    await navigator.locks.request(storeKey,()=>{
+    await navigator.locks.request(storeKey,async ()=>{
       if(!alive || version!==epoch || id!==account.value)return;
       const next=read();
       grant(next,id,user.value ? supporter.value && lastVerifiedMonth===monthIndex() : demo.value==='supporter',monthIndex(user.value?0:next.demoMonth));
       if (edit?.(next,id) === false) return;
-      localStorage.setItem(storeKey,JSON.stringify(next));
+      await store.save(storeKey,JSON.stringify(next));
       show(next);
       if (edit && !selected.value) error.value = '';
     });
     return alive && version===epoch && id===account.value;
   } catch(e){error.value=e.message;return false}
+}
+async function answer(market,side) {
+  if (busy.value || !ready.value) return;
+  busy.value = true;
+  const replay = state.value.replay ?? 0;
+  const next = pickFor(market) === side ? null : side;
+  await update((state,id) => setReplayPick(state,id,market.id,replay,next));
+  busy.value = false;
 }
 async function place(order) {
   if(busy.value)return;
@@ -383,19 +481,23 @@ async function identify(session) {
   await update();
 }
 watch(demo, () => { message.value = ''; selected.value = null; update(); });
-function changed(e){if(e.key===storeKey){try{show(read())}catch{error.value='Could not read the local exchange.'}}}
+function changed(e) {
+  if (e.key === storeKey) {
+    try { show(read()); } catch { error.value = 'Could not read the local exchange.'; }
+  }
+  if (e.key === null || e.key === seasonKey || e.key === rankingKey(end.value?.episode)) readPersonal();
+}
 function refresh(){if(!document.hidden && user.value)identify({user:user.value});}
 let timer, marketTimer;
 onMounted(()=>{
   client=getSupabaseClient();
-  if(client) auth=subscribeAccountAuth(client,identify);
-  else identify(null);
+  identify({user:store.user});
   window.addEventListener('storage',changed);
   document.addEventListener('visibilitychange',refresh);
   marketTimer=setInterval(()=>tick(),tickMs);
   timer=setInterval(()=>{if(!document.hidden && user.value && lastVerifiedMonth!==monthIndex())refresh()},60000);
 });
-onBeforeUnmount(()=>{alive=false;epoch++;auth?.unsubscribe();clearInterval(timer);clearInterval(marketTimer);window.removeEventListener('storage',changed);document.removeEventListener('visibilitychange',refresh)});
+onBeforeUnmount(()=>{alive=false;epoch++;clearInterval(timer);clearInterval(marketTimer);window.removeEventListener('storage',changed);document.removeEventListener('visibilitychange',refresh)});
 </script>
 
 <style scoped>
@@ -406,7 +508,6 @@ onBeforeUnmount(()=>{alive=false;epoch++;auth?.unsubscribe();clearInterval(timer
   --edge-radius:.65rem;
 }
 .exchange-actions button { font-size:.93rem; background:transparent; padding-inline:.7rem; }
-.exchange :deep(.lab-header .lab-bar) { border-bottom:0; }
 .exchange .balance { display:flex; align-items:center; gap:var(--lab-space); padding-block:1rem; font-variant-numeric:tabular-nums; }
 .balance > div { display:grid; line-height:1.25; }
 .balance strong { font-size:1.35rem; }
@@ -432,6 +533,10 @@ onBeforeUnmount(()=>{alive=false;epoch++;auth?.unsubscribe();clearInterval(timer
   display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.7rem;
   margin:1.1rem 0 1.45rem; scroll-margin-top:calc(var(--navbar-height) + 1rem);
 }
+.replay-view { display:flex; position:relative; align-items:center; }
+.replay-view svg { position:absolute; color:var(--field-label-color); left:.8rem; width:1.3rem; height:1.3rem; pointer-events:none; }
+.replay-view svg:last-child { left:auto; right:.7rem; width:.95rem; transform:rotate(90deg); stroke-width:3; }
+.replay-view select { appearance:none; font-weight:700; min-width:12.75rem; padding-inline:2.7rem 2.15rem; cursor:pointer; }
 .section-tabs {
   display:flex; gap:.22rem; padding:.22rem; border:var(--lab-rule); border-radius:.65rem; background:var(--panel-bg-color);
 }
@@ -457,6 +562,10 @@ onBeforeUnmount(()=>{alive=false;epoch++;auth?.unsubscribe();clearInterval(timer
 .market-tools .category { display:block; position:relative; }
 .market-tools .category svg { left:auto; right:.8rem; top:50%; transform:translateY(-50%) rotate(90deg); color:var(--field-label-color); stroke-width:3; }
 .market-tools .category select { appearance:none; cursor:pointer; padding-right:2rem; }
+.team-filter { display:flex; flex-wrap:wrap; gap:.45rem .85rem; align-items:center; margin:-.25rem 0 1rem; }
+.team-filter button[aria-pressed=true] { border-color:var(--accent-color); background:var(--lab-soft); color:var(--field-label-color); }
+.team-filter a { font-weight:700; margin-left:auto; }
+.market-head .personal-rank { display:block; color:var(--season-mint,var(--field-label-color)); }
 .market-groups { display:grid; gap:1.45rem; }
 .market-group {
   --enamel:#202e40; --rim:#495366;
@@ -487,6 +596,13 @@ onBeforeUnmount(()=>{alive=false;epoch++;auth?.unsubscribe();clearInterval(timer
 .market h3 { margin:0; font-size:1.08rem; line-height:1.25; }
 .market-head :is(small,a) { display:block; font-size:.91rem; margin-top:.18rem; line-height:1.35; color:var(--color-text-muted); }
 .market-head a:hover { text-decoration:underline; color:var(--field-label-color); }
+.credit-trading .market.featured { background:var(--lab-soft); margin-inline:calc(-1 * var(--lab-space)); padding-inline:var(--lab-space); }
+.pick-actions { display:grid; align-items:stretch; grid-template-columns:minmax(0,1fr) 7rem; gap:.85rem; }
+.pick-actions .choices { margin-top:0; gap:.4rem; }
+.pick-actions .offer { background:transparent; border-color:var(--brass); padding:.32rem; gap:.1rem; display:grid; align-content:center; }
+.offer span { display:flex; align-items:center; justify-content:center; gap:.14rem; line-height:1.15; }
+.offer small { font-size:.81rem; font-weight:500; line-height:1.25; color:var(--color-text-muted); }
+.pick-actions .offer:hover { border-color:var(--field-label-color); color:var(--field-label-color); }
 .quotes { display:grid; grid-template-columns:1fr 1fr; gap:.65rem; }
 .quotes button {
   --choice:color-mix(in srgb,#669ef5 56%,var(--panel-text-color));
@@ -527,8 +643,11 @@ onBeforeUnmount(()=>{alive=false;epoch++;auth?.unsubscribe();clearInterval(timer
   .group-heading p { order:3; flex-basis:100%; }
   .market-tabs .section-tabs button { min-height:46px; }
   .market-tabs :is(.lab-switch,.market-tools) { width:100%; }
+  .credit-trading .market-tools { flex:1 0 min(100%,24rem); max-width:26rem; }
 }
 @container lab (max-width:43rem) {
+  .replay-view { width:100%; }
+  .credit-trading .market-tools { max-width:none; }
   .exchange .balance { display:grid; grid-template-columns:1fr auto; gap:.75rem; }
   .exchange:not(.credit-trading) > .balance { padding:.9rem; }
   .balance button { grid-row:1; grid-column:2; font-size:.92rem; padding-inline:.55rem; }
@@ -551,6 +670,8 @@ onBeforeUnmount(()=>{alive=false;epoch++;auth?.unsubscribe();clearInterval(timer
   .group-heading .unit { font-size:.84rem; }
   .market { grid-template-columns:1fr; row-gap:.7rem; }
   .market-head { gap:.85rem; }
+  .pick-actions { grid-template-columns:minmax(0,1fr) 6rem; gap:.6rem; }
+  .pick-actions .choices :deep(button) { padding:.35rem; }
   .emblem { width:2.15rem; }
   .market h3 { font-size:1.02rem; }
   .quotes button { padding-left:.7rem; }
@@ -574,6 +695,9 @@ onBeforeUnmount(()=>{alive=false;epoch++;auth?.unsubscribe();clearInterval(timer
   .market-tools input[type=search] { padding-inline-start:.5rem; }
   .market-tools .category select { padding-right:1.35rem; font-size:.83rem; }
   .market-tools .category svg { right:.35rem; }
+  .pick-actions { grid-template-columns:minmax(0,1fr) 5.6rem; gap:.38rem; }
+  .pick-actions .choices :deep(button) { padding:.15rem; gap:.16rem; }
+  .pick-actions .offer small { font-size:.76rem; }
   .quotes button { padding-left:.45rem; font-size:.91rem; }
   .quotes span { min-width:2.25rem; font-size:1rem; }
   .wings { display:none; }
