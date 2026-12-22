@@ -45,9 +45,9 @@
 
     <section class="support" id="donations" aria-labelledby="support-heading">
       <div>
-        <h2 id="support-heading">Keeping the show Clean</h2>
+        <h2 id="support-heading">Keeping the lights on </h2>
         <p>
-          The Civ Battle Royale runs on no ads, no affiliates, no promotional content, no website trackers, and no compromises that turn viewers’ data into someone else’s product.
+          The Civ Battle Royale runs on no ads, no affiliates, no promotional content, no website trackers, and no compromises that turn viewers’ data into someone else’s profit.
           We’re here to enjoy the show together and generous <a href="https://ko-fi.com/coiot">optional donations</a> run everything as contributions continually go to upgrades to the viewing experience.
         </p>
       </div>
