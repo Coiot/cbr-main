@@ -3,7 +3,7 @@
     <button class="map-back" @click="t.changeTab(t.section,false)"><ReaderIcon name="back" :size="16" />{{t.section}}</button>
     <template v-if="row">
       <h2><MapDot :id="row.ownerId" />{{row.name}}</h2>
-      <p>{{row.observer?'Observer':row.leader}}<template v-if="!row.observer && !row.cities && !row.tiles"> · Eliminated</template></p>
+      <p>{{row.observer?'Observer':row.leader}}<template v-if="!row.observer && !row.cities && !row.tiles">, Eliminated</template></p>
       <dl class="inspect-numbers">
         <div><dt>Cities</dt><dd>{{row.cities}}</dd></div>
         <div><dt>Tiles</dt><dd>{{row.tiles.toLocaleString()}}</dd></div>
@@ -21,22 +21,22 @@
       <details v-if="cities.length" class="inspect-cities">
         <summary>Cities ({{cities.length}})</summary>
         <button v-for="city in cities" :key="city.index" @click="t.rememberView();t.locate(tileKey(city.index,t.release.map))">
-          {{city.name}}{{city.isCapital?' · Capital':''}}
+          {{city.name}}{{city.isCapital?', Capital':''}}
         </button>
       </details>
     </template>
     <template v-else-if="tile">
-      <h2>{{city?.name || (record?.destroyed!=null ? record.name+' · Ruins' : 'Tile '+tile.key)}}</h2>
+      <h2>{{city?.name || (record?.destroyed!=null ? record.name+', Ruins' : 'Tile '+tile.key)}}</h2>
       <p v-if="city?.isCapital || city?.isOriginalCapital">
         {{city.isCapital?'Capital of '+t.ownerName(city.owner):''}}
-        {{city.isCapital && city.isOriginalCapital?' · ':''}}
+        {{city.isCapital && city.isOriginalCapital?', ':''}}
         {{city.isOriginalCapital?'Original capital of '+t.ownerName(city.originalOwner):''}}
       </p>
-      <p>{{terrain}} · {{tile.key}} · Turn {{t.turn}}</p>
+      <p>{{terrain}}, {{tile.key}}, Turn {{t.turn}}</p>
       <button v-if="owner>=0" class="tile-owner" @click="t.inspectCiv(owner)"><MapDot :id="owner" />{{t.ownerName(owner)}} <ReaderIcon name="right" /></button>
       <p v-else>Unclaimed</p>
       <p v-if="city?.size">Population {{city.size}}</p>
-      <p v-if="city?.worldWonders?.length">{{city.worldWonders.join(' · ')}}</p>
+      <p v-if="city?.worldWonders?.length">{{city.worldWonders.join(', ')}}</p>
       <template v-if="record">
         <h3>City history</h3>
         <ol class="transfer-list">
@@ -92,10 +92,10 @@ const ownership=computed(()=>tileHistory(t.release,index.value,t.turn));
 const record=computed(()=>t.records.byTile.get(index.value));
 const owner=computed(()=>t.frame.owners[index.value]??-1);
 const terrain=computed(()=>[tile.value?.terrain,tile.value?.feature,tile.value?.resource,tile.value?.improvement].filter(Boolean)
-  .map(s=>String(s).replace(/^(TERRAIN|FEATURE|RESOURCE|IMPROVEMENT)_/,'').replaceAll('_',' ').toLowerCase().replace(/^./,l=>l.toUpperCase())).join(' · ') || 'Terrain');
+  .map(s=>String(s).replace(/^(TERRAIN|FEATURE|RESOURCE|IMPROVEMENT)_/,'').replaceAll('_',' ').toLowerCase().replace(/^./,l=>l.toUpperCase())).join(', ') || 'Terrain');
 function when(turn){
   const marker=episodeAt(t.ranges,turn);
-  return (marker?'Ep. '+marker.episode+' · ':'')+'Turn '+turn;
+  return (marker?'Ep. '+marker.episode+', ':'')+'Turn '+turn;
 }
 function jump(turn){t.rememberView();t.navigateTime(turn);}
 </script>

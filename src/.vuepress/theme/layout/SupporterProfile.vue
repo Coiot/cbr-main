@@ -33,7 +33,7 @@
         <p v-else-if="!allowed">{{ expired ? 'Your supporter access has ended. You can still hide or delete your showcase.' : 'Creating a showcase is a supporter perk.' }} <router-link to="/support/">See supporter perks</router-link></p>
         <template v-if="previewing">
           <div class="edit-row edit-panel">
-            <strong>Private preview · {{ own?.published ? 'Save changes to update your public profile.' : 'Only you can see this draft.' }}</strong>
+            <strong>Private preview. {{ own?.published ? 'Save changes to update your public profile.' : 'Only you can see this draft.' }}</strong>
             <button ref="back" type="button" @click="togglePreview">Back to editing</button>
           </div>
           <SupporterShowcaseContent :profile="previewProfile" :episodes="episodes" :client="client" :user="user" preview />
@@ -82,7 +82,7 @@
               <div v-if="availablePins.length" class="showcase-picker">
                 <label v-for="pin in availablePins" :key="showcasePinKey(pin)">
                   <input type="checkbox" :checked="pinSelected(pin)" :disabled="!allowed || saving || (!pinSelected(pin) && draft.map_pins.length >= 100)" @change="togglePin(pin)" />
-                  <span>{{ pin.name }} · Tile {{ pin.tile_key }}</span>
+                  <span>{{ pin.name }}, Tile {{ pin.tile_key }}</span>
                 </label>
               </div>
               <p v-else>Save named pins on the map to add them here.</p>

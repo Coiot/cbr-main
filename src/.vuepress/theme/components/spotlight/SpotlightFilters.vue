@@ -23,7 +23,7 @@
         <label>Show through
           <select :value="filters.manual ?? filters.through" @change="emit('change', {through: $event.target.value})">
             <option value="all">{{ filters.limit == null ? 'Latest release' : filters.limit < 0
-              ? 'No progress yet' : 'Auto · ' + unit + ' ' + filters.limit }}</option>
+              ? 'No progress yet' : 'Auto, ' + unit + ' ' + filters.limit }}</option>
             <option v-for="n in ceilings" :key="n" :value="n">{{ numbers.includes(n) ? unit + ' ' + n : 'Power Rankings ' + n }}</option>
           </select>
         </label>
@@ -77,7 +77,7 @@ const scopeLabel = computed(() => {
     label + from + '–' + (through === 'all' ? props.numbers[0] : through) : through !== 'all' ? 'Through ' + label + through : '';
   if (props.filters.limit === -1) return 'No progress yet';
   if (props.filters.limit != null) return range;
-  if (progress) return range ? 'My progress · ' + range : 'My progress';
+  if (progress) return range ? 'My progress, ' + range : 'My progress';
   if (props.season === 'all') return 'Season limits';
   return range || (unit.value === 'Part' ? 'All parts' : 'All episodes');
 });

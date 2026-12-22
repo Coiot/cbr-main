@@ -13,9 +13,9 @@ export function recapScene(episodes, recap) {
 
 export function predictionScope(record) {
   if (!record) return 'No settled predictions yet';
-  const scope = `Season ${record.season} · Through Episode ${record.through_episode}`;
+  const scope = `Season ${record.season}, Through Episode ${record.through_episode}`;
   if (!record.voids) return scope;
-  return `${scope} · ${record.voids} void ${record.voids === 1 ? 'pick' : 'picks'}`;
+  return `${scope}, ${record.voids} void ${record.voids === 1 ? 'pick' : 'picks'}`;
 }
 
 export function showcaseRecapImage(name, recap, scene) {
@@ -25,6 +25,6 @@ export function showcaseRecapImage(name, recap, scene) {
     edition: 'Showcase recap', name, favorite: recap.civ, colors: recapPalette(recap.civ),
     stats: record ? [['Correct predictions', score]] : [],
     predictionNote: predictionScope(record), team: [], highlights: [],
-    scene: { title: scene.title, source: `${sceneAlbumLabel(scene, true)} · Scene ${scene.sceneNumber}` },
+    scene: { title: scene.title, source: `${sceneAlbumLabel(scene, true)}, Scene ${scene.sceneNumber}` },
   };
 }

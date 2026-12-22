@@ -18,7 +18,7 @@ test('homepage chooses recent account progress, skipping finished, reset, exclud
   ];
   const result = cloudReadingReturn(pages, Object.fromEntries(rows.map(row => [row.page_path, row])));
   assert.deepEqual(result.to, { path: pages[0].path, hash: '#scene-24' });
-  assert.match(result.meta, /Episode 12 · Scene 24/);
+  assert.match(result.meta, /Episode 12, Scene 24/);
   assert.equal(cloudReadingReturn(pages, { finished: rows[1], reset: rows[2] }), null);
   assert.equal(cloudReadingReturn(pages, {}), null);
 });

@@ -1,13 +1,47 @@
-// Selected Season 5 album highlights. Fantasy event points cover this published set.
-// Rank columns are the actual overall places in the Episode 34, 35 and 36 PR albums.
+// The 37 survivors entering Episode 35, in PR 34 order. Use PR 33 for the
+// opening trend, then PR 34–36 for scoring. Prices stay fixed across transfers.
 export const field = [
-  ['Tang', 33, 8, [2, 2, 3]], ['Pakistan', 28, 6, [3, 4, 4]],
-  ['Yanomami', 52, 6, [4, 3, 2]], ['Seychelles', 20, 5, [5, 5, 5]],
-  ['Anishinaabe', 44, 1, [7, 8, 7]], ['Bjarmia', 3, 1, [11, 7, 9]],
-  ['Scythia', 10, 6, [14, 13, 13]], ['France', 5, 5, [18, 16, 18]],
-  ['Portugal', 4, 6, [22, 22, 19]], ['Kalmar Union', 3, 5, [23, 36, null]],
-  ['Wallachia', 8, 10, [29, 33, 32]], ['Herero', 22, 2, [32, 30, 35]],
-].map(([name, region, slot, ranks], i) => ({ name, region, slot, ranks, cost: [6, 4, 2][Math.floor(i / 4)] }));
+  ['New South Wales', 41, 5, 1, [1,1,1], "John Macarthur"],
+  ['Tang', 33, 8, 2, [2,2,3], "Taizong"],
+  ['Pakistan', 28, 6, 3, [3,4,4], "Muhammad Ali Jinnah"],
+  ['Yanomami', 52, 6, 5, [4,3,2], "Davi Kopenawa"],
+  ['Seychelles', 20, 5, 6, [5,5,5], "France-Albert Rene"],
+  ['Tlingit', 43, 5, 4, [6,6,6], "Sheiyksh I"],
+  ['Anishinaabe', 44, 1, 8, [7,8,7], "Pontiac"],
+  ['Japan', 35, 5, 9, [8,9,10], "Toyotomi Hideyoshi"],
+  ['Chono', 55, 3, 7, [9,11,11], "Martin Olleta"],
+  ['Aures', 16, 4, 10, [10,10,8], "Dihya"],
+  ['Bjarmia', 3, 1, 11, [11,7,9], "Harekr"],
+  ['Rouran', 26, 4, 16, [12,12,12], "Yujilulu Mugulu"],
+  ['Susquehannock', 46, 7, 12, [13,14,14], "Old Sheehays"],
+  ['Scythia', 10, 6, 15, [14,13,13], "Ateas"],
+  ['Itelmen', 31, 2, 14, [15,15,15], "Harchin"],
+  ['Ket', 25, 2, 13, [16,18,16], "Olgit"],
+  ['Scotland', 1, 3, 17, [17,17,17], "Mary I"],
+  ['France', 5, 5, 18, [18,16,18], "Maximillien Robespierre"],
+  ['Bangladesh', 29, 1, 19, [19,19,20], "Sheikh Mujibur Rahman"],
+  ['Cebu', 39, 2, 21, [20,20,22], "Humabon"],
+  ['Zazzau', 18, 8, 25, [21,24,26], "Amina"],
+  ['Portugal', 4, 6, 22, [22,22,19], "Joao II"],
+  ['Kalmar Union', 3, 5, 20, [23,36,null], "Margarethe I"],
+  ['Qara Khitai', 27, 4, 24, [24,21,21], "Yelu Dashi"],
+  ['Kipchaks', 25, 4, 26, [25,23,23], "Togortak"],
+  ['Umhaill', 2, 5, 28, [26,25,30], "Grace O'Malley"],
+  ['Circassia', 12, 4, 27, [27,27,25], "Ismail Berzeg"],
+  ['Bactria', 24, 1, 29, [28,26,24], "Demetrius I"],
+  ['Wallachia', 8, 10, 31, [29,33,32], "Vlad III Tepes"],
+  ['Mysore', 30, 5, 30, [30,29,27], "Tipu Sultan"],
+  ['Onondaga', 45, 5, 32, [31,28,28], "Tadodaho"],
+  ['Herero', 22, 2, 23, [32,30,35], "Jacob Morenga"],
+  ['Caral', 53, 4, 34, [33,31,29], "Capac"],
+  ['Luba', 21, 6, 35, [34,37,null], "Illunga Sungu"],
+  ['Yunnan', 34, 8, 36, [35,32,31], "Long Yun"],
+  ['Karankawa', 47, 4, 37, [36,34,34], "Joseph Maria"],
+  ['Hanseatic League', 6, 5, 33, [37,35,33], "Jurgen Wullenwever"],
+].map(([name, region, slot, previousRank, ranks, leader]) => ({
+  name, region, slot, previousRank, ranks, leader,
+  cost: ranks[0] <= 6 ? 6 : ranks[0] <= 21 ? 4 : 2,
+}));
 export const civs = field.map(civ => civ.name);
 export const sceneLink = (ep, scene) => '/albums/s5/Episode' + ep + '/' + (scene ? '#scene-' + scene : '');
 export const prLink = ep => '/albums/pr/s5pr' + ep + '/';
@@ -18,14 +52,9 @@ export const episodes = [
       ['capture', 'Kalmar Union', 'Rostock', 9], ['capture', 'Scythia', 'Rostock', 14],
       ['wonder', 'Tang', 'Shimizu Mega-Pyramid', 11], ['capture', 'Herero', 'Okakarara', 28],
       ['peace', 'Seychelles', 'Herero', 39], ['capture', 'Anishinaabe', 'Conestoga', 42],
-      ['war', 'Bjarmia', 'Kalmar Union', 44], ['capture', 'Bjarmia', 'Gothenburg', 71],
-      ['elimination', 'Bjarmia', 'Kalmar Union', 71],
+      ['war', 'Bjarmia', 'Kalmar Union', 44], ['elimination', 'Seychelles', 'Luba', 55],
+      ['capture', 'Bjarmia', 'Gothenburg', 71], ['elimination', 'Bjarmia', 'Kalmar Union', 71],
     ],
-    captureChoices: ['Rostock', 'Peshawar', 'Bogura'], attacker: 'Scythia',
-    warChoices: ['Bjarmia / Kalmar Union', 'France / Tang', 'Pakistan / Portugal'],
-    passages: [[11, 'Bass Champion Shop'], [23, 'Keep Calm and Carrier On'], [44, 'Bjagnarok!']],
-    blunders: [[23, 'Carriers without planes'], [39, 'Herero signs away six cities'], [42, 'Conestoga left exposed']],
-    bingo: { flip: 14, peace: 39, capital: 42, war: 44, wonder: 11, surrender: 39, elimination: 71, navy: 23, surprise: 44 },
   },
   {
     number: 36, title: 'Heads, Horrors, and Hopes', narrator: 'Shaggysnorlax', scenes: 68, turn: 710,
@@ -38,11 +67,6 @@ export const episodes = [
       ['war', 'Yanomami', 'Umhaill', 48], ['elimination', 'Seychelles', 'Herero', 52],
       ['capture', 'Yanomami', 'Le Havre-Marat', 65],
     ],
-    captureChoices: ['Gothenburg', 'Kajuru', 'Kerouane'], attacker: 'Portugal',
-    warChoices: ['Bjarmia / France', 'Portugal / Tang', 'Yanomami / Umhaill'],
-    passages: [[32, 'Anishinaabe builds Skynet'], [36, 'Infrastructure Week'], [65, 'Brittany Buckles']],
-    blunders: [[7, 'Wallachia retreats to Campulung'], [16, 'Bjarmia leaves Kiel open'], [21, 'France runs short of air cover']],
-    bingo: { flip: 17, peace: 37, capital: 50, war: 16, wonder: 32, surrender: 7, elimination: 52, borders: 36, prophecy: 51, navy: 65 },
   },
 ];
 
@@ -51,43 +75,17 @@ export function living(index) {
   return civs.filter(name => !gone.has(name));
 }
 
-export function questions(index) {
-  const ep = episodes[index];
-  return [
-    { key: 'elimination', label: 'Who loses their last stand?', options: [...living(index), 'Nobody'] },
-    { key: 'capture', label: 'Which city will ' + ep.attacker + ' capture?', options: [...ep.captureChoices, 'None of these'] },
-    { key: 'war', label: 'Who will declare war?', options: [...ep.warChoices, 'None of these'] },
-    { key: 'rank', label: 'Who climbs furthest in the Power Rankings?', options: living(index) },
-  ];
-}
-export function answers(index) {
-  const ep = episodes[index], events = ep.events, rank = field.filter(c => living(index).includes(c.name));
-  const gain = c => c.ranks[index] - (c.ranks[index + 1] ?? c.ranks[index]);
-  const largest = Math.max(...rank.map(gain));
-  const targets = events.filter(e => e[0] === 'capture' && e[1] === ep.attacker && ep.captureChoices.includes(e[2]));
-  const wars = events.filter(e => e[0] === 'war' && ep.warChoices.includes(e[1] + ' / ' + e[2]));
-  const choices = (values, fallback) => values.length ? values : [fallback];
-  return {
-    elimination: choices(events.filter(e => e[0] === 'elimination').map(e => e[2]), 'Nobody'),
-    capture: choices(targets.map(e => e[2]), 'None of these'),
-    war: choices(wars.map(e => e[1] + ' / ' + e[2]), 'None of these'),
-    rank: rank.filter(c => gain(c) === largest).map(c => c.name),
-  };
-}
+// Rotation is fixed by episode. Everyone in a week sees the same question.
+export const voteTopics = [
+  { key: 'mvp', label: 'MVP', prompt: 'Who made the biggest impact this episode?' },
+  { key: 'surprise', label: 'Biggest surprise', prompt: 'Who exceeded your expectations?' },
+  { key: 'defense', label: 'Best defense', prompt: 'Who held their ground against the odds?' },
+  { key: 'setback', label: 'Biggest setback', prompt: 'Who lost the most ground this episode?' },
+];
 export function polls(index) {
-  const ep = episodes[index];
-  return [
-    { key: 'mvp', label: 'Episode MVP', options: living(index) },
-    { key: 'blunder', label: 'Biggest Blunder', options: ep.blunders.map(([n, text]) => text), scenes: ep.blunders },
-    { key: 'narration', label: 'Best Narration', options: ep.passages.map(([n, text]) => text), scenes: ep.passages },
-    { key: 'danger', label: 'Most Likely to Die', options: living(index + 1) },
-  ];
+  // Include civilizations that fell during the episode.
+  return [{ ...voteTopics[index % voteTopics.length], options: living(index) }];
 }
-export const squares = {
-  flip: 'City flips back', peace: 'Peace deal', war: 'War declared', navy: 'Fleet in focus',
-  capital: 'Capital captured', wonder: 'World wonder', elimination: 'Civilization eliminated', surrender: 'Cities for peace',
-  prophecy: 'Narrator calls it', borders: 'Border gore', surprise: 'Surprise war', podium: 'PR podium changes',
-};
 // Full opening roster from the Season 5 Episode 0 Power Rankings.
 export const competitors = ["Anishinaabe", "Aures", "Bactria", "Bangladesh", "Bjarmia", "Bunuba", "Caral", "Cebu", "Chono", "Circassia", "Estonia", "Ethiopia", "France", "Green Ukraine", "Guaycuru", "Hanseatic League", "Herero", "Hyksos", "Itelmen", "Japan", "Kalmar Union", "Karankawa", "Ket", "Kipchaks", "Lanfang", "Luba", "Maravi", "Ma’in", "Mysore", "New South Wales", "Onondaga", "Pakistan", "Papal States", "Pegu", "Phoenicia", "Pomo", "Ponca", "Portugal", "Potiguara", "Qara Khitai", "Rapa Nui", "Rouran", "Ryukyu", "Scotland", "Scythia", "Seychelles", "Sumer", "Susquehannock", "Tang", "Teotihuacan", "Ternate", "Tlingit", "Umhaill", "Vyatka", "Wallachia", "Wassoulou", "Xaragua", "Xavante", "Yanomami", "Yunnan", "Zazzau"];
 export const awardCategories = [

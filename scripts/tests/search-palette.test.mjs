@@ -83,7 +83,7 @@ test('result sections reserve places for other categories and expand through the
   assert.equal(groupedResults(scenes.slice(0,40), 40, true).hasMore, true);
   const result = sceneDisplay(scenes[9]);
   assert.equal(result.title, 'Match');
-  assert.equal(result.subtitle, 'Season 5 · Episode 15 · Scene 10');
+  assert.equal(result.subtitle, 'Season 5, Episode 15, Scene 10');
 });
 
 test('initial destinations separate reading, latest releases, and recent profiles', () => {

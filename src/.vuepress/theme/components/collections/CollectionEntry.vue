@@ -5,8 +5,8 @@
       <img :src="$assetUrl(image)" :alt="card.title" loading="lazy" decoding="async" />
     </button>
     <div class="collection-entry-text">
-      <p v-if="isMapTurn(card)" class="collection-entry-source">Season {{ card.season.slice(1) }} · Episode {{ card.episode }} · Official map</p>
-      <p v-else class="collection-entry-source">Season {{ card.season.slice(1) }} · {{ albumLabel(card) }} · Scene {{ card.sceneNumber }}</p>
+      <p v-if="isMapTurn(card)" class="collection-entry-source">Season {{ card.season.slice(1) }}, Episode {{ card.episode }}, Official map</p>
+      <p v-else class="collection-entry-source">Season {{ card.season.slice(1) }}, {{ albumLabel(card) }}, Scene {{ card.sceneNumber }}</p>
       <h2 tabindex="-1">{{ card.entryNumber }}. {{ card.title }}</h2>
       <template v-if="!isMapTurn(card)">
         <p v-if="narrator" class="collection-entry-narrator">Narrated by {{ narrator }}</p>

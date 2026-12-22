@@ -17,7 +17,7 @@ export function showcasePreviewSelections(catalog, selections, now = Date.now())
 
 export function showcaseSummary(profile, collectionCount = 0, publicContent = null) {
   const count = (number, singular, plural = `${singular}s`) => number ? `${number} ${number === 1 ? singular : plural}` : '';
-  return [count(profile.scenes?.length, 'scene highlight'), count(collectionCount, 'collection'), count(showcaseMapViews(profile, publicContent).length, 'map view'), count((publicContent?.map_pins || profile.map_pins)?.length, 'shared pin'), count(publicContent?.map_notes?.length, 'map note'), count(publicContent?.comments?.length, 'episode comment')].filter(Boolean).join(' · ');
+  return [count(profile.scenes?.length, 'scene highlight'), count(collectionCount, 'collection'), count(showcaseMapViews(profile, publicContent).length, 'map view'), count((publicContent?.map_pins || profile.map_pins)?.length, 'shared pin'), count(publicContent?.map_notes?.length, 'map note'), count(publicContent?.comments?.length, 'episode comment')].filter(Boolean).join(', ');
 }
 
 // Keep directory previews representative without reproducing the whole showcase.
@@ -29,7 +29,7 @@ export function showcasePreviewSections(profile, publicContent = null, sceneTitl
   };
   const names = (rows, label) => {
     const titles = rows.map(label).map(text).filter(Boolean);
-    return excerpt(`${titles.slice(0, 2).join(' · ')}${titles.length > 2 ? ` · +${titles.length - 2} more` : ''}`);
+    return excerpt(`${titles.slice(0, 2).join(', ')}${titles.length > 2 ? `, +${titles.length - 2} more` : ''}`);
   };
   const sections = [];
   const add = (key, rows, singular, plural, detail) => {
@@ -46,7 +46,7 @@ export function showcasePreviewSections(profile, publicContent = null, sceneTitl
   add('notes', notes, 'map note', 'map notes', excerpt(notes[0]?.note));
   const comments = publicContent?.comments || [];
   const episode = comments[0]?.page_path?.match(/^\/albums\/(s\d+|mk\d+)\/Episode([\d.]+)\/$/i);
-  const commentLabel = episode ? `${episode[1].toLowerCase().startsWith('s') ? 'Season' : 'Mark'} ${episode[1].slice(episode[1].toLowerCase().startsWith('s') ? 1 : 2)} · Episode ${episode[2]} — ` : '';
+  const commentLabel = episode ? `${episode[1].toLowerCase().startsWith('s') ? 'Season' : 'Mark'} ${episode[1].slice(episode[1].toLowerCase().startsWith('s') ? 1 : 2)}, Episode ${episode[2]} — ` : '';
   add('comments', comments, 'episode comment', 'episode comments', excerpt(`${commentLabel}${comments[0]?.message || ''}`));
   return sections;
 }

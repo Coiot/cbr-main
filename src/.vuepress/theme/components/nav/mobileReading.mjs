@@ -34,7 +34,7 @@ export function mobileReadingLinks(pages, records, warns, now = Date.now()) {
     const hidden = warns(page.path);
     const total = sceneCount(page);
     const ranking = page.path.startsWith('/albums/pr/');
-    const caption = [edition, label].filter(Boolean).join(' · ');
+    const caption = [edition, label].filter(Boolean).join(', ');
     const detail = scene ? `Scene ${scene} of ${total}` : shortDate(page.frontmatter.release_date);
     const useCaption = hidden || ranking || !title;
     links.push({
@@ -42,7 +42,7 @@ export function mobileReadingLinks(pages, records, warns, now = Date.now()) {
       to: { path: page.path, hash: scene ? '#scene-' + scene : '' },
       title: useCaption ? caption || 'Album' : title,
       meta: [!useCaption && caption.replace(/^Season /, 'S').replace('Episode ', 'Ep. '),
-        ranking && scene && 'Power Rankings', detail].filter(Boolean).join(' · '),
+        ranking && scene && 'Power Rankings', detail].filter(Boolean).join(', '),
       image: hidden ? null : scene ? sceneImage(page.frontmatter.scenes, scene) : page.frontmatter.image,
       dataUrl: !hidden && scene ? page.frontmatter.scene_data_url : null,
     });

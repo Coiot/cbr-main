@@ -1,5 +1,6 @@
+import { fantasyPoints } from '../../../../shared/seasonSixDraft.mjs';
 import { countRegionalVote } from '../../../../shared/seasonVoting.mjs';
-import { answers, awardCategories, episodes, field, living, polls, questions, squares } from './seasonData.mjs';
+import { awardCategories, episodes, field, living, polls, voteTopics } from './seasonData.mjs';
 
 const day = 86_400_000;
 export const milestones = [
@@ -9,33 +10,60 @@ export const milestones = [
 ];
 export const timeAt = (state, step) => state.start + milestones[step][0] * day;
 export const stageAt = (state, now) => milestones.filter((_, i) => now + state.offset >= timeAt(state, i)).length;
+// One day for last week's rankings, one for Fantasy, then predictions. These
+// switch the homepage feature only. The team still locks at release.
+export function draftDay(state, index) {
+  if (!index || !episodes[index]) return null;
+  const start = timeAt(state, index * 2 - 1) + day;
+  return { start, end:start + day };
+}
 export function phase(stage, index) {
   if (stage < index * 2) return 'upcoming';
   if (stage === index * 2) return 'picks';
   if (stage === index * 2 + 1) return 'ballot';
   return 'closed';
 }
-export const emptyEntry = () => ({ predictions: {}, ballot: {}, marks: [], reaction: '' });
+export const emptyEntry = () => ({ ballot: {}, captain: '' });
 export const getEntry = (player, i) => player?.entries[i] ?? emptyEntry();
 export function newPlayer(name, favorite = '', flair = '') {
   return { name, favorite, flair, entries: {}, awards: {}, runoffs: {}, visible: { scores: false, credits: false, history: false } };
 }
+// Simulated readers favor two contenders per question. The remaining votes
+// are spread across the eligible field, leaving room for close finishes.
+const favorites = [
+  { mvp:['Bjarmia','Seychelles'], surprise:['Scythia','Tang'], defense:['Herero','Susquehannock'], setback:['Kalmar Union','Luba'] },
+  { mvp:['Portugal','Yanomami'], surprise:['France','Anishinaabe'], defense:['Zazzau','Wallachia'], setback:['Herero','Bjarmia'] },
+];
+function sampleVote(i, question, k) {
+  const pair = favorites[i][question.key];
+  if (k < 6) return pair[0];
+  const jointLead = question.key === 'defense' || question.key === 'surprise';
+  const split = jointLead ? 12 : 11;
+  if (k < split) return pair[1];
+  const others = question.options.filter(name => !pair.includes(name));
+  return others[(k * 5 + i) % others.length];
+}
+
 export function newSeason(start) {
   const players = {
     reader: newPlayer('Local Reader', 'Seychelles'),
     mapper: newPlayer('Local Cartographer', 'Tang'),
-    narrator: newPlayer('NopeCopter · demo', 'Scythia'),
+    narrator: newPlayer('NopeCopter, demo', 'Scythia'),
   };
-  // A repeatable comparison field lets a single tester inspect aggregates, ties and standings.
+  // Give each sample reader a legal team and a distinct place in the voting field.
   for (let k = 0; k < 20; k++) {
     const player = newPlayer('Sample Reader ' + (k + 1));
+    let team = [];
     for (let i = 0; i < episodes.length; i++) {
       const entry = emptyEntry();
-      const choices = questions(i);
-      for (const [j, q] of choices.entries()) entry.predictions[q.key] = q.options[(k * 3 + j) % q.options.length];
-      for (const [j, q] of polls(i).entries()) entry.ballot[q.key] = q.options[(k + j) % q.options.length];
-      entry.pool = { civ: living(i)[(k + 2 * i) % living(i).length], call: k % 3 ? 'Survives' : 'Eliminated' };
-      entry.roster = ['Tang', 'Bjarmia', k % 2 ? 'Herero' : 'Portugal'];
+      const eligible = living(i);
+      team = [6, 4, 2].map((cost, slot) => {
+        const tier = field.filter(c => c.cost === cost && eligible.includes(c.name));
+        return eligible.includes(team[slot]) ? team[slot] : tier[(k * (slot + 1) + i) % tier.length].name;
+      });
+      entry.roster = [...team];
+      entry.captain = team[(k + i) % 3];
+      for (const q of polls(i)) entry.ballot[q.key] = sampleVote(i,q,k);
       player.entries[i] = entry;
     }
     players['sample-' + k] = player;
@@ -47,95 +75,73 @@ export function rosterFor(player, index) {
   return player.entries[index]?.roster ?? (index ? rosterFor(player, index - 1) : []);
 }
 export const rosterCost = names => names.reduce((sum, name) => sum + (field.find(c => c.name === name)?.cost || 0), 0);
-export function poolChoices(player, index) {
-  const eligible = living(index);
-  for (let lookback = Math.min(2, index); lookback > 0; lookback--) {
-    const used = Array.from({ length: lookback }, (_, n) => player.entries[index - 1 - n]?.pool?.civ);
-    const available = eligible.filter(civ => !used.includes(civ));
-    if (available.length) return available;
-  }
-  return eligible;
-}
-export function bingoCard(id, i) {
-  let seed = 17;
-  for (const c of id + '/s5/' + i) seed = (Math.imul(seed, 31) + c.charCodeAt(0)) >>> 0;
-  function shuffle(values) {
-    const out = [...values];
-    for (let n = out.length - 1; n > 0; n--) {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      const j = Math.floor(seed / 4294967296 * (n + 1));
-      [out[n], out[j]] = [out[j], out[n]];
-    }
-    return out;
-  }
-  const deck = Object.keys(squares);
-  return shuffle([0, 4, 8].flatMap(n => shuffle(deck.slice(n, n + 4)).slice(0, 3)));
-}
-export function confirmedSquares(i, stage) {
-  if (stage < 2 * i + 1) return [];
-  const hits = Object.keys(episodes[i].bingo);
-  if (stage >= 2 * i + 2) {
-    const changed = field.some(c => c.ranks[i] !== c.ranks[i + 1] && [c.ranks[i], c.ranks[i + 1]].some(rank => rank != null && rank <= 3));
-    if (changed) hits.push('podium');
-  }
-  return hits;
-}
-export function lines(card, marked) {
-  return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
-    .filter(line => line.every(n => marked.includes(card[n]))).length;
-}
 export function episodeScore(player, i, stage) {
   const entry = getEntry(player, i), status = phase(stage, i);
   const released = ['ballot', 'closed'].includes(status);
-  const result = { correct: 0, answered: 0, pool: 0, kills: 0, roster: [], fantasy: 0 };
+  const result = { roster: [], fantasy: 0 };
   if (!released) return result;
-  const solutions = answers(i);
-  for (const [key, pick] of Object.entries(entry.predictions)) {
-    if (key === 'rank' && status !== 'closed') continue;
-    result.answered++;
-    if (solutions[key]?.includes(pick)) result.correct++;
-  }
   const ep = episodes[i];
-  if (entry.pool) {
-    const survived = living(i + 1).includes(entry.pool.civ);
-    if (survived && entry.pool.call === 'Survives') result.pool = 1;
-    if (!survived && entry.pool.call === 'Eliminated') { result.pool = 4; result.kills = 1; }
-  }
   for (const name of rosterFor(player, i)) {
     const civ = field.find(c => c.name === name);
     const moves = ep.events.filter(e => e[1] === name);
-    const points = {
-      survival: Number(living(i + 1).includes(name)),
-      captures: 2 * moves.filter(e => e[0] === 'capture').length,
-      wonders: 3 * moves.filter(e => e[0] === 'wonder').length,
-      eliminations: 4 * moves.filter(e => e[0] === 'elimination').length,
-      ranks: status === 'closed' && living(i).includes(name) && civ.ranks[i + 1] != null
-        ? Math.max(-5, Math.min(5, civ.ranks[i] - civ.ranks[i + 1])) : 0,
-    };
-    const total = Object.values(points).reduce((a, b) => a + b, 0);
-    result.roster.push({ name, points, total });
+    const alive = living(i + 1).includes(name);
+    const sites = new Set(moves.filter(e=>e[0]==='capture').map(e=>e[2])).size;
+    const delta = status === 'closed' && living(i).includes(name) && civ.ranks[i + 1] != null
+      ? civ.ranks[i] - civ.ranks[i + 1] : 0;
+    const wonders = moves.filter(e=>e[0]==='wonder').length, kills = moves.filter(e=>e[0]==='elimination').length;
+    const {rank,captures} = fantasyPoints({alive,delta,sites,wonders,kills});
+    const points = {survival:Number(alive),captures,wonders:3*wonders,eliminations:4*kills,ranks:rank};
+    const captain = entry.captain === name;
+    const total = Object.values(points).reduce((a, b) => a + b, 0) * (captain ? 2 : 1);
+    result.roster.push({ name, points, total, captain });
     result.fantasy += total;
   }
   return result;
 }
 export function record(player, stage) {
-  const total = { correct: 0, answered: 0, fantasy: 0, pool: 0, kills: 0, streak: 0 };
+  const total = { fantasy: 0, ballots: 0, votes: 0 };
   for (const i of episodes.keys()) {
-    const score = episodeScore(player, i, stage);
-    for (const key of ['correct', 'answered', 'fantasy', 'pool', 'kills']) total[key] += score[key];
-    if (phase(stage, i) === 'closed') total.streak = score.correct ? total.streak + 1 : 0;
+    if (stage < 2 * i + 1) continue;
+    total.fantasy += episodeScore(player, i, stage).fantasy;
+    const [question] = polls(i);
+    const votes = Number(question.options.includes(getEntry(player, i).ballot[question.key]));
+    total.ballots += Number(votes > 0);
+    total.votes += votes;
   }
   return total;
 }
-export function standings(state, stage, metric) {
-  const rows = Object.entries(state.players).map(([id, p]) => ({ id, name: p.name, ...record(p, stage) }));
-  const compare = (a, b) => b[metric] - a[metric] || (metric === 'pool' ? b.kills - a.kills : 0);
+export function standings(state, stage) {
+  const rows = Object.entries(state.players).filter(([, p]) =>
+    episodes.some((_, i) => stage >= 2 * i + 1 && rosterFor(p, i).length)
+  ).map(([id, p]) => ({ id, name: p.name, ...record(p, stage) }));
+  const compare = (a, b) => b.fantasy - a.fantasy;
   rows.sort((a, b) => compare(a, b) || a.name.localeCompare(b.name, 'en', { numeric: true }));
   rows.forEach((row, i) => { row.place = i && !compare(rows[i - 1], row) ? rows[i - 1].place : i + 1; });
   return rows;
 }
 export function pollCounts(state, stage, i, question) {
   if (phase(stage, i) !== 'closed') return null;
+  return choiceCounts(state, i, question);
+}
+export function pollWinners(totals) {
+  return totals?.rows.filter(([,n]) => n > 0 && n === totals.rows[0][1]).map(([name]) => name) || [];
+}
+export function ballotRecord(state, id, i, stage) {
+  if (phase(stage,i) !== 'closed') return null;
+  const [question] = polls(i);
+  const { key, options } = question;
+  const selected = getEntry(state.players[id],i).ballot[key];
+  const totals = pollCounts(state,stage,i,question);
+  const best = pollWinners(totals);
+  const hit = best.includes(selected);
+  const impact = {};
+  if (hit && best.length > 1) impact[key] = 'Your vote tied the lead.';
+  else if (hit && totals.rows[0][1] - totals.rows[1]?.[1] === 1 && totals.rows[1][1] > 0) {
+    impact[key] = 'Your vote broke the tie.';
+  }
+  return { winners:{ [key]:best }, impact, matches:Number(hit), votes:Number(options.includes(selected)) };
+}
+function choiceCounts(state, i, question) {
   const counts = Object.fromEntries(question.options.map(name => [name, 0]));
   let total = 0;
   for (const p of Object.values(state.players)) {
@@ -177,31 +183,39 @@ export function awardCount(state, stage, key) {
 
 export function applyAction(state, id, action, now) {
   const stage = stageAt(state, now), i = action.index ?? 0;
+  if (action.type === 'draftDay') {
+    const window = draftDay(state,i);
+    check(window && stage === i * 2 && now + state.offset < window.start, 'The replay clock has already moved.');
+    state.offset = window.start - now;
+    return;
+  }
   if (action.type === 'advance') {
     check(stage === action.from && stage < milestones.length, 'The lab clock has already moved.');
     state.offset = timeAt(state, stage) - now;
     return;
   }
   const player = state.players[id];
-  check(player && episodes[i], 'Choose a reader and episode.');
+  check(player && Number.isInteger(i) && episodes[i], 'Choose a reader and episode.');
   const entry = player.entries[i] ??= emptyEntry();
   const status = phase(stage, i);
-  if (['predictions', 'roster', 'pool'].includes(action.type)) check(status === 'picks', 'Episode picks are locked.');
+  if (['roster', 'captain'].includes(action.type)) check(status === 'picks', 'Episode picks are locked.');
   switch (action.type) {
-    case 'predictions':
+    case 'captain':
+      check(action.value === '' || (rosterFor(player, i).includes(action.value) && living(i).includes(action.value)),
+        'Choose a living civilization on your saved team.');
+      entry.captain = action.value;
+      break;
     case 'ballot': {
-      const ballot = action.type === 'ballot';
-      if (ballot) check(status === 'ballot', 'The ballot is closed.');
-      const opts = ballot ? polls(i) : questions(i);
-      const next = {};
-      for (const q of opts) {
-        const value = action.values[q.key];
-        if (!value) continue;
-        check(q.options.includes(value), 'Choose an available answer.');
-        next[q.key] = value;
+      check(status === 'ballot', 'The ballot is closed.');
+      const [{ key, options }] = polls(i);
+      const legacy = action.key === undefined;
+      if (legacy) {
+        check(action.values && Object.keys(action.values).every(name => name === key), 'Choose an available category.');
+        check(action.values[key], 'Choose an answer.');
       }
-      check(Object.keys(next).length, 'Choose at least one answer.');
-      entry[action.type] = next;
+      const value = legacy ? action.values[key] : action.value;
+      check((legacy || action.key === key) && (value === null || options.includes(value)), 'Choose an available answer.');
+      entry.ballot = value === null ? {} : { [key]:value };
       break;
     }
     case 'roster': {
@@ -211,21 +225,15 @@ export function applyAction(state, id, action, now) {
       check(rosterCost(list) <= 12, 'Your roster must cost 12 credits or less.');
       check(!prior.length || list.filter(name => !prior.includes(name)).length <= 1, 'Make at most one swap this episode.');
       entry.roster = [...list];
+      if (!list.includes(entry.captain)) entry.captain = '';
       break;
     }
-    case 'pool':
-      check(poolChoices(player, i).includes(action.civ) && ['Survives', 'Eliminated'].includes(action.call), 'Choose an eligible civilization and outcome.');
-      entry.pool = { civ: action.civ, call: action.call };
-      break;
-    case 'mark':
-      check(status !== 'upcoming' && bingoCard(id, i).includes(action.square), 'This square is unavailable.');
-      entry.marks = entry.marks.includes(action.square) ? entry.marks.filter(k => k !== action.square) : [...entry.marks, action.square];
-      break;
-    case 'reaction':
-      check(status === 'closed' && typeof action.text === 'string', 'Settle this episode first.');
-      entry.reaction = action.text.trim().slice(0, 70);
-      break;
     case 'profile':
+      if (id === 'reader' && action.name !== undefined) {
+        const name = String(action.name).trim();
+        check(name && name.length <= 32 && !name.includes('@'), 'Choose a replay name up to 32 characters without an email address.');
+        player.name = name;
+      }
       player.favorite = String(action.favorite || '').slice(0, 60);
       player.flair = String(action.flair || '').trim().slice(0, 80);
       for (const key of Object.keys(player.visible)) player.visible[key] = action.visible[key] === true;
@@ -259,4 +267,37 @@ export function applyAction(state, id, action, now) {
       break;
     default: throw new Error('Unknown lab action.');
   }
+}
+
+// Do not replace unreadable progress with a fresh replay during initialization.
+export function restoreSeason(raw) {
+  const state = JSON.parse(raw);
+  const object = value => !!value && typeof value === 'object' && !Array.isArray(value);
+  check(Number.isFinite(state.start) && Number.isFinite(state.offset) && object(state.nominations) &&
+    ['reader','mapper','narrator'].every(key => state.players[key]), 'Invalid replay.');
+  for (const [id,player] of Object.entries(state.players)) {
+    check(typeof player.name === 'string' && object(player.entries) && object(player.visible) &&
+      object(player.awards) && object(player.runoffs), 'Invalid player.');
+    for (const [index, entry] of Object.entries(player.entries)) {
+      const i = Number(index);
+      check(episodes[i] && object(entry.ballot), 'Invalid entry.');
+      // Keep retired votes in the local save without letting them count in a new category.
+      const [question] = polls(i);
+      for (const key of ['blunder', 'narration', 'danger', ...voteTopics.map(topic => topic.key)]) {
+        if (key === question.key || !Object.hasOwn(entry.ballot, key)) continue;
+        (entry.legacyBallot ??= {})[key] = entry.ballot[key];
+        delete entry.ballot[key];
+      }
+      if (id.startsWith('sample-') && entry.legacyBallot) {
+        entry.ballot[question.key] ??= sampleVote(i,question,Number(id.slice(7)));
+      }
+      check(Object.entries(entry.ballot).every(([key, value]) =>
+        key === question.key && question.options.includes(value)), 'Invalid ballot.');
+      if (entry.roster) check(Array.isArray(entry.roster) && entry.roster.length === 3 &&
+        new Set(entry.roster).size === 3 && rosterCost(entry.roster) <= 12 &&
+        entry.roster.every(name => field.some(c => c.name === name)), 'Invalid roster.');
+      if (entry.captain) check(rosterFor(player, i).includes(entry.captain) && living(i).includes(entry.captain), 'Invalid captain.');
+    }
+  }
+  return state;
 }

@@ -7,12 +7,29 @@ import { buildVoteReveal, releasedVoteBreakdown } from '../../src/shared/seasonV
 import { countRegionalVote, releasedVotingWeeks, trialWeeks } from '../../src/shared/seasonVoting.mjs';
 import { regionalAdminStatus } from '../../src/shared/seasonVoteAdmin.mjs';
 import { filterResults, resultEntries, roundStops, seatResults } from '../../src/.vuepress/theme/components/voting/votingResults.mjs';
+import { weeklyBallotRows } from '../../src/.vuepress/theme/components/voting/weeklyBallot.mjs';
 import { activeVoting, publicVoting, votingRegionLink, latestVotingTarget, votingPath, votingSeasons } from '../../src/shared/votingSeasons.mjs';
 
 import { regionEmblems, weekEmblems } from '../../src/.vuepress/theme/components/voting/mapEmblems.mjs';
 
 const region = { seats: 1, candidates: ['A', 'B', 'C', 'D'] };
 const ballot = (weight, ...ranking) => ({ ranking, weight });
+
+test('a weekly ballot image includes full cast rankings, one-based emblems and explicit skips for that week only', async () => {
+  const { regions } = await import('../../src/.vuepress/theme/components/voting/s5TrialSamples.js');
+  const week = regions.filter(region => region.week_number === 1);
+  const [first, skipped, missing] = week;
+  const rankings = Object.fromEntries(regions.map(region => [region.id, region.candidates.map((_, i) => i + 1).reverse()]));
+  rankings[skipped.id] = [];
+  delete rankings[missing.id];
+  const rows = weeklyBallotRows(week, rankings, 1, 'Europe');
+  assert.deepEqual(rows.map(row => row.title), week.map(region => region.name));
+  assert.deepEqual(rows[0].picks.map(pick => pick.name), first.candidates.map(candidate => candidate.name).reverse());
+  assert.deepEqual(rows[0].picks[0], { name:'Kingdom of the Isles', detail:'Somerled', icons:[[1, 6]] });
+  assert.equal(rows[1].status, 'Skipped');
+  assert.equal(rows[2].status, 'No ballot on record');
+  assert.deepEqual([...new Set(rows.map(row => row.group))], ['Week 1, Europe', '8 ranked, 1 skipped']);
+});
 
 test('private Season 6 routes are outside the public voting redirects', () => {
   assert.equal(votingSeasons.find(season => season.number === 6)?.adminOnly,true);
@@ -45,7 +62,7 @@ test('week admin flags ties, stale previews and resolved results ready for relea
   const published = { ...live.release, releasedAt:'2025-05-01T00:00:00Z', sourceRevision:'4' };
   assert.equal(regionalAdminStatus({ ...live, release:published }).attention,false);
   assert.equal(regionalAdminStatus({ ...live, release:{ ...published, revision:'5' } }).attention,true);
-  assert.equal(regionalAdminStatus({ ...live, release:{ ...published, sourceRevision:null } }).replay,'Published · freshness unknown');
+  assert.equal(regionalAdminStatus({ ...live, release:{ ...published, sourceRevision:null } }).replay,'Published, freshness unknown');
   const tie = { winners:[], votes:12, status:'Tie awaiting a ruling', tie:'Tie awaiting a ruling' };
   assert.deepEqual(regionalAdminStatus({ ...live, outcome:tie }),{
     count:'Tie awaiting a ruling', replay:'Unpublished', attention:true, releasedAt:undefined,
@@ -263,7 +280,7 @@ test('finishing places use the last count, preserving the first winner and simul
   ] };
   assert.deepEqual([...finishingPlaces(replay).entries()],[[2,1],[3,2],[6,3],[1,4],[4,5],[5,5]]);
   assert.equal(revealStageLabel('Slot 2 winner'),'');
-  assert.equal(revealStageLabel('Slot 2 · Round 4'),'Second Count · Round 4');
+  assert.equal(revealStageLabel('Slot 2 · Round 4'),'Second Count, Round 4');
 });
 
 test('older published replays fit one minute and retain their final frame', async () => {
@@ -403,7 +420,7 @@ test('close finishes hold the head-to-head before awarding the seat', async () =
   assert.deepEqual(brazil.at(-2).counts,{3:55,6:55});
   assert.equal(brazil.at(-2).winner,6);
   assert.deepEqual(brazil.at(-1).elected,[8,6]);
-  assert.equal(brazil.find(f => f.label === 'Published second count · Round 1').gains,undefined);
+  assert.equal(brazil.find(f => f.label === 'Published second count, Round 1').gains,undefined);
 });
 
 test('eliminations, transfers and genuine lead changes occupy successive beats of the same round', async () => {

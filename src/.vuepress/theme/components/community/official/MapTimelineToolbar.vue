@@ -6,8 +6,8 @@
         <summary aria-label="Choose episode">{{currentEpisode?'Episode '+currentEpisode.episode:'Opening map'}} <ReaderIcon name="down" :size="15" /></summary>
         <div class="map-popover episode-picker">
           <button v-for="m in visibleMarkers" :key="m.episode" :aria-current="currentEpisode===m" @click="choose(m.turn);closePicker()">
-            <span>Episode {{m.episode}}<template v-if="m.title"> · {{m.title}}</template>
-              <small>{{m.date ? m.date+' · ' : ''}}Turns {{m.start}}–{{m.turn}}</small>
+            <span>Episode {{m.episode}}<template v-if="m.title">, {{m.title}}</template>
+              <small>{{m.date ? m.date+', ' : ''}}Turns {{m.start}}–{{m.turn}}</small>
             </span>
             <ReaderIcon v-if="currentEpisode===m" name="check" />
           </button>
@@ -27,7 +27,7 @@
       </select>
       <button type="button" class="timeline-continuous" aria-label="Continuous playback across episodes"
         :aria-pressed="continuous" :disabled="disabled || firstTurn===lastTurn"
-        :title="continuous ? 'Continuous playback on · Click to stop at the next episode end' : 'Keep playing across episodes'"
+        :title="continuous ? 'Continuous playback is on. Click to stop at the next episode end' : 'Keep playing across episodes'"
         @click="$emit('update:continuous', !continuous)">
         <svg width="20" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
           <path d="M12 10C9 6 8 5 6 5a5 5 0 0 0 0 10c4 0 8-10 12-10a5 5 0 0 1 0 10c-2 0-3-1-6-5Z"/>
@@ -40,7 +40,7 @@
         <div class="timeline-ticks" aria-hidden="true"><i v-for="m in visibleMarkers" :key="m.episode" :style="{left:tickPosition(m.turn)}"></i></div>
         <input ref="range" type="range" aria-label="Turn timeline" :aria-valuetext="`End of turn ${visibleTurn}${currentEpisode?`, Episode ${currentEpisode.episode}`:''}`" :min="firstTurn" :max="lastTurn" :value="visibleTurn" :disabled="disabled || firstTurn===lastTurn" @pointerdown="startScrub" @input="scrub" @keydown="stopScrub" />
         <span v-if="hover!=null" class="turn-preview" aria-hidden="true" :style="{left:'clamp(3rem,'+tickPosition(hover)+',100%)'}">
-          <template v-if="hoverEpisode">Ep. {{hoverEpisode.episode}} · </template>Turn {{hover}}
+          <template v-if="hoverEpisode">Ep. {{hoverEpisode.episode}}, </template>Turn {{hover}}
         </span>
       </div>
       <span aria-hidden="true">T{{lastTurn}}</span>

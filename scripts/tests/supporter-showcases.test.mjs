@@ -45,7 +45,7 @@ test('showcase recaps use the selected published scene and the civ theme in the 
  assert.deepEqual(image.colors, { primary: '#244353', secondary: '#d4f9ff' });
  assert.deepEqual(image.stats, [['Correct predictions', '3 / 5']]);
  assert.equal(image.scene.title, 'A turning point');
- assert.match(image.predictionNote, /Episode 34 · 1 void pick/);
+ assert.match(image.predictionNote, /Episode 34, 1 void pick/);
  const unscored = showcaseRecapImage('CBR reader', { ...choice, prediction_record: null }, selected);
  assert.deepEqual(unscored.stats, []);
  assert.equal(unscored.predictionNote, 'No settled predictions yet');
@@ -142,7 +142,7 @@ test('showrunner image previews stay bounded, released and in curated order',()=
 });
 test('showcase preview summaries omit empty sections and use the visible public content counts',()=>{
  assert.equal(showcaseSummary({scenes:[scene],map_views:[]},0),'1 scene highlight');
- assert.equal(showcaseSummary({scenes:[scene,scene],map_views:[{}]},3),'2 scene highlights · 3 collections');
+ assert.equal(showcaseSummary({scenes:[scene,scene],map_views:[{}]},3),'2 scene highlights, 3 collections');
  assert.equal(showcaseSummary({},0),'');
 });
 
@@ -170,7 +170,7 @@ test('full public showcase content is fetched by showcase ID without accepting a
 });
 test('showcase summaries omit saved views and administrative snapshots but keep shared pins and map notes',()=>{
  const content={map_views:Array.from({length:5},()=>({})),map_pins:[{}],map_notes:[{},{}],snapshots:[{}],comments:[{}]};
- assert.equal(showcaseSummary({scenes:[scene],map_views:[]},2,content),'1 scene highlight · 2 collections · 1 shared pin · 2 map notes · 1 episode comment');
+ assert.equal(showcaseSummary({scenes:[scene],map_views:[]},2,content),'1 scene highlight, 2 collections, 1 shared pin, 2 map notes, 1 episode comment');
 });
 test('compact showcase previews omit saved views and show bounded details for other contributions',()=>{
  const content={
@@ -185,10 +185,10 @@ test('compact showcase previews omit saved views and show bounded details for ot
  assert.deepEqual(sections.map(row=>row.key),['scenes','collections','pins','notes','comments']);
  assert.deepEqual(sections.map(row=>row.count),[1,3,1,2,1]);
  assert.equal(sections[0].detail,'A last stand');
- assert.equal(sections[1].detail,'First collection · Second collection · +1 more');
+ assert.equal(sections[1].detail,'First collection, Second collection, +1 more');
  assert.equal(sections[2].detail,'Border watch');
  assert.ok(sections[3].detail.endsWith('…'));
- assert.equal(sections[4].detail,'Season 5 · Episode 34 — A memorable comeback.');
+ assert.equal(sections[4].detail,'Season 5, Episode 34 — A memorable comeback.');
  assert.ok(sections.every(row=>row.detail.length<=140 && !row.detail.includes('\n')));
  assert.ok(!JSON.stringify(sections).includes('private@example.test'));
 });

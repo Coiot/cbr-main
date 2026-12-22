@@ -18,7 +18,7 @@
           </router-link>
           <template v-else>{{ label }}</template>
         </h3>
-        <p>{{ ranking.date }} · {{ ranking.scenes }}&nbsp;scenes</p>
+        <p>{{ ranking.date }}, {{ ranking.scenes }}&nbsp;scenes</p>
         <router-link class="home-link" :to="ranking.to">
           {{ ranking.scene > 1 ? 'Resume rankings' : 'Read rankings' }} <SpoilerBadge placement="inline" :to="ranking.path" /><ReaderIcon name="next" :size="16" />
         </router-link>
@@ -34,5 +34,5 @@ import ReaderIcon from '../albums/ReaderIcon.vue';
 const props = defineProps({ ranking: { type: Object, required: true }, episode: Object });
 const label = computed(() => props.ranking.number == null
   ? (props.ranking.hidden ? 'Latest rankings' : props.ranking.label)
-  : 'Season\u00a0' + props.ranking.season.slice(1) + ' · Episode\u00a0' + props.ranking.number);
+  : 'Season\u00a0' + props.ranking.season.slice(1) + ', Episode\u00a0' + props.ranking.number);
 </script>

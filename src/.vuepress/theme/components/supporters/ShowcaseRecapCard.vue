@@ -20,7 +20,7 @@
       </div>
       <router-link v-if="scene" :to="scene.to" class="recap-scene">
         <img v-if="scene.previewUrl" :src="$assetUrl(scene.previewUrl)" loading="lazy" decoding="async" alt="" />
-        <div><span>Favourite scene</span><strong>{{ scene.title }}</strong><small>{{ sceneAlbumLabel(scene, true) }} · Scene {{ scene.sceneNumber }}</small></div>
+        <div><span>Favourite scene</span><strong>{{ scene.title }}</strong><small>{{ sceneAlbumLabel(scene, true) }}, Scene {{ scene.sceneNumber }}</small></div>
         <ReaderIcon name="next" :size="18" />
       </router-link>
     </template>

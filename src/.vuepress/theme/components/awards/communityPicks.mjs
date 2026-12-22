@@ -103,7 +103,7 @@ export function communityPicks(civs) {
   const rivalry = Object.fromEntries(rivalries.map(names => {
     const pair = participants(names);
     const id = names.map(name => ids.get(name)).sort().join('-vs-');
-    return [id, { name: names.join(' vs. '), leader: pair.map(c => c?.leader).join(' · '), participants: pair }];
+    return [id, { name: names.join(' vs. '), leader: pair.map(c => c?.leader).join(', '), participants: pair }];
   }));
   return { story, rivalry };
 }

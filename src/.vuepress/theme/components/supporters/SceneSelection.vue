@@ -1,7 +1,7 @@
 <template>
   <fieldset class="edit-panel scene-selection" :disabled="disabled">
     <legend class="edit-heading">
-      {{ notes ? 'Collection entries' : 'Moments worth another look' }}
+      {{ notes ? 'Collection Entries' : 'Moments Worth Another Look' }}
       <span class="edit-count">{{ scenes.length }} / {{ limit }}</span>
     </legend>
     <p class="edit-help">{{ notes ? 'Add scenes while reading or from your favourites. Use Save turn on the map to add a map turn. Drag entries to reorder them or use the arrows.' : 'Choose up to six starred or hearted scenes. Your other favourites stay private.' }}</p>
@@ -90,7 +90,7 @@ const selected = computed(() => new Set(scenes.value.map(collectionEntryKey)));
 const full = computed(() => scenes.value.length >= props.limit);
 const itemLabel = computed(() => props.notes ? 'entry' : 'scene');
 const cards = computed(() => new Map(sceneCards(props.episodes, scenes.value).map(c => [c.id, c])));
-const source = card => sceneAlbumLabel(card, true) + ' · Scene ' + card.sceneNumber;
+const source = card => sceneAlbumLabel(card, true) + ', Scene ' + card.sceneNumber;
 const matches = computed(() => {
   const words = query.value.trim().toLowerCase().split(/\s+/);
   return props.favourites.filter(card => {

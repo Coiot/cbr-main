@@ -1,250 +1,450 @@
 <template>
-  <section class="supporter-page lab personal-rankings">
-    <LabHeader title="My Power Rankings" description="Rank the strongest first. Drag a grip, use the arrows or choose a rank.">
-      <div class="lab-switch" role="group" aria-label="Rankings episode">
-        <button v-for="n in [0, 1, 2]" :key="n" :aria-pressed="episode === n" @click="episode = n">Ep. {{ n }}</button>
+  <section class="supporter-page lab personal-rankings" aria-label="Power Rankings">
+    <LabHeader title="Power Rankings" :description="intro">
+      <div v-if="numbers.length && (!weekly || weekReleased)" class="episode-picker" role="group" aria-label="Rankings episode">
+        <button aria-label="Previous episode" :disabled="!position" @click="selectEpisode(numbers[position - 1])"><ReaderIcon name="left" /></button>
+        <select aria-label="Choose an episode" :value="episode" @change="selectEpisode($event.target.value)">
+          <option v-for="n in selectable" :key="n" :value="n">Episode {{ n }}</option>
+        </select>
+        <button aria-label="Next episode" :disabled="position === selectable.length - 1" @click="selectEpisode(numbers[position + 1])"><ReaderIcon name="right" /></button>
       </div>
     </LabHeader>
     <p v-if="error" role="alert">{{ error }} <button @click="load">Retry</button></p>
-    <p v-else-if="!order.length" role="status">Loading competitors…</p>
+    <p v-else-if="!round" role="status">Loading the roster…</p>
+    <section v-else-if="weekly && !weekReleased" class="supporter-panel protected-field">
+      <h2>Rankings open on release day</h2>
+      <p>Play through Episode {{ episode }} in the Cylinder Exchange to unlock this roster.</p>
+      <router-link :to="marketPath">Back to Exchange <ReaderIcon name="next"/></router-link>
+    </section>
+    <p v-else-if="!spoilers.ready || (spoilers.hidden && !spoilers.progressReady)" role="status">Checking reading progress…</p>
+    <section v-else-if="!showPicks" class="supporter-panel protected-field">
+      <h2><SpoilerBadge placement="legend" concealed />Episode {{ episode }} roster hidden</h2>
+      <p>The roster can reveal eliminations beyond your reading progress. Reveal it here to make your picks. The official order will stay hidden.</p>
+      <div class="lab-actions">
+        <router-link :to="episodePath" target="_blank" rel="noopener">Read Episode {{ episode }} <ReaderIcon name="outside" :size="16" /></router-link>
+        <button @click="revealed = true"><ReaderIcon name="eye" />Reveal roster</button>
+      </div>
+    </section>
     <template v-else>
-      <div class="lab-line draft-tools">
-        <div>
-          <h2>Episode {{ episode }} <small>· {{ order.length }} civilizations</small></h2>
-          <small role="status">{{ status }}</small>
-        </div>
+      <section v-if="results && !waiting && warnComparison && !revealedComparison" class="supporter-panel protected-field">
+        <h2>Episode {{ episode }} results hidden</h2>
+        <p>Comparing reveals the community and official rankings for this episode. Your spoiler settings won’t change.</p>
         <div class="lab-actions">
-          <button v-if="previous && !hasDraft" @click="apply(previous, 'Previous draft copied.')">Use my Ep. {{ episode - 1 }} draft</button>
-          <button :disabled="alphabetical" @click="resetting = true">Reset</button>
-          <button :aria-pressed="compare" class="compare" @click="compare = !compare">
-            <ReaderIcon name="chart" />{{ compare ? 'Hide official ranks' : 'Compare with official' }}
-          </button>
+          <button @click="switchView(false)">Keep hidden</button>
+          <button class="primary" @click="revealedComparison = true">Reveal rankings</button>
         </div>
-      </div>
-      <div v-if="compare" class="lab-line comparison">
-        <span><b>{{ stats.exact }}</b> exact {{ stats.exact === 1 ? 'match' : 'matches' }}</span>
-        <span><b>{{ stats.average }}</b> places off on average</span>
-        <button v-if="stats.gap" @click="query = ''; reveal(stats.biggest)">Largest gap · {{ stats.biggest }} ({{ stats.gap }}) <ReaderIcon name="down" :size="15" /></button>
-      </div>
-      <div class="rank-toolbar">
-        <label class="search-ranks">
-          <ReaderIcon name="search" />
-          <input v-model="query" type="search" placeholder="Civ or leader" aria-label="Find a civilization or leader" @keydown.esc="query = ''">
-        </label>
-        <button aria-label="Undo" title="Undo" :disabled="!past.length" @click="travel(past, future, 'Undone.')"><ReaderIcon name="retry" /><span>Undo</span></button>
-        <button aria-label="Redo" title="Redo" :disabled="!future.length" @click="travel(future, past, 'Redone.')"><ReaderIcon class="redo" name="retry" /><span>Redo</span></button>
-      </div>
-      <div v-if="search" class="lab-line matches">
-        <small role="status">{{ matches.length }} matches · Ranks apply to the full list</small>
-        <button @click="query = ''">Show all</button>
-      </div>
-      <div v-if="matches.length" class="rank-board" :class="{ comparing: compare }">
-        <div class="rank-row headings" aria-hidden="true">
-          <span>Rank</span><span>Civilization</span><span v-if="compare">Official</span><span>Move</span>
+      </section>
+      <CommunityBoard v-else-if="results" :episode="episode" :rounds="rounds" :current="currentVote" :data="votes"
+        :waiting="waiting" :failure="failure" :personal="personal" :has-draft="!!order.length" :prefer-mine="route.query.view === 'compare'"
+        :warn="warnComparison && !revealedComparison" :temporary="temporary" @select="selectEpisode"
+        @edit="switchView(false)" @draft="preferDraft = $event" @retry="refresh" />
+      <template v-else>
+        <div class="controls" ref="controls" tabindex="-1">
+          <CommunityEntry :episode="episode" :size="field.length" :order="preview ? empty : order" :round="currentVote"
+            :ready="!!votes" :saving="saving" :submit="submit" :failure="failure"
+            :locked="currentVote?.status !== 'open'" @retry="refresh" @submitted="afterSubmit">
+            <div class="lab-actions history">
+              <select :value="short ? 'five' : 'full'" aria-label="Ranking format" @change="setFormat">
+                <option value="full">Full roster, {{ field.length }}</option>
+                <option value="five">Top five</option>
+              </select>
+              <button aria-haspopup="dialog" @click="dialog = 'options'"><ReaderIcon name="layers" :size="16"/>Draft options</button>
+              <button aria-label="Undo" title="Undo" :disabled="!past.length" @click="travel(past, future, 'Undone')"><ReaderIcon name="retry"/></button>
+              <button aria-label="Redo" title="Redo" :disabled="!future.length" @click="travel(future, past, 'Redone')"><ReaderIcon class="redo" name="retry"/></button>
+            </div>
+            <template #actions>
+              <button v-if="preview" class="primary" @click="apply(displayed,'Full roster saved')">Save this order</button>
+              <button v-else-if="shortPreview.length === 5" class="primary" @click="apply(shortPreview,'Top five saved')">Save top five</button>
+              <button v-else-if="!short" aria-haspopup="dialog" @click="dialog = 'share'">Share</button>
+              <button v-if="!waiting" @click="switchView(true)">
+                View results <ReaderIcon name="right" :size="15"/><SpoilerBadge v-if="warnComparison" placement="corner" concealed />
+              </button>
+            </template>
+          </CommunityEntry>
+          <div class="lab-line save-line">
+            <small role="status">
+              <ReaderIcon :name="temporary || preview || !order.length ? 'info' : 'check'" :size="16"/>
+              {{ notice }}
+            </small>
+            <template v-if="store.user && temporary && unsaved.has(episode)">
+              <button type="button" @click="useAccountDraft">Load account draft</button>
+              <button type="button" @click="save(order,'Draft updated')">Save this version</button>
+            </template>
+            <router-link :to="episodePath" target="_blank" rel="noopener">Read Episode {{ episode }} <ReaderIcon name="outside" :size="16" /></router-link>
+          </div>
         </div>
-        <Draggable :model-value="matches" @update:model-value="drop" tag="ol" :item-key="name => name"
-          :disabled="!!search" handle=".grip" :force-fallback="true" :fallback-tolerance="4"
-          ghost-class="drop-slot" :animation="reducedMotion ? 0 : 150"
-          aria-label="Your civilization rankings">
-          <template #item="{ element: name }">
-            <li class="rank-row" :class="{ moved: moved === name }" :data-rank="ranks.get(name)">
-              <div class="rank-number">
-                <span class="grip" aria-hidden="true" :class="{ inactive: search }">⠿</span>
-                <select :value="ranks.get(name)" :aria-label="'Rank for ' + name" @change="move(name, Number($event.target.value))">
-                  <option v-for="rank in order.length" :key="rank" :value="rank">{{ rank }}</option>
-                </select>
-              </div>
-              <div class="identity">
-                <FavoriteCivIcon :civ="competitor(name).name" />
-                <div><strong>{{ name }}</strong><small>{{ competitor(name).leader }}</small></div>
-              </div>
-              <span v-if="compare" class="official">
-                #{{ stats.ranks.get(name) }}
-                <small>{{ difference(name) }}</small>
-              </span>
-              <div class="steps">
-                <button v-for="step in [-1,1]" :key="step" :aria-label="'Move ' + name + (step < 0 ? ' up' : ' down')"
-                  :disabled="ranks.get(name) + step < 1 || ranks.get(name) + step > order.length"
-                  @click="move(name, ranks.get(name) + step, false)">
-                  <ReaderIcon :name="step < 0 ? 'top' : 'down'" :size="17" />
-                </button>
-              </div>
-            </li>
-          </template>
-        </Draggable>
-      </div>
-      <p v-else>No civilizations found. Try a different name.</p>
-      <LabDialog v-if="resetting" title="Reset these rankings?" @dismiss="resetting = false">
-        <p>This puts Episode {{ episode }} back in alphabetical order. Your other drafts stay as they are.</p>
-        <div class="lab-actions">
-          <button @click="resetting = false">Cancel</button>
-          <button class="primary" @click="apply(sorted, 'Rankings reset.'); resetting = false">Reset rankings</button>
+
+        <RankingChanges v-if="moves.length && short" :moves="moves" :episode="episode" />
+        <RankingList v-if="!short" :key="episode" :order="displayed" :profiles="roster" :episode="episode"
+          :last-draft="lastDraft" :published="safeOfficial" @edit="apply" />
+        <RankingFive v-else :key="episode" :has-moves="!!moves.length" :field="field" :order="shortPreview.length ? shortPreview : order"
+          :suggested="!!shortPreview.length" :profiles="roster"
+          @edit="apply" @done="backToTop" @share="dialog = 'share'" />
+
+        <div v-if="!short" class="lab-actions list-end">
+          <button @click="backToTop"><ReaderIcon name="top" />Back to top</button>
         </div>
-      </LabDialog>
+        <LabDialog v-if="dialog === 'short'" title="Keep only your top five?" @dismiss="dialog = ''">
+          <p>This removes the lower {{ field.length - 5 }} ranks from your Episode {{ episode }} draft. You can undo until you leave this episode.</p>
+          <div class="lab-actions">
+            <button @click="dialog = ''">Cancel</button>
+            <button class="primary" @click="start(order.slice(0,5),'Top five kept')">Keep top five</button>
+          </div>
+        </LabDialog>
+
+        <LabDialog v-if="dialog === 'options'" title="Draft options" @dismiss="dialog = ''">
+          <p>Choose a starting point for Episode {{ episode }}. You can undo this change until you leave the episode.</p>
+          <div class="starters">
+            <button v-if="previous.length" @click="start(previous, 'Draft copied')">
+              My Episode {{ episode - 1 }} ranking <small>Keep {{ previous.length }} returning {{ previous.length === 1 ? 'civilization' : 'civilizations' }} in your order.</small>
+            </button>
+            <button v-if="previousOfficial.length && previousPublished" @click="start(previousOfficial, 'Previous official order copied')">
+              Official Episode {{ episode - 1 }} rankings <SpoilerBadge :to="'/albums/pr/s5pr' + (episode - 1) + '/'" /><small>Reveal the previous order for this field.</small>
+            </button>
+            <button @click="start(field, 'Alphabetical order applied')">
+              Alphabetical list <small>Start with all {{ field.length }} civilizations.</small>
+            </button>
+            <button :disabled="!order.length" @click="start([], 'Draft cleared')">
+              Clear this draft <small>Restore the unsaved starting order. Other episodes stay as they are.</small>
+            </button>
+          </div>
+        </LabDialog>
+      </template>
+      <RankingShare v-if="dialog === 'share'" :moves="moves" :episode="episode" :order="order" :profiles="roster" @dismiss="dialog = ''" />
     </template>
   </section>
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import Draggable from 'vuedraggable';
+import { useReaderSession } from '../components/labs/readerSession.mjs';
+import { computed, inject, nextTick, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import loaders from '@temp/spotlightStats.js';
 import { getEdition } from '../../data/editions.js';
-import { normalizeName } from '../../data/historyLinks.mjs';
-import { compareOrder, rankKey, restoreOrder } from '../components/labs/rankings.mjs';
-import FavoriteCivIcon from '../components/account/FavoriteCivIcon.vue';
+import { aliases, normalizeName } from '../../data/historyLinks.mjs';
+import { carryOrder, rankingPreview, draftMovement, rankingKey as key, rankingRounds, restoreDraft, serializeDraft } from '../components/labs/rankings.mjs';
+import { marketPath, seasonKey } from '../components/communitySeason/week.mjs';
+import { episodes } from '../components/communitySeason/seasonData.mjs';
+import { phase, stageAt, timeAt } from '../components/communitySeason/seasonGame.mjs';
+import { reachedEnd } from '../components/spoilers/previewModel.mjs';
 import ReaderIcon from '../components/albums/ReaderIcon.vue';
 import LabHeader from '../components/labs/LabHeader.vue';
 import LabDialog from '../components/labs/LabDialog.vue';
+import CommunityBoard from '../components/labs/CommunityBoard.vue';
+import CommunityEntry from '../components/labs/CommunityEntry.vue';
+import { useCommunityRankings } from '../components/labs/useCommunityRankings.mjs';
+import { personalRanking } from '../components/labs/rankingRecord.mjs';
+import RankingChanges from '../components/labs/RankingChanges.vue';
+import RankingFive from '../components/labs/RankingFive.vue';
+import RankingList from '../components/labs/RankingList.vue';
+import RankingShare from '../components/labs/RankingShare.vue';
 
-const episode = ref(1), official = ref([]), order = ref([]), previous = ref(null);
-const compare = ref(false), error = ref(''), status = ref(''), reducedMotion = ref(false);
-const past = ref([]), future = ref([]), query = ref(''), moved = ref(''), resetting = ref(false), hasDraft = ref(false);
-const key = number => 'cbr.localPowerRankings.v1.s5.' + number;
-const roster = new Map(getEdition('s5').competitors.map(c => [rankKey(c.name), c]));
-const competitor = name => roster.get(rankKey(name)) || { name };
-const sorted = computed(() => [...official.value].sort((a, b) => a.localeCompare(b, 'en')));
-const alphabetical = computed(() => sorted.value.every((name, i) => name === order.value[i]));
-const ranks = computed(() => new Map(order.value.map((name, i) => [name, i + 1])));
-const stats = computed(() => compareOrder(order.value, official.value));
-const search = computed(() => normalizeName(query.value));
-const matches = computed(() => !search.value ? order.value :
-  order.value.filter(name => normalizeName(name + ' ' + competitor(name).leader).includes(search.value)));
-let request = 0;
-
-function difference(name) {
-  const diff = stats.value.ranks.get(name) - ranks.value.get(name);
-  return diff ? Math.abs(diff) + (diff > 0 ? ' higher' : ' lower') : 'Match';
-}
-async function load() {
-  const id = ++request, number = episode.value;
-  order.value = [];
-  past.value = []; future.value = []; previous.value = null;
-  compare.value = hasDraft.value = false;
-  error.value = status.value = query.value = moved.value = '';
+const router = useRouter(), route = useRoute();
+const spoilers = inject('spoilers'), revealed = ref(false);
+const episode = ref(1), rounds = shallowRef(new Map()), roster = shallowRef(new Map());
+const numbers = computed(() => [...rounds.value.keys()].sort((a, b) => a - b));
+const episodePath = computed(() => '/albums/s5/Episode' + episode.value + '/');
+const position = computed(() => numbers.value.indexOf(episode.value));
+const round = computed(() => rounds.value.get(episode.value));
+const rankingPath = computed(() => '/albums/pr/s5pr' + episode.value + '/');
+const warnComparison = computed(() => {
+  // Rank 1 occupies the last slide, including any graveyard pages at the front.
+  const count = Number(round.value[0].to.split('#scene-')[1]);
+  return spoilers.hidden && !reachedEnd(spoilers.records[rankingPath.value], count);
+});
+const field = computed(() => round.value.map(row => row.name).sort((a, b) => a.localeCompare(b, 'en')));
+const order = ref([]), prior = ref([]), empty = [];
+const before = computed(() => rounds.value.get(episode.value - 1)?.map(row => row.name) || []);
+const lastDraft = computed(() => votes.value?.rounds.find(row => row.episode === episode.value - 1)?.mine ?? prior.value);
+const previous = computed(() => lastDraft.value.length ? carryOrder(lastDraft.value,before.value,field.value) : []);
+const previousOfficial = computed(() => before.value.length ? carryOrder(before.value,before.value,field.value) : []);
+const moves = computed(() => draftMovement(order.value, lastDraft.value));
+const short = ref(false), shortPreview = ref([]);
+const preview = computed(() => !short.value && order.value.length < field.value.length);
+const previousPublished = computed(() => votes.value && (!votes.value.scheduled ||
+  votes.value.rounds.some(r => r.episode === episode.value - 1 && r.status === 'closed')));
+const safeOfficial = computed(() => {
+  if (!previousPublished.value) return [];
+  const before = rounds.value.get(episode.value - 1);
+  if (!before) return [];
+  const path = '/albums/pr/s5pr' + (episode.value - 1) + '/';
+  if (spoilers.hidden && !reachedEnd(spoilers.records[path], Number(before[0].to.split('#scene-')[1]))) return [];
+  return before.map(row => row.name);
+});
+// A cleared local draft can still have a submitted ballot. Start from the
+// submitted order before last week's ranking, without overwriting either.
+const seedOrder = computed(() => order.value.length ? order.value : currentVote.value?.mine || []);
+const displayed = computed(() => preview.value
+  ? rankingPreview(seedOrder.value, field.value, previous.value, safeOfficial.value) : order.value);
+const notice = computed(() => {
+  if (shortPreview.value.length) {
+    const source = currentVote.value?.mine ? 'your ballot' : 'your Ep. '+(episode.value - 1)+' ranking';
+    return 'Unsaved picks from '+source+'. Changes save privately.';
+  }
+  if (temporary.value || !preview.value) return status.value;
+  const source = !order.value.length && currentVote.value?.mine ? 'Your submitted ballot'
+    : previous.value.length ? 'Your Ep. ' + (episode.value - 1) + ' ranking'
+    : safeOfficial.value.length ? 'Official Ep. ' + (episode.value - 1) + ' order' : 'Alphabetical order';
+  const saved = order.value.length ? order.value.length + (order.value.length === 1 ? ' pick' : ' picks') + ' saved' : 'Unsaved';
+  const warning = damaged.value ? 'Couldn’t restore draft. ' : '';
+  return warning + saved + ', ' + source + '. Changes save privately.';
+});
+const damaged = ref(false);
+const revealedComparison = ref(false), preferDraft = ref(false);
+const error = ref(''), status = ref(''), temporary = ref(false);
+const past = ref([]), future = ref([]), dialog = ref(''), controls = ref(null);
+const store = useReaderSession();
+const locationLabel = store.user ? 'to your account' : 'in this browser';
+const unsaved = new Map(), edits = new Map();
+const weekIndex = computed(() => episodes.findIndex(e => e.number === episode.value));
+const weekly = computed(() => route.query.replay === '1' && weekIndex.value >= 0);
+const releasedThrough = ref(episodes[0].number - 1);
+const selectable = computed(() => route.query.replay === '1'
+  ? numbers.value.filter(n => n <= releasedThrough.value) : numbers.value);
+const weekStatus = ref('upcoming');
+const weekReleased = computed(() => ['ballot','closed'].includes(weekStatus.value));
+const showPicks = computed(() => !!round.value && !error.value && (!weekly.value || weekReleased.value) &&
+  spoilers.ready && (!spoilers.hidden || (spoilers.progressReady && (revealed.value || !spoilers.warns(rankingPath.value)))));
+const { data:votes, saving, failure, refresh, submit } = useCommunityRankings(showPicks);
+const currentVote = computed(() => votes.value?.rounds.find(r => r.episode === episode.value));
+const waiting = computed(() => (weekly.value && weekStatus.value !== 'closed') ||
+  !votes.value || (votes.value.scheduled && currentVote.value?.status !== 'closed'));
+// Legacy community and comparison links open one set of standings. Explicit
+// draft links keep the editor open even when a poll closes during an edit.
+const results = computed(() => ['community','compare'].includes(route.query.view) ||
+  (!route.query.view && !past.value.length && (currentVote.value?.status === 'closed' ||
+    (weekly.value && weekStatus.value === 'closed'))));
+const personal = computed(() => results.value && showPicks.value && !waiting.value &&
+  (!warnComparison.value || revealedComparison.value)
+  ? personalRanking(round.value,currentVote.value,order.value,preferDraft.value) : null);
+const intro = computed(() => {
+  if (results.value) return 'Compare your picks with the community and power rankers.';
+  if (votes.value && waiting.value) return 'Rank your favorites before the weekly vote closes.';
+  return 'Rank the full roster or choose a top five.';
+});
+let nextChange;
+function refreshWeek() {
+  clearTimeout(nextChange);
+  if (route.query.replay !== '1') return;
   try {
-    const response = await fetch(import.meta.env.BASE_URL + 'data/albums/pr/s5pr' + number + '.json');
-    if (!response.ok) throw new Error();
-    const { scenes } = await response.json();
-    if (id !== request) return;
-    const names = scenes.map(scene => scene.scene_title.trim()).reverse();
-    if (names.length !== 61 || new Set(names).size !== names.length || names.includes('')) throw new Error();
-    official.value = names;
-    order.value = sorted.value;
-    const raw = localStorage.getItem(key(number));
-    const saved = restoreOrder(raw, names);
-    if (saved) {
-      order.value = saved;
-      hasDraft.value = true;
-      status.value = 'Draft restored from this browser.';
-    } else {
-      status.value = raw ? 'Saved draft could not be restored.' : 'Changes save automatically in this browser.';
-      if (number) previous.value = restoreOrder(localStorage.getItem(key(number - 1)), names);
-    }
+    const clock = JSON.parse(store.getItem(seasonKey));
+    if (!Number.isFinite(clock?.start) || !Number.isFinite(clock.offset)) throw new Error();
+    const now = Date.now(), stage = stageAt(clock,now);
+    releasedThrough.value = episodes[0].number - 1 + Math.min(episodes.length,Math.ceil(stage / 2));
+    weekStatus.value = weekly.value ? phase(stage,weekIndex.value) : 'closed';
+    if (stage < episodes.length * 2) nextChange = setTimeout(refreshWeek, timeAt(clock,stage) - now - clock.offset);
   } catch {
-    if (id !== request) return;
-    if (order.value.length) status.value = 'Browser storage is unavailable.';
-    else error.value = 'Could not load the episode roster.';
+    releasedThrough.value = episodes[0].number - 1;
+    weekStatus.value = 'upcoming';
+  }
+  if (waiting.value) {
+    revealedComparison.value = false;
+    if (!weekReleased.value) dialog.value = '';
   }
 }
-function save(next, notice) {
-  order.value = next;
-  hasDraft.value = true;
-  try {
-    localStorage.setItem(key(episode.value), JSON.stringify(next));
-    status.value = notice + ' Saved in this browser.';
-  } catch { status.value = 'Browser storage is unavailable. This draft is temporary.'; }
+watch([weekly,weekIndex,() => route.query.replay],refreshWeek);
+watch(waiting, locked => { if (locked) { revealedComparison.value = false; dialog.value = ''; } });
+
+function read(number) {
+  if (unsaved.has(number)) return unsaved.get(number);
+  try { return store.getItem(key(number)); } catch { temporary.value = true; return null; }
 }
-function apply(next, notice) {
-  past.value.push(order.value);
+
+function previousDraft(number) {
+  prior.value = before.value.length ? restoreDraft(read(number - 1),before.value) || [] : [];
+}
+
+function visit(number) {
+  if (!rounds.value.has(number)) return;
+  if (episode.value !== number) revealed.value = false;
+  episode.value = number;
+  preferDraft.value = false;
+  past.value = []; future.value = []; revealedComparison.value = false; dialog.value = '';
+  temporary.value = unsaved.has(number);
+  const raw = read(number), saved = restoreDraft(raw, field.value);
+  order.value = saved || [];
+  shortPreview.value = [];
+  damaged.value = !!raw && !saved;
+  // Preview the whole field even for a saved shortlist. An untouched preview
+  // never replaces the reader's explicit picks in storage.
+  short.value = ['resume','compare'].includes(route.query.view) && !!saved?.length && saved.length < field.value.length;
+  previousDraft(number);
+  status.value = temporary.value ? 'Storage unavailable. This draft is temporary.' :
+    saved?.length ? 'Draft saved ' + locationLabel + '.' : raw ? 'The saved draft could not be restored.' : 'Changes save ' + locationLabel + '.';
+  if (read('last') !== String(number)) void store.save(key('last'),String(number)).catch(() => {});
+}
+
+async function load() {
+  error.value = '';
+  try {
+    const { default: profiles } = await loaders.s5();
+    const leaders = new Map(getEdition('s5').competitors.map(c => [c.name, c.leader.trim()]));
+    roster.value = new Map(profiles.map(({ name, emblem }) => {
+      const leader = leaders.get(name);
+      const search = normalizeName([name, leader, ...(aliases.s5[name] || [])].join(' '));
+      return [name, { name, leader, emblem, search }];
+    }));
+    rounds.value = rankingRounds(profiles);
+    if (!numbers.value.length) throw new Error();
+    const preferred = [route.query.episode, read('last'), 1, numbers.value[0]]
+      .find(n => /^\d+$/.test(n) && rounds.value.has(Number(n)));
+    visit(Number(preferred));
+    refreshWeek();
+  } catch { error.value = 'Could not load the Season 5 rankings.'; }
+}
+function selectEpisode(number) {
+  if (number == null || !selectable.value.includes(Number(number))) return;
+  router.replace({ path:route.path, query:{ ...route.query, episode:String(number),
+    view:results.value ? (route.query.view === 'compare' ? 'compare' : 'community') : undefined } });
+}
+function switchView(board) {
+  if (board === results.value) return;
+  if (!board) short.value = !!order.value.length && order.value.length < field.value.length;
+  router.push({ path:route.path, query:{ ...route.query, episode:String(episode.value), view:board ? 'community' : 'resume' } });
+}
+function afterSubmit() {
+  if (!waiting.value && !warnComparison.value) switchView(true);
+}
+watch(() => route.query.view, () => {
+  preferDraft.value = revealedComparison.value = false;
+  shortPreview.value = [];
+  dialog.value = '';
+});
+watch(() => spoilers.hidden, () => {
+  revealed.value = revealedComparison.value = false;
+  dialog.value = '';
+});
+watch(() => route.query.episode, value => {
+  if (value != null && Number(value) !== episode.value) visit(Number(value));
+});
+
+async function save(next, notice) {
+  order.value = next;
+  shortPreview.value = [];
+  const number = episode.value, edit = Symbol();
+  const raw = next.length ? serializeDraft(next, field.value) : null;
+  edits.set(number,edit);
+  unsaved.set(number,raw);
+  temporary.value = false;
+  status.value = 'Saving draft…';
+  try {
+    await store.save(key(number),raw);
+    if (edits.get(number) !== edit) return;
+    unsaved.delete(number);
+    if (episode.value !== number) return;
+    temporary.value = false;
+    damaged.value = false;
+    status.value = next.length ? notice + ', Saved ' + locationLabel : 'No saved picks. Edits save automatically.';
+  } catch (error) {
+    if (edits.get(number) !== edit || episode.value !== number) return;
+    temporary.value = true;
+    status.value = store.user ? error.message + ' This draft is temporary.' : 'Storage unavailable. This draft is temporary.';
+  }
+}
+function useAccountDraft() {
+  const local = { order:order.value, short:short.value };
+  unsaved.delete(episode.value);
+  visit(episode.value);
+  past.value.push(local);
+  status.value = 'Account draft loaded. Undo restores your temporary version.';
+}
+function apply(next, notice = 'Order updated', asShort = short.value) {
+  if (!shortPreview.value.length && order.value.length === next.length && next.every((name, i) => name === order.value[i])) return;
+  past.value.push({ order:order.value, short:short.value });
   if (past.value.length > 100) past.value.shift();
   future.value = [];
-  moved.value = '';
+  short.value = asShort;
   save(next, notice);
 }
 function travel(from, to, notice) {
-  to.push(order.value);
-  moved.value = '';
-  save(from.pop(), notice);
+  to.push({ order:order.value, short:short.value });
+  const snapshot = from.pop();
+  short.value = snapshot.short;
+  save(snapshot.order, notice);
 }
-function drop(next) {
-  if (!search.value) apply(next, 'Rankings updated.');
+function start(next, notice) {
+  dialog.value = '';
+  apply(next, notice, !!next.length && next.length < field.value.length);
 }
-async function reveal(name) {
-  moved.value = name;
+function setFormat(event) {
+  shortPreview.value = [];
+  if (event.target.value === 'full') short.value = false;
+  else if (preview.value) {
+    short.value = true;
+    if (!order.value.length) shortPreview.value = (currentVote.value?.mine ?? previous.value).slice(0,5);
+  } else {
+    event.target.value = 'full';
+    dialog.value = 'short';
+  }
+}
+async function backToTop() {
   await nextTick();
-  const row = document.querySelector('.rank-row[data-rank="' + ranks.value.get(name) + '"]');
-  row?.querySelector('select').focus({ preventScroll: true });
-  row?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  controls.value?.focus({ preventScroll: true });
+  controls.value?.scrollIntoView({ block: 'start' });
 }
-function move(name, rank, jump = true) {
-  const next = [...order.value];
-  next.splice(rank - 1, 0, next.splice(ranks.value.get(name) - 1, 1)[0]);
-  apply(next, name + ' moved to #' + rank + '.');
-  moved.value = name;
-  if (jump && !search.value) reveal(name);
+function sync(event) {
+  if (event.key === null || event.key === seasonKey) refreshWeek();
+  if (round.value && event.key === key(episode.value - 1)) previousDraft(episode.value);
+  if (!round.value || (event.key !== null && event.key !== key(episode.value)) || temporary.value || unsaved.has(episode.value)) return;
+  visit(episode.value);
+  status.value = 'Draft updated in another session.';
 }
-onMounted(() => {
-  reducedMotion.value = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  load();
-});
-watch(episode, load, { flush: 'sync' });
+onMounted(() => { load(); window.addEventListener('storage', sync); });
+onBeforeUnmount(() => { clearTimeout(nextChange); window.removeEventListener('storage', sync); });
 </script>
 
 <style scoped>
-.personal-rankings { max-inline-size: 56rem; }
-.draft-tools h2 { margin: 0; font-size: 1.3rem; }
-.draft-tools small { font-weight: 400; }
-.personal-rankings .compare { border-color: var(--accent-color); }
-.compare[aria-pressed=true], .comparison, .rank-row.moved, .drop-slot { background: var(--lab-soft); }
-.comparison { border-radius: .75rem; padding: .7rem 1rem; margin-top: .8rem; }
-.comparison b { color: var(--field-label-color); }
-.rank-toolbar { display: flex; gap: .4rem; padding: .55rem; background: var(--panel-bg-color); border: var(--lab-rule); border-radius: .9rem; margin: 1rem 0 .65rem; }
-@media (min-height: 480px) { .rank-toolbar { position: sticky; top: calc(var(--navbar-height) + .35rem); z-index: 2; box-shadow: 0 4px 15px #0002; } }
-.lab .search-ranks { display: flex; position: relative; align-items: center; flex: 1; min-width: 0; }
-.search-ranks svg { position: absolute; left: .8rem; color: var(--color-text-muted); }
-.search-ranks input { padding-left: 2.4rem; }
-.redo { transform: scaleX(-1); }
-.matches { margin-bottom: .6rem; }
-.rank-board { border: var(--lab-rule); background: var(--panel-bg-color); border-radius: .9rem; }
-.rank-board ol { list-style: none; padding: 0; margin: 0; }
-.rank-row {
-  display: grid; align-items: center; grid-template-columns: 6rem minmax(0,1fr) 5.5rem;
-  padding: .55rem 1rem; gap: .6rem; font-variant-numeric: tabular-nums; scroll-margin-top: calc(var(--navbar-height) + 5rem);
+.personal-rankings {
+  --rank-mint:#8cdeb9; --rank-loss:#f9a193;
+  --rank-edge:color-mix(in srgb,#bc9656 55%, var(--panel-border-color));
+  --rank-blue:linear-gradient(110deg,#122b2b,#1c4a41);
 }
-.comparing .rank-row { grid-template-columns: 6rem minmax(0,1fr) 7rem 5.5rem; }
-.rank-row:not(.headings) { border-top: var(--lab-rule); }
-.headings { font-size: .78rem; text-transform: uppercase; font-weight: 700; letter-spacing: .06em; color: var(--color-text-muted); }
-.headings span:not(:nth-child(2)), .official { text-align: center; }
-.steps, .rank-number, .identity { display: flex; align-items: center; }
-.lab .steps button { width: 44px; padding: 0; background: transparent; border-color: transparent; }
-.identity { gap: .7rem; line-height: 1.25; }
-.identity :deep(.favorite-civ-icon) { width: 2.3rem; }
-.rank-row small { display: block; font-size: .85rem; }
-.rank-row select { max-width: 3.3rem; text-align: center; font-weight: 800; padding: .3rem; }
-.grip { display: grid; place-items: center; width: 2.5rem; height: 44px; font-size: 1.4rem; touch-action: none; color: var(--color-text-muted); cursor: grab; }
-.inactive { visibility: hidden; }
-@container lab (max-width: 37rem) {
-  .rank-toolbar { padding: .35rem; gap: .25rem; }
-  .rank-toolbar button { width: 44px; padding: 0; }
-  .rank-toolbar button span { display: none; }
-  .rank-row, .comparing .rank-row { grid-template-columns: 4.45rem minmax(0,1fr) 5rem; padding: .5rem .3rem; gap: .35rem; }
-  .rank-row select { width: 2.6rem; }
-  .grip { width: 1.85rem; }
-  .identity { gap: .45rem; }
-  .identity :deep(.favorite-civ-icon) { width: 1.75rem; }
-  .comparing .rank-number, .comparing .steps { grid-row: 1 / 3; }
-  .comparing .steps { grid-column: 3; }
-  .official { grid-column: 2; text-align: start; font-size: .82rem; color: var(--field-label-color); }
-  .official::before { content: 'Official '; }
-  .official small { display: inline; }
-  .official small::before { content: " · "; }
-  .comparing .headings span:nth-child(3) { display: none; }
+:global(html[data-theme="light"] .personal-rankings) { --rank-mint:#126038; --rank-loss:#953e30; }
+.episode-picker { display:flex; align-items:center; gap:.35rem; font-weight:700; }
+.episode-picker select { appearance:auto; width:auto; text-align:center; }
+.episode-picker button { width:44px; padding:0; }
+.protected-field { max-width:36rem; margin:1.4rem auto; }
+.protected-field h2, .protected-field a { display:flex; gap:.65rem; align-items:center; }
+.protected-field h2 { font-size:1.35rem; }
+.protected-field a { min-height:44px; font-weight:700; }
+.protected-field .lab-actions { justify-content:space-between; }
+.controls { scroll-margin-top:calc(var(--navbar-height) + .8rem); }
+.controls:focus { outline:none; }
+.controls .history { margin-right:auto; gap:.15rem; }
+.history button, .save-line a { background:transparent; border-color:transparent; font-size:.92rem; }
+.history button[aria-label] { width:44px; padding:0; }
+.redo { transform:scaleX(-1); }
+.save-line { min-height:44px; margin:.08rem 0 .42rem; }
+.save-line a, .save-line small { display:flex; align-items:center; gap:.42rem; }
+.save-line small { flex:1; }
+.save-line a { min-height:44px; font-weight:700; }
+.save-line svg { color:var(--field-label-color); }
+.controls :deep(button:has(.spoiler-badge)) { margin-right:.5rem; }
+.controls select { appearance:auto; width:auto; font-weight:700; }
+.personal-rankings .list-end { margin-top:1rem; justify-content:center; }
+.starters { display:grid; gap:.5rem; }
+.starters button { display:grid; justify-content:stretch; text-align:start; gap:.2rem; }
+.starters button small { font-weight:400; }
+@container lab (max-width:55rem) {
+  .controls .history button { padding-inline:.4rem; }
 }
-@container lab (max-width: 21rem) {
-  .rank-row, .comparing .rank-row { grid-template-columns: 4.45rem minmax(0,1fr) 2.75rem; }
-  .steps { flex-direction: column; }
-  .identity { font-size: .94rem; }
-  .headings { font-size: .72rem; }
-  .draft-tools button { padding-inline: .6rem; }
+@container lab (max-width:45rem) {
+  .controls .lab-line { gap:.25rem; }
+  .controls button,.controls select { font-size:.9rem; padding-inline:.55rem; }
+  .save-line { margin:.25rem 0 .65rem; }
+  .save-line a { display:none; }
+}
+@container lab (max-width:34rem) {
+  .controls :deep(.entry-actions) { flex-basis:100%; }
+  .history button[aria-label] { width:36px; }
+  .controls .history { gap:0; }
+  .controls button,.controls select,.controls :deep(.entry-actions button) { padding-inline:.38rem; font-size:.85rem; }
+  .save-line small { font-size:.84rem; line-height:1.35; }
+}
+@container lab (max-width:23rem) {
+  .personal-rankings :deep(.lab-header h1) { font-size:1.55rem; }
+  .controls .history button[aria-label] { width:32px; }
+  .controls button,.controls select { padding-inline:.25rem; font-size:.8rem; }
+  .controls .history button[aria-haspopup] svg { display:none; }
 }
 </style>

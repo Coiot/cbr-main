@@ -12,7 +12,7 @@ function candidate(page, row, label, score) {
   const to = readingTarget(page, row);
   const scene = to.hash.slice('#scene-'.length);
   return { label, to, score: Number.isFinite(score) ? score : 0,
-    meta: `${page.frontmatter.title || page.title} · Scene ${scene}` };
+    meta: `${page.frontmatter.title || page.title}, Scene ${scene}` };
 }
 
 export function cloudReadingReturn(pages, records) {

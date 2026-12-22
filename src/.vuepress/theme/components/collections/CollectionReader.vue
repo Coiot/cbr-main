@@ -25,7 +25,7 @@
           <span v-else-if="isMapTurn(card)" class="collection-map-cover" aria-hidden="true"><ReaderIcon name="map" :size="32" /></span>
           <span class="entry-index" aria-hidden="true">{{ card.entryNumber }}</span>
           <span class="collection-overview-text">
-            <span class="collection-entry-kicker">S{{ card.season.slice(1) }} · {{ sourceLabel(card) }}</span>
+            <span class="collection-entry-kicker">S{{ card.season.slice(1) }}, {{ sourceLabel(card) }}</span>
             <strong>{{ card.title }}</strong>
           </span>
         </a>
@@ -65,12 +65,12 @@ export default {
     checkingMap() { return !this.map?.active && !this.map?.failed && this.collection.scenes.some(isMapTurn); },
     cards() { return this.checkingMap ? [] : collectionEntries(this.episodes, this.collection.scenes, '', 'all', this.map); },
     active() { return this.cards[this.position]; },
-    jumpLabels() { return this.cards.map(card => `${card.entryNumber}. ${this.sourceLabel(card)} · ${card.title}`); },
+    jumpLabels() { return this.cards.map(card => `${card.entryNumber}. ${this.sourceLabel(card)}, ${card.title}`); },
     viewerScenes() {
       return this.cards.map(card => {
         const content = this.stateFor(card).content;
         return { ...content, slide_url: content?.slide_url || card.previewUrl,
-          scene_title: `${card.title} · Season ${card.season.slice(1)}, ${this.sourceLabel(card)}`,
+          scene_title: `${card.title}, Season ${card.season.slice(1)}, ${this.sourceLabel(card)}`,
           ...(isMapTurn(card) ? { media_placeholder: { icon: 'map', label: `Map turn ${card.turn}` } } : {}), _entry: card };
       });
     },
@@ -105,7 +105,7 @@ export default {
   },
   methods: {
     isMapTurn, hashFor: entryHash,
-    sourceLabel(card) { return isMapTurn(card) ? `Episode ${card.episode} · Map` : `${sceneAlbumLabel(card)} · Scene ${card.sceneNumber}`; },
+    sourceLabel(card) { return isMapTurn(card) ? `Episode ${card.episode}, Map` : `${sceneAlbumLabel(card)}, Scene ${card.sceneNumber}`; },
     viewerKey(scene) { return scene._entry.id; },
     stateFor(card) { return this.sceneStates[card?.id] || emptyState; },
     albumFor(card) { return this.episodes.find(album => album.path === card?.path); },

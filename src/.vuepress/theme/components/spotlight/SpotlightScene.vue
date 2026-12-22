@@ -58,7 +58,7 @@
           {{ expanded ? 'Hide' : 'Preview' }}
         </button>
         <div class="actions">
-          <button v-if="onToggleStar" ref="starButton" type="button" :aria-label="favouriteTitle + ' · ' + label" :title="favouriteTitle"
+          <button v-if="onToggleStar" ref="starButton" type="button" :aria-label="favouriteTitle + ', ' + label" :title="favouriteTitle"
             :aria-pressed="signedIn ? starred : null" :aria-haspopup="signedIn ? null : 'dialog'"
             :aria-expanded="signedIn ? null : signInOpen" :aria-controls="signInOpen ? signInId : null"
             :disabled="starPending" @click.stop="handleStar">
@@ -101,7 +101,7 @@ const props = defineProps({
 });
 const router = useRouter();
 const emit = defineEmits(['open-scene', 'toggle-star', 'toggle-select']);
-const label = computed(() => sceneAlbumLabel(props.scene, true) + ' · Scene ' + props.scene.sceneNumber);
+const label = computed(() => sceneAlbumLabel(props.scene, true) + ', Scene ' + props.scene.sceneNumber);
 const description = computed(() => props.scene.title + ', ' + label.value);
 const canPreview = computed(() => !props.featured && !props.selecting && !!props.scene.excerpt);
 const collectionScenes = computed(() => validCollectionPath(props.scene.path)

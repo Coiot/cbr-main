@@ -34,7 +34,7 @@ test('Quick Jump returns to the latest guest scene and hides unread results from
   const { resume, sceneLimits, allows } = search(guest, storage);
   assert.equal(resume.season, current.season);
   assert.deepEqual(resume.to, { path: current.path, hash: '#scene-5' });
-  assert.match(resume.subtitle, /Episode1 · Scene 5/);
+  assert.match(resume.subtitle, /Episode1, Scene 5/);
   assert.deepEqual(sceneLimits, { [early.path]: 20, [earlierPR.path]: 20, [current.path]: 5 });
   assert.deepEqual([resume, current, scene(current, 5), scene(current, 6), currentPR, later, other, civ, { type: 'mapCity' }]
     .filter(allows), [resume, current, scene(current, 5), civ]);

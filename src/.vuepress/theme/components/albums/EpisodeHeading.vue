@@ -16,7 +16,7 @@
     <div v-if="resume || bookmark" class="return">
       <button v-if="resume" type="button" @click="$emit('go',resume)"><ReaderIcon name="book" /> Continue at Scene {{ resume }}</button>
       <button v-if="bookmark" type="button" class="bookmark" :aria-label="'Return to bookmark at Scene ' + bookmark" @click="$emit('go',bookmark)">
-        <ReaderIcon name="bookmark" filled /><span>Bookmark · </span> Scene {{ bookmark }}
+        <ReaderIcon name="bookmark" filled /><span>Bookmark</span> Scene {{ bookmark }}
       </button>
     </div>
   </header>

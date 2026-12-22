@@ -6,7 +6,7 @@ heroText:
 tagline:
 actionText:
 actionLink:
-image: /social-card.png
-image_alt: "Civilization Battle Royale — latest episode"
+image: /social/site.png
+image_alt: "Civ Battle Royale logo"
 footer: © 2026 Blue Cassette
 ---

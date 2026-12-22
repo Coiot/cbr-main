@@ -59,7 +59,7 @@ function emblem(ctx, sprite, atlas, type, icons, x, y) {
   }
 }
 
-export function renderBallot(rows, sprite, atlas) {
+export function renderBallot(rows, sprite, atlas, title = 'Season 5 Community Awards') {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   const groups = [...new Set(rows.map(row => row.group))];
@@ -79,7 +79,7 @@ export function renderBallot(rows, sprite, atlas) {
       const start = y;
       y += 59;
       const picks = row.picks.map(pick => {
-        const offset = 86 + Math.max(0, pick.icons.length - 1) * 34;
+        const offset = sprite || symbols[row.type] ? 86 + Math.max(0, pick.icons.length - 1) * 34 : 24;
         const space = column - offset - 78;
         const name = wrap(ctx, pick.name, nameFont, space);
         const detail = wrap(ctx, pick.detail, detailFont, space);
@@ -103,12 +103,12 @@ export function renderBallot(rows, sprite, atlas) {
   ctx.textAlign = 'center';
   ctx.font = 'bold 43px ' + font;
   ctx.fillStyle = white;
-  ctx.fillText('Season 5 Community Awards', width / 2, 56, width - 2 * inset);
+  ctx.fillText(title, width / 2, 56, width - 2 * inset);
   ctx.textAlign = 'left';
   ctx.font = 'bold 23px ' + font;
   ctx.fillStyle = gold;
   ctx.letterSpacing = '1.6px';
-  for (const { group, x, y } of headings) ctx.fillText(group.toUpperCase(), x, y - 5);
+  for (const { group, x, y } of headings) ctx.fillText(group.toUpperCase(), x, y - 5, column);
   ctx.letterSpacing = '0px';
 
   for (const { x, y, height, row, picks } of cards) {
@@ -121,7 +121,14 @@ export function renderBallot(rows, sprite, atlas) {
     ctx.stroke();
     ctx.fillStyle = white;
     ctx.font = 'bold 27px ' + font;
-    ctx.fillText(row.title, x + 24, y + 35);
+    ctx.fillText(row.title, x + 24, y + 35, column - (row.status ? 265 : 48));
+    if (row.status) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#c7c7c7';
+      ctx.font = detailFont;
+      ctx.fillText(row.status, x + column - 24, y + 35);
+      ctx.textAlign = 'left';
+    }
     picks.forEach(({ name, detail, icons, center, textY, offset, space }, rank) => {
       emblem(ctx, sprite, atlas, row.type, icons, x + 24, center);
       ctx.fillStyle = white;
@@ -136,7 +143,7 @@ export function renderBallot(rows, sprite, atlas) {
         ctx.fillText(line, x + offset, textY + 14, space);
         textY += 27;
       }
-      ctx.fillStyle = medals[rank];
+      ctx.fillStyle = medals[rank] ?? '#abc5c3';
       ctx.beginPath();
       ctx.arc(x + column - 41, center, 17, 0, Math.PI * 2);
       ctx.fill();

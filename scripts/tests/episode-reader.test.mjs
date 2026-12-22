@@ -25,7 +25,7 @@ test('episode support invitations wait for account checks and exclude active sup
 test('reader headings keep multipart episodes, episode zero and historical labels distinct', () => {
   const heading = (path, edition, title) => episodeHeading({ path, frontmatter: { edition, title } });
   assert.deepEqual(heading('/albums/s2/episode20part2/', 'S2', 'Episode 20 – Part 2: The Widening Gulf'),
-    { edition: 'Season 2', label: 'Episode 20 · Part 2', title: 'The Widening Gulf' });
+    { edition: 'Season 2', label: 'Episode 20, Part 2', title: 'The Widening Gulf' });
   assert.deepEqual(heading('/albums/s5/Episode0/', 'S5', 'Episode 00: Dramatis Personae'),
     { edition: 'Season 5', label: 'Episode 0', title: 'Dramatis Personae' });
   assert.equal(heading('/albums/mk2/part1/', 'MK2', 'Part 1: The Beginning').label, 'Part 1');

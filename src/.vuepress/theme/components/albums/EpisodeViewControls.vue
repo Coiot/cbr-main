@@ -33,7 +33,7 @@
     <button v-if="pastControls && !sticky" type="button" class="floating-scene-jump" aria-haspopup="dialog"
       :aria-label="`Jump to scene, currently Scene ${current} of ${count}`" @click="$emit('panel', 'jump')">
       <ReaderIcon name="list" :size="21" />
-      <span>Jump to scene · {{ current }} / {{ count }}</span>
+      <span>Scene {{ current }} of {{ count }}</span>
     </button>
     <div class="progress" :style="{ '--position': position(drag ?? current) }">
       <div class="track">
@@ -59,7 +59,7 @@ const emit = defineEmits(['go', 'set-view-mode', 'fullscreen', 'bookmark', 'pane
 const drag = ref(null);
 const positionLabel = computed(() => {
   const scene = drag.value ?? props.current;
-  return `Scene ${scene} of ${props.count}` + (scene === props.bookmark ? ' · Bookmark' : '');
+  return `Scene ${scene} of ${props.count}` + (scene === props.bookmark ? ', Bookmark' : '');
 });
 const position = n => ((n - 1) * 100 / Math.max(props.count - 1, 1)) + '%';
 function commit(event) {

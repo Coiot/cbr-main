@@ -23,7 +23,7 @@
           <h3 v-if="!episode.hidden" class="spoiler-preview">{{ episode.title }}</h3>
           <div class="home-meta">
             <template v-if="episode.scene">Resume at Scene {{ episode.scene }} of {{ episode.scenes }}</template>
-            <template v-else>{{ episode.post.frontmatter.narrated_by }} · {{ episode.scenes }} scenes</template>
+            <template v-else>{{ [episode.post.frontmatter.narrated_by, episode.scenes + " scenes"].filter(Boolean).join(", ") }}</template>
           </div>
         </div>
       </router-link>

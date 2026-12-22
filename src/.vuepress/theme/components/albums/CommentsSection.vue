@@ -23,7 +23,7 @@
         <FeatureNotice v-if="accessNotice" :notice="accessNotice" @action="handleAccessAction" />
         <div v-else-if="!userComment || commentEditing" class="composer">
           <template v-if="canSubmitComment && commentPreview">
-            <strong ref="review" tabindex="-1">Preview · Only you can see this</strong>
+            <strong ref="review" tabindex="-1">Only you can see this preview</strong>
             <CommentCard :comment="commentPreview" :civ-style="commentCivStyle" preview />
             <div class="actions">
               <button type="button" :disabled="commentSaving" @click="$emit('revise-comment')">Keep writing</button>

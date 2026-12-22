@@ -2,9 +2,9 @@
   <div class="saved-map-views">
     <div v-if="activeView || loadingView || viewError" class="saved-view-banner" role="region" aria-label="Saved map view">
       <template v-if="activeView">
-        <div><strong>{{ activeView.title }}</strong><span>by <SupporterName :user-id="activeView.user_id" :name="activeView.creator_name" /> · {{ sourceLabel(activeView) }}</span></div>
+        <div><strong>{{ activeView.title }}</strong><span>by <SupporterName :user-id="activeView.user_id" :name="activeView.creator_name" />, {{ sourceLabel(activeView) }}</span></div>
         <div class="saved-view-actions">
-          <button v-if="activeView.visibility === 'public'" type="button" :disabled="followBusy[activeView.id]" @click="toggleFollow(activeView)">{{ follows(activeView) ? 'Following · Unfollow' : 'Follow' }}</button>
+          <button v-if="activeView.visibility === 'public'" type="button" :disabled="followBusy[activeView.id]" @click="toggleFollow(activeView)">{{ follows(activeView) ? 'Unfollow' : 'Follow' }}</button>
           <button type="button" @click="$emit('reset')">Reset to saved view</button>
           <button v-if="activeView.visibility === 'public'" type="button" @click="share(activeView)">Share saved view</button>
           <button type="button" @click="$emit('close-view')">Close</button>
@@ -66,7 +66,7 @@
           <h3>{{ row.title }}</h3><p class="saved-view-byline">By <SupporterName :user-id="row.user_id" :name="row.creator_name" /></p>
           <div class="saved-view-badges"><span>{{ sourceLabel(row) }}</span><span>{{ overlayLabel(row.settings) }}</span><span v-if="row.visibility === 'private'">Private</span><span v-if="row.is_hidden">Hidden by admin</span></div>
           <p v-if="row.description">{{ row.description }}</p>
-          <div class="saved-view-actions"><button type="button" @click="openView(row)">Open view</button><button v-if="row.visibility === 'public' && !row.is_hidden" type="button" :disabled="followBusy[row.id]" @click="toggleFollow(row)">{{ follows(row) ? 'Following · Unfollow' : 'Follow' }}</button><button v-if="row.user_id === user?.id" type="button" @click="manage(row)">Manage</button><button v-if="admin && row.visibility === 'public' && !row.is_hidden" type="button" :disabled="saving" @click="hide(row)">Hide public view</button></div>
+          <div class="saved-view-actions"><button type="button" @click="openView(row)">Open view</button><button v-if="row.visibility === 'public' && !row.is_hidden" type="button" :disabled="followBusy[row.id]" @click="toggleFollow(row)">{{ follows(row) ? 'Unfollow' : 'Follow' }}</button><button v-if="row.user_id === user?.id" type="button" @click="manage(row)">Manage</button><button v-if="admin && row.visibility === 'public' && !row.is_hidden" type="button" :disabled="saving" @click="hide(row)">Hide public view</button></div>
         </article>
         <button v-if="hasMore && !listError" type="button" :disabled="listLoading" @click="load(false)">Load more</button>
       </template>

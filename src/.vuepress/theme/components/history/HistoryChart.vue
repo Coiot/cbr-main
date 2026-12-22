@@ -70,8 +70,8 @@ const destination = computed(() => point.value.to || episodeMapRoute(
 ));
 const summary = computed(() => {
   const p = point.value;
-  const value = props.ranking ? '#' + p.rank : p.tiles + (p.tiles === 1 ? ' tile · ' : ' tiles · ') + p.cities + (p.cities === 1 ? ' city' : ' cities');
-  return 'Ep. ' + p.episode + ' · ' + value;
+  const value = props.ranking ? '#' + p.rank : p.tiles + (p.tiles === 1 ? ' tile, ' : ' tiles, ') + p.cities + (p.cities === 1 ? ' city' : ' cities');
+  return 'Ep. ' + p.episode + ', ' + value;
 });
 function inspect(event) {
   if (event.type === 'pointerdown') {

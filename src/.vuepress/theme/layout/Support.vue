@@ -90,7 +90,7 @@
           <button v-else type="button" class="support-link" @click="showCredits">{{ perk.action }} <ReaderIcon name="down" :size="16" /></button>
         </article>
       </div>
-      <p class="support-account-features"><strong>Free with a CBR account</strong> · React to scenes, save Spotlight favourites and sync your reading progress.</p>
+      <p class="support-account-features"><strong>Free with a CBR account</strong>. React to scenes, save Spotlight favourites and sync your reading progress.</p>
     </section>
 
     <SupporterRecognition class="support-section" :edition="activeEditionId" :entries="supporters" />

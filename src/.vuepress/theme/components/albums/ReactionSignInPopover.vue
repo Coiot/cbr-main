@@ -3,7 +3,7 @@
     role="dialog" :aria-labelledby="`${popoverId}-title`" :style="positionStyle" @toggle="handleToggle"
     @keydown.esc.stop.prevent="close()" @keydown.stop @click.stop @pointerdown.stop @pointerup.stop>
     <PanelHeading class="reaction-login-header" close-label="Close sign-in" @close="close()">
-      <h3 :id="`${popoverId}-title`">Sign in to react to Scene {{ sceneNumber }}</h3>
+      <h3 :id="`${popoverId}-title`">Sign In to React to Scene {{ sceneNumber }}</h3>
     </PanelHeading>
     <p class="reaction-login-intro">Anyone with an account can react to scenes. Save favourites and sync your reading progress, too.</p>
     <EmailSignInForm ref="signInForm" :scene-number="sceneNumber" />

@@ -9,7 +9,7 @@
       </select>
     </div>
     <small v-if="!options.length" role="status">No matching statistics.</small>
-    <small v-else>Turn {{turn}} · {{selected.label}}<template v-if="previous && numeric"> · Change since Ep. {{previous.episode}}</template></small>
+    <small v-else>Turn {{turn}}, {{selected.label}}<template v-if="previous && numeric">, Change since Ep. {{previous.episode}}</template></small>
     <p v-if="loading" role="status">Loading statistics…</p>
     <p v-else-if="error" role="status">{{error}} <button @click="load">Retry</button></p>
     <p v-else-if="!snapshot?.available">Historical statistics are unavailable for this release.</p>

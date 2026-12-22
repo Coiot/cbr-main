@@ -25,9 +25,9 @@
         <button :disabled="busy" @click="confirm.showModal()">Close voting and publish…</button>
       </div>
       <template v-if="results">
-        <p class="supporter-eyebrow">Private tally · {{ results.voters }} {{ results.voters === 1 ? 'voter' : 'voters' }}</p>
+        <p class="supporter-eyebrow">Private tally, {{ results.voters }} {{ results.voters === 1 ? 'voter' : 'voters' }}</p>
         <details v-for="award in awards" :key="award.key">
-          <summary>{{ award.title }} · {{ ballots(award) }} {{ ballots(award) === 1 ? 'vote' : 'votes' }}</summary>
+          <summary>{{ award.title }}, {{ ballots(award) }} {{ ballots(award) === 1 ? 'vote' : 'votes' }}</summary>
           <AwardTally v-if="ballots(award)" :rows="resultRows(award,catalog,results)" :type="award.type" />
         </details>
       </template>

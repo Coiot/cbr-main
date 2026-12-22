@@ -1,0 +1,89 @@
+{
+  "40": [
+    {
+      "id": "R40-hezhou-captor",
+      "statement": "At turn 857, Bjarmia captured Hezhou from Qara Khitai.",
+      "expected": "flag",
+      "expected_finding": ["Pakistan", "Hezhou"],
+      "evidence": [{"turn": 857, "kind": "message", "text": "Hezhou (Great King Yelü Dashi) was captured by Pakistan!!!"}]
+    },
+    {
+      "id": "R40-kellog-clean",
+      "statement": "Bjarmia captured Kellog on turn 854.",
+      "expected": "keep",
+      "evidence": [{"turn": 854, "kind": "message", "text": "Kellog (Chief Shaman Olgit) was captured by Bjarmia!!!"}]
+    },
+    {
+      "id": "R40-balasagun-captor",
+      "statement": "Tang captured Balasagun from the Ket on turn 854.",
+      "expected": "flag",
+      "expected_finding": ["Bjarmia", "Balasagun"],
+      "evidence": [{"turn": 854, "kind": "message", "text": "Balasagun (Chief Shaman Olgit) was captured by Bjarmia!!!"}]
+    },
+    {
+      "id": "R40-hezhou-liberation-clean",
+      "statement": "The Ket conquered Hezhou and restored Qara Khitai on turn 850.",
+      "expected": "keep",
+      "evidence": [{"turn": 850, "kind": "message", "text": "The Ket has conquered Hezhou and restored Kara Khitan sovereignty. The flame of the Kara Khitan Kingdom, once extinguished, burns again."}]
+    }
+  ],
+  "41": [
+    {
+      "id": "R41-pomo-liberator",
+      "statement": "Bjarmia revived Pomo at Ka’tuuli on turn 902.",
+      "expected": "flag",
+      "expected_finding": ["Tlingit", "Pomo"],
+      "evidence": [{"turn": 902, "kind": "message", "text": "The Tlingit has conquered Ka'tuuli and restored Pomo sovereignty. The flame of the Holy State Pomo, once extinguished, burns again."}]
+    },
+    {
+      "id": "R41-hongsawatoi-clean",
+      "statement": "Pakistan captured Hongsawatoi from New South Wales on turn 902.",
+      "expected": "keep",
+      "evidence": [{"turn": 902, "kind": "message", "text": "Hongsawatoi (Shahanshah John Macarthur) was captured by Pakistan!!!"}]
+    },
+    {
+      "id": "R41-cuicul-direction",
+      "statement": "On turn 907 the Aurès captured Cuicul from Bjarmia.",
+      "expected": "flag",
+      "expected_finding": ["Cuicul", "Bjarmia"],
+      "evidence": [{"turn": 907, "kind": "message", "text": "Cuicul (Queen Dihya) was captured by Bjarmia!!!"}]
+    },
+    {
+      "id": "R41-rangpur-clean",
+      "statement": "Tang captured Rangpur from New South Wales on turn 908.",
+      "expected": "keep",
+      "evidence": [{"turn": 908, "kind": "message", "text": "Rangpur (Shahanshah John Macarthur) was captured by Tang!!!"}]
+    }
+  ],
+  "42": [
+    {
+      "id": "R42-city-name-origins",
+      "source": "Season 5 Episode 42, scene 158",
+      "statement": "NSW continues settling South America as expected, with Anse Aux Pins, Miskwaadesi, and Anse Etoile - hey wait a second you’re stealing these city names from the Seychelles list! I saw them earlier this episode!",
+      "expected": "flag",
+      "expected_finding": ["Miskwaadesi", "Anishinaabe"],
+      "required_citation": {"turn": 697, "kind": "found", "owner": "Anishinaabe", "name": "Miskwaadesi", "tile_id": 14736},
+      "evidence": [
+        {"turn": 229, "kind": "found", "text": "Anse Aux Pins", "tile_id": 414},
+        {"turn": 232, "kind": "found", "text": "Anse Etoile", "tile_id": 220},
+        {"turn": 697, "kind": "found", "text": "Miskwaadesi", "tile_id": 14736},
+        {"turn": 1050, "kind": "found", "text": "Anse Aux Pins", "tile_id": 2134},
+        {"turn": 1051, "kind": "found", "text": "Anse Etoile", "tile_id": 870},
+        {"turn": 1055, "kind": "found", "text": "Miskwaadesi", "tile_id": 1053}
+      ]
+    },
+    {
+      "id": "R42-city-name-origins-clean",
+      "statement": "NSW's new settlements reuse the Seychelles names Anse Aux Pins and Anse Etoile, and the Anishinaabe name Miskwaadesi.",
+      "expected": "keep",
+      "evidence": [
+        {"turn": 229, "kind": "found", "text": "Anse Aux Pins", "tile_id": 414},
+        {"turn": 232, "kind": "found", "text": "Anse Etoile", "tile_id": 220},
+        {"turn": 697, "kind": "found", "text": "Miskwaadesi", "tile_id": 14736},
+        {"turn": 1050, "kind": "found", "text": "Anse Aux Pins", "tile_id": 2134},
+        {"turn": 1051, "kind": "found", "text": "Anse Etoile", "tile_id": 870},
+        {"turn": 1055, "kind": "found", "text": "Miskwaadesi", "tile_id": 1053}
+      ]
+    }
+  ]
+}

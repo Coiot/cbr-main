@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { activeEditionId, currentSeason, openingEpisodePath, publishedEditions, isPublishedAlbum } from '../../src/shared/seasons.mjs';
-import { editions, favoriteCivilizations } from '../../src/.vuepress/data/editions.js';
+import { albumEditions, albumNavItems, editionNavItems, editions, favoriteCivilizations } from '../../src/.vuepress/data/editions.js';
 import { historyPath } from '../../src/.vuepress/data/historyLinks.mjs';
 import { albumDescription } from '../../src/.vuepress/data/socialMetadata.mjs';
 import { createTerritoryLoader } from '../../src/.vuepress/theme/components/history/currentTerritory.mjs';
@@ -22,6 +22,18 @@ test('staging a season leaves the published archive and voting separate', () => 
   assert.equal(publishedEditions([...editions, upcoming], next)[0], upcoming);
   assert.ok(favoriteCivilizations('Historical choice').includes('Historical choice'));
   assert.ok(favoriteCivilizations().includes(editions[0].competitors[0].name.trim()));
+});
+
+test('Albums lists Season 6 once and keeps the current season as the default', () => {
+  const tabs = albumNavItems.filter(edition => edition.id === 's6');
+  assert.equal(tabs.length, 1);
+  assert.ok(albumEditions.includes(tabs[0]));
+  assert.equal(editionNavItems[0].id, activeEditionId);
+  if (currentSeason.number < 6) {
+    assert.equal(tabs[0].upcoming, true);
+    assert.equal(tabs[0].competitors, undefined);
+    assert.ok(!editions.some(edition => edition.id === 's6'));
+  }
 });
 
 test('roster links remain unique across editions, punctuation and accents', () => {

@@ -6,7 +6,7 @@
     <section v-if="canLoadFile" class="replay-load" aria-label="Load a local file">
       <!-- Native pickers can reject the game's unregistered extension; validate after selection. -->
       <label class="replay-file-button">Choose replay, history or snapshot<input type="file" :disabled="!base" @change="pickFile" /></label>
-      <span class="replay-muted">{{ loading ? 'Reading replay…' : filename || 'Drop a .Civ5Replay or recovered history JSON here · up to 50 MB' }}</span>
+      <span class="replay-muted">{{ loading ? 'Reading replay…' : filename || 'Drop a .Civ5Replay or recovered history JSON here (up to 50 MB)' }}</span>
       <button v-if="loading" @click="cancelLoad">Cancel</button>
       <button v-if="detailLayer?.records.length" @click="downloadEdits">Save edits</button>
       <button v-if="session" :disabled="loading || !!snapshotIssue" :title="snapshotIssue || undefined" @click="download">Download snapshot</button>
@@ -23,7 +23,7 @@
         </template>
         <template #replay>
           <section class="tile-info-card replay-panel">
-            <p class="replay-muted">{{ session.mapping.length }} civilizations · {{ frame.cities.length }} cities · {{ summary.reduce((sum,row)=>sum+row.tiles,0).toLocaleString() }} claimed tiles<template v-if="isReplay"> · {{ availableEventCount.toLocaleString() }} events · Turns {{ firstTurn }}–{{ lastTurn }}</template><template v-else> · Frozen snapshot; load the original replay for playback.</template></p>
+            <p class="replay-muted">{{ session.mapping.length }} civilizations, {{ frame.cities.length }} cities, {{ summary.reduce((sum,row)=>sum+row.tiles,0).toLocaleString() }} claimed tiles<template v-if="isReplay">, {{ availableEventCount.toLocaleString() }} events, Turns {{ firstTurn }}–{{ lastTurn }}</template><template v-else>. Load the original replay to play beyond this snapshot.</template></p>
             <p v-if="snapshotIssue" class="replay-muted" role="status">{{ snapshotIssue }}</p>
             <div class="replay-toggle" role="group" aria-label="Replay information"><button :aria-pressed="tab==='civilizations'" @click="tab='civilizations'">Civilizations</button><button :aria-pressed="tab==='events'" @click="tab='events'">Events</button></div>
             <template v-if="tab==='civilizations'"><h2 class="replay-small-heading">End of turn {{ turn }}</h2><div class="replay-table-scroll"><table><thead><tr><th>Civilization</th><th>Cities</th><th>Tiles</th></tr></thead><tbody><tr v-for="row in summary" :key="row.ownerId"><th scope="row"><span class="replay-civ-dot" :style="civStyle(row.label)" aria-hidden="true"></span>{{ row.label }}</th><td>{{ row.cities }}</td><td>{{ row.tiles }}</td></tr></tbody></table></div></template>

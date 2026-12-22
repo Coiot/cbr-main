@@ -90,7 +90,7 @@ export function drawRecap(canvas, card, { sprite, atlas, favoriteCivSlot, sceneI
         y += 76;
       }
       if (card.team.some(row => Object.values(row.weeks).some(w => w.captain))) {
-        text('C  ·  Captain points count twice', left, y + 40, 28, muted);
+        text('C marks a captain whose points count twice', left, y + 40, 28, muted);
         y += 54;
       }
       y += 24;

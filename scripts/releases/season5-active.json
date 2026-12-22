@@ -1,0 +1,2426 @@
+{
+  "season": 5,
+  "format": "active",
+  "rounds": [
+    {
+      "target": 33,
+      "draft": "91317f513c30bf5ede394483150a6ce960f7d5f8264760670d394991ef448fe5",
+      "picks": [
+        {
+          "market": {
+            "question": "Will Circassia capture at least as many cities as Pakistan?",
+            "yes": "Circassia ties or beats Pakistan on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+            "no": "Pakistan beats Circassia. A zero requires a turn-by-turn check of both rivals.",
+            "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+            "rationale": "Distinct cities captured last week · Circassia 5 · Pakistan 7",
+            "topic": "Rivalry",
+            "subjects": [
+              "Circassia",
+              "Pakistan"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 43,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode32/#scene-43",
+                "title": "Da World",
+                "quote": "Circassia"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 2,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode32/#scene-2",
+                "title": "Playful Pakistan",
+                "quote": "Pakistan"
+              },
+              {
+                "kind": "turn_log",
+                "turn": 525,
+                "period": "episode",
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=525"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "rivalry",
+              "season": 5,
+              "openingTurn": 525,
+              "reading": "Distinct cities captured last week · Circassia 5 · Pakistan 7",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                9,
+                31
+              ],
+              "match": true,
+              "founding": false,
+              "mapCheck": true
+            }
+          },
+          "result": {
+            "id": 1,
+            "question": "Will Circassia capture at least as many cities as Pakistan?",
+            "yes": "Circassia ties or beats Pakistan on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+            "no": "Pakistan beats Circassia. A zero requires a turn-by-turn check of both rivals.",
+            "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+            "outcome": "Yes",
+            "reason": "Distinct cities captured in the log · Circassia 4 · Pakistan 4. A tie counts as Yes.",
+            "evidence": [
+              {
+                "kind": "turn_log",
+                "turn": 560,
+                "period": "episode",
+                "counts": [
+                  4,
+                  4
+                ],
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=560"
+              }
+            ],
+            "turnLog": {
+              "first": 526,
+              "last": 560,
+              "events": [
+                {
+                  "turn": 526,
+                  "label": "Pakistan captured Avaris."
+                },
+                {
+                  "turn": 530,
+                  "label": "Pakistan captured Khetuekheble."
+                },
+                {
+                  "turn": 531,
+                  "label": "Circassia captured Khetuekheble."
+                },
+                {
+                  "turn": 532,
+                  "label": "Pakistan captured Byblos."
+                },
+                {
+                  "turn": 533,
+                  "label": "Circassia captured Byblos."
+                },
+                {
+                  "turn": 552,
+                  "label": "Circassia captured Avaris."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "market": {
+            "question": "Will Susquehannock keep its lead over Bjarmia in production?",
+            "yes": "Susquehannock has higher production than Bjarmia on the final turn.",
+            "no": "Bjarmia leads or they tie on the final turn.",
+            "void": "The closing snapshot or either reading is missing.",
+            "rationale": "Susquehannock 1,285 · Bjarmia 1,212",
+            "topic": "Stat race",
+            "subjects": [
+              "Susquehannock",
+              "Bjarmia"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 12,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode32/#scene-12",
+                "title": "Sus is sus",
+                "quote": "Susquehannock"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 72,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode32/#scene-72",
+                "title": "Flipping Heck",
+                "quote": "Bjarmia"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 525,
+                "period": "episode",
+                "owner": 47,
+                "civilization": "The Susquehannock",
+                "values": {
+                  "production": 1285
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=525"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 525,
+                "period": "episode",
+                "owner": 4,
+                "civilization": "Bjarmia",
+                "values": {
+                  "production": 1212
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=525"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "stat",
+              "season": 5,
+              "openingTurn": 525,
+              "reading": "Susquehannock 1,285 · Bjarmia 1,212",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                47,
+                4
+              ],
+              "metric": "production",
+              "hold": true
+            }
+          },
+          "result": {
+            "id": 2,
+            "question": "Will Susquehannock keep its lead over Bjarmia in production?",
+            "yes": "Susquehannock has higher production than Bjarmia on the final turn.",
+            "no": "Bjarmia leads or they tie on the final turn.",
+            "void": "The closing snapshot or either reading is missing.",
+            "outcome": "Yes",
+            "reason": "Turn 560 · Susquehannock 1,570 · Bjarmia 1,556.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 560,
+                "period": "episode",
+                "owner": 47,
+                "civilization": "The Susquehannock",
+                "values": {
+                  "production": 1570
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=560"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 560,
+                "period": "episode",
+                "owner": 4,
+                "civilization": "Bjarmia",
+                "values": {
+                  "production": 1556
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=560"
+              }
+            ]
+          }
+        }
+      ],
+      "original": "595e54e0497e86c626b666fc385e1c10624fedbeb4359e005a1bd83de23062ed"
+    },
+    {
+      "target": 34,
+      "draft": "491ee5aaaa4eeb84fce9a3893417ed8982236c549f54019eb8e96bcd9da3fcc1",
+      "picks": [
+        {
+          "market": {
+            "question": "Will Seychelles finish with at least 47 cities?",
+            "yes": "Seychelles controls 47 or more cities on the closing turn, anywhere on the map.",
+            "no": "Seychelles controls fewer than 47 cities on that turn.",
+            "void": "The closing snapshot or a required reading is missing.",
+            "rationale": "Seychelles took Addis Ababa on turn 554 and ended with 46 cities.",
+            "topic": "Front line",
+            "subjects": [
+              "Seychelles"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 67,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode33/#scene-67",
+                "title": "I Wanna Be Sedated",
+                "quote": "Seychelles"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 55,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode33/#scene-55",
+                "title": "Out of Touch (and reach)",
+                "quote": "Addis Ababa"
+              },
+              {
+                "kind": "turn_log",
+                "turn": 554,
+                "period": "episode",
+                "site": "5073",
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=554"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 560,
+                "period": "episode",
+                "owner": 45,
+                "civilization": "Seychelles",
+                "values": {
+                  "cities": 46
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=560"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "front",
+              "season": 5,
+              "openingTurn": 560,
+              "reading": "Seychelles took Addis Ababa on turn 554 and ended with 46 cities.",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                45
+              ],
+              "target": 47
+            }
+          },
+          "result": {
+            "id": 1,
+            "question": "Will Seychelles finish with at least 47 cities?",
+            "yes": "Seychelles controls 47 or more cities on the closing turn, anywhere on the map.",
+            "no": "Seychelles controls fewer than 47 cities on that turn.",
+            "void": "The closing snapshot or a required reading is missing.",
+            "outcome": "Yes",
+            "reason": "Turn 595 · Seychelles finished with 54 cities.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 45,
+                "civilization": "Seychelles",
+                "values": {
+                  "cities": 54
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will France narrow the gap to Scythia in production?",
+            "yes": "France trails by less than 325 at the close, draws level or takes the lead.",
+            "no": "Scythia still leads by at least 325.",
+            "void": "The closing snapshot or a required reading is missing.",
+            "rationale": "France 949 · Scythia 1,274",
+            "topic": "Closing gap",
+            "subjects": [
+              "France",
+              "Scythia"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 55,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode33/#scene-55",
+                "title": "Out of Touch (and reach)",
+                "quote": "France"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 19,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode33/#scene-19",
+                "title": "Ei ole üksi ükski maa",
+                "quote": "Scythia"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 560,
+                "period": "episode",
+                "owner": 12,
+                "civilization": "France",
+                "values": {
+                  "production": 949
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=560"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 560,
+                "period": "episode",
+                "owner": 44,
+                "civilization": "Scythia",
+                "values": {
+                  "production": 1274
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=560"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "gap",
+              "season": 5,
+              "openingTurn": 560,
+              "reading": "France 949 · Scythia 1,274",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                12,
+                44
+              ],
+              "metric": "production",
+              "gap": 325
+            }
+          },
+          "result": {
+            "id": 4,
+            "question": "Will France narrow the gap to Scythia in production?",
+            "yes": "France trails by less than 325 at the close, draws level or takes the lead.",
+            "no": "Scythia still leads by at least 325.",
+            "void": "The closing snapshot or a required reading is missing.",
+            "outcome": "No",
+            "reason": "Turn 595 · France 842 · Scythia 1,345.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 12,
+                "civilization": "France",
+                "values": {
+                  "production": 842
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 44,
+                "civilization": "Scythia",
+                "values": {
+                  "production": 1345
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              }
+            ]
+          }
+        }
+      ],
+      "original": "a87a2ae3daf1191567c32f7694db955b71485b85eaa207b03e0dba2ca8f1d3c1"
+    },
+    {
+      "target": 35,
+      "draft": "7adc745333481cec734d4da100ea4be93949ac726561812fef758fe1f93ad875",
+      "picks": [
+        {
+          "market": {
+            "question": "Will Cebu keep its lead over Portugal in culture?",
+            "yes": "Cebu has higher culture than Portugal on the final turn.",
+            "no": "Portugal leads or they tie on the final turn.",
+            "void": "The closing snapshot or either reading is missing.",
+            "rationale": "Cebu 412 · Portugal 374",
+            "topic": "Stat race",
+            "subjects": [
+              "Cebu",
+              "Portugal"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 48,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode34/#scene-48",
+                "title": "A List of People Who Should Be Wearing Dunce Caps",
+                "quote": "Cebu"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 47,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode34/#scene-47",
+                "title": "A List of Overall Pretty Mediocre People Who Still Mostly Earned Silver",
+                "quote": "Portugal"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 7,
+                "civilization": "Cebu",
+                "values": {
+                  "culture": 412
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 37,
+                "civilization": "Portugal",
+                "values": {
+                  "culture": 374
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "stat",
+              "season": 5,
+              "openingTurn": 595,
+              "reading": "Cebu 412 · Portugal 374",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                7,
+                37
+              ],
+              "metric": "culture",
+              "hold": true
+            }
+          },
+          "result": {
+            "id": 2,
+            "question": "Will Cebu keep its lead over Portugal in culture?",
+            "yes": "Cebu has higher culture than Portugal on the final turn.",
+            "no": "Portugal leads or they tie on the final turn.",
+            "void": "The closing snapshot or either reading is missing.",
+            "outcome": "Yes",
+            "reason": "Turn 645 · Cebu 438 · Portugal 410.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 645,
+                "period": "episode",
+                "owner": 7,
+                "civilization": "Cebu",
+                "values": {
+                  "culture": 438
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 645,
+                "period": "episode",
+                "owner": 37,
+                "civilization": "Portugal",
+                "values": {
+                  "culture": 410
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will Japan break into the top 5 in military strength?",
+            "yes": "Fewer than 5 active civilizations rank above Japan in the closing table. Ties share a place.",
+            "no": "At least 5 active civilizations rank higher, or Japan is recorded with zero cities.",
+            "void": "The closing table is missing a required reading or has too few competitors to rank.",
+            "rationale": "Japan ranks #6 of 37 with 1,019,936.",
+            "topic": "Standings",
+            "subjects": [
+              "Japan"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 45,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode34/#scene-45",
+                "title": "A List of Smart and Productive People",
+                "quote": "Japan"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 19,
+                "civilization": "Japan",
+                "values": {
+                  "military": 1019936
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "rank",
+              "season": 5,
+              "openingTurn": 595,
+              "reading": "Japan ranks #6 of 37 with 1,019,936.",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                19
+              ],
+              "metric": "military",
+              "target": 5,
+              "hold": false
+            }
+          },
+          "result": {
+            "id": 3,
+            "question": "Will Japan break into the top 5 in military strength?",
+            "yes": "Fewer than 5 active civilizations rank above Japan in the closing table. Ties share a place.",
+            "no": "At least 5 active civilizations rank higher, or Japan is recorded with zero cities.",
+            "void": "The closing table is missing a required reading or has too few competitors to rank.",
+            "outcome": "No",
+            "reason": "Turn 645 · Japan ranked #9 of 35 in military strength with 907,761.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 645,
+                "period": "episode",
+                "owner": 19,
+                "civilization": "Japan",
+                "values": {
+                  "military": 907761
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will Scotland beat Kalmar Union in at least two of three stats?",
+            "yes": "Scotland finishes ahead in at least two of science, production and game score.",
+            "no": "Scotland leads in one or none. A tied stat gives neither side a win.",
+            "void": "The closing snapshot or a required reading is missing.",
+            "rationale": "Science 1,966–1,095 · Production 1,136–1,153 · Game score 1,423–1,346",
+            "topic": "Best of three",
+            "subjects": [
+              "Scotland",
+              "Kalmar Union"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 57,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode34/#scene-57",
+                "title": "Finally, A Moment of Peace to Eat My Cheese",
+                "quote": "Scotland"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 47,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode34/#scene-47",
+                "title": "A List of Overall Pretty Mediocre People Who Still Mostly Earned Silver",
+                "quote": "Kalmar"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 43,
+                "civilization": "Scotland",
+                "values": {
+                  "science": 1966
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 43,
+                "civilization": "Scotland",
+                "values": {
+                  "production": 1136
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 43,
+                "civilization": "Scotland",
+                "values": {
+                  "score": 1423
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 20,
+                "civilization": "The Kalmar Union",
+                "values": {
+                  "science": 1095
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 20,
+                "civilization": "The Kalmar Union",
+                "values": {
+                  "production": 1153
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 595,
+                "period": "episode",
+                "owner": 20,
+                "civilization": "The Kalmar Union",
+                "values": {
+                  "score": 1346
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "series",
+              "season": 5,
+              "openingTurn": 595,
+              "reading": "Science 1,966–1,095 · Production 1,136–1,153 · Game score 1,423–1,346",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                43,
+                20
+              ],
+              "metrics": [
+                "science",
+                "production",
+                "score"
+              ]
+            }
+          },
+          "result": {
+            "id": 4,
+            "question": "Will Scotland beat Kalmar Union in at least two of three stats?",
+            "yes": "Scotland finishes ahead in at least two of science, production and game score.",
+            "no": "Scotland leads in one or none. A tied stat gives neither side a win.",
+            "void": "The closing snapshot or a required reading is missing.",
+            "outcome": "Yes",
+            "reason": "Scotland won 3 of 3. Science 1,513–0 · Production 1,379–0 · Game score 1,466–880.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 645,
+                "period": "episode",
+                "owner": 43,
+                "civilization": "Scotland",
+                "values": {
+                  "science": 1513
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 645,
+                "period": "episode",
+                "owner": 43,
+                "civilization": "Scotland",
+                "values": {
+                  "production": 1379
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 645,
+                "period": "episode",
+                "owner": 43,
+                "civilization": "Scotland",
+                "values": {
+                  "score": 1466
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 645,
+                "period": "episode",
+                "owner": 20,
+                "civilization": "The Kalmar Union",
+                "values": {
+                  "science": 0
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 645,
+                "period": "episode",
+                "owner": 20,
+                "civilization": "The Kalmar Union",
+                "values": {
+                  "production": 0
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 645,
+                "period": "episode",
+                "owner": 20,
+                "civilization": "The Kalmar Union",
+                "values": {
+                  "score": 880
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+              }
+            ]
+          }
+        }
+      ],
+      "original": "b2e8c069d6f43e35272b3e3b1072b72bd0fcb70de456ac52544f02411ef25f9c"
+    },
+    {
+      "target": 36,
+      "draft": "a66694e33d76e9899bb8748cbe902f8096414a5d4fab57925e25a0ef3518fc89",
+      "picks": [
+        {
+          "market": {
+            "question": "Will Chono finish with more cities than Tlingit?",
+            "yes": "Chono holds more cities than Tlingit on the published closing map.",
+            "no": "Tlingit finishes ahead or they tie, including zero each.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "rationale": "Cities · Chono 47 · Tlingit 62",
+            "topic": "City duel",
+            "subjects": [
+              "Chono",
+              "Tlingit"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 2,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode35/#scene-2",
+                "title": "Kill Streaks",
+                "quote": "Chono"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 37,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode35/#scene-37",
+                "title": "I Mean Why Else Would They Call It A Destroyer",
+                "quote": "Tlingit"
+              },
+              {
+                "kind": "map_cities",
+                "turn": 645,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  8,
+                  51
+                ],
+                "names": [
+                  "Chono",
+                  "Tlingit"
+                ],
+                "values": [
+                  47,
+                  62
+                ],
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "empire",
+              "season": 5,
+              "openingTurn": 645,
+              "reading": "Cities · Chono 47 · Tlingit 62",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                8,
+                51
+              ],
+              "start": [
+                47,
+                62
+              ]
+            }
+          },
+          "result": {
+            "id": 4,
+            "question": "Will Chono finish with more cities than Tlingit?",
+            "yes": "Chono holds more cities than Tlingit on the published closing map.",
+            "no": "Tlingit finishes ahead or they tie, including zero each.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "outcome": "No",
+            "reason": "Turn 710 · Cities at the close · Chono 47 · Tlingit 62",
+            "evidence": [
+              {
+                "kind": "map_cities",
+                "turn": 710,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  8,
+                  51
+                ],
+                "values": [
+                  47,
+                  62
+                ],
+                "total": 896,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+              }
+            ]
+          }
+        }
+      ],
+      "original": "3e43328092cd5deae2e2e06a4399d2c8ba9c9dfec5597ffdf41b0c45b6c2aa5b"
+    },
+    {
+      "target": 37,
+      "draft": "449fcfefea5411f5ee8b5ce992cfc1a2996165455da09c11a53e8b50aadc9a83",
+      "picks": [
+        {
+          "market": {
+            "question": "Will Wallachia be out of cities at the close?",
+            "yes": "Wallachia has no cities on the published closing map.",
+            "no": "Wallachia has at least one city, even after a revival.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "rationale": "Wallachia holds one city.",
+            "topic": "Last stand",
+            "subjects": [
+              "Wallachia"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 7,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-7",
+                "title": "Total Surrender",
+                "quote": "Wallachia"
+              },
+              {
+                "kind": "map_cities",
+                "turn": 710,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  54
+                ],
+                "names": [
+                  "Wallachia"
+                ],
+                "values": [
+                  1
+                ],
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "survival",
+              "season": 5,
+              "openingTurn": 710,
+              "reading": "Wallachia holds one city.",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                54
+              ],
+              "start": [
+                1
+              ]
+            }
+          },
+          "result": {
+            "id": 1,
+            "question": "Will Wallachia be out of cities at the close?",
+            "yes": "Wallachia has no cities on the published closing map.",
+            "no": "Wallachia has at least one city, even after a revival.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "outcome": "No",
+            "reason": "Turn 799 · Cities at the close · Wallachia 1",
+            "evidence": [
+              {
+                "kind": "map_cities",
+                "turn": 799,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  54
+                ],
+                "values": [
+                  1
+                ],
+                "total": 897,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will France overtake Bangladesh in military strength?",
+            "yes": "France has higher military strength than Bangladesh on the final turn.",
+            "no": "Bangladesh leads or they tie on the final turn.",
+            "void": "The closing snapshot or either reading is missing.",
+            "rationale": "France 301,230 · Bangladesh 301,360",
+            "topic": "Stat race",
+            "subjects": [
+              "France",
+              "Bangladesh"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 38,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-38",
+                "title": "Mysolated",
+                "quote": "France"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 67,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-67",
+                "title": "Dhaka House of Worship",
+                "quote": "Bangladesh"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 710,
+                "period": "episode",
+                "owner": 12,
+                "civilization": "France",
+                "values": {
+                  "military": 301230
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 710,
+                "period": "episode",
+                "owner": 3,
+                "civilization": "Bangladesh",
+                "values": {
+                  "military": 301360
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "stat",
+              "season": 5,
+              "openingTurn": 710,
+              "reading": "France 301,230 · Bangladesh 301,360",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                12,
+                3
+              ],
+              "metric": "military",
+              "hold": false
+            }
+          },
+          "result": {
+            "id": 2,
+            "question": "Will France overtake Bangladesh in military strength?",
+            "yes": "France has higher military strength than Bangladesh on the final turn.",
+            "no": "Bangladesh leads or they tie on the final turn.",
+            "void": "The closing snapshot or either reading is missing.",
+            "outcome": "Yes",
+            "reason": "Turn 799 · France 343,884 · Bangladesh 33,949.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 799,
+                "period": "episode",
+                "owner": 12,
+                "civilization": "France",
+                "values": {
+                  "military": 343884
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 799,
+                "period": "episode",
+                "owner": 3,
+                "civilization": "Bangladesh",
+                "values": {
+                  "military": 33949
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will Kipchaks beat Mysore in at least two of three stats?",
+            "yes": "Kipchaks finishes ahead in at least two of production, game score and culture.",
+            "no": "Kipchaks leads in one or none. A tied stat gives neither side a win.",
+            "void": "The closing snapshot or a required reading is missing.",
+            "rationale": "Production 681–685 · Game score 1,109–1,146 · Culture 286–202",
+            "topic": "Best of three",
+            "subjects": [
+              "Kipchaks",
+              "Mysore"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 22,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-22",
+                "title": "Bird’s-Eye View",
+                "quote": "Kipchaks"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 38,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode36/#scene-38",
+                "title": "Mysolated",
+                "quote": "Mysore"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 710,
+                "period": "episode",
+                "owner": 23,
+                "civilization": "The Kipchaks",
+                "values": {
+                  "production": 681
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 710,
+                "period": "episode",
+                "owner": 23,
+                "civilization": "The Kipchaks",
+                "values": {
+                  "score": 1109
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 710,
+                "period": "episode",
+                "owner": 23,
+                "civilization": "The Kipchaks",
+                "values": {
+                  "culture": 286
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 710,
+                "period": "episode",
+                "owner": 28,
+                "civilization": "Mysore",
+                "values": {
+                  "production": 685
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 710,
+                "period": "episode",
+                "owner": 28,
+                "civilization": "Mysore",
+                "values": {
+                  "score": 1146
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 710,
+                "period": "episode",
+                "owner": 28,
+                "civilization": "Mysore",
+                "values": {
+                  "culture": 202
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=710"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "series",
+              "season": 5,
+              "openingTurn": 710,
+              "reading": "Production 681–685 · Game score 1,109–1,146 · Culture 286–202",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                23,
+                28
+              ],
+              "metrics": [
+                "production",
+                "score",
+                "culture"
+              ]
+            }
+          },
+          "result": {
+            "id": 4,
+            "question": "Will Kipchaks beat Mysore in at least two of three stats?",
+            "yes": "Kipchaks finishes ahead in at least two of production, game score and culture.",
+            "no": "Kipchaks leads in one or none. A tied stat gives neither side a win.",
+            "void": "The closing snapshot or a required reading is missing.",
+            "outcome": "No",
+            "reason": "Kipchaks won 1 of 3. Production 852–944 · Game score 1,119–1,228 · Culture 417–274.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 799,
+                "period": "episode",
+                "owner": 23,
+                "civilization": "The Kipchaks",
+                "values": {
+                  "production": 852
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 799,
+                "period": "episode",
+                "owner": 23,
+                "civilization": "The Kipchaks",
+                "values": {
+                  "score": 1119
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 799,
+                "period": "episode",
+                "owner": 23,
+                "civilization": "The Kipchaks",
+                "values": {
+                  "culture": 417
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 799,
+                "period": "episode",
+                "owner": 28,
+                "civilization": "Mysore",
+                "values": {
+                  "production": 944
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 799,
+                "period": "episode",
+                "owner": 28,
+                "civilization": "Mysore",
+                "values": {
+                  "score": 1228
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 799,
+                "period": "episode",
+                "owner": 28,
+                "civilization": "Mysore",
+                "values": {
+                  "culture": 274
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              }
+            ]
+          }
+        }
+      ],
+      "original": "a11dde2bc59609ab53f3590395ff4227c7176ca881f9f4be7bb175fc441d14b6"
+    },
+    {
+      "target": 38,
+      "draft": "4163d7b47197db3f978a54444a55d2b2d5b492e435d1d8f503a345877998708d",
+      "picks": [
+        {
+          "market": {
+            "question": "Will at least two of Karankawa, Umhaill and Rouran lose their last city?",
+            "yes": "At least two have no cities on the published closing map. A revival counts if it holds a city.",
+            "no": "At least two still have cities at the close.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "rationale": "Cities left · Karankawa 1 · Umhaill 1 · Rouran 1",
+            "topic": "Last stand",
+            "subjects": [
+              "Karankawa",
+              "Umhaill",
+              "Rouran"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 56,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-56",
+                "title": "Under the… No, I Have No Idea What That Is",
+                "quote": "Karankawa"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 18,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-18",
+                "title": "The Emerald Isle?",
+                "quote": "Umhaill"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 79,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-79",
+                "title": "3 Turns to Go, By the Way",
+                "quote": "Rouran"
+              },
+              {
+                "kind": "map_cities",
+                "turn": 799,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  21,
+                  52,
+                  41
+                ],
+                "names": [
+                  "Karankawa",
+                  "Umhaill",
+                  "Rouran"
+                ],
+                "values": [
+                  1,
+                  1,
+                  1
+                ],
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "survival",
+              "season": 5,
+              "openingTurn": 799,
+              "reading": "Cities left · Karankawa 1 · Umhaill 1 · Rouran 1",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                21,
+                52,
+                41
+              ],
+              "start": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "result": {
+            "id": 1,
+            "question": "Will at least two of Karankawa, Umhaill and Rouran lose their last city?",
+            "yes": "At least two have no cities on the published closing map. A revival counts if it holds a city.",
+            "no": "At least two still have cities at the close.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "outcome": "Yes",
+            "reason": "Turn 809 · Cities at the close · Karankawa 0 · Umhaill 0 · Rouran 0",
+            "evidence": [
+              {
+                "kind": "map_cities",
+                "turn": 809,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  21,
+                  52,
+                  41
+                ],
+                "values": [
+                  0,
+                  0,
+                  0
+                ],
+                "total": 752,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will Ket finish with more cities than Aurès?",
+            "yes": "Ket holds more cities than Aurès on the published closing map.",
+            "no": "Aurès finishes ahead or they tie, including zero each.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "rationale": "Cities · Ket 44 · Aurès 37",
+            "topic": "City duel",
+            "subjects": [
+              "Ket",
+              "Aurès"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 79,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-79",
+                "title": "3 Turns to Go, By the Way",
+                "quote": "Ket"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 16,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode37/#scene-16",
+                "title": "",
+                "quote": "Aurès"
+              },
+              {
+                "kind": "map_cities",
+                "turn": 799,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  22,
+                  1
+                ],
+                "names": [
+                  "Ket",
+                  "Aurès"
+                ],
+                "values": [
+                  44,
+                  37
+                ],
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=799"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "empire",
+              "season": 5,
+              "openingTurn": 799,
+              "reading": "Cities · Ket 44 · Aurès 37",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                22,
+                1
+              ],
+              "start": [
+                44,
+                37
+              ]
+            }
+          },
+          "result": {
+            "id": 4,
+            "question": "Will Ket finish with more cities than Aurès?",
+            "yes": "Ket holds more cities than Aurès on the published closing map.",
+            "no": "Aurès finishes ahead or they tie, including zero each.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "outcome": "Yes",
+            "reason": "Turn 809 · Cities at the close · Ket 61 · Aurès 41",
+            "evidence": [
+              {
+                "kind": "map_cities",
+                "turn": 809,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  22,
+                  1
+                ],
+                "values": [
+                  61,
+                  41
+                ],
+                "total": 752,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              }
+            ]
+          }
+        }
+      ],
+      "original": "deed047c39b25df5f8e505fd46e2efac858fb14090f22f52c705d3e780930d99"
+    },
+    {
+      "target": 39,
+      "draft": "ad11498badae2e2ee0f3b09a205e91f29ed65c0ca9ee2bcbc79fc4230af27996",
+      "picks": [
+        {
+          "market": {
+            "question": "Will Circassia be out of cities at the close?",
+            "yes": "Circassia has no cities on the published closing map.",
+            "no": "Circassia has at least one city, even after a revival.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "rationale": "Circassia holds one city.",
+            "topic": "Last stand",
+            "subjects": [
+              "Circassia"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 83,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-83",
+                "title": "Not just stakes and garlic—nukes work too",
+                "quote": "Circassia"
+              },
+              {
+                "kind": "map_cities",
+                "turn": 809,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  9
+                ],
+                "names": [
+                  "Circassia"
+                ],
+                "values": [
+                  1
+                ],
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "survival",
+              "season": 5,
+              "openingTurn": 809,
+              "reading": "Circassia holds one city.",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                9
+              ],
+              "start": [
+                1
+              ]
+            }
+          },
+          "result": {
+            "id": 1,
+            "question": "Will Circassia be out of cities at the close?",
+            "yes": "Circassia has no cities on the published closing map.",
+            "no": "Circassia has at least one city, even after a revival.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "outcome": "Yes",
+            "reason": "Turn 824 · Cities at the close · Circassia 0",
+            "evidence": [
+              {
+                "kind": "map_cities",
+                "turn": 824,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  9
+                ],
+                "values": [
+                  0
+                ],
+                "total": 623,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will Tlingit keep its lead over Anishinaabe in science?",
+            "yes": "Tlingit has higher science than Anishinaabe on the final turn.",
+            "no": "Anishinaabe leads or they tie on the final turn.",
+            "void": "The closing snapshot or either reading is missing.",
+            "rationale": "Tlingit 9,658 · Anishinaabe 8,954",
+            "topic": "Stat race",
+            "subjects": [
+              "Tlingit",
+              "Anishinaabe"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 51,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-51",
+                "title": "Deadly Waters",
+                "quote": "Tlingit"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 27,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-27",
+                "title": "Melting the Ice Sheet",
+                "quote": "Anishinaabe"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 809,
+                "period": "episode",
+                "owner": 51,
+                "civilization": "The Tlingit",
+                "values": {
+                  "science": 9658
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 809,
+                "period": "episode",
+                "owner": 0,
+                "civilization": "Anishinaabe",
+                "values": {
+                  "science": 8954
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "stat",
+              "season": 5,
+              "openingTurn": 809,
+              "reading": "Tlingit 9,658 · Anishinaabe 8,954",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                51,
+                0
+              ],
+              "metric": "science",
+              "hold": true
+            }
+          },
+          "result": {
+            "id": 2,
+            "question": "Will Tlingit keep its lead over Anishinaabe in science?",
+            "yes": "Tlingit has higher science than Anishinaabe on the final turn.",
+            "no": "Anishinaabe leads or they tie on the final turn.",
+            "void": "The closing snapshot or either reading is missing.",
+            "outcome": "No",
+            "reason": "Turn 824 · Tlingit 5,294 · Anishinaabe 9,714.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 824,
+                "period": "episode",
+                "owner": 51,
+                "civilization": "The Tlingit",
+                "values": {
+                  "science": 5294
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 824,
+                "period": "episode",
+                "owner": 0,
+                "civilization": "Anishinaabe",
+                "values": {
+                  "science": 9714
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will Bjarmia hold at least 10% of all cities?",
+            "yes": "At least 10% of the cities on the published closing map belong to Bjarmia. The exact ratio decides.",
+            "no": "Bjarmia finishes below 10%. The total can change as cities are founded or razed.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "rationale": "Bjarmia holds 86 of 752 cities (11.4%).",
+            "topic": "City share",
+            "subjects": [
+              "Bjarmia"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 56,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-56",
+                "title": "Relatively fewer things Bjappening here",
+                "quote": "Bjarmians"
+              },
+              {
+                "kind": "map_cities",
+                "turn": 809,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  4
+                ],
+                "names": [
+                  "Bjarmia"
+                ],
+                "values": [
+                  86
+                ],
+                "total": 752,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "share",
+              "season": 5,
+              "openingTurn": 809,
+              "reading": "Bjarmia holds 86 of 752 cities (11.4%).",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                4
+              ],
+              "start": [
+                86
+              ],
+              "total": 752,
+              "target": 10
+            }
+          },
+          "result": {
+            "id": 3,
+            "question": "Will Bjarmia hold at least 10% of all cities?",
+            "yes": "At least 10% of the cities on the published closing map belong to Bjarmia. The exact ratio decides.",
+            "no": "Bjarmia finishes below 10%. The total can change as cities are founded or razed.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "outcome": "Yes",
+            "reason": "Turn 824 · Bjarmia held 109 of 623 cities (17.50%).",
+            "evidence": [
+              {
+                "kind": "map_cities",
+                "turn": 824,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  4
+                ],
+                "values": [
+                  109
+                ],
+                "total": 623,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will Seychelles beat Chono in at least two of three stats?",
+            "yes": "Seychelles finishes ahead in at least two of production, game score and culture.",
+            "no": "Seychelles leads in one or none. A tied stat gives neither side a win.",
+            "void": "The closing snapshot or a required reading is missing.",
+            "rationale": "Production 6,517–7,925 · Game score 2,547–2,376 · Culture 3,530–2,170",
+            "topic": "Best of three",
+            "subjects": [
+              "Seychelles",
+              "Chono"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 67,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-67",
+                "title": "That fungus really gets everywhere doesn’t it",
+                "quote": "Seychelles"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 95,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-95",
+                "title": "The Wide Atlantic",
+                "quote": "Chono"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 809,
+                "period": "episode",
+                "owner": 45,
+                "civilization": "Seychelles",
+                "values": {
+                  "production": 6517
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 809,
+                "period": "episode",
+                "owner": 45,
+                "civilization": "Seychelles",
+                "values": {
+                  "score": 2547
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 809,
+                "period": "episode",
+                "owner": 45,
+                "civilization": "Seychelles",
+                "values": {
+                  "culture": 3530
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 809,
+                "period": "episode",
+                "owner": 8,
+                "civilization": "The Chono",
+                "values": {
+                  "production": 7925
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 809,
+                "period": "episode",
+                "owner": 8,
+                "civilization": "The Chono",
+                "values": {
+                  "score": 2376
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 809,
+                "period": "episode",
+                "owner": 8,
+                "civilization": "The Chono",
+                "values": {
+                  "culture": 2170
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "series",
+              "season": 5,
+              "openingTurn": 809,
+              "reading": "Production 6,517–7,925 · Game score 2,547–2,376 · Culture 3,530–2,170",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                45,
+                8
+              ],
+              "metrics": [
+                "production",
+                "score",
+                "culture"
+              ]
+            }
+          },
+          "result": {
+            "id": 4,
+            "question": "Will Seychelles beat Chono in at least two of three stats?",
+            "yes": "Seychelles finishes ahead in at least two of production, game score and culture.",
+            "no": "Seychelles leads in one or none. A tied stat gives neither side a win.",
+            "void": "The closing snapshot or a required reading is missing.",
+            "outcome": "Yes",
+            "reason": "Seychelles won 3 of 3. Production 4,969–4,023 · Game score 2,186–1,684 · Culture 2,695–971.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 824,
+                "period": "episode",
+                "owner": 45,
+                "civilization": "Seychelles",
+                "values": {
+                  "production": 4969
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 824,
+                "period": "episode",
+                "owner": 45,
+                "civilization": "Seychelles",
+                "values": {
+                  "score": 2186
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 824,
+                "period": "episode",
+                "owner": 45,
+                "civilization": "Seychelles",
+                "values": {
+                  "culture": 2695
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 824,
+                "period": "episode",
+                "owner": 8,
+                "civilization": "The Chono",
+                "values": {
+                  "production": 4023
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 824,
+                "period": "episode",
+                "owner": 8,
+                "civilization": "The Chono",
+                "values": {
+                  "score": 1684
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 824,
+                "period": "episode",
+                "owner": 8,
+                "civilization": "The Chono",
+                "values": {
+                  "culture": 971
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              }
+            ]
+          }
+        }
+      ],
+      "original": "83a702d46eb3b249b89f707e099803a5ddc1a3abe38d70d1a45b97a344051736"
+    },
+    {
+      "target": 40,
+      "draft": "d31b732347d6f7ff689e3ddc9b3194b57febaad73e49fd8c75e24d8ce1b652c7",
+      "picks": [
+        {
+          "market": {
+            "question": "Will at least two of Vyatka, Qara Khitai and Rouran lose their last city?",
+            "yes": "At least two have no cities on the published closing map. A revival counts if it holds a city.",
+            "no": "At least two still have cities at the close.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "rationale": "Cities left · Vyatka 1 · Qara Khitai 1 · Rouran 1",
+            "topic": "Last stand",
+            "subjects": [
+              "Vyatka",
+              "Qara Khitai",
+              "Rouran"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 82,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-82",
+                "title": "Final one, i promise",
+                "quote": "Vyatka"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 40,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-40",
+                "title": "King Olgit the merciful",
+                "quote": "Qara-Khitai"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 68,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-68",
+                "title": "Spoilers",
+                "quote": "Rouran"
+              },
+              {
+                "kind": "map_cities",
+                "turn": 824,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  53,
+                  39,
+                  41
+                ],
+                "names": [
+                  "Vyatka",
+                  "Qara Khitai",
+                  "Rouran"
+                ],
+                "values": [
+                  1,
+                  1,
+                  1
+                ],
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "survival",
+              "season": 5,
+              "openingTurn": 824,
+              "reading": "Cities left · Vyatka 1 · Qara Khitai 1 · Rouran 1",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                53,
+                39,
+                41
+              ],
+              "start": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "result": {
+            "id": 1,
+            "question": "Will at least two of Vyatka, Qara Khitai and Rouran lose their last city?",
+            "yes": "At least two have no cities on the published closing map. A revival counts if it holds a city.",
+            "no": "At least two still have cities at the close.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "outcome": "Yes",
+            "reason": "Turn 900 · Cities at the close · Vyatka 0 · Qara Khitai 0 · Rouran 0",
+            "evidence": [
+              {
+                "kind": "map_cities",
+                "turn": 900,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  53,
+                  39,
+                  41
+                ],
+                "values": [
+                  0,
+                  0,
+                  0
+                ],
+                "total": 730,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will Itelmen finish with more cities than Aurès?",
+            "yes": "Itelmen holds more cities than Aurès on the published closing map.",
+            "no": "Aurès finishes ahead or they tie, including zero each.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "rationale": "Cities · Itelmen 22 · Aurès 23",
+            "topic": "City duel",
+            "subjects": [
+              "Itelmen",
+              "Aurès"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 75,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-75",
+                "title": "Come out with your hands up!",
+                "quote": "Itelmen"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 88,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-88",
+                "title": "Across the Suez",
+                "quote": "Aures"
+              },
+              {
+                "kind": "map_cities",
+                "turn": 824,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  18,
+                  1
+                ],
+                "names": [
+                  "Itelmen",
+                  "Aurès"
+                ],
+                "values": [
+                  22,
+                  23
+                ],
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "empire",
+              "season": 5,
+              "openingTurn": 824,
+              "reading": "Cities · Itelmen 22 · Aurès 23",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                18,
+                1
+              ],
+              "start": [
+                22,
+                23
+              ]
+            }
+          },
+          "result": {
+            "id": 4,
+            "question": "Will Itelmen finish with more cities than Aurès?",
+            "yes": "Itelmen holds more cities than Aurès on the published closing map.",
+            "no": "Aurès finishes ahead or they tie, including zero each.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "outcome": "No",
+            "reason": "Turn 900 · Cities at the close · Itelmen 30 · Aurès 32",
+            "evidence": [
+              {
+                "kind": "map_cities",
+                "turn": 900,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  18,
+                  1
+                ],
+                "values": [
+                  30,
+                  32
+                ],
+                "total": 730,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+              }
+            ]
+          }
+        }
+      ],
+      "original": "d92057b0544373bd2a136010887aad2c60c8f60c44e7f0d7f30e828e68d29ead"
+    },
+    {
+      "target": 41,
+      "draft": "084e5b1b2373399f90d439232477c59d61a80975e37d978f3969d56b663b4934",
+      "picks": [
+        {
+          "market": {
+            "question": "Will Tlingit overtake Seychelles in production?",
+            "yes": "Tlingit has higher production than Seychelles on the final turn.",
+            "no": "Seychelles leads or they tie on the final turn.",
+            "void": "The closing snapshot or either reading is missing.",
+            "rationale": "Tlingit 5,958 · Seychelles 6,525",
+            "topic": "Stat race",
+            "subjects": [
+              "Tlingit",
+              "Seychelles"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 48,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-48",
+                "title": "No rest for the weary",
+                "quote": "Tlingit"
+              },
+              {
+                "kind": "episode_scene",
+                "scene": 24,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-24",
+                "title": "Recolonization",
+                "quote": "Seychelles"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 900,
+                "period": "episode",
+                "owner": 51,
+                "civilization": "The Tlingit",
+                "values": {
+                  "production": 5958
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 900,
+                "period": "episode",
+                "owner": 45,
+                "civilization": "Seychelles",
+                "values": {
+                  "production": 6525
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "stat",
+              "season": 5,
+              "openingTurn": 900,
+              "reading": "Tlingit 5,958 · Seychelles 6,525",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                51,
+                45
+              ],
+              "metric": "production",
+              "hold": false
+            }
+          },
+          "result": {
+            "id": 2,
+            "question": "Will Tlingit overtake Seychelles in production?",
+            "yes": "Tlingit has higher production than Seychelles on the final turn.",
+            "no": "Seychelles leads or they tie on the final turn.",
+            "void": "The closing snapshot or either reading is missing.",
+            "outcome": "No",
+            "reason": "Turn 914 · Tlingit 1,013 · Seychelles 5,627.",
+            "evidence": [
+              {
+                "kind": "map_statistics",
+                "turn": 914,
+                "period": "episode",
+                "owner": 51,
+                "civilization": "The Tlingit",
+                "values": {
+                  "production": 1013
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+              },
+              {
+                "kind": "map_statistics",
+                "turn": 914,
+                "period": "episode",
+                "owner": 45,
+                "civilization": "Seychelles",
+                "values": {
+                  "production": 5627
+                },
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+              }
+            ]
+          }
+        },
+        {
+          "market": {
+            "question": "Will Tang hold at least 10% of all cities?",
+            "yes": "At least 10% of the cities on the published closing map belong to Tang. The exact ratio decides.",
+            "no": "Tang finishes below 10%. The total can change as cities are founded or razed.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "rationale": "Tang holds 82 of 730 cities (11.2%).",
+            "topic": "City share",
+            "subjects": [
+              "Tang"
+            ],
+            "evidence": [
+              {
+                "kind": "episode_scene",
+                "scene": 19,
+                "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-19",
+                "title": "Omae wa mou... Shindeiru.",
+                "quote": "Tang"
+              },
+              {
+                "kind": "map_cities",
+                "turn": 900,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  48
+                ],
+                "names": [
+                  "Tang"
+                ],
+                "values": [
+                  82
+                ],
+                "total": 730,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+              }
+            ],
+            "weekly": {
+              "version": 2,
+              "kind": "share",
+              "season": 5,
+              "openingTurn": 900,
+              "reading": "Tang holds 82 of 730 cities (11.2%).",
+              "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "owners": [
+                48
+              ],
+              "start": [
+                82
+              ],
+              "total": 730,
+              "target": 10
+            }
+          },
+          "result": {
+            "id": 3,
+            "question": "Will Tang hold at least 10% of all cities?",
+            "yes": "At least 10% of the cities on the published closing map belong to Tang. The exact ratio decides.",
+            "no": "Tang finishes below 10%. The total can change as cities are founded or razed.",
+            "void": "The closing city census is incomplete or cannot be matched to this game.",
+            "outcome": "No",
+            "reason": "Turn 914 · Tang held 34 of 568 cities (5.99%).",
+            "evidence": [
+              {
+                "kind": "map_cities",
+                "turn": 914,
+                "period": "episode",
+                "key": "cities",
+                "owners": [
+                  48
+                ],
+                "values": [
+                  34
+                ],
+                "total": 568,
+                "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+              }
+            ]
+          }
+        }
+      ],
+      "original": "e1d970715f42d0fd8a38f50e3096502b3e4b0e553062acfe011981182128002e"
+    }
+  ],
+  "rivals": {
+    "11": {
+      "turn": 145,
+      "owners": [
+        5,
+        24
+      ],
+      "cities": [
+        11,
+        13
+      ],
+      "captures": [
+        3,
+        3
+      ]
+    },
+    "19": {
+      "turn": 255,
+      "owners": [
+        6,
+        8
+      ],
+      "cities": [
+        12,
+        16
+      ],
+      "captures": [
+        3,
+        3
+      ]
+    },
+    "23": {
+      "turn": 320,
+      "owners": [
+        60,
+        11
+      ],
+      "cities": [
+        10,
+        7
+      ],
+      "captures": [
+        4,
+        3
+      ]
+    },
+    "25": {
+      "turn": 350,
+      "owners": [
+        49,
+        51
+      ],
+      "cities": [
+        18,
+        55
+      ],
+      "captures": [
+        3,
+        6
+      ]
+    },
+    "27": {
+      "turn": 385,
+      "owners": [
+        29,
+        24
+      ],
+      "cities": [
+        69,
+        4
+      ],
+      "captures": [
+        10,
+        6
+      ]
+    },
+    "29": {
+      "turn": 425,
+      "owners": [
+        17,
+        1
+      ],
+      "cities": [
+        6,
+        31
+      ],
+      "captures": [
+        3,
+        6
+      ]
+    },
+    "31": {
+      "turn": 475,
+      "owners": [
+        28,
+        31
+      ],
+      "cities": [
+        14,
+        25
+      ],
+      "captures": [
+        4,
+        4
+      ]
+    },
+    "33": {
+      "turn": 525,
+      "owners": [
+        9,
+        31
+      ],
+      "cities": [
+        16,
+        34
+      ],
+      "captures": [
+        5,
+        7
+      ]
+    },
+    "35": {
+      "turn": 595,
+      "owners": [
+        45,
+        16
+      ],
+      "cities": [
+        55,
+        13
+      ],
+      "captures": [
+        9,
+        8
+      ]
+    }
+  }
+}

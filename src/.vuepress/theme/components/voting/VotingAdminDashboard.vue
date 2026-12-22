@@ -1,7 +1,7 @@
 <template>
   <section class="supporter-panel week-dashboard" aria-labelledby="week-dashboard-title">
     <header>
-      <h2 id="week-dashboard-title">Week {{ group.week_number }} · {{ group.name }}</h2>
+      <h2 id="week-dashboard-title">Week {{ group.week_number }}, {{ group.name }}</h2>
       <button v-if="!historical" type="button" @click="$emit('refresh')">Refresh status</button>
     </header>
     <dl class="week-metrics">
@@ -14,7 +14,7 @@
         <dd v-if="historical">Closed</dd>
         <dd v-else-if="deadline">
           <time :datetime="group.closes_at">{{ deadline.local }}</time>
-          <small>{{ deadline.utc }} · {{ votingState }}</small>
+          <small>{{ deadline.utc }}, {{ votingState }}</small>
         </dd>
         <dd v-else>No deadline set <small>{{ votingState }}</small></dd>
       </div>

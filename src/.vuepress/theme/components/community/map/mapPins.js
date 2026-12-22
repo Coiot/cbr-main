@@ -61,7 +61,7 @@ export const mapPinsMethods = {
     if (pin.tileKey) {
       parts.push(`Tile ${pin.tileKey}`);
     }
-    return parts.join(" · ");
+    return parts.join(", ");
   },
   sanitizeStoredMapPin(entry) {
     if (!entry || typeof entry !== "object") {

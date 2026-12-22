@@ -1,288 +1,288 @@
 <template>
   <div class="supporter-page lab season-lab">
-    <LabHeader title="Community Season" description="Play along with Episodes 35 and 36, then vote in the season awards.">
-      <button :disabled="!player" @click="dialog = 'settings'"><ReaderIcon name="settings" />{{ player?.name || 'Replay settings' }}</button>
-    </LabHeader>
-    <template v-if="state && player">
-      <section class="season-clock supporter-panel" aria-label="Season replay">
-        <div class="lab-switch" role="group" aria-label="Replay episode">
-          <button v-for="(ep, i) in episodes" :key="ep.number" :aria-pressed="index === i"
-            :disabled="phase(stage,i) === 'upcoming'" @click="visitEpisode(i)">Ep. {{ ep.number }}</button>
-        </div>
-        <div class="season-phase">
-          <strong>{{ phaseTitle }}</strong>
-          <small v-if="reviewing">Episode {{ episodes[activeIndex].number }} is open</small>
-          <small v-else-if="deadline"><ReaderIcon name="clock" :size="15" /> {{ countdown }} left · {{ formatDate(deadline) }}</small>
-          <small v-else>View the final awards and recaps</small>
-        </div>
-        <button v-if="reviewing" @click="visitEpisode(activeIndex)">Go to Episode {{ episodes[activeIndex].number }} <ReaderIcon name="next" /></button>
-        <button v-else-if="deadline" @click="dialog = 'advance'">{{ milestones[stage][1] }} <ReaderIcon name="next" /></button>
+    <LabHeader title="Cylinder Exchange" :edition="'Episode ' + episode.number" :section="tab" :profile="player" :index="index" :stage="stage">
+      <div v-if="player" class="phase-clock">
+        <span><ReaderIcon :name="deadline ? 'clock' : 'star'" /> {{ phaseTitle }}</span>
+        <strong v-if="!reviewing && deadline" :title="new Date(deadline).toUTCString()">{{ countdown }} left</strong>
+        <button v-if="reviewing" @click="navigate(tab, activeIndex)">Episode {{ episodes[activeIndex].number }} <ReaderIcon name="next" :size="16"/></button>
+        <button v-else-if="deadline" @click="dialog = 'advance'">{{ skipLabel }} <ReaderIcon name="next" :size="16"/></button>
         <button v-else @click="dialog = 'restart'">Restart season</button>
-      </section>
-      <div class="activity-grid">
-        <nav class="activities" aria-label="Community Season activities">
-          <button v-for="item in tabs" :key="item" :aria-current="tab === item ? 'page' : undefined" @click="chooseTab(item)">
-            <span>{{ item }}</span><small>{{ activityLabel(item) }}</small>
-          </button>
-          <label>Activity
-            <select :value="tab" @change="chooseTab($event.target.value)">
-              <option v-for="item in tabs" :key="item" :value="item">{{ item }}{{ activityLabel(item) ? ' · ' + activityLabel(item) : '' }}</option>
-            </select>
-          </label>
-        </nav>
-        <section class="supporter-panel activity" :aria-label="tab" ref="panel" tabindex="-1">
-          <KeepAlive :key="state.start + ':' + reader + ':' + stage">
-            <SeasonAwards v-if="tab === 'Awards'" v-bind="context" />
-            <ReaderProfile v-else-if="tab === 'Profile'" v-bind="context" />
-            <RecapCard v-else-if="tab === 'Recap'" v-bind="context" :key="'recap' + index" />
-            <EpisodePlay v-else v-bind="context" :tab="tab" :key="tab + index" @edited="markEdited" />
-          </KeepAlive>
-          <p v-if="error && !dialog" role="alert">{{ error }}</p>
-          <p v-if="edited.has(tab) && !reviewing" class="lab-muted" role="status">Unsaved changes</p>
-          <p v-else-if="message" role="status" class="lab-notice">{{ message }}</p>
-          <div class="activity-next lab-line" v-if="nextStep">
-            <small>{{ progress }}</small>
-            <button @click="continuePlay">{{ nextStep }} <ReaderIcon name="next" :size="16" /></button>
-          </div>
-        </section>
-        <aside class="supporter-panel">
-          <p class="supporter-eyebrow">Episode {{ episode.number }}</p>
-          <template v-if="released">
-            <h3>{{ episode.title }}</h3>
-            <small>{{ episode.narrator }} · Turn {{ episode.turn }}</small>
-            <p><router-link :to="sceneLink(episode.number)">Read the episode</router-link></p>
-          </template>
-          <template v-else>
-            <h3>Your picks</h3>
-            <progress :value="completed" max="3" aria-label="Activities entered" />
-            <small>{{ progress }}</small>
-            <p>Save any picks you want before release. You can change them until then.</p>
-          </template>
-          <template v-if="metric && stage">
-            <p class="supporter-eyebrow">Season standings</p><h3>{{ boardTitle }}</h3>
-            <ol class="standings"><li v-for="row in board" :key="row.id" :class="{ mine: row.id === reader }">
-              <span>{{ row.place }}</span><span>{{ row.id === reader ? 'You' : row.id.startsWith('account:') && !state.players[row.id].visible.scores ? 'Community Reader' : row.name }}</span><b>{{ row[metric] }}</b>
-            </li></ol>
-            <small>Includes 20 simulated readers.</small>
-          </template>
-          <button v-else-if="tab !== 'Recap' && status === 'closed'" @click="chooseTab('Recap')">View my recap</button>
-        </aside>
       </div>
+      <template #tools v-if="player">
+        <div class="lab-actions tools">
+          <small v-if="!reviewing && deadline" class="phase-note">{{ phaseTitle }}</small>
+          <button aria-haspopup="dialog" aria-label="Replay schedule" title="Replay schedule" @click="dialog = 'schedule'">
+            <ReaderIcon name="calendar"/><span>Schedule</span>
+          </button>
+          <button v-if="tab === 'Fantasy Draft'" aria-haspopup="dialog" aria-label="Season standings" title="Season standings" @click="openStandings">
+            <ReaderIcon name="chart"/><span>Standings</span>
+          </button>
+          <button aria-haspopup="dialog" aria-label="Replay settings" title="Replay settings" @click="dialog = 'settings'">
+            <ReaderIcon name="settings"/>
+          </button>
+        </div>
+      </template>
+    </LabHeader>
+    <template v-if="state && player && spoilers.ready">
+      <nav class="lab-line season-nav" v-if="stage >= 2 && (tab !== 'Profile' || finale(stage))" aria-label="Replay">
+        <div v-if="!['Profile','Recap','Awards'].includes(tab)" class="lab-switch" role="group" aria-label="Replay episode">
+          <button v-for="(ep,i) in episodes" :key="ep.number" :aria-pressed="index === i" @click="navigate(tab,i)">Ep. {{ ep.number }}</button>
+        </div>
+        <div v-if="finale(stage)" class="lab-actions">
+          <button v-for="name in ['Recap','Awards']" :key="name" :aria-current="tab === name ? 'page' : undefined"
+            @click="navigate(name,activeIndex)">{{ activities[name].title }}</button>
+        </div>
+        <button v-else-if="reviewing && phase(stage,activeIndex) === 'picks'" @click="navigate('Fantasy Draft',activeIndex)">Set Episode {{ episodes[activeIndex].number }} team <ReaderIcon name="next"/></button>
+        <button v-else-if="!reviewing && tab === 'Fantasy Draft'" @click="navigate('Weekly Ballot',index-1)">Last week’s vote <ReaderIcon name="next"/></button>
+      </nav>
+      <p v-if="error && !dialog" role="alert">{{ error }}</p>
+      <section class="activity" :aria-label="activities[tab].title" ref="panel" tabindex="-1">
+        <div v-if="concealed" class="supporter-panel">
+          <h2>Season 5 spoilers</h2>
+          <p>The replay uses real standings, episode scenes and eliminations through Episode {{ episodes[activeIndex].number - (stage < 4 && stage % 2 === 0 ? 1 : 0) }}.</p>
+          <button class="primary" @click="revealed = stage">Show this stage of the replay</button>
+        </div>
+        <KeepAlive :key="state.start + ':' + reader + ':' + stage">
+          <component v-if="!concealed" :is="views[tab]" :key="cacheKey(tab,index)"
+            v-bind="context" v-on="listeners">
+            <ExchangeRecord v-if="tab === 'Profile' && (signedIn || reader === 'reader')" />
+          </component>
+        </KeepAlive>
+        <div v-if="!concealed" class="activity-next lab-line">
+          <small v-if="edited.has(tab)" role="status">Unsaved changes</small>
+          <span v-else-if="message" role="status" class="save-notice"><ReaderIcon name="check"/> {{ message }}</span>
+          <small v-else>Season 5 replay, {{ player.name }}</small>
+          <router-link :to="marketPath">This Week <ReaderIcon name="next" :size="16" /></router-link>
+        </div>
+      </section>
+      <WeekSchedule v-if="dialog === 'schedule'" :state="state" :stage="stage" :now="now"
+        @dismiss="dialog = ''" @draft="dialog = 'draftDay'"/>
+      <LabDialog v-if="dialog === 'standings'" title="Fantasy standings" @dismiss="dialog = ''">
+        <div v-if="concealed && stage && !scoresRevealed">
+          <p>Scores can reveal eliminations and other episode outcomes.</p>
+          <button class="primary" @click="scoresRevealed = true">Show standings</button>
+        </div>
+        <p v-else-if="!board.length">Scores appear after the episode drops. Enter this game before release to join the standings.</p>
+        <template v-else>
+          <p class="lab-muted">Total fantasy points. Rank changes count when voting closes. Ties share a place. Includes 20 simulated readers.</p>
+          <p v-if="myRow" class="lab-notice">Your place, #{{ myRow.place }} of {{ board.length }}</p>
+          <ol class="standings"><li v-for="row in board" :key="row.id" :class="{ mine: row.id === reader }">
+            <span>{{ row.place }}</span><span>{{ displayName(row) }}</span>
+            <b>{{ row.fantasy }} pts</b>
+          </li></ol>
+        </template>
+      </LabDialog>
       <LabDialog v-if="dialog === 'settings'" title="Replay settings" @dismiss="dialog = ''">
-        <label>Play as<select v-model="reader">
-          <option value="reader">Local Reader</option><option value="mapper">Local Cartographer</option>
-          <option value="narrator">Demo Narrator</option><option v-if="account" :value="account">My Account</option>
+        <label v-if="!signedIn">Play as<select :value="reader" @change="switchReader($event)">
+          <option value="reader">{{ state.players.reader.name }}</option><option value="mapper">Local Cartographer</option>
+          <option value="narrator">Demo Narrator</option>
         </select></label>
-        <p>Each reader has separate picks in this browser. Save your changes before switching readers.</p>
-        <b>Replay clock · {{ formatDate(now + state.offset) }}</b>
-        <p>The replay runs automatically. You can skip ahead for everyone in this browser.</p>
+        <p v-if="signedIn">Your team, votes and replay clock follow your reader account. You play alongside 20 simulated readers.</p>
+        <p v-else>Fantasy teams and ballots stay in this browser. Your selection follows this tab. Each reader plays separately alongside 20 simulated readers. My Power Rankings uses one shared draft per episode in this browser.</p>
+        <p v-if="drafts.size" role="alert">Save your changes before switching readers.</p>
+        <b>Replay clock, {{ formatDate(now + state.offset) }}</b>
+        <p>Vote for three days after release, then check the results. Fantasy Draft leads the next day. Open the replay schedule to jump there after results.</p>
+        <p v-if="deadline">Next deadline, {{ new Date(deadline).toUTCString() }}</p>
         <div class="lab-actions"><button @click="dialog = 'restart'">Restart season…</button><button class="primary" @click="dialog = ''">Done</button></div>
       </LabDialog>
-      <LabDialog v-if="dialog === 'advance' && deadline" :title="milestones[stage][1] + '?'" @dismiss="dialog = ''">
-        <p>{{ closing }} Only saved entries count.</p>
-        <p v-if="stage < 4" class="lab-notice">{{ progress }}</p>
-        <p v-if="edited.size" role="alert">You have unsaved changes in {{ [...edited].join(', ') }}.</p>
-        <p>This skips ahead for all readers in this browser and can reveal results. You can’t go back.</p>
+      <LabDialog v-if="['advance','draftDay'].includes(dialog) && deadline" :title="dialog === 'draftDay' ? 'Skip to draft day?' : milestones[stage][1] + '?'" @dismiss="dialog = ''">
+        <p v-if="dialog === 'draftDay'">Fantasy Draft will be featured on This Week. You can still change your team until release.</p>
+        <p v-else>{{ closing }} Only saved entries count.</p>
+        <p v-if="stage < 4" class="lab-notice">{{ week }}</p>
+        <p v-if="drafts.size" role="alert">You have unsaved changes in {{ draftNames }}.</p>
+        <p>This skips ahead {{ signedIn ? "for your account" : "for all readers in this browser" }} and can reveal results. You can’t go back.</p>
         <p v-if="error" role="alert">{{ error }}</p>
         <div class="lab-actions"><button @click="dialog = ''">Cancel</button>
           <button class="primary" :disabled="pending" @click="advance">Skip ahead</button>
         </div>
       </LabDialog>
-      <LabDialog v-if="dialog === 'restart'" title="Restart the season?" @dismiss="dialog = ''">
-        <p>This clears all Community Season entries for every reader in this browser and returns to Episode 35.</p>
-        <p v-if="error" role="alert">{{ error }}</p>
-        <div class="lab-actions"><button @click="dialog = ''">Cancel</button>
-          <button class="primary" :disabled="pending" @click="restart">Restart season</button>
-        </div>
-      </LabDialog>
     </template>
-    <p v-else-if="error" role="alert">{{ error }}</p>
+    <p v-else-if="error" role="alert">{{ error }} <button @click="dialog = 'restart'">Restart season…</button></p>
     <p v-else role="status">Loading your replay…</p>
+    <LabDialog v-if="dialog === 'restart'" title="Restart the season?" @dismiss="dialog = ''">
+      <p>This clears replay teams, votes and profiles {{ signedIn ? "for your account" : "for all readers in this browser" }} and returns to Episode 35. Your rankings, market picks and wallet stay intact.</p>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <div class="lab-actions"><button @click="dialog = ''">Cancel</button>
+        <button class="primary" :disabled="pending" @click="restart">Restart season</button>
+      </div>
+    </LabDialog>
   </div>
 </template>
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { getSupabaseClient } from '../supabaseClient.js';
-import { subscribeAccountAuth } from '../account/accountSync.js';
+import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useReaderSession } from '../components/labs/readerSession.mjs';
 import LabHeader from '../components/labs/LabHeader.vue';
 import LabDialog from '../components/labs/LabDialog.vue';
 import ReaderIcon from '../components/albums/ReaderIcon.vue';
-import { episodes, questions, polls, sceneLink } from '../components/communitySeason/seasonData.mjs';
-import { applyAction, milestones, newPlayer, newSeason, phase, stageAt, standings, timeAt, getEntry, rosterFor } from '../components/communitySeason/seasonGame.mjs';
-import EpisodePlay from '../components/communitySeason/EpisodePlay.vue';
-import ReaderProfile from '../components/communitySeason/ReaderProfile.vue';
-import RecapCard from '../components/communitySeason/RecapCard.vue';
-import SeasonAwards from '../components/communitySeason/SeasonAwards.vue';
+import { episodes } from '../components/communitySeason/seasonData.mjs';
+import { applyAction, milestones, phase, stageAt, standings, timeAt } from '../components/communitySeason/seasonGame.mjs';
+import { activities, activeReader, rememberReader, awardStages, finale, marketPath, readLocation, seasonKey as key, weekLocation, weekProgress } from '../components/communitySeason/week.mjs';
+import { readSeason, writeSeason } from '../components/communitySeason/seasonStorage.mjs';
+import WeekSchedule from '../components/communitySeason/WeekSchedule.vue';
+import ExchangeRecord from '../components/market/ExchangeRecord.vue';
 import '../components/communitySeason/season.css';
 
-const key = 'cbr.localCommunitySeason.v1';
-const tabs = ['Predictions', 'Fantasy Draft', 'Elimination Pool', 'Bingo', 'Weekly Ballot', 'Recap', 'Awards', 'Profile'];
-const state = shallowRef(null), now = ref(Date.now()), index = ref(0), tab = ref(tabs[0]);
-const reader = ref('reader'), account = ref(''), message = ref(''), error = ref('');
+const views = {
+  'Weekly Ballot': defineAsyncComponent(() => import('../components/communitySeason/WeeklyBallot.vue')),
+  'Fantasy Draft': defineAsyncComponent(() => import('../components/communitySeason/FantasyDraft.vue')),
+  Recap: defineAsyncComponent(() => import('../components/communitySeason/RecapCard.vue')),
+  Awards: defineAsyncComponent(() => import('../components/communitySeason/SeasonAwards.vue')),
+  Profile: defineAsyncComponent(() => import('../components/communitySeason/ReaderProfile.vue')),
+};
+const route = useRoute(), router = useRouter(), spoilers = inject('spoilers');
+const state = shallowRef(null), now = ref(Date.now()), revealed = ref(-1);
+const reader = ref('reader'), message = ref(''), error = ref('');
+const panel = ref(null), dialog = ref(''), pending = ref(false);
 const player = computed(() => state.value?.players[reader.value]);
 const stage = computed(() => state.value ? stageAt(state.value, now.value) : 0);
+const location = computed(() => readLocation(route.query, stage.value));
+const tab = computed(() => location.value.tab), index = computed(() => location.value.index);
+const activeIndex = computed(() => location.value.active);
 const episode = computed(() => episodes[index.value]);
-const released = computed(() => stage.value > index.value * 2);
-const metric = computed(() => ({ Predictions: 'correct', 'Fantasy Draft': 'fantasy', 'Elimination Pool': 'pool' })[tab.value]);
-const boardTitle = computed(() => ({ correct: 'Correct Picks', fantasy: 'Fantasy Points', pool: 'Pool Points' })[metric.value]);
-const board = computed(() => standings(state.value, stage.value, metric.value).filter((r, i) => i < 5 || r.id === reader.value));
-const context = computed(() => ({ state: state.value, stage: stage.value, index: index.value, id: reader.value, save }));
-const formatDate = t => new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const panel = ref(null), dialog = ref(''), pending = ref(false);
-const activeIndex = computed(() => stage.value >= 2 ? 1 : 0);
 const status = computed(() => phase(stage.value, index.value));
-const reviewing = computed(() => stage.value < 4 && index.value !== activeIndex.value);
-const entry = computed(() => getEntry(player.value, index.value));
-const answers = computed(() => Object.keys(entry.value.predictions).length);
-const votes = computed(() => Object.keys(entry.value.ballot).length);
-const roster = computed(() => rosterFor(player.value, index.value));
-const completed = computed(() => [answers.value, roster.value.length, entry.value.pool].filter(Boolean).length);
-const awardStage = computed(() => ['Nominations', 'Voting', 'Results & ties', 'Final results'][stage.value - 4]);
-const phaseTitle = computed(() => reviewing.value ? 'Final results' : awardStage.value
-  ? 'Awards · ' + awardStage.value : status.value === 'picks' ? 'Picks open' : 'Weekly ballot open');
-const deadline = computed(() => stage.value < milestones.length ? timeAt(state.value, stage.value) : null);
+const released = computed(() => status.value !== 'picks');
+const reviewing = computed(() => index.value !== activeIndex.value);
+const week = computed(() => weekProgress(player.value,index.value,stage.value));
+const concealed = computed(() => spoilers.hidden && revealed.value !== stage.value);
+const awardStage = computed(() => awardStages[stage.value - 4]);
+const phaseTitle = computed(() => reviewing.value ? 'Episode complete' : awardStage.value
+  ? 'Awards, ' + awardStage.value : released.value ? 'Weekly vote open' : 'Before release');
+const skipLabel = computed(() => ['Skip to release','Skip to results','Skip to release','Skip to finale',
+  'Skip to voting','Skip to runoffs','Finish replay'][stage.value]);
+const deadline = computed(() => state.value && stage.value < milestones.length ? timeAt(state.value, stage.value) : null);
+const formatDate = t => new Date(t).toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short' });
 const countdown = computed(() => {
   const minutes = Math.max(1, Math.ceil((deadline.value - now.value - state.value.offset) / 60000));
   const hours = Math.floor(minutes / 60);
-  if (hours >= 24) return Math.floor(hours / 24) + 'd ' + hours % 24 + 'h';
-  return hours ? hours + 'h ' + minutes % 60 + 'm' : minutes + 'm';
+  if (hours >= 24) return Math.floor(hours / 24) + 'd' + (hours % 24 ? ' ' + hours % 24 + 'h' : '');
+  return hours ? hours + 'h' + (minutes % 60 ? ' ' + minutes % 60 + 'm' : '') : minutes + 'm';
 });
 const closing = computed(() => stage.value < 4 ? (status.value === 'picks'
-  ? 'Predictions, the fantasy roster and the pool pick will lock.' : 'Voting will close and the results will be published.')
+  ? 'Fantasy teams and captains will lock.' : 'Voting will close and the results will be published.')
   : ['Nominations will close.', 'Award ballots will close.', 'Runoff voting will close.'][stage.value - 4]);
-const progress = computed(() => {
-  if (status.value === 'picks') return completed.value + ' of 3 activities entered';
-  if (status.value === 'ballot') return votes.value + ' of ' + polls(index.value).length + ' votes saved';
-  return 'Episode ' + episode.value.number + ' complete';
-});
-const labels = computed(() => ({
-  Predictions: released.value ? 'Results' : answers.value + '/' + questions(index.value).length,
-  'Fantasy Draft': released.value ? 'Points' : roster.value.length ? (entry.value.roster ? 'Saved' : 'Kept') : '0/3',
-  'Elimination Pool': released.value ? 'Points' : entry.value.pool ? 'Saved' : 'Open',
-  'Weekly Ballot': !released.value ? 'At release' : status.value === 'closed' ? 'Results' : votes.value ? 'Saved' : 'Open',
-  Bingo: entry.value.marks.length + '/9',
-  Recap: status.value === 'closed' ? 'Ready' : 'Later',
-  Awards: awardStage.value || 'Later',
+const scoresRevealed = ref(false);
+const board = computed(() => standings(state.value, stage.value));
+const myRow = computed(() => board.value.find(r => r.id === reader.value));
+function displayName(row) {
+  if (row.id === reader.value) return 'You';
+  return row.id.startsWith('sample-') || state.value.players[row.id].visible.scores === true ? row.name : 'Community Reader';
+}
+function openStandings() {
+  scoresRevealed.value = false;
+  dialog.value = 'standings';
+}
+const cacheKey = (name,i) => name + ':' + (['Profile','Recap','Awards'].includes(name) ? 'all' : i);
+const drafts = ref(new Set());
+const edited = computed(() => new Set(Object.keys(activities).filter(n => drafts.value.has(cacheKey(n,index.value)))));
+const draftNames = computed(() => [...drafts.value].map(k => k.split(':')[0]).join(', '));
+const context = computed(() => ({
+  state: state.value, stage:stage.value, index:index.value, id:reader.value, save,
 }));
-const edited = ref(new Set());
-function markEdited(name, changed) {
-  if (changed) edited.value.add(name);
-  else edited.value.delete(name);
-  if (changed && name === tab.value) message.value = '';
-}
-function activityLabel(name) {
-  return !reviewing.value && edited.value.has(name) ? 'Edited' : labels.value[name];
-}
-const nextStep = computed(() => {
-  if (status.value === 'picks') return ({ Predictions: 'Fantasy Draft', 'Fantasy Draft': 'Elimination Pool', 'Elimination Pool': 'Bingo', 'Weekly Ballot': 'Predictions', Recap: 'Predictions' })[tab.value];
-  if (status.value === 'ballot') return tab.value === 'Weekly Ballot' ? 'Bingo' : 'Weekly Ballot';
-  if (tab.value === 'Awards' || tab.value === 'Profile') return '';
-  if (tab.value !== 'Recap') return 'Recap';
-  return index.value === 0 ? 'Episode 36' : 'Awards';
+const listeners = computed(() => {
+  const i = index.value;
+  return {
+    edited(name, changed) {
+      if (changed) drafts.value.add(cacheKey(name,i));
+      else drafts.value.delete(cacheKey(name,i));
+      if (changed && name === tab.value) message.value = '';
+    },
+    navigate,
+  };
 });
-function visitEpisode(i) {
-  index.value = i;
-  chooseTab(({ picks: 'Predictions', ballot: 'Weekly Ballot', closed: 'Recap' })[phase(stage.value, i)]);
-}
-async function continuePlay() {
-  if (nextStep.value === 'Episode 36') visitEpisode(1);
-  else chooseTab(nextStep.value);
+async function navigate(name, i = index.value) {
+  dialog.value = '';
+  await router.push(weekLocation(name,i,phase(stage.value,i)));
   await nextTick();
-  panel.value?.focus({ preventScroll: true });
-  panel.value?.scrollIntoView({ block: 'start' });
+  panel.value?.focus({ preventScroll:true });
 }
-let active = true, auth, timer, signedIn, client;
+function switchReader(event) {
+  if (drafts.value.size && !window.confirm('Discard unsaved changes in ' + draftNames.value + '?')) {
+    event.target.value = reader.value;
+    return;
+  }
+  reader.value = event.target.value;
+  rememberReader(state.value,reader.value);
+}
+const store = useReaderSession(), signedIn = store.user;
+let active = true, timer;
 
-function read() {
-  const raw = localStorage.getItem(key);
-  return raw === null ? newSeason(Date.now()) : JSON.parse(raw);
-}
-async function edit(update) {
+async function edit(update, reset = false) {
   try {
-    if (!navigator.locks) throw new Error('Open the lab on localhost in a browser with Web Locks support.');
-    await navigator.locks.request(key, () => {
-      if (!active) return;
-      const next = read();
-      const result = update(next) ?? next;
-      localStorage.setItem(key, JSON.stringify(result));
-      state.value = result;
-      now.value = Date.now();
-    });
+    const result = await writeSeason(store,next => active ? update(next) : false,reset);
+    if (!active || !result) return false;
+    if (!state.value || state.value.start !== result.start) reader.value = activeReader(result,signedIn?.id);
+    state.value = result;
+    now.value = Date.now();
     error.value = '';
     return true;
   } catch (e) { error.value = e.message || 'Browser storage is unavailable.'; return false; }
 }
-async function save(action, success = 'Saved in this browser.') {
-  const id = reader.value, selected = index.value, start = state.value.start;
+async function save(action, success = signedIn ? 'Saved to your account.' : 'Saved in this browser.') {
+  const id = reader.value, selected = index.value, start = state.value.start, activity = tab.value;
   const ok = await edit(next => {
     if (next.start !== start) throw new Error('This replay has restarted. Reload to continue.');
     applyAction(next, id, { index: selected, ...action }, Date.now());
   });
-  if (ok) message.value = success;
+  if (ok && id === reader.value && selected === index.value && activity === tab.value) message.value = signedIn ? success.replace('in this browser','to your account') : success;
   return ok;
 }
-function chooseTab(item) { tab.value = item; message.value = ''; }
+function refresh(event) {
+  if (event.key === key || event.key === null) {
+    try {
+      const next = readSeason(store);
+      if (!next) { edit(() => {}); return; }
+      state.value = next; now.value = Date.now();
+      if (!player.value) reader.value = 'reader';
+    } catch { error.value = 'Could not read your saved season.'; }
+  }
+}
 async function advance() {
-  const from = stage.value;
+  const from = stage.value, i = activeIndex.value;
   pending.value = true;
-  if (await save({ type: 'advance', from }, '')) {
-    dialog.value = '';
-    if (from < 3) visitEpisode(Math.floor(from / 2));
-    else chooseTab('Awards');
+  if (await save({ type:dialog.value, from, index:i }, '')) {
+    if (from >= 3) await navigate(from >= 4 ? 'Awards' : 'Recap',i);
+    else await router.push(marketPath);
   }
   pending.value = false;
 }
 async function restart() {
   pending.value = true;
-  if (await edit(() => newSeason(Date.now()))) {
-    dialog.value = '';
-    reader.value = 'reader'; visitEpisode(0);
-    if (signedIn) await identify({ user: signedIn });
-    message.value = 'A new local replay is ready.';
+  if (await edit(() => {}, true)) {
+    await router.push(marketPath);
   }
   pending.value = false;
 }
-async function identify(session) {
-  const user = session?.user;
-  signedIn = user;
-  if (!user || account.value !== 'account:' + user.id) {
-    if (reader.value.startsWith('account:')) reader.value = 'reader';
-    account.value = '';
-  }
-  if (!user) return;
-  const id = 'account:' + user.id;
-  if (!state.value?.players[id]) {
-    const [p, s] = await Promise.all([
-      client.from('profiles').select('username').eq('id', user.id).maybeSingle(),
-      client.from('user_settings').select('settings').eq('user_id', user.id).maybeSingle(),
-    ]);
-    if (!active || signedIn?.id !== user.id) return;
-    const name = p.data?.username;
-    await edit(next => { next.players[id] ??= newPlayer(name && !name.includes('@') ? name : 'Local Member', s.data?.settings?.favoriteCiv, s.data?.settings?.customFlair); });
-  }
-  if (active && signedIn?.id === user.id) account.value = id;
+watch([stage, reader, () => state.value?.start], () => { drafts.value.clear(); revealed.value = -1; scoresRevealed.value = false; });
+watch(() => spoilers.hidden, () => { revealed.value = -1; scoresRevealed.value = false; });
+watch(stage, () => { if (['advance','draftDay'].includes(dialog.value)) dialog.value = ''; });
+watch([reader,index,tab], () => { message.value = ''; error.value = ''; });
+function beforeUnload(event) {
+  if (drafts.value.size) { event.preventDefault(); event.returnValue = ''; }
 }
-function refresh(event) {
-  if (event.key === key || event.key === null) {
-    try {
-      state.value = read(); now.value = Date.now();
-      if (!player.value) reader.value = 'reader';
-      if (signedIn && !state.value.players['account:' + signedIn.id]) identify({ user: signedIn });
-      if (phase(stage.value, index.value) === 'upcoming') index.value = 0;
-    } catch { error.value = 'Could not read this browser’s season.'; }
-  }
-}
-watch([stage, reader, () => state.value?.start], () => { edited.value.clear(); });
-watch(stage, () => { if (dialog.value === 'advance') dialog.value = ''; });
-watch([reader, index, tab], () => { message.value = ''; error.value = ''; });
+// VuePress renders layouts outside RouterView. Register at the router and
+// retain in-progress entries when only the week or activity query changes.
+const removeGuard = router.beforeEach((to, from) => to.path === from.path || !drafts.value.size ||
+  window.confirm('Discard unsaved changes in ' + draftNames.value + '?'));
 onMounted(async () => {
-  if (!await edit(() => {}) || !active) return;
-  visitEpisode(activeIndex.value);
-  if (stage.value >= 4) chooseTab('Awards');
-  client = getSupabaseClient();
-  if (client) auth = subscribeAccountAuth(client, identify);
+  if (!route.query.activity || route.query.activity === 'bingo') {
+    await router.replace(marketPath);
+    return;
+  }
+  if (['pool','predictions'].includes(route.query.activity)) {
+    await router.replace(marketPath + '?view=markets');
+    return;
+  }
+  await edit(() => {});
+  if (!active) return;
+
   window.addEventListener('storage', refresh);
+  window.addEventListener('beforeunload', beforeUnload);
   timer = setInterval(() => { now.value = Date.now(); }, 1000);
 });
-onBeforeUnmount(() => { active = false; auth?.unsubscribe(); clearInterval(timer); window.removeEventListener('storage', refresh); });
+onBeforeUnmount(() => {
+  active = false; removeGuard(); clearInterval(timer);
+  window.removeEventListener('storage', refresh);
+  window.removeEventListener('beforeunload', beforeUnload);
+});
 </script>

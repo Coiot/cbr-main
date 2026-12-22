@@ -12,7 +12,7 @@
         <label>Choose a prepared release JSON<input type="file" :disabled="busy" @change="loadFile" /></label>
         <p v-if="validation">{{validation.ok?'Local checks passed.':'Recovered history has review gaps.'}}</p>
         <ul v-if="validation?.issues?.length"><li v-for="issue in validation.issues" :key="issue">{{issue}}</li></ul>
-        <p v-if="candidate">Episode {{candidate.bookmarks.at(-1)?.episode}} · maximum turn {{candidate.lastTurn}}</p>
+        <p v-if="candidate">Episode {{candidate.bookmarks.at(-1)?.episode}}, maximum turn {{candidate.lastTurn}}</p>
         <p v-if="!config.enabled">Public integration is disabled. Deploy and verify the release service before enabling it; publishing is unavailable meanwhile.</p>
         <label v-if="publisher&&validation&&!validation.ok"><input v-model="acceptHistoricalGaps" type="checkbox" /> Use this recovered event history with its recorded gaps. Do not infer missing city events.</label>
         <button v-if="candidate&&publisher" :disabled="busy||!(validation?.ok||acceptHistoricalGaps)||!config.enabled" @click="stage">Stage private history</button>
@@ -23,7 +23,7 @@
         <h2>Publication</h2><p>{{active?`Public through T${active.last_turn}`:'No official timeline has been published.'}}</p>
         <button :disabled="busy" @click="refresh">Refresh releases</button>
         <label>Prepared release<select v-model="selectedId" :disabled="busy" @change="previewDraft"><option value="">Choose a release</option>
-          <option v-for="r in releases" :key="r.id" :value="r.id">T{{r.last_turn}} · {{r.published_at?'Previously published':'Private draft'}} · {{r.id.slice(0,8)}}</option>
+          <option v-for="r in releases" :key="r.id" :value="r.id">T{{r.last_turn}}, {{r.published_at?'Previously published':'Private draft'}}, {{r.id.slice(0,8)}}</option>
         </select></label>
         <template v-if="selectedId&&candidate">
           <label>Confirm maximum public turn<input v-model.number="confirmationTurn" type="number" :placeholder="String(candidate.lastTurn)" /></label>

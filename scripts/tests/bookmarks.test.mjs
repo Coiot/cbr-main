@@ -36,7 +36,7 @@ test('bookmark previews follow the visible scene position and ignore unavailable
   assert.equal(items.length, 1);
   assert.equal(items[0].image, 'second.svg');
   assert.equal(items[0].total, 2);
-  assert.equal(items[0].caption, 'Season 5 · Episode 14');
+  assert.equal(items[0].caption, 'Season 5, Episode 14');
   assert.equal(items[0].title, 'Test');
 });
 

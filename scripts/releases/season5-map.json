@@ -1,0 +1,1035 @@
+{
+  "season": 5,
+  "format": "map",
+  "rounds": [
+    {
+      "target": 2,
+      "source": "weekly",
+      "draft": "5eda342f6e724fd8dd1cf124e91254f37e1332f9fdcb9708dc0485a4cd4b368c"
+    },
+    {
+      "target": 3,
+      "source": "weekly",
+      "draft": "c72615b94817830d541d4c18a96ac551a3bb8aafc84384fe38bef734efc5015a"
+    },
+    {
+      "target": 4,
+      "source": "weekly",
+      "draft": "a0a3d2a7eff043b9e87701ce78cd3788b957ab1bb7c817526dd5c8fddd218966"
+    },
+    {
+      "target": 5,
+      "source": "weekly",
+      "draft": "d27a20d69e2f0dd9b86e2d29470fe372e888783d2e9e7f719c2cbed24e9ee35c"
+    },
+    {
+      "target": 6,
+      "source": "weekly",
+      "draft": "5df8c6f8ad943b49263c616e0520251b9e3c27f3b204183a7dbadf6ad92de15a"
+    },
+    {
+      "target": 7,
+      "source": "weekly",
+      "draft": "7dfb236149690ddc483fb5462d0c12cb82c9186a5bc32672662aee101c03e985"
+    },
+    {
+      "target": 8,
+      "source": "weekly",
+      "draft": "b3037df020f3887bb27e140d9083a487d71b93150e1e0eebbf37216af5aedb68"
+    },
+    {
+      "target": 9,
+      "source": "weekly",
+      "draft": "91e9f1ad78d399b2964a074191f429e4727818b24ecc8a276716cb9052497810"
+    },
+    {
+      "target": 10,
+      "source": "weekly",
+      "draft": "674f1bf373438cf062efa2194da8bdd7c078e2df04c4d85b9997c654e88349ce"
+    },
+    {
+      "target": 11,
+      "source": "weekly",
+      "draft": "0c5493c36315b829ba9d6ae27188f68a2438aaa12df5f1b2ba8922561f0246a9",
+      "market": {
+        "question": "Will Bunuba capture more cities than Lanfang?",
+        "yes": "Bunuba beats Lanfang on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Lanfang ties or beats Bunuba. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "rationale": "Distinct cities captured last week · Bunuba 3 · Lanfang 3",
+        "topic": "Rivalry",
+        "subjects": [
+          "Bunuba",
+          "Lanfang"
+        ],
+        "evidence": [
+          {
+            "kind": "episode_scene",
+            "scene": 100,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode10/#scene-100",
+            "title": "Boned-nuba",
+            "quote": "Bunuba"
+          },
+          {
+            "kind": "episode_scene",
+            "scene": 6,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode10/#scene-6",
+            "title": "Aaaaaaaand We’re Off!",
+            "quote": "Lanfang"
+          },
+          {
+            "kind": "turn_log",
+            "turn": 145,
+            "period": "episode",
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=145"
+          }
+        ],
+        "weekly": {
+          "version": 2,
+          "kind": "rivalry",
+          "season": 5,
+          "openingTurn": 145,
+          "reading": "Distinct cities captured last week · Bunuba 3 · Lanfang 3",
+          "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+          "owners": [
+            5,
+            24
+          ],
+          "match": false,
+          "founding": false,
+          "mapCheck": true
+        }
+      },
+      "result": {
+        "id": 1,
+        "question": "Will Bunuba capture more cities than Lanfang?",
+        "yes": "Bunuba beats Lanfang on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Lanfang ties or beats Bunuba. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "outcome": "No",
+        "reason": "Captures · Bunuba 0 · Lanfang 1. Turn 146 · Lanfang captured Mindi Rardi.",
+        "evidence": [
+          {
+            "kind": "turn_log",
+            "turn": 155,
+            "period": "episode",
+            "counts": [
+              0,
+              1
+            ],
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=155",
+            "mapCheck": true
+          }
+        ],
+        "turnLog": {
+          "first": 146,
+          "last": 155,
+          "events": [
+            {
+              "turn": 146,
+              "label": "Lanfang captured Mindi Rardi."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": 12,
+      "source": "weekly",
+      "draft": "4b21dc9aafe5858ace28cc85e56cdc63544ae74d4ad3c4f252b6dfb07036c50c"
+    },
+    {
+      "target": 13,
+      "source": "weekly",
+      "draft": "d2191b310e586dc1dc927cabeae73dbd87603a3b4627b645ee5eb8745818fc4c"
+    },
+    {
+      "target": 14,
+      "source": "weekly",
+      "draft": "4601292ef50affe7fdbf8f5a09d32a8ec82e75b8008b28c685165287905a1e8b"
+    },
+    {
+      "target": 15,
+      "source": "weekly",
+      "draft": "386dce8326fbb261bef38d5cc9a3e72568e2d8ddc68260b8303abee34e96898d"
+    },
+    {
+      "target": 16,
+      "source": "weekly",
+      "draft": "b6241cc95c2085abb9c98adf8a986ee6348755f9b773dd30f05b710562ea5833"
+    },
+    {
+      "target": 17,
+      "source": "weekly",
+      "draft": "0a08be85f52e3a0ebc77fb4f41b347a7b83d636f164578426f7e7847930796a3"
+    },
+    {
+      "target": 18,
+      "source": "weekly",
+      "draft": "503c3fc9835e26a70ae7a13503e1079ac071650d55ebdcf7e2a4d227dda35ccd"
+    },
+    {
+      "target": 19,
+      "source": "weekly",
+      "draft": "861c14128b474f41bed64ba9925fe7d48ff0e2c1e42db4bcace65d02144a95df",
+      "market": {
+        "question": "Will Caral capture at least as many cities as Chono?",
+        "yes": "Caral ties or beats Chono on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Chono beats Caral. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "rationale": "Distinct cities captured last week · Caral 3 · Chono 3",
+        "topic": "Rivalry",
+        "subjects": [
+          "Caral",
+          "Chono"
+        ],
+        "evidence": [
+          {
+            "kind": "episode_scene",
+            "scene": 46,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode18/#scene-46",
+            "title": "",
+            "quote": "Caral"
+          },
+          {
+            "kind": "episode_scene",
+            "scene": 50,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode18/#scene-50",
+            "title": "",
+            "quote": "Chono"
+          },
+          {
+            "kind": "turn_log",
+            "turn": 255,
+            "period": "episode",
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=255"
+          }
+        ],
+        "weekly": {
+          "version": 2,
+          "kind": "rivalry",
+          "season": 5,
+          "openingTurn": 255,
+          "reading": "Distinct cities captured last week · Caral 3 · Chono 3",
+          "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+          "owners": [
+            6,
+            8
+          ],
+          "match": true,
+          "founding": false,
+          "mapCheck": true
+        }
+      },
+      "result": {
+        "id": 1,
+        "question": "Will Caral capture at least as many cities as Chono?",
+        "yes": "Caral ties or beats Chono on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Chono beats Caral. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "outcome": "Yes",
+        "reason": "Distinct cities captured in the log · Caral 2 · Chono 2. A tie counts as Yes.",
+        "evidence": [
+          {
+            "kind": "turn_log",
+            "turn": 270,
+            "period": "episode",
+            "counts": [
+              2,
+              2
+            ],
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=270"
+          }
+        ],
+        "turnLog": {
+          "first": 256,
+          "last": 270,
+          "events": [
+            {
+              "turn": 256,
+              "label": "Chono captured Caballete."
+            },
+            {
+              "turn": 257,
+              "label": "Caral captured Anakena."
+            },
+            {
+              "turn": 260,
+              "label": "Chono captured Kurnangki."
+            },
+            {
+              "turn": 263,
+              "label": "Caral captured Mataveri."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": 20,
+      "source": "weekly",
+      "draft": "0841eac8f163cb13a5fd48187f24c67891d6cd0a47b27084119509d1a63b3f2e"
+    },
+    {
+      "target": 21,
+      "source": "weekly",
+      "draft": "394d3aa5d3ea5cccb1d760c04499ec45de6cc4e9a35176afb227ee55cb91e6da"
+    },
+    {
+      "target": 22,
+      "source": "weekly",
+      "draft": "7b41f3fe5d8a35d77331920d92b707269401ea0ecbacd228dba52d6c7bea121d"
+    },
+    {
+      "target": 23,
+      "source": "weekly",
+      "draft": "12d395c2248c9eda9c0067b36376c39eb376af4d4acfa58012a6dc23355a4a6d",
+      "market": {
+        "question": "Will Zazzau capture more cities than Ethiopia?",
+        "yes": "Zazzau beats Ethiopia on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Ethiopia ties or beats Zazzau. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "rationale": "Distinct cities captured last week · Zazzau 4 · Ethiopia 3",
+        "topic": "Rivalry",
+        "subjects": [
+          "Zazzau",
+          "Ethiopia"
+        ],
+        "evidence": [
+          {
+            "kind": "episode_scene",
+            "scene": 70,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode22/#scene-70",
+            "title": "Under a crushing weight",
+            "quote": "Zazzau"
+          },
+          {
+            "kind": "episode_scene",
+            "scene": 13,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode22/#scene-13",
+            "title": "Never given a hero",
+            "quote": "Ethiopia"
+          },
+          {
+            "kind": "turn_log",
+            "turn": 320,
+            "period": "episode",
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=320"
+          }
+        ],
+        "weekly": {
+          "version": 2,
+          "kind": "rivalry",
+          "season": 5,
+          "openingTurn": 320,
+          "reading": "Distinct cities captured last week · Zazzau 4 · Ethiopia 3",
+          "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+          "owners": [
+            60,
+            11
+          ],
+          "match": false,
+          "founding": false,
+          "mapCheck": true
+        }
+      },
+      "result": {
+        "id": 1,
+        "question": "Will Zazzau capture more cities than Ethiopia?",
+        "yes": "Zazzau beats Ethiopia on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Ethiopia ties or beats Zazzau. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "outcome": "Yes",
+        "reason": "Distinct cities captured in the log · Zazzau 4 · Ethiopia 3.",
+        "evidence": [
+          {
+            "kind": "turn_log",
+            "turn": 335,
+            "period": "episode",
+            "counts": [
+              4,
+              3
+            ],
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=335"
+          }
+        ],
+        "turnLog": {
+          "first": 321,
+          "last": 335,
+          "events": [
+            {
+              "turn": 321,
+              "label": "Zazzau captured Kushaka."
+            },
+            {
+              "turn": 321,
+              "label": "Zazzau captured Fatika."
+            },
+            {
+              "turn": 321,
+              "label": "Ethiopia captured Fatika."
+            },
+            {
+              "turn": 322,
+              "label": "Ethiopia captured Kuta."
+            },
+            {
+              "turn": 324,
+              "label": "Zazzau captured Kuta."
+            },
+            {
+              "turn": 330,
+              "label": "Ethiopia captured Adama."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": 24,
+      "source": "weekly",
+      "draft": "20fb20eaae4a1429d454acaa20f6dff8ff1699f99db5781c6ed66b852bce9b5d"
+    },
+    {
+      "target": 25,
+      "source": "weekly",
+      "draft": "afe6fdac535df5514d00320d62890b9f5123ecd30d0b97439cfec549d2a91d7b",
+      "market": {
+        "question": "Will Teotihuacan capture at least as many cities as Tlingit?",
+        "yes": "Teotihuacan ties or beats Tlingit on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Tlingit beats Teotihuacan. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "rationale": "Distinct cities captured last week · Teotihuacan 3 · Tlingit 6",
+        "topic": "Rivalry",
+        "subjects": [
+          "Teotihuacan",
+          "Tlingit"
+        ],
+        "evidence": [
+          {
+            "kind": "episode_scene",
+            "scene": 56,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode24/#scene-56",
+            "title": "A General’s All You Need",
+            "quote": "Teo"
+          },
+          {
+            "kind": "episode_scene",
+            "scene": 12,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode24/#scene-12",
+            "title": "Night Witches",
+            "quote": "Tlingit"
+          },
+          {
+            "kind": "turn_log",
+            "turn": 350,
+            "period": "episode",
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=350"
+          }
+        ],
+        "weekly": {
+          "version": 2,
+          "kind": "rivalry",
+          "season": 5,
+          "openingTurn": 350,
+          "reading": "Distinct cities captured last week · Teotihuacan 3 · Tlingit 6",
+          "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+          "owners": [
+            49,
+            51
+          ],
+          "match": true,
+          "founding": false,
+          "mapCheck": true
+        }
+      },
+      "result": {
+        "id": 1,
+        "question": "Will Teotihuacan capture at least as many cities as Tlingit?",
+        "yes": "Teotihuacan ties or beats Tlingit on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Tlingit beats Teotihuacan. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "outcome": "Yes",
+        "reason": "Distinct cities captured in the log · Teotihuacan 6 · Tlingit 5.",
+        "evidence": [
+          {
+            "kind": "turn_log",
+            "turn": 365,
+            "period": "episode",
+            "counts": [
+              6,
+              5
+            ],
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=365"
+          }
+        ],
+        "turnLog": {
+          "first": 351,
+          "last": 365,
+          "events": [
+            {
+              "turn": 351,
+              "label": "Teotihuacan captured Los Horcones."
+            },
+            {
+              "turn": 351,
+              "label": "Tlingit captured Los Horcones."
+            },
+            {
+              "turn": 351,
+              "label": "Tlingit captured La Esperanza."
+            },
+            {
+              "turn": 352,
+              "label": "Teotihuacan captured Nthakataka."
+            },
+            {
+              "turn": 352,
+              "label": "Teotihuacan captured La Esperanza."
+            },
+            {
+              "turn": 356,
+              "label": "Tlingit captured Bafagha."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": 26,
+      "source": "weekly",
+      "draft": "02882eca5c1451a21eb1823810f0c3a9358280f7c7a2cf3ce6fa7c0c19abcb54"
+    },
+    {
+      "target": 27,
+      "source": "weekly",
+      "draft": "043468c1627be0e503ea7875ac5dab9cd81c46f61e73bdac325001b572b88e21",
+      "market": {
+        "question": "Will New South Wales capture more cities than Lanfang?",
+        "yes": "New South Wales beats Lanfang on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Lanfang ties or beats New South Wales. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "rationale": "Distinct cities captured last week · New South Wales 10 · Lanfang 6",
+        "topic": "Rivalry",
+        "subjects": [
+          "New South Wales",
+          "Lanfang"
+        ],
+        "evidence": [
+          {
+            "kind": "episode_scene",
+            "scene": 70,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode26/#scene-70",
+            "title": "",
+            "quote": "New South Wales"
+          },
+          {
+            "kind": "episode_scene",
+            "scene": 94,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode26/#scene-94",
+            "title": "Lanfang Loses Legitimacy",
+            "quote": "Lanfang"
+          },
+          {
+            "kind": "turn_log",
+            "turn": 385,
+            "period": "episode",
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=385"
+          }
+        ],
+        "weekly": {
+          "version": 2,
+          "kind": "rivalry",
+          "season": 5,
+          "openingTurn": 385,
+          "reading": "Distinct cities captured last week · New South Wales 10 · Lanfang 6",
+          "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+          "owners": [
+            29,
+            24
+          ],
+          "match": false,
+          "founding": false,
+          "mapCheck": true
+        }
+      },
+      "result": {
+        "id": 1,
+        "question": "Will New South Wales capture more cities than Lanfang?",
+        "yes": "New South Wales beats Lanfang on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Lanfang ties or beats New South Wales. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "outcome": "Yes",
+        "reason": "Captures · New South Wales 1 · Lanfang 0. Turn 395 · New South Wales captured Mont Fleuri.",
+        "evidence": [
+          {
+            "kind": "turn_log",
+            "turn": 405,
+            "period": "episode",
+            "counts": [
+              1,
+              0
+            ],
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=405",
+            "mapCheck": true
+          }
+        ],
+        "turnLog": {
+          "first": 386,
+          "last": 405,
+          "events": [
+            {
+              "turn": 395,
+              "label": "New South Wales captured Mont Fleuri."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": 28,
+      "source": "weekly",
+      "draft": "ef888ccac992cde3f2842bd90afb476a018ea8966a22991650bfb98369bead42"
+    },
+    {
+      "target": 29,
+      "source": "weekly",
+      "draft": "66baff2c06b66bb463154071cdc07419e12aef4821077fec480eba672b1a8a11",
+      "market": {
+        "question": "Will Hyksos capture at least as many cities as Aurès?",
+        "yes": "Hyksos ties or beats Aurès on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Aurès beats Hyksos. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "rationale": "Distinct cities captured last week · Hyksos 3 · Aurès 6",
+        "topic": "Rivalry",
+        "subjects": [
+          "Hyksos",
+          "Aurès"
+        ],
+        "evidence": [
+          {
+            "kind": "episode_scene",
+            "scene": 39,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode28/#scene-39",
+            "title": "",
+            "quote": "Hyksos"
+          },
+          {
+            "kind": "episode_scene",
+            "scene": 39,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode28/#scene-39",
+            "title": "",
+            "quote": "Aures"
+          },
+          {
+            "kind": "turn_log",
+            "turn": 425,
+            "period": "episode",
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=425"
+          }
+        ],
+        "weekly": {
+          "version": 2,
+          "kind": "rivalry",
+          "season": 5,
+          "openingTurn": 425,
+          "reading": "Distinct cities captured last week · Hyksos 3 · Aurès 6",
+          "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+          "owners": [
+            17,
+            1
+          ],
+          "match": true,
+          "founding": false,
+          "mapCheck": true
+        }
+      },
+      "result": {
+        "id": 1,
+        "question": "Will Hyksos capture at least as many cities as Aurès?",
+        "yes": "Hyksos ties or beats Aurès on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Aurès beats Hyksos. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "outcome": "Yes",
+        "reason": "Captures · Hyksos 0 · Aurès 0. A tie counts as Yes. Aurès founded 4 new cities. Foundings don’t count.",
+        "evidence": [
+          {
+            "kind": "turn_log",
+            "turn": 450,
+            "period": "episode",
+            "counts": [
+              0,
+              0
+            ],
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=450",
+            "mapCheck": true
+          }
+        ],
+        "turnLog": {
+          "first": 426,
+          "last": 450,
+          "events": [
+            {
+              "turn": 436,
+              "label": "Aurès founded Cuicul."
+            },
+            {
+              "turn": 437,
+              "label": "Aurès founded Sitifis."
+            },
+            {
+              "turn": 439,
+              "label": "Aurès founded Gemellae."
+            },
+            {
+              "turn": 441,
+              "label": "Aurès founded Khemissa."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": 30,
+      "source": "weekly",
+      "draft": "626d3ae1897384c35a644571093edb8cbb199186ef8ac460c99367e27204b051"
+    },
+    {
+      "target": 31,
+      "source": "weekly",
+      "draft": "7b591f241569e923941268be4f54b6b3c58fc418d5fa21d5eb55a5067b8c748a",
+      "market": {
+        "question": "Will Mysore capture more cities than Pakistan?",
+        "yes": "Mysore beats Pakistan on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Pakistan ties or beats Mysore. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "rationale": "Distinct cities captured last week · Mysore 4 · Pakistan 4",
+        "topic": "Rivalry",
+        "subjects": [
+          "Mysore",
+          "Pakistan"
+        ],
+        "evidence": [
+          {
+            "kind": "episode_scene",
+            "scene": 16,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode30/#scene-16",
+            "title": "",
+            "quote": "Mysore"
+          },
+          {
+            "kind": "episode_scene",
+            "scene": 16,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode30/#scene-16",
+            "title": "",
+            "quote": "Pakistan"
+          },
+          {
+            "kind": "turn_log",
+            "turn": 475,
+            "period": "episode",
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=475"
+          }
+        ],
+        "weekly": {
+          "version": 2,
+          "kind": "rivalry",
+          "season": 5,
+          "openingTurn": 475,
+          "reading": "Distinct cities captured last week · Mysore 4 · Pakistan 4",
+          "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+          "owners": [
+            28,
+            31
+          ],
+          "match": false,
+          "founding": false,
+          "mapCheck": true
+        }
+      },
+      "result": {
+        "id": 1,
+        "question": "Will Mysore capture more cities than Pakistan?",
+        "yes": "Mysore beats Pakistan on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Pakistan ties or beats Mysore. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "outcome": "No",
+        "reason": "Distinct cities captured in the log · Mysore 3 · Pakistan 3. A tie counts as No.",
+        "evidence": [
+          {
+            "kind": "turn_log",
+            "turn": 499,
+            "period": "episode",
+            "counts": [
+              3,
+              3
+            ],
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=499"
+          }
+        ],
+        "turnLog": {
+          "first": 476,
+          "last": 499,
+          "events": [
+            {
+              "turn": 479,
+              "label": "Pakistan captured Dharmapuri."
+            },
+            {
+              "turn": 480,
+              "label": "Mysore captured Dharmapuri."
+            },
+            {
+              "turn": 482,
+              "label": "Pakistan captured Bangalore."
+            },
+            {
+              "turn": 485,
+              "label": "Mysore captured Bangalore."
+            },
+            {
+              "turn": 498,
+              "label": "Pakistan captured Bidanur."
+            },
+            {
+              "turn": 499,
+              "label": "Mysore captured Bidanur."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": 32,
+      "source": "weekly",
+      "draft": "7cc45eec9055fed065c0931433af73f18656d3486031b9c0f60198f414298fa7"
+    },
+    {
+      "target": 33,
+      "source": "weekly",
+      "draft": "595e54e0497e86c626b666fc385e1c10624fedbeb4359e005a1bd83de23062ed",
+      "market": {
+        "question": "Will Vyatka capture at least as many cities as Bjarmia?",
+        "yes": "Vyatka ties or beats Bjarmia on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Bjarmia beats Vyatka. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "rationale": "Distinct cities captured last week · Vyatka 5 · Bjarmia 8",
+        "topic": "Rivalry",
+        "subjects": [
+          "Vyatka",
+          "Bjarmia"
+        ],
+        "evidence": [
+          {
+            "kind": "episode_scene",
+            "scene": 62,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode32/#scene-62",
+            "title": "Arctic Incursion",
+            "quote": "Vyatka"
+          },
+          {
+            "kind": "episode_scene",
+            "scene": 72,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode32/#scene-72",
+            "title": "Flipping Heck",
+            "quote": "Bjarmia"
+          },
+          {
+            "kind": "turn_log",
+            "turn": 525,
+            "period": "episode",
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=525"
+          }
+        ],
+        "weekly": {
+          "version": 2,
+          "kind": "rivalry",
+          "season": 5,
+          "openingTurn": 525,
+          "reading": "Distinct cities captured last week · Vyatka 5 · Bjarmia 8",
+          "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+          "owners": [
+            53,
+            4
+          ],
+          "match": true,
+          "founding": false,
+          "mapCheck": true
+        }
+      },
+      "result": {
+        "id": 1,
+        "question": "Will Vyatka capture at least as many cities as Bjarmia?",
+        "yes": "Vyatka ties or beats Bjarmia on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Bjarmia beats Vyatka. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "outcome": "Yes",
+        "reason": "Captures · Vyatka 0 · Bjarmia 0. A tie counts as Yes. Neither rival gained an existing city during the round.",
+        "evidence": [
+          {
+            "kind": "turn_log",
+            "turn": 560,
+            "period": "episode",
+            "counts": [
+              0,
+              0
+            ],
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=560",
+            "mapCheck": true
+          }
+        ],
+        "turnLog": {
+          "first": 526,
+          "last": 560,
+          "events": []
+        },
+        "reviewNote": "Bjarmia took Vyatka’s last city on turn 525. Scoring starts on turn 526."
+      }
+    },
+    {
+      "target": 34,
+      "source": "weekly",
+      "draft": "a87a2ae3daf1191567c32f7694db955b71485b85eaa207b03e0dba2ca8f1d3c1"
+    },
+    {
+      "target": 35,
+      "source": "weekly",
+      "draft": "b2e8c069d6f43e35272b3e3b1072b72bd0fcb70de456ac52544f02411ef25f9c",
+      "market": {
+        "question": "Will Seychelles capture more cities than Herero?",
+        "yes": "Seychelles beats Herero on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Herero ties or beats Seychelles. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "rationale": "Distinct cities captured last week · Seychelles 9 · Herero 8",
+        "topic": "Rivalry",
+        "subjects": [
+          "Seychelles",
+          "Herero"
+        ],
+        "evidence": [
+          {
+            "kind": "episode_scene",
+            "scene": 45,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode34/#scene-45",
+            "title": "A List of Smart and Productive People",
+            "quote": "Seychelles"
+          },
+          {
+            "kind": "episode_scene",
+            "scene": 68,
+            "url": "https://civbattleroyale.tv/albums/s5/Episode34/#scene-68",
+            "title": "The Fight Comes Home",
+            "quote": "Herero"
+          },
+          {
+            "kind": "turn_log",
+            "turn": 595,
+            "period": "episode",
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=595"
+          }
+        ],
+        "weekly": {
+          "version": 2,
+          "kind": "rivalry",
+          "season": 5,
+          "openingTurn": 595,
+          "reading": "Distinct cities captured last week · Seychelles 9 · Herero 8",
+          "identity": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+          "owners": [
+            45,
+            16
+          ],
+          "match": false,
+          "founding": false,
+          "mapCheck": true
+        }
+      },
+      "result": {
+        "id": 1,
+        "question": "Will Seychelles capture more cities than Herero?",
+        "yes": "Seychelles beats Herero on distinct captured sites in the log. Each site counts once per side. Foundings and transfers without capture notices are excluded.",
+        "no": "Herero ties or beats Seychelles. A zero requires a turn-by-turn check of both rivals.",
+        "void": "A side has no logged captures and the map or city records cannot confirm the score.",
+        "outcome": "Yes",
+        "reason": "Distinct cities captured in the log · Seychelles 8 · Herero 6.",
+        "evidence": [
+          {
+            "kind": "turn_log",
+            "turn": 645,
+            "period": "episode",
+            "counts": [
+              8,
+              6
+            ],
+            "url": "https://civbattleroyale.tv/community-tile-map/?turn=645"
+          }
+        ],
+        "turnLog": {
+          "first": 596,
+          "last": 645,
+          "events": [
+            {
+              "turn": 596,
+              "label": "Seychelles captured Sena."
+            },
+            {
+              "turn": 597,
+              "label": "Seychelles captured Okahandja."
+            },
+            {
+              "turn": 597,
+              "label": "Herero captured Sena."
+            },
+            {
+              "turn": 597,
+              "label": "Herero captured Okahandja."
+            },
+            {
+              "turn": 597,
+              "label": "Herero captured Okakarara."
+            },
+            {
+              "turn": 598,
+              "label": "Seychelles captured Okakarara."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": 36,
+      "source": "endgame",
+      "draft": "3e43328092cd5deae2e2e06a4399d2c8ba9c9dfec5597ffdf41b0c45b6c2aa5b"
+    },
+    {
+      "target": 37,
+      "source": "endgame",
+      "draft": "a11dde2bc59609ab53f3590395ff4227c7176ca881f9f4be7bb175fc441d14b6"
+    },
+    {
+      "target": 38,
+      "source": "endgame",
+      "draft": "deed047c39b25df5f8e505fd46e2efac858fb14090f22f52c705d3e780930d99"
+    },
+    {
+      "target": 39,
+      "source": "endgame",
+      "draft": "83a702d46eb3b249b89f707e099803a5ddc1a3abe38d70d1a45b97a344051736"
+    },
+    {
+      "target": 40,
+      "source": "endgame",
+      "draft": "d92057b0544373bd2a136010887aad2c60c8f60c44e7f0d7f30e828e68d29ead"
+    },
+    {
+      "target": 41,
+      "source": "endgame",
+      "draft": "e1d970715f42d0fd8a38f50e3096502b3e4b0e553062acfe011981182128002e"
+    },
+    {
+      "target": 42,
+      "source": "endgame",
+      "draft": "d7fc71078dd593daaee3b236039530e5831b8d62578c98acfc36d25b9867089e"
+    }
+  ]
+}

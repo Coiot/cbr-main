@@ -21,7 +21,7 @@
         </template>
         <template v-else-if="state.error"><p role="status">{{ state.error }}</p><button @click="store.refresh()">Try again</button></template>
         <template v-else>
-          <p class="picker-meta">{{ mapTurn ? 'Map turn ' + mapTurn.turn : scenes.length === 1 ? 'Scene ' + scenes[0].number : scenes.length + ' selected scenes' }} · {{ state.rows.length }} / 20 collections</p>
+          <p class="picker-meta">{{ mapTurn ? 'Map turn ' + mapTurn.turn : scenes.length === 1 ? 'Scene ' + scenes[0].number : scenes.length + ' selected scenes' }}, {{ state.rows.length }} / 20 collections</p>
           <p v-if="message" role="status" class="picker-feedback">{{ message }}</p>
           <router-link v-if="mapTurn && savedId" :to="collectionLink(savedId, true)">Edit collection and add a note <ReaderIcon name="next" :size="16" /></router-link>
           <input v-if="!creating && state.rows.length > 4" v-model="search" type="search" aria-label="Find a collection" placeholder="Find a collection" />
@@ -30,7 +30,7 @@
               :aria-disabled="busy || !missing || !fits" @click="missing && fits && add(row)">
               <span>
                 <strong>{{ row.title }}</strong>
-                <small>{{ row.is_hidden ? 'Hidden' : row.published ? 'Public' : 'Private' }} · {{ row.scenes.length }} / 100 entries</small>
+                <small>{{ row.is_hidden ? 'Hidden' : row.published ? 'Public' : 'Private' }}, {{ row.scenes.length }} / 100 entries</small>
               </span>
               <span v-if="!missing" class="saved"><ReaderIcon name="check" :size="16" /> Added</span>
               <span v-else-if="!fits">{{ row.scenes.length === 100 ? 'Full' : 'Too many entries' }}</span>
@@ -91,7 +91,7 @@ export default {
       if (this.mapTurn) return `Save turn ${this.mapTurn.turn} to a collection`;
       if (!this.state?.user) return 'Sign in for scene collections';
       if (!this.state.allowed) return 'Scene collections and supporter perks';
-      return this.contained ? 'In a collection · Add to another collection' : 'Add to collection';
+      return this.contained ? 'Add to another collection' : 'Add to collection';
     },
   },
   watch: {

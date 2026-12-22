@@ -1,0 +1,1854 @@
+{
+  "season": 5,
+  "model": "gpt-6.2-sol",
+  "rounds": [
+    {
+      "episode": 38,
+      "target": 39,
+      "draft": "0494d0a0ef0d144182461599356c546d3f3041c7e7bb4b7ac15f02ff03b5d020",
+      "rejected": 0,
+      "repeated": 0,
+      "markets": [
+        {
+          "question": "In the next episode, will the Yanomami capture Misión el Toba before Chono recaptures Sombrero Negro?",
+          "rationale": "The Yanomami have the ground-force advantage and recovered Sombrero Negro, but Chono previously captured Misión el Toba and has already shown it can push into this front.",
+          "yes": "A scene confirms a Yanomami capture of Misión el Toba as the first of the two specified captures in the episode.",
+          "no": "A scene confirms a Chono recapture of Sombrero Negro as the first of the two specified captures in the episode.",
+          "void": "Neither capture is confirmed, the order cannot be established, or missing observations or an unavailable episode endpoint prevent settlement.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 29,
+              "title": "Davi’s Soft Underbelly",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-29",
+              "quote": "resulting in the capture of Misión el Toba"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 80,
+              "title": "Kopenawa’s Comeback",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-80",
+              "quote": "recaptured Sombrero Negro"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 110,
+              "title": "Battle for the Fate of the South America",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-110",
+              "quote": "neither side can advance past the Misión el Toba-Sombrero Negro axis. However, Yanomami has a huge advantage in ground forces"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 110,
+              "title": "Battle for the Fate of the South America",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-110",
+              "quote": "the Chono city of Leucayes"
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Misión el Toba",
+            "Sombrero Negro",
+            "Yanomami",
+            "Chono"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "question": "In the next episode, will Tang capture Khabarovsk from the Itelmen again?",
+          "rationale": "Tang has already taken Khabarovsk once and recently captured Svobodnyy, but the Itelmen took Khabarovsk back and have held up better against Tang than Taizong expected.",
+          "yes": "A scene or narrated game log confirms Tang takes Khabarovsk directly from the Itelmen during the episode.",
+          "no": "Khabarovsk is explicitly destroyed before any qualifying capture, or a complete episode account of its ownership changes establishes that no qualifying capture occurred.",
+          "void": "The account is incomplete or ambiguous, or the episode endpoint is unavailable.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 90,
+              "title": "There’s something perverse about almost every Japanese city being destroyed with nuclear weapons",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-90",
+              "quote": "they are losing ground to Tang, who have captured Khabarovsk"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 109,
+              "title": "Tyrannosaurus Takedown",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-109",
+              "quote": "the Itelmen have managed to claw back control of Khabarovsk, only to lose Svobodnyy to a conventional attack"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 109,
+              "title": "Tyrannosaurus Takedown",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-109",
+              "quote": "the Tyrannosaurs are proving less battlefield-effective than Taizong had hoped"
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Khabarovsk",
+            "Tang",
+            "Itelmen"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "question": "In the next episode, will Yanomami be the first civilization to take Lisbon from France?",
+          "rationale": "Yanomami has taken Lisbon before, but its Atlantic forces look depleted and the Bjarmians are still advancing into French territory.",
+          "yes": "A scene or narrated game log establishes that Yanomami makes the first capture of Lisbon from France during the episode.",
+          "no": "A scene or narrated game log establishes that another civilization makes the first capture of Lisbon from France during the episode, or that Lisbon is destroyed before any such capture.",
+          "void": "Neither a qualifying capture nor destruction is confirmed, the order is ambiguous, or missing observations or an unavailable episode endpoint prevent settlement.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 77,
+              "title": "Fall of France",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-77",
+              "quote": "The Yanomami might be low on units in the Atlantic, but that won’t stop them from capturing Lisbon, Porto and Le Havre-Marat again."
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 103,
+              "title": "More heads roll",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-103",
+              "quote": "The Bjarmians keep pushing France farther and farther back, taking Marseille now, but France doesn’t stop fighting either, with Robespierre’s forces somehow regaining control over Lisbon."
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 116,
+              "title": "One European Community (by any means necessary)",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-116",
+              "quote": "Operation Bjagnarok has reduced France to just two cities"
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Lisbon",
+            "Yanomami",
+            "France"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "question": "In the next episode, will New South Wales capture Landuo before Tang recaptures Qujing?",
+          "rationale": "New South Wales has the larger production base and has already taken Qujing, but Tang took Landuo in the same report and neither side has achieved a breakthrough.",
+          "yes": "A scene confirms New South Wales captures Landuo, and this is the first of the two specified captures in the episode.",
+          "no": "A scene confirms Tang recaptures Qujing, and this is the first of the two specified captures in the episode.",
+          "void": "Neither capture is confirmed, the order cannot be established, or missing observations or an unavailable episode endpoint prevent settlement.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 118,
+              "title": "Australians aren’t scared of dinosaurs, they have worse wildlife at home",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-118",
+              "quote": "New South Wales and Tang are still locked in a brutal fight for control of Southeast Asia"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 118,
+              "title": "Australians aren’t scared of dinosaurs, they have worse wildlife at home",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-118",
+              "quote": "Taizong’s capture of Landuo and Macarthur’s capture of Qujing"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 809,
+              "owner": 29,
+              "civilization": "New South Wales",
+              "values": {
+                "cities": 113,
+                "military": 1247104,
+                "production": 22604,
+                "science": 25343,
+                "culture": 7797,
+                "treasury": 54059,
+                "score": 4026
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 809,
+              "owner": 48,
+              "civilization": "Tang",
+              "values": {
+                "cities": 43,
+                "military": 485556,
+                "production": 12754,
+                "science": 11830,
+                "culture": 5446,
+                "treasury": 2381672,
+                "score": 3243
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Landuo",
+            "Qujing",
+            "New South Wales",
+            "Tang"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "topic": "Science",
+          "question": "Will Yanomami finish the episode with higher science than Tang?",
+          "subjects": [
+            "Yanomami",
+            "Tang"
+          ],
+          "experiment": true,
+          "metric": "science",
+          "reading": "Yanomami 11,671 · Tang 11,830",
+          "openingTurn": 809,
+          "yes": "Yanomami leads Tang in science on the official closing turn.",
+          "no": "Tang leads Yanomami or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 116,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-116",
+              "title": "One European Community (by any means necessary)",
+              "quote": "Yanomami"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 118,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-118",
+              "title": "Australians aren’t scared of dinosaurs, they have worse wildlife at home",
+              "quote": "Tang"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 809,
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "cities": 57,
+                "military": 1317896,
+                "production": 10408,
+                "science": 11671,
+                "culture": 3827,
+                "treasury": 200012,
+                "score": 2940
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 809,
+              "owner": 48,
+              "civilization": "Tang",
+              "values": {
+                "cities": 43,
+                "military": 485556,
+                "production": 12754,
+                "science": 11830,
+                "culture": 5446,
+                "treasury": 2381672,
+                "score": 3243
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ]
+        },
+        {
+          "topic": "Military strength",
+          "question": "Will Tlingit finish the episode with higher military strength than Pakistan?",
+          "subjects": [
+            "Tlingit",
+            "Pakistan"
+          ],
+          "experiment": true,
+          "metric": "military",
+          "reading": "Tlingit 830,031 · Pakistan 842,320",
+          "openingTurn": 809,
+          "yes": "Tlingit leads Pakistan in military strength on the official closing turn.",
+          "no": "Pakistan leads Tlingit or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 114,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-114",
+              "title": "The Land Once Known as Japan",
+              "quote": "Tlingit"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 113,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode38/#scene-113",
+              "title": "They came into this world together, and they left it together",
+              "quote": "Pakistan"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 809,
+              "owner": 51,
+              "civilization": "The Tlingit",
+              "values": {
+                "cities": 52,
+                "military": 830031,
+                "production": 6222,
+                "science": 9658,
+                "culture": 3963,
+                "treasury": 0,
+                "score": 2705
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 809,
+              "owner": 31,
+              "civilization": "Pakistan",
+              "values": {
+                "cities": 62,
+                "military": 842320,
+                "production": 12221,
+                "science": 15238,
+                "culture": 4787,
+                "treasury": 1117966,
+                "score": 3555
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=809"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "id": 1,
+          "question": "In the next episode, will the Yanomami capture Misión el Toba before Chono recaptures Sombrero Negro?",
+          "yes": "A scene confirms a Yanomami capture of Misión el Toba as the first of the two specified captures in the episode.",
+          "no": "A scene confirms a Chono recapture of Sombrero Negro as the first of the two specified captures in the episode.",
+          "void": "Neither capture is confirmed, the order cannot be established, or missing observations or an unavailable episode endpoint prevent settlement.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "Neither the Yanomami capture of Misión el Toba nor the Chono recapture of Sombrero Negro is confirmed.",
+          "evidence": [],
+          "turnLog": {
+            "first": 810,
+            "last": 824,
+            "events": [
+              {
+                "turn": 810,
+                "label": "Chono captured Misión El Toba from Yanomami."
+              },
+              {
+                "turn": 810,
+                "label": "Yanomami captured Misión El Toba from Chono."
+              },
+              {
+                "turn": 815,
+                "label": "Chono captured Sombrero Negro from Yanomami."
+              },
+              {
+                "turn": 815,
+                "label": "Yanomami captured Sombrero Negro from Chono."
+              }
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "question": "In the next episode, will Tang capture Khabarovsk from the Itelmen again?",
+          "yes": "A scene or narrated game log confirms Tang takes Khabarovsk directly from the Itelmen during the episode.",
+          "no": "Khabarovsk is explicitly destroyed before any qualifying capture, or a complete episode account of its ownership changes establishes that no qualifying capture occurred.",
+          "void": "The account is incomplete or ambiguous, or the episode endpoint is unavailable.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "The episode does not confirm a direct Tang capture of Khabarovsk from the Itelmen, establish its destruction, or provide a complete ownership history.",
+          "evidence": [],
+          "turnLog": {
+            "first": 810,
+            "last": 824,
+            "events": [
+              {
+                "turn": 815,
+                "label": "City removed at the site of Khabarovsk."
+              }
+            ]
+          }
+        },
+        {
+          "id": 3,
+          "question": "In the next episode, will Yanomami be the first civilization to take Lisbon from France?",
+          "yes": "A scene or narrated game log establishes that Yanomami makes the first capture of Lisbon from France during the episode.",
+          "no": "A scene or narrated game log establishes that another civilization makes the first capture of Lisbon from France during the episode, or that Lisbon is destroyed before any such capture.",
+          "void": "Neither a qualifying capture nor destruction is confirmed, the order is ambiguous, or missing observations or an unavailable episode endpoint prevent settlement.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "France has no cities at the endpoint, but that does not establish who first took Lisbon from France or whether Lisbon was destroyed before any capture.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 824,
+              "owner": 12,
+              "civilization": "France",
+              "values": {
+                "cities": 0,
+                "military": 7754,
+                "production": 0,
+                "science": 0,
+                "culture": 0,
+                "treasury": 26400,
+                "score": 1000
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ],
+          "turnLog": {
+            "first": 810,
+            "last": 824,
+            "events": [
+              {
+                "turn": 810,
+                "label": "Aurès captured Lisbon from France."
+              }
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "question": "In the next episode, will New South Wales capture Landuo before Tang recaptures Qujing?",
+          "yes": "A scene confirms New South Wales captures Landuo, and this is the first of the two specified captures in the episode.",
+          "no": "A scene confirms Tang recaptures Qujing, and this is the first of the two specified captures in the episode.",
+          "void": "Neither capture is confirmed, the order cannot be established, or missing observations or an unavailable episode endpoint prevent settlement.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "Neither a New South Wales capture of Landuo nor a Tang recapture of Qujing is confirmed.",
+          "evidence": [],
+          "turnLog": {
+            "first": 810,
+            "last": 824,
+            "events": [
+              {
+                "turn": 810,
+                "label": "New South Wales captured Landuo from Tang."
+              },
+              {
+                "turn": 814,
+                "label": "Tang captured Qujing from New South Wales."
+              },
+              {
+                "turn": 817,
+                "label": "New South Wales captured Qujing from Tang."
+              }
+            ]
+          }
+        },
+        {
+          "id": 5,
+          "question": "Will Yanomami finish the episode with higher science than Tang?",
+          "yes": "Yanomami leads Tang in science on the official closing turn.",
+          "no": "Tang leads Yanomami or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "outcome": "Yes",
+          "reason": "Turn 824 · Yanomami 10,795 · Tang 10,412.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 824,
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "cities": 69,
+                "military": 1338226,
+                "production": 10638,
+                "science": 10795,
+                "culture": 4382,
+                "treasury": 231335,
+                "score": 3146
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 824,
+              "owner": 48,
+              "civilization": "Tang",
+              "values": {
+                "cities": 40,
+                "military": 509710,
+                "production": 9455,
+                "science": 10412,
+                "culture": 3818,
+                "treasury": 2589482,
+                "score": 3385
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "question": "Will Tlingit finish the episode with higher military strength than Pakistan?",
+          "yes": "Tlingit leads Pakistan in military strength on the official closing turn.",
+          "no": "Pakistan leads Tlingit or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "outcome": "No",
+          "reason": "Turn 824 · Tlingit 626,180 · Pakistan 677,294.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 824,
+              "owner": 51,
+              "civilization": "The Tlingit",
+              "values": {
+                "cities": 25,
+                "military": 626180,
+                "production": 3828,
+                "science": 5294,
+                "culture": 1685,
+                "treasury": 240,
+                "score": 2175
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 824,
+              "owner": 31,
+              "civilization": "Pakistan",
+              "values": {
+                "cities": 44,
+                "military": 677294,
+                "production": 9936,
+                "science": 10336,
+                "culture": 4574,
+                "treasury": 1216298,
+                "score": 2934
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ]
+        }
+      ],
+      "endpoint": {
+        "turn": 824
+      }
+    },
+    {
+      "episode": 39,
+      "target": 40,
+      "draft": "d2142bea0cbad1d8a56922534458e439ff1e8b29904e773c366f4a08f2d8ff8e",
+      "rejected": 0,
+      "repeated": 0,
+      "markets": [
+        {
+          "question": "In the next episode, will NSW retake Larkana before making peace with Pakistan?",
+          "rationale": "NSW still has units close enough to flip Larkana back, but Pakistan has already reversed one capture and could secure the city with a truce.",
+          "yes": "The next episode explicitly shows or reports NSW recapturing Larkana from Pakistan before any peace agreement between them in that episode.",
+          "no": "The next episode explicitly shows or reports NSW and Pakistan making peace while Larkana remains in Pakistani hands, before any NSW recapture in that episode.",
+          "void": "Void if neither outcome is established, the event order or ownership is unclear, or the episode endpoint is unavailable.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 73,
+              "title": "Counterattack",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-73",
+              "quote": "NSW is on the offensive in the Bay Of Bengal taking Larkana and Mardan"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 81,
+              "title": "The greatest city in the world",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-81",
+              "quote": "Pakistan has retaken Larkana but NSW has plenty of units around to flip it right back"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 94,
+              "title": "Hope for the future",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-94",
+              "quote": "After this turn, total war ends and civs can make peace again"
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Larkana",
+            "NSW",
+            "Pakistan"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "question": "In the next episode, will Rouran found a city before losing Mayi?",
+          "rationale": "Rouran is already building settlers, and the neighboring armies have so far left it room to operate. With no military, though, it may lose Mayi before a settler can found a city.",
+          "yes": "The next episode explicitly shows or reports Rouran founding a city before its first loss of Mayi in that episode.",
+          "no": "The next episode explicitly shows or reports Rouran losing Mayi before founding any city in that episode.",
+          "void": "Void if neither event is established, the narration cannot establish which came first, or the episode endpoint is unavailable.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 47,
+              "title": "Another one!",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-47",
+              "quote": "this time liberating Rouran in the city of Mayi"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 84,
+              "title": "Just to be clear, they are at war",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-84",
+              "quote": "Rouran is eagerly building settlers to return to their former glory but without a military, their experiment will be short lived"
+            }
+          ],
+          "topic": "Expansion",
+          "subjects": [
+            "Mayi",
+            "Rouran"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "question": "In the next episode, will Bjarmia retake Bunowen before making peace with Yanomami?",
+          "rationale": "Bjarmia has destroyers nearby for a counterattack, but Yanomami has already taken Bunowen and founded a second foothold in Cornwall. A peace deal could lock in those gains before the fleet acts.",
+          "yes": "The next episode explicitly shows or reports Bjarmia recapturing Bunowen from Yanomami before any peace agreement between them in that episode.",
+          "no": "The next episode explicitly shows or reports Bjarmia and Yanomami making peace while Bunowen remains in Yanomami hands, before any Bjarmian recapture in that episode.",
+          "void": "Void if neither outcome is established, the event order or ownership is unclear, or the episode endpoint is unavailable.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 93,
+              "title": "Sunset invasion",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-93",
+              "quote": "Bjarmian Britain is under attack by Yanomami forces with Yanomami taking Bunowen and settling Bishaashiteri in Cornwall. Bjarmia has a massive fleet of destroyers"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 94,
+              "title": "Hope for the future",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-94",
+              "quote": "After this turn, total war ends and civs can make peace again"
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Bunowen",
+            "Bjarmia",
+            "Yanomami"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "question": "In the next episode, will Tang capture Vladivostok before making peace with Itelmen?",
+          "rationale": "Tang has Vladivostok surrounded and more ships on the way, but Itelmen’s local naval edge gives it a chance to hold until a deal is signed.",
+          "yes": "The next episode explicitly shows or reports Tang capturing Vladivostok from Itelmen before any peace agreement between them in that episode.",
+          "no": "The next episode explicitly shows or reports Tang and Itelmen making peace while Vladivostok remains in Itelmen hands, before any Tang capture in that episode.",
+          "void": "Void if neither outcome is established, the event order or ownership is unclear, or the episode endpoint is unavailable.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 75,
+              "title": "Come out with your hands up!",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-75",
+              "quote": "Tang has Vladivostok fully surrounded and will almost certainly take it next turn. Tang is starting to send more ships into the area trying to break Itelmen naval superiority."
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 94,
+              "title": "Hope for the future",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-94",
+              "quote": "After this turn, total war ends and civs can make peace again"
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Vladivostok",
+            "Tang",
+            "Itelmen"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "topic": "Military strength",
+          "question": "Will Tang finish the episode with higher military strength than Seychelles?",
+          "subjects": [
+            "Tang",
+            "Seychelles"
+          ],
+          "experiment": true,
+          "metric": "military",
+          "reading": "Tang 509,710 · Seychelles 510,740",
+          "openingTurn": 824,
+          "yes": "Tang leads Seychelles in military strength on the official closing turn.",
+          "no": "Seychelles leads Tang or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 90,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-90",
+              "title": "Everyone here except Itelmen should be ashamed of themselves",
+              "quote": "Tang"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 78,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-78",
+              "title": "Maybe a great prophet could help",
+              "quote": "Seychelles"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 824,
+              "owner": 48,
+              "civilization": "Tang",
+              "values": {
+                "cities": 40,
+                "military": 509710,
+                "production": 9455,
+                "science": 10412,
+                "culture": 3818,
+                "treasury": 2589482,
+                "score": 3385
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 824,
+              "owner": 45,
+              "civilization": "Seychelles",
+              "values": {
+                "cities": 56,
+                "military": 510740,
+                "production": 4969,
+                "science": 6273,
+                "culture": 2695,
+                "treasury": 0,
+                "score": 2186
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ]
+        },
+        {
+          "topic": "Science",
+          "question": "Will Pakistan finish the episode with higher science than Yanomami?",
+          "subjects": [
+            "Pakistan",
+            "Yanomami"
+          ],
+          "experiment": true,
+          "metric": "science",
+          "reading": "Pakistan 10,336 · Yanomami 10,795",
+          "openingTurn": 824,
+          "yes": "Pakistan leads Yanomami in science on the official closing turn.",
+          "no": "Yanomami leads Pakistan or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 89,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-89",
+              "title": "Bringing a tank to a battleship fight",
+              "quote": "Pakistan"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 93,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode39/#scene-93",
+              "title": "Sunset invasion",
+              "quote": "Yanomami"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 824,
+              "owner": 31,
+              "civilization": "Pakistan",
+              "values": {
+                "cities": 44,
+                "military": 677294,
+                "production": 9936,
+                "science": 10336,
+                "culture": 4574,
+                "treasury": 1216298,
+                "score": 2934
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 824,
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "cities": 69,
+                "military": 1338226,
+                "production": 10638,
+                "science": 10795,
+                "culture": 4382,
+                "treasury": 231335,
+                "score": 3146
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=824"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "id": 1,
+          "question": "In the next episode, will NSW retake Larkana before making peace with Pakistan?",
+          "yes": "The next episode explicitly shows or reports NSW recapturing Larkana from Pakistan before any peace agreement between them in that episode.",
+          "no": "The next episode explicitly shows or reports NSW and Pakistan making peace while Larkana remains in Pakistani hands, before any NSW recapture in that episode.",
+          "void": "Void if neither outcome is established, the event order or ownership is unclear, or the episode endpoint is unavailable.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "NSW and Pakistan made peace, but Larkana’s owner at the time and any earlier NSW recapture are not established.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 7,
+              "title": "The Tripoint",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-7",
+              "quote": "The three superpowers of NSW, Tang and Pakistan all made peace with each other too"
+            }
+          ],
+          "turnLog": {
+            "first": 825,
+            "last": 900,
+            "events": [
+              {
+                "turn": 825,
+                "label": "New South Wales and Pakistan made peace."
+              }
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "question": "In the next episode, will Rouran found a city before losing Mayi?",
+          "yes": "The next episode explicitly shows or reports Rouran founding a city before its first loss of Mayi in that episode.",
+          "no": "The next episode explicitly shows or reports Rouran losing Mayi before founding any city in that episode.",
+          "void": "Void if neither event is established, the narration cannot establish which came first, or the episode endpoint is unavailable.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "The narration reports Rouran’s elimination and later revival at Woye, but does not establish when Rouran first lost Mayi or whether it founded a city before that loss.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 14,
+              "title": "Wriggle on. See you, space cowboy",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-14",
+              "quote": "Tang also easily re-eliminates Rouran."
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 30,
+              "title": "Again?",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-30",
+              "quote": "Tang captures Woye, but Ket flips it right back and decides to revive Rouran there."
+            }
+          ],
+          "turnLog": {
+            "first": 825,
+            "last": 900,
+            "events": [
+              {
+                "turn": 832,
+                "label": "Tang captured Mayi from Rouran."
+              }
+            ]
+          }
+        },
+        {
+          "id": 3,
+          "question": "In the next episode, will Bjarmia retake Bunowen before making peace with Yanomami?",
+          "yes": "The next episode explicitly shows or reports Bjarmia recapturing Bunowen from Yanomami before any peace agreement between them in that episode.",
+          "no": "The next episode explicitly shows or reports Bjarmia and Yanomami making peace while Bunowen remains in Yanomami hands, before any Bjarmian recapture in that episode.",
+          "void": "Void if neither outcome is established, the event order or ownership is unclear, or the episode endpoint is unavailable.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "The episode does not establish a Bjarmian recapture of Bunowen or a peace agreement while Bunowen remained in Yanomami hands.",
+          "evidence": [],
+          "turnLog": {
+            "first": 825,
+            "last": 900,
+            "events": [
+              {
+                "turn": 825,
+                "label": "Yanomami and Bjarmia made peace."
+              },
+              {
+                "turn": 900,
+                "label": "Bjarmia captured Bunowen from Yanomami."
+              }
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "question": "In the next episode, will Tang capture Vladivostok before making peace with Itelmen?",
+          "yes": "The next episode explicitly shows or reports Tang capturing Vladivostok from Itelmen before any peace agreement between them in that episode.",
+          "no": "The next episode explicitly shows or reports Tang and Itelmen making peace while Vladivostok remains in Itelmen hands, before any Tang capture in that episode.",
+          "void": "Void if neither outcome is established, the event order or ownership is unclear, or the episode endpoint is unavailable.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "Tang–Itelmen peace is only conjectured, and the episode does not establish a Tang capture of Vladivostok or its ownership at any peace agreement.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 27,
+              "title": "Wa",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-27",
+              "quote": "I guess I’ll assume they are at peace unless we’re later shown signs to the contrary."
+            }
+          ],
+          "turnLog": {
+            "first": 825,
+            "last": 900,
+            "events": [
+              {
+                "turn": 825,
+                "label": "Tang and Itelmen made peace."
+              },
+              {
+                "turn": 900,
+                "label": "Itelmen captured Vladivostok from Tang."
+              }
+            ]
+          }
+        },
+        {
+          "id": 5,
+          "question": "Will Tang finish the episode with higher military strength than Seychelles?",
+          "yes": "Tang leads Seychelles in military strength on the official closing turn.",
+          "no": "Seychelles leads Tang or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "outcome": "Yes",
+          "reason": "Turn 900 · Tang 1,602,792 · Seychelles 860,252.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 900,
+              "owner": 48,
+              "civilization": "Tang",
+              "values": {
+                "cities": 80,
+                "military": 1602792,
+                "production": 17655,
+                "science": 27100,
+                "culture": 7351,
+                "treasury": 3335528,
+                "score": 4523
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 900,
+              "owner": 45,
+              "civilization": "Seychelles",
+              "values": {
+                "cities": 64,
+                "military": 860252,
+                "production": 6525,
+                "science": 10191,
+                "culture": 3361,
+                "treasury": 100,
+                "score": 2581
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "question": "Will Pakistan finish the episode with higher science than Yanomami?",
+          "yes": "Pakistan leads Yanomami in science on the official closing turn.",
+          "no": "Yanomami leads Pakistan or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "outcome": "Yes",
+          "reason": "Turn 900 · Pakistan 18,499 · Yanomami 17,391.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 900,
+              "owner": 31,
+              "civilization": "Pakistan",
+              "values": {
+                "cities": 52,
+                "military": 2045700,
+                "production": 14309,
+                "science": 18499,
+                "culture": 5872,
+                "treasury": 1485289,
+                "score": 3561
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 900,
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "cities": 80,
+                "military": 2352290,
+                "production": 13927,
+                "science": 17391,
+                "culture": 5449,
+                "treasury": 80418,
+                "score": 3848
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ]
+        }
+      ],
+      "endpoint": {
+        "turn": 900
+      }
+    },
+    {
+      "episode": 40,
+      "target": 41,
+      "draft": "b44ad129c4855e7d2f103555e12567005a48d38fc9558e47220ee2fd48d2360f",
+      "rejected": 0,
+      "repeated": 0,
+      "markets": [
+        {
+          "question": "Will Yanomami recapture Alfaro from Anishinaabe in the next episode?",
+          "rationale": "Yanomami retains a strong Caribbean fleet, but its land army was thinned and Anishinaabe has already shown it can take cities on this front.",
+          "yes": "A scene explicitly shows or reports Yanomami capturing Alfaro from Anishinaabe during the next episode.",
+          "no": "The next episode explicitly confirms that Anishinaabe never lost Alfaro during its full coverage window.",
+          "void": "Void if the episode does not establish a qualifying recapture or explicitly confirm uninterrupted Anishinaabe control through the episode end, or if the timing or former owner is unclear.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 74,
+              "title": "Blueballing",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-74",
+              "quote": "Anishinaabe takes Teotihuacan City and Alfaro from Yanomami"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 41,
+              "title": "Navy stronk",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-41",
+              "quote": "While Yanomami’s army may have been thinned out, the South American giant has retained a strong home fleet in the Caribbean."
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Alfaro",
+            "Yanomami",
+            "Anishinaabe"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "question": "Will Pakistan make the first city capture between Pakistan and NSW in the next episode?",
+          "rationale": "Pakistan has the local naval edge in the Bay of Bengal, but NSW’s nexus gives it a way to upset that advantage. A capture on another front could also decide the race.",
+          "yes": "Scenes establish that the first direct city capture between the two civilizations during the next episode is Pakistan taking an NSW city.",
+          "no": "Scenes establish that the first direct city capture between the two civilizations during the next episode is NSW taking a Pakistani city.",
+          "void": "Void if no direct capture is confirmed or if the evidence cannot establish which capture came first. City destruction and negotiated transfers do not count.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 73,
+              "title": "The Bay of Bengal",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-73",
+              "quote": "On the Bay of Bengal, Pakistani and NSW ships are preparing for combat once more. Though on the purely naval side, Pakistan seems to enjoy the local advantage, NSW has brought a nexus to a gunboat fight."
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Pakistan",
+            "NSW"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "question": "Will Tang capture Balasagun from Bjarmia before Bjarmia captures a Tang city in the next episode?",
+          "rationale": "Tang has already taken Balasagun once, but Bjarmia beat it to the city during Ket’s collapse and entered the renewed war with momentum.",
+          "yes": "Scenes establish that Tang captures Balasagun from Bjarmia during the next episode and that this precedes any Bjarmian capture of a Tang city in that episode.",
+          "no": "Scenes establish that Bjarmia captures a Tang city during the next episode before any Tang capture of Balasagun from Bjarmia in that episode.",
+          "void": "Void if neither qualifying event is confirmed, or if the scenes cannot establish their order, including a same-turn tie with no reported sequence.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 44,
+              "title": "Lol. Lmao even",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-44",
+              "quote": "The peace handover didn’t feature Balasagun however, as Bjarmia took the city before Ket could hand it over to Tang."
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 31,
+              "title": "Going deeper",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-31",
+              "quote": "Tang not only takes Hetulin, but also Balasagun"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 74,
+              "title": "Blueballing",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-74",
+              "quote": "Holy shit that’s an impressive start from Bjarmia especially."
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Balasagun",
+            "Tang",
+            "Bjarmia"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "topic": "Production",
+          "question": "Will Yanomami finish the episode with higher production than Anishinaabe?",
+          "subjects": [
+            "Yanomami",
+            "Anishinaabe"
+          ],
+          "experiment": true,
+          "metric": "production",
+          "reading": "Yanomami 13,927 · Anishinaabe 14,048",
+          "openingTurn": 900,
+          "yes": "Yanomami leads Anishinaabe in production on the official closing turn.",
+          "no": "Anishinaabe leads Yanomami or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 74,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-74",
+              "title": "Blueballing",
+              "quote": "Yanomami"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 74,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-74",
+              "title": "Blueballing",
+              "quote": "Anishinaabe"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 900,
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "cities": 80,
+                "military": 2352290,
+                "production": 13927,
+                "science": 17391,
+                "culture": 5449,
+                "treasury": 80418,
+                "score": 3848
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 900,
+              "owner": 0,
+              "civilization": "Anishinaabe",
+              "values": {
+                "cities": 72,
+                "military": 1863370,
+                "production": 14048,
+                "science": 16586,
+                "culture": 6186,
+                "treasury": 170013,
+                "score": 3301
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ]
+        },
+        {
+          "topic": "Game score",
+          "question": "Will Tlingit finish the episode with higher game score than Seychelles?",
+          "subjects": [
+            "Tlingit",
+            "Seychelles"
+          ],
+          "experiment": true,
+          "metric": "score",
+          "reading": "Tlingit 2,503 · Seychelles 2,581",
+          "openingTurn": 900,
+          "yes": "Tlingit leads Seychelles in game score on the official closing turn.",
+          "no": "Seychelles leads Tlingit or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 74,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-74",
+              "title": "Blueballing",
+              "quote": "Tlingit"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 39,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode40/#scene-39",
+              "title": "Blue land, blue sea",
+              "quote": "Seychelles"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 900,
+              "owner": 51,
+              "civilization": "The Tlingit",
+              "values": {
+                "cities": 35,
+                "military": 780966,
+                "production": 5958,
+                "science": 8534,
+                "culture": 3566,
+                "treasury": 183,
+                "score": 2503
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 900,
+              "owner": 45,
+              "civilization": "Seychelles",
+              "values": {
+                "cities": 64,
+                "military": 860252,
+                "production": 6525,
+                "science": 10191,
+                "culture": 3361,
+                "treasury": 100,
+                "score": 2581
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=900"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "id": 1,
+          "question": "Will Yanomami recapture Alfaro from Anishinaabe in the next episode?",
+          "yes": "A scene explicitly shows or reports Yanomami capturing Alfaro from Anishinaabe during the next episode.",
+          "no": "The next episode explicitly confirms that Anishinaabe never lost Alfaro during its full coverage window.",
+          "void": "Void if the episode does not establish a qualifying recapture or explicitly confirm uninterrupted Anishinaabe control through the episode end, or if the timing or former owner is unclear.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "The narration reports Gulf Coast cities changing hands but does not identify Alfaro or confirm uninterrupted Anishinaabe control.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 44,
+              "title": "Get In The Robot Raven",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-44",
+              "quote": "Anishinaabe took back the Gulf coast and then lost the east to Yanomami again"
+            }
+          ],
+          "turnLog": {
+            "first": 901,
+            "last": 914,
+            "events": [
+              {
+                "turn": 901,
+                "label": "Yanomami captured Alfaro from Anishinaabe."
+              },
+              {
+                "turn": 902,
+                "label": "Anishinaabe captured Alfaro from Yanomami."
+              }
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "question": "Will Pakistan make the first city capture between Pakistan and NSW in the next episode?",
+          "yes": "Scenes establish that the first direct city capture between the two civilizations during the next episode is Pakistan taking an NSW city.",
+          "no": "Scenes establish that the first direct city capture between the two civilizations during the next episode is NSW taking a Pakistani city.",
+          "void": "Void if no direct capture is confirmed or if the evidence cannot establish which capture came first. City destruction and negotiated transfers do not count.",
+          "evidence_risk": null,
+          "outcome": "Yes",
+          "reason": "After the opening cutoff, Pakistan's captures of Hongsawatoi and Kwala Sepata precede NSW's reported recaptures.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 29,
+              "title": "Beefed Wellington",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-29",
+              "quote": "Hongsawatoi and Kwala Sepata fall to Pakistan"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 46,
+              "title": "Watch it Rain, Watch it Rangpour",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-46",
+              "quote": "NSW also takes back a city or two from Pakistan"
+            }
+          ],
+          "turnLog": {
+            "first": 901,
+            "last": 914,
+            "events": [
+              {
+                "turn": 901,
+                "label": "New South Wales captured Lumar from Pakistan."
+              },
+              {
+                "turn": 901,
+                "label": "New South Wales captured Gurgench from Pakistan."
+              },
+              {
+                "turn": 901,
+                "label": "Pakistan captured Larkana from New South Wales."
+              },
+              {
+                "turn": 901,
+                "label": "Pakistan captured Lumar from New South Wales."
+              }
+            ]
+          },
+          "reviewNote": "Needs review. Both sides took cities on turn 901. NSW took Lumar and Pakistan took it back that turn. The scenes alone don’t establish who struck first."
+        },
+        {
+          "id": 3,
+          "question": "Will Tang capture Balasagun from Bjarmia before Bjarmia captures a Tang city in the next episode?",
+          "yes": "Scenes establish that Tang captures Balasagun from Bjarmia during the next episode and that this precedes any Bjarmian capture of a Tang city in that episode.",
+          "no": "Scenes establish that Bjarmia captures a Tang city during the next episode before any Tang capture of Balasagun from Bjarmia in that episode.",
+          "void": "Void if neither qualifying event is confirmed, or if the scenes cannot establish their order, including a same-turn tie with no reported sequence.",
+          "evidence_risk": null,
+          "outcome": "No",
+          "reason": "Bjarmia captured cities from Tang, and no Tang capture of Balasagun is reported before those captures.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 43,
+              "title": "The Wolf Steals the Sun",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-43",
+              "quote": "taking the cities of Hezhou, Yutian, and Kucha from Tang"
+            }
+          ],
+          "turnLog": {
+            "first": 901,
+            "last": 914,
+            "events": [
+              {
+                "turn": 901,
+                "label": "Bjarmia captured Suun from Tang."
+              },
+              {
+                "turn": 901,
+                "label": "Bjarmia captured Conewago from Tang."
+              },
+              {
+                "turn": 901,
+                "label": "Tang captured Suun from Bjarmia."
+              },
+              {
+                "turn": 902,
+                "label": "Tang captured Conewago from Bjarmia."
+              }
+            ]
+          },
+          "reviewNote": "Needs review. Bjarmia took Suun from Tang on turn 901. Scene 43 confirms further captures, but the scenes don’t establish the order for Balasagun."
+        },
+        {
+          "id": 4,
+          "question": "Will Yanomami finish the episode with higher production than Anishinaabe?",
+          "yes": "Yanomami leads Anishinaabe in production on the official closing turn.",
+          "no": "Anishinaabe leads Yanomami or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "outcome": "No",
+          "reason": "Turn 914 · Yanomami 9,828 · Anishinaabe 11,204.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 914,
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "cities": 54,
+                "military": 861462,
+                "production": 9828,
+                "science": 10661,
+                "culture": 3994,
+                "treasury": 110824,
+                "score": 3227
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 914,
+              "owner": 0,
+              "civilization": "Anishinaabe",
+              "values": {
+                "cities": 57,
+                "military": 780836,
+                "production": 11204,
+                "science": 11763,
+                "culture": 5160,
+                "treasury": 189500,
+                "score": 2712
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "question": "Will Tlingit finish the episode with higher game score than Seychelles?",
+          "yes": "Tlingit leads Seychelles in game score on the official closing turn.",
+          "no": "Seychelles leads Tlingit or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "outcome": "No",
+          "reason": "Turn 914 · Tlingit 1,594 · Seychelles 2,283.",
+          "evidence": [
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 914,
+              "owner": 51,
+              "civilization": "The Tlingit",
+              "values": {
+                "cities": 5,
+                "military": 181238,
+                "production": 1013,
+                "science": 929,
+                "culture": 672,
+                "treasury": 7833,
+                "score": 1594
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 914,
+              "owner": 45,
+              "civilization": "Seychelles",
+              "values": {
+                "cities": 51,
+                "military": 484294,
+                "production": 5627,
+                "science": 6879,
+                "culture": 2336,
+                "treasury": 3230,
+                "score": 2283
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ]
+        }
+      ],
+      "endpoint": {
+        "turn": 914
+      }
+    },
+    {
+      "episode": 41,
+      "target": 42,
+      "draft": "221dde8a6a0a59e9b3de3f55519f92e560b9518bcee300b76fc6576e872a5e53",
+      "rejected": 0,
+      "repeated": 0,
+      "markets": [
+        {
+          "question": "Will Tang recapture Weihui before it recaptures Kunming in the next episode?",
+          "rationale": "Tang’s fleet gives it a route back into the fight for Weihui, but its shortage of units that can take cities makes a recapture far from automatic. Kunming is another reported loss, and Tang’s recent overland and airborne captures make it a credible first target.",
+          "yes": "A scene explicitly establishes that Tang recaptured Weihui before any Tang recapture of Kunming in the next episode.",
+          "no": "A scene explicitly establishes that Tang recaptured Kunming before any Tang recapture of Weihui in the next episode.",
+          "void": "Neither recapture is confirmed, their order is ambiguous, coverage is insufficient to establish which came first, or the episode endpoint is unavailable.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 55,
+              "title": "Detestable and Decadent",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-55",
+              "quote": "despite Weihui falling and Kunming remaining New South Welsh"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 58,
+              "title": "Lkoot at That",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-58",
+              "quote": "This is likely because they have 1 unit in frame that can take a city"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 72,
+              "title": "Naval-Army Swap",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-72",
+              "quote": "but still haven’t retaken Weihui."
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 50,
+              "title": "Pairing Gear",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-50",
+              "quote": "Tang flies over the mountains to take Rangpur"
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Weihui",
+            "Kunming",
+            "Tang"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "question": "Will Pakistan recapture Bactra before it recaptures Ammaedara in the next episode?",
+          "rationale": "Both northern cities fell late in the episode. Bactra could be the first target if Pakistan redirects its remaining defenders, but Ammaedara is the site of an earlier Pakistani counterattack buildup and has the clearer precedent for a renewed push.",
+          "yes": "A scene explicitly establishes that Pakistan recaptured Bactra before any Pakistani recapture of Ammaedara in the next episode.",
+          "no": "A scene explicitly establishes that Pakistan recaptured Ammaedara before any Pakistani recapture of Bactra in the next episode.",
+          "void": "Neither recapture is confirmed, their order is ambiguous, coverage is insufficient to establish which came first, or the episode endpoint is unavailable. Only the northern Ammaedara counts.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 69,
+              "title": "Beaten and Bruised",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-69",
+              "quote": "Ammaedara and Bactra fall in the north"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 54,
+              "title": "Ammaedara Ammaedara",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-54",
+              "quote": "Pakistan has gathered a large counter attack force to retake Ammaedara"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 69,
+              "title": "Beaten and Bruised",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-69",
+              "quote": "The only defense force is huddled around Sargodha and Multan"
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Bactra",
+            "Ammaedara",
+            "Pakistan"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "question": "Will the Itelmen capture Hoonah before they capture Naakigeey in the next episode?",
+          "rationale": "Hoonah has little nearby naval cover, making it vulnerable to a capture-capable ship. Naakigeey was already surrounded, so it could fall first if the Itelmen press that siege while their fleet struggles to convert bombardment into captures.",
+          "yes": "A scene explicitly establishes that the Itelmen captured Hoonah before any Itelmen capture of Naakigeey in the next episode.",
+          "no": "A scene explicitly establishes that the Itelmen captured Naakigeey before any Itelmen capture of Hoonah in the next episode.",
+          "void": "Neither capture is confirmed, their order is ambiguous, coverage is insufficient to establish which came first, or the episode endpoint is unavailable. A capture that occurred before the next episode does not count.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 45,
+              "title": "Idolatry",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-45",
+              "quote": "Itelmen has now officially broken into Alaska."
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 45,
+              "title": "Idolatry",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-45",
+              "quote": "Hoonah is vulnerable with only a single ship anywhere nearby (in the city so would get destroyed if captured) and Naakigeey is surrounded."
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 76,
+              "title": "Burn the Ashes at My Feet",
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-76",
+              "quote": "Itelmen can also be seen to have taken more of Alaska it looks like and is bringing more ships east, or at least more cybersubs."
+            }
+          ],
+          "topic": "City battles",
+          "subjects": [
+            "Hoonah",
+            "Naakigeey",
+            "Itelmen"
+          ],
+          "settlement_basis": "scene_event"
+        },
+        {
+          "topic": "Science",
+          "question": "Will Itelmen finish the episode with higher science than Chono?",
+          "subjects": [
+            "Itelmen",
+            "Chono"
+          ],
+          "experiment": true,
+          "metric": "science",
+          "reading": "Itelmen 3,628 · Chono 3,644",
+          "openingTurn": 914,
+          "yes": "Itelmen leads Chono in science on the official closing turn.",
+          "no": "Chono leads Itelmen or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 78,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-78",
+              "title": "A Cascade of Suffering",
+              "quote": "Itelmen"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 64,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-64",
+              "title": "Maria Watches Over Us",
+              "quote": "Chono"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 914,
+              "owner": 18,
+              "civilization": "The Itelmen",
+              "values": {
+                "cities": 25,
+                "military": 441996,
+                "production": 3681,
+                "science": 3628,
+                "culture": 1035,
+                "treasury": 41098,
+                "score": 1722
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 914,
+              "owner": 8,
+              "civilization": "The Chono",
+              "values": {
+                "cities": 15,
+                "military": 272734,
+                "production": 3764,
+                "science": 3644,
+                "culture": 1034,
+                "treasury": 134278,
+                "score": 1608
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ]
+        },
+        {
+          "topic": "Game score",
+          "question": "Will Yanomami finish the episode with higher game score than Tang?",
+          "subjects": [
+            "Yanomami",
+            "Tang"
+          ],
+          "experiment": true,
+          "metric": "score",
+          "reading": "Yanomami 3,227 · Tang 3,275",
+          "openingTurn": 914,
+          "yes": "Yanomami leads Tang in game score on the official closing turn.",
+          "no": "Tang leads Yanomami or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "evidence": [
+            {
+              "kind": "episode_scene",
+              "scene": 78,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-78",
+              "title": "A Cascade of Suffering",
+              "quote": "Yanomami"
+            },
+            {
+              "kind": "episode_scene",
+              "scene": 80,
+              "url": "https://civbattleroyale.tv/albums/s5/Episode41/#scene-80",
+              "title": "The Whims of the Undying",
+              "quote": "Tang"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 914,
+              "owner": 58,
+              "civilization": "The Yanomami",
+              "values": {
+                "cities": 54,
+                "military": 861462,
+                "production": 9828,
+                "science": 10661,
+                "culture": 3994,
+                "treasury": 110824,
+                "score": 3227
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            },
+            {
+              "kind": "map_statistics",
+              "period": "episode",
+              "turn": 914,
+              "owner": 48,
+              "civilization": "Tang",
+              "values": {
+                "cities": 32,
+                "military": 557114,
+                "production": 9101,
+                "science": 11070,
+                "culture": 4417,
+                "treasury": 3377294,
+                "score": 3275
+              },
+              "map_release": "fe0e14f3d00a2417aa59fcf61f7efc523163c7909f6733ebcf91cb071658e30f",
+              "url": "https://civbattleroyale.tv/community-tile-map/?turn=914"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "id": 1,
+          "question": "Will Tang recapture Weihui before it recaptures Kunming in the next episode?",
+          "yes": "A scene explicitly establishes that Tang recaptured Weihui before any Tang recapture of Kunming in the next episode.",
+          "no": "A scene explicitly establishes that Tang recaptured Kunming before any Tang recapture of Weihui in the next episode.",
+          "void": "Neither recapture is confirmed, their order is ambiguous, coverage is insufficient to establish which came first, or the episode endpoint is unavailable.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "Episode 42 does not confirm a Tang recapture of either Weihui or Kunming.",
+          "evidence": [],
+          "turnLog": {
+            "first": 915,
+            "last": 1328,
+            "events": [
+              {
+                "turn": 915,
+                "label": "Tang captured Weihui from New South Wales."
+              },
+              {
+                "turn": 916,
+                "label": "New South Wales captured Weihui from Tang."
+              },
+              {
+                "turn": 971,
+                "label": "Bjarmia captured Weihui from New South Wales."
+              },
+              {
+                "turn": 971,
+                "label": "Bjarmia captured Kunming from New South Wales."
+              }
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "question": "Will Pakistan recapture Bactra before it recaptures Ammaedara in the next episode?",
+          "yes": "A scene explicitly establishes that Pakistan recaptured Bactra before any Pakistani recapture of Ammaedara in the next episode.",
+          "no": "A scene explicitly establishes that Pakistan recaptured Ammaedara before any Pakistani recapture of Bactra in the next episode.",
+          "void": "Neither recapture is confirmed, their order is ambiguous, coverage is insufficient to establish which came first, or the episode endpoint is unavailable. Only the northern Ammaedara counts.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "Episode 42 does not confirm a Pakistani recapture of either Bactra or northern Ammaedara.",
+          "evidence": [],
+          "turnLog": {
+            "first": 915,
+            "last": 1328,
+            "events": []
+          }
+        },
+        {
+          "id": 3,
+          "question": "Will the Itelmen capture Hoonah before they capture Naakigeey in the next episode?",
+          "yes": "A scene explicitly establishes that the Itelmen captured Hoonah before any Itelmen capture of Naakigeey in the next episode.",
+          "no": "A scene explicitly establishes that the Itelmen captured Naakigeey before any Itelmen capture of Hoonah in the next episode.",
+          "void": "Neither capture is confirmed, their order is ambiguous, coverage is insufficient to establish which came first, or the episode endpoint is unavailable. A capture that occurred before the next episode does not count.",
+          "evidence_risk": null,
+          "outcome": "Void",
+          "reason": "Episode 42 does not confirm an Itelmen capture of either Hoonah or Naakigeey after the opening cutoff.",
+          "evidence": [],
+          "turnLog": {
+            "first": 915,
+            "last": 1328,
+            "events": []
+          }
+        },
+        {
+          "id": 4,
+          "question": "Will Itelmen finish the episode with higher science than Chono?",
+          "yes": "Itelmen leads Chono in science on the official closing turn.",
+          "no": "Chono leads Itelmen or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "outcome": "Void",
+          "reason": "The official closing stats do not include both civilizations. Missing values cannot be counted as zero.",
+          "evidence": []
+        },
+        {
+          "id": 5,
+          "question": "Will Yanomami finish the episode with higher game score than Tang?",
+          "yes": "Yanomami leads Tang in game score on the official closing turn.",
+          "no": "Tang leads Yanomami or they tie on that turn.",
+          "void": "The closing snapshot or either civilization’s value is missing.",
+          "outcome": "Void",
+          "reason": "The official closing stats do not include both civilizations. Missing values cannot be counted as zero.",
+          "evidence": []
+        }
+      ],
+      "endpoint": {
+        "turn": 1328
+      }
+    }
+  ]
+}

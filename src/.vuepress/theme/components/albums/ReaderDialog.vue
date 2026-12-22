@@ -17,7 +17,7 @@
         </label>
         <div class="shortcuts">
           <button type="button" @click="jump(1)"><ReaderIcon name="first" :size="15" />Start</button>
-          <button type="button" v-if="bookmark" @click="jump(bookmark)"><ReaderIcon name="bookmark" filled :size="15" />Bookmark · {{ bookmark }}</button>
+          <button type="button" v-if="bookmark" @click="jump(bookmark)"><ReaderIcon name="bookmark" filled :size="15" />Bookmark, {{ bookmark }}</button>
           <button type="button" @click="jump(entries.length)">End<ReaderIcon name="last" :size="15" /></button>
         </div>
         <div class="summary">
@@ -41,7 +41,7 @@
             <span class="match">
               <span class="eyebrow">Scene {{ item.number }}
                 <ReaderIcon v-if="bookmark === item.number" name="bookmark" filled :size="13" />
-                <span v-if="current === item.number"> · Current</span>
+                <span v-if="current === item.number">, Current</span>
               </span>
               <strong v-if="item.title"><template v-for="(part,i) in searchHighlights(item.title,query)" :key="i"><mark v-if="part.match">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></strong>
               <small v-if="item.excerpt" class="excerpt"><template v-for="(part,i) in searchHighlights(item.excerpt,query)" :key="i"><mark v-if="part.match">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></small>

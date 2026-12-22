@@ -11,7 +11,7 @@ export function regionalAdminStatus({ region, outcome, release, preview, histori
   } else if (release?.releasedAt || release?.published) {
     replay = 'Published';
     if (release.sourceRevision == null) {
-      replay = 'Published · freshness unknown';
+      replay = 'Published, freshness unknown';
     } else if (String(release.sourceRevision) !== String(release.revision)) {
       replay = 'Votes changed since release';
       action = true;

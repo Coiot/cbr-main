@@ -7,19 +7,36 @@ import { votingPath, votingSeasons } from "../shared/votingSeasons.mjs";
 import { defineUserConfig } from "vuepress";
 import { viteBundler } from "@vuepress/bundler-vite";
 import { localTheme } from "./theme/index.mjs";
+import { exchangeLab } from "../../scripts/exchange-lab.mjs";
 import { themeHeadScript } from "./theme/themeMode.mjs";
 import { spoilerHeadScript } from "./theme/components/spoilers/preferences.mjs";
 import { albumDescription } from './data/socialMetadata.mjs';
 import { reactions } from './data/reactions.mjs';
-import { editions } from './data/editions.js';
+import { albumEditions, editions, seasonSixCompetitors } from './data/editions.js';
 import { activeSeasonLabel, openingEpisodeNumber, openingEpisodePath, isPublishedAlbum } from '../shared/seasons.mjs';
 import { civilizationPages } from './civilizationPages.mjs';
+import { rankingRounds } from './theme/components/labs/rankings.mjs';
 import { indexEpisode } from "./theme/components/albums/readerModel.mjs";
 import { validatePicks } from "./theme/components/spotlight/spotlightModel.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // The VuePress CLI sets NODE_ENV before loading this config. Builds must not
 // overwrite the page modules or Vite cache used by a running dev server.
+// Share only eligibility with the local vote counter. The published order
+// is reserved for comparisons in the reader, never a starting ballot.
+const rankingFields = new Map();
+const seasonSources = {
+  roster:seasonSixCompetitors,
+  sample:editions.find(e => e.id === 's5').competitors, sampleRanks:new Map(), official:new Map(),
+};
+function rememberFields(profiles) {
+  rankingFields.clear();
+  seasonSources.sampleRanks = rankingRounds(profiles);
+  for (const [episode,rows] of seasonSources.sampleRanks) {
+    rankingFields.set(episode,rows.map(row => row.name).sort());
+  }
+}
+
 const workspaceMode = process.env.NODE_ENV === "production" ? "build" : "dev";
 const buildId = workspaceMode === "build" ? randomUUID() : "dev";
 
@@ -870,7 +887,8 @@ const legacyPageIndex = () => ({
       "title",
     ];
     // Civilization histories have their own directory and are loaded per route.
-    const pages = app.pages.filter(page => !page.path.startsWith('/civilizations/')).map((page) => ({
+    // Local lab routes are direct-link previews, never navigation or search entries.
+    const pages = app.pages.filter(page => !page.frontmatter.localLab && !page.path.startsWith('/civilizations/')).map((page) => ({
       path: page.path,
       title: page.title,
       frontmatter: Object.fromEntries(
@@ -909,23 +927,7 @@ export default defineUserConfig({
   },
   bundler: viteBundler({
     viteOptions: {
-      plugins: [{
-        name: "loopback-community-season",
-        apply: "serve",
-        configureServer(server) {
-          server.middlewares.use((req, res, next) => {
-            const resource = (req.url || "").split("?")[0];
-            if (!/^\/labs\/community-season(?:\/|$)/.test(resource) &&
-                !/\/(?:components\/communitySeason\/|layout\/CommunitySeason\.vue$)/.test(resource)) return next();
-            const host = req.headers.host || "";
-            const peer = req.socket.remoteAddress;
-            if (/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host) &&
-                ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(peer)) return next();
-            res.statusCode = 404;
-            res.end();
-          });
-        },
-      }],
+      plugins: [exchangeLab(path.resolve(__dirname, "../../.tools/exchange"), () => rankingFields, undefined, undefined, () => seasonSources)],
       define: {
         __CBR_BUILD_ID__: JSON.stringify(buildId),
         __ASSET_VERSION__: JSON.stringify(ASSET_VERSION),
@@ -976,7 +978,7 @@ export default defineUserConfig({
         ]) {
           app.pages.push(await createPage(app, {
             path: `/labs/${slug}/`,
-            frontmatter: { title, layout, sidebar: false, exclude: true, sitemap: false },
+            frontmatter: { title, layout, localLab: true, sidebar: false, exclude: true, sitemap: false },
           }));
         }
       },
@@ -991,7 +993,7 @@ export default defineUserConfig({
             app.pages.push(await createPage(app, {
               path: votingPath(season.number, votingView),
               frontmatter: {
-                title: season.adminOnly ? 'Voting workspace' : `Season ${season.number} · ${title}`, votingView,
+                title: season.adminOnly ? 'Voting workspace' : `Season ${season.number}, ${title}`, votingView,
                 description: season.adminOnly ? undefined : description,
                 image: season.adminOnly ? undefined : image,
                 head: [["meta", { name: "robots", content: "noindex,nofollow" }]],
@@ -1020,18 +1022,20 @@ export default defineUserConfig({
         if (!opening?.frontmatter.scene_count || opening.frontmatter.exclude) {
           throw new Error('Missing opening episode: ' + openingEpisodePath);
         }
-        for (const { id, title } of editions.filter(e => /^s\d+$/.test(e.id))) {
+        for (const { id, title, upcoming } of albumEditions.filter(e => /^s\d+$/.test(e.id))) {
           const path = '/albums/' + id + '/';
           if (app.pages.some(page => page.path === path)) continue;
           app.pages.push(await createPage(app, { path, frontmatter: {
             title, layout: 'SeasonArchive', archiveEdition: id,
-            description: 'Episodes and competitors from ' + title + ' of Civ Battle Royale.',
+            description: upcoming ? 'Voting and episode updates for ' + title + ' of Civ Battle Royale.'
+              : 'Episodes and competitors from ' + title + ' of Civ Battle Royale.',
             exclude: true, sidebar: false,
           } }));
         }
       },
     },
-    civilizationPages(),
+    civilizationPages(workspaceMode === "dev" ? rememberFields : undefined,
+      workspaceMode === "dev" ? profiles => { seasonSources.official = rankingRounds(profiles); } : undefined),
     socialMetaEnhancer(),
     spotlightPickValidation(),
     albumSceneDataExtractor(),

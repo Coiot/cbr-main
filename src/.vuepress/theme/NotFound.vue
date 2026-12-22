@@ -4,7 +4,7 @@
       <AlbumsNav compact label="Page recovery navigation" :archive="{ to: '/', label: 'Back to the homepage' }" />
       <div class="recovery">
         <img class="navigator" src="./assets/navigator.png" width="599" height="562" alt="" />
-        <p class="not-found-code">404 · Page not found</p>
+        <p class="not-found-code">404, Page not found</p>
         <h1 id="not-found-title">Lost in the fog of war?</h1>
         <p class="not-found-intro">We couldn’t find this page. Search for an episode, scene, or civilization, or find your way back to the show.</p>
         <form class="not-found-search" role="search" @submit.prevent="search">

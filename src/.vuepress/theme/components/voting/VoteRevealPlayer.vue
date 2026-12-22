@@ -3,7 +3,7 @@
   <section class="reveal-player" :class="{ expanded }" tabindex="0" @keydown="shortcut" :aria-label="replay.name + ' results replay'">
     <header v-if="!embedded || expanded" class="result-header">
       <h2>{{ replay.name }}</h2>
-      <span class="supporter-eyebrow">{{ replay.total }} ballots · {{ replay.seats }} {{ replay.seats === 1 ? 'seat' : 'seats' }}</span>
+      <span class="supporter-eyebrow">{{ replay.total }} ballots, {{ replay.seats }} {{ replay.seats === 1 ? 'seat' : 'seats' }}</span>
     </header>
     <div class="player-controls">
       <div class="playback">
@@ -110,7 +110,7 @@ const showFinalists = computed(() => view.value.duel || frame.value.phase === 'w
 const arrival = computed(() => time.value - frame.value.at < 300 ? frame.value.arrival : undefined);
 const stage = computed(() => {
   if (finished.value) return 'Final Standings';
-  if (view.value.duel) return frame.value.seat === 2 ? 'Seat 2 · Final two' : 'Final two';
+  if (view.value.duel) return frame.value.seat === 2 ? 'Seat 2, Final two' : 'Final two';
   if (frame.value.seat === 2) return frame.value.label.replace('Published second count', 'Seat 2');
   return revealStageLabel(frame.value.label);
 });

@@ -80,7 +80,7 @@ function ownerItem(name, snapshotId = '', label = '') {
   const ownerName = name.trim();
   return {
     id: 'map-owner:' + snapshotId + ':' + ownerName,
-    type: 'mapOwner', title: ownerName, subtitle: label || 'Season 5 · Map owner', ownerName, snapshotId,
+    type: 'mapOwner', title: ownerName, subtitle: label || 'Season 5, Map owner', ownerName, snapshotId,
     to: mapOwnerRoute(ownerName, snapshotId),
     searchText: normalizeText(['owner', ...ownerNames(ownerName), 'map civ', label].join(' ')),
   };
@@ -89,7 +89,7 @@ function ownerItem(name, snapshotId = '', label = '') {
 export function mapItems() {
   return [{
     id: 'map:overview', type: 'map', title: 'Season 5 Map',
-    subtitle: 'Season 5 · Timeline, civilizations and contrast', path: MAP_PATH,
+    subtitle: 'Season 5, Timeline, civilizations and contrast', path: MAP_PATH,
     searchText: normalizeText('community tile map live overlays snapshots'),
   }, ...s5OwnerList.map(owner => ownerItem(owner.name))];
 }
@@ -111,7 +111,7 @@ export const paletteMapComputed = {
       if (this.selectedScope && !this.hideSpoilers) return this.selectedScope;
       const snapshot = this.displayedSnapshot;
       if (snapshot) return { mode: "snapshot", id: snapshot.id, label: snapshot.episode_label };
-      if (this.hideSpoilers) return {mode:'protected',id:'',label:'Season 5 · Through Episode '+this.protectedMarker?.episode};
+      if (this.hideSpoilers) return {mode:'protected',id:'',label:'Season 5, Through Episode '+this.protectedMarker?.episode};
       if (this.$route.path.includes(MAP_PATH)) {
         const query = this.$route.query;
         if ("episode" in query || "turn" in query) return { mode: "pending", id: "", label: "" };
@@ -140,7 +140,7 @@ export const paletteMapComputed = {
       const tile = parseTileQuery(this.query);
       if (tile) return {
         id: 'map-tile:' + tile.key, type: 'mapTile', title: 'Tile ' + tile.key, score: 9999,
-        subtitle: label || 'Season 5 · Community tile map', tileKey: tile.key, snapshotId: id,
+        subtitle: label || 'Season 5, Community tile map', tileKey: tile.key, snapshotId: id,
         to: { path: MAP_PATH, query: { tile: tile.key }, hash: '#tile-' + tile.key },
       };
       const owner = ownerByName.get(normalizeName(this.explicitOwner));
@@ -400,7 +400,7 @@ export const paletteMapMethods = {
                 id: cityId,
                 type: "mapCity",
                 title: cityName,
-                subtitle: `${snapshotLabel} · Tile ${normalizedTileKey}`,
+                subtitle: `${snapshotLabel}, Tile ${normalizedTileKey}`,
                 tileKey: normalizedTileKey,
                 cityName,
                 snapshotId,
@@ -545,7 +545,7 @@ export const paletteMapMethods = {
           id: `map-pin:${index}:${normalizedName}`,
           type: "mapPin",
           title: name,
-          subtitle: subtitleBits.join(" · "),
+          subtitle: subtitleBits.join(", "),
           tileKey,
           cityName,
           ownerName,
@@ -606,7 +606,7 @@ export const paletteMapMethods = {
           id,
           type: "mapCity",
           title: cityName,
-          subtitle: `Map city · Tile ${tileKey}`,
+          subtitle: `Map city, Tile ${tileKey}`,
           tileKey,
           cityName,
           to: {

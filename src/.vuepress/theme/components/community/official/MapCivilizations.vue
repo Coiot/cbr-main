@@ -20,7 +20,7 @@
       </button>
       <p v-if="!rows.length" role="status">No matching civilizations.</p>
     </div>
-    <small>{{count}} · {{t.previousEpisode?'Tile change since Ep. '+t.previousEpisode.episode:'No previous episode'}}</small>
+    <small>{{count}}, {{t.previousEpisode?'Tile change since Ep. '+t.previousEpisode.episode:'No previous episode'}}</small>
   </section>
 </template>
 <script setup>

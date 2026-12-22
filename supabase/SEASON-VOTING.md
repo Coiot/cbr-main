@@ -26,6 +26,8 @@ Start VuePress with the local project's **publishable or anon key**. Use its loc
 VITE_VOTING_REQUIRE_AUTH=true VITE_LOCAL_SUPABASE_ANON_KEY='<local publishable or anon key>' npm run dev
 ```
 
+Open `/voting/s5/?trial=1` on the same loopback host to cast a ballot through local Supabase.
+
 The development override points at the default local Supabase API on port 54321. Fresh projects with explicit Data API grants also need `SELECT, INSERT, UPDATE` on `profiles` and `user_settings` for the authenticated role so the existing account menu can save settings. Hosted results access is bound to Coiot's existing account UUID. To test the results screen with a separate local Auth project, set the UUID in its local copy of `is_season_vote_admin()` to the UUID of your local test account after running the SQL checks. Stop the local stack with `npx supabase stop --workdir .tools/voting-supabase`.
 
 ## Ballots and counting

@@ -74,7 +74,7 @@
       <template v-else-if="collection">
         <header class="collection-heading">
           <h2>{{ collection.title }}</h2>
-          <p class="collection-byline">Curated by <router-link v-if="collection.showcase_id" :to="`/supporters/profile/?id=${collection.showcase_id}`">{{ collection.display_name }}</router-link><span v-else>{{ own ? 'you' : collection.display_name || 'CBR reader' }}</span><span aria-hidden="true"> · </span>{{ collectionEntryCount(collection.scenes.length) }}{{ own && !own.published ? ' · Private' : '' }}</p>
+          <p class="collection-byline">Curated by <router-link v-if="collection.showcase_id" :to="`/supporters/profile/?id=${collection.showcase_id}`">{{ collection.display_name }}</router-link><span v-else>{{ own ? 'you' : collection.display_name || 'CBR reader' }}</span>, {{ collectionEntryCount(collection.scenes.length) }}{{ own && !own.published ? ', Private' : '' }}</p>
           <p v-if="collection.description" class="collection-description">{{ collection.description }}</p>
         </header>
         <p v-if="previewError" role="alert">{{ previewError.message }} <button @click="previewError.retry()">Retry</button></p>

@@ -15,7 +15,7 @@
       <input v-model.trim="city" type="search" placeholder="City name" aria-label="City in event" />
       <input class="search-events" v-model.trim="query" type="search" maxlength="100" placeholder="Search events…" aria-label="Search events" />
     </div>
-    <small role="status">{{matches.length.toLocaleString()}} events · Newest first
+    <small role="status">{{matches.length.toLocaleString()}} events, Newest first
       <button v-if="civilization!=='' || city || query || type!=='all'" class="reset-events" @click="civilization=city=query='';type='all'">Clear filters</button>
     </small>
     <div ref="list" class="event-scroll">

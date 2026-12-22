@@ -8,7 +8,7 @@
     </div>
     <NavLinks drawer />
     <section v-if="quickLinks.length" class="drawer-reading" aria-labelledby="jump-back-in">
-      <h3 id="jump-back-in">Jump back in</h3>
+      <h3 id="jump-back-in">Jump Back In</h3>
       <ul>
         <li v-for="link in quickLinks" :key="link.id">
           <router-link :to="link.to" class="drawer-card">

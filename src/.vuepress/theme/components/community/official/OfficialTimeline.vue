@@ -2,7 +2,7 @@
   <section class="official-map">
     <div v-if="showTimelineExtras" class="official-card">
       <p class="official-eyebrow">{{preview||turn>publicEndTurn?'Private preview':'Official game timeline'}}</p>
-      <h2>{{bookmark ? `Episode ${bookmark.episode}` : 'Season 5'}} · End of turn {{turn}}</h2>
+      <h2>{{bookmark ? `Episode ${bookmark.episode}` : 'Season 5'}}, End of turn {{turn}}</h2>
       <p>Available through the end of turn {{displayEnd}}. Terrain, rivers and resources use the Season 5 base geography.</p>
       <label>Compare end of turn<input v-model.number="compareTurn" type="number" :min="release.firstTurn" :max="displayEnd" placeholder="None" @change="compare" /></label>
       <p v-if="comparison">Compared with T{{comparison.turn}}: {{frame?.cities.length-comparison.cities.length}} net city change, {{changedTiles}} territory changes. <button @click="comparison=null;compareTurn=''">Clear comparison</button></p>
@@ -15,7 +15,7 @@
        :horizontal-wrap="horizontalWrap" :official-source="source" :return-view="mapVisit?.view" :view-layer-tools="layerTools" extra-panel-label="Replay" :detail-editing="!!(layersEnabled||localEditing||(canEditDetails&&turn<=publicEndTurn))" :detail-edit-status="detailResult?.message||''" @official-detail-edit="saveDetails" @official-select="selected=$event ? {...$event} : null">
       <template #map-entry><slot name="map-entry" /></template>
       <template #map-status>
-        <span class="map-current">{{ currentEpisode ? 'Episode ' + currentEpisode.episode + ' · ' : '' }}Turn {{turn}}</span>
+        <span class="map-current">{{ currentEpisode ? 'Episode ' + currentEpisode.episode + ', ' : '' }}Turn {{turn}}</span>
         <CollectionButton v-if="collectionTurns" :scenes="collectionTurns" text="Save turn" @open="pause()" />
         <slot name="map-status" />
       </template>
@@ -30,7 +30,7 @@
         :bookmarks="bookmarks" :can-manage="canManageEpisodes" :remote="!!(releaseId&&canManageEpisodes)" :saving="episodeSaving" :message="episodeMessage" :public-turn="publicReleaseId?publicEndTurn:null"
         @turn="navigateTime" @play="togglePlay" @speed="speed=$event" @episode="saveEpisode" /></template>
       <template v-if="layersEnabled" #edit-layer-tools="{tile}">
-        <p class="official-muted layer-edit-hint" role="status">{{layerNotice||`Turn ${turn} · Edits are saved on this device.`}}</p>
+        <p class="official-muted layer-edit-hint" role="status">{{layerNotice||`Edits to turn ${turn} are saved on this device.`}}</p>
         <div class="layer-edit-actions">
           <button v-if="showSavedViews && !preview" type="button" @click="$refs.grid.savePersonalMapView()">{{layerViewId&&$refs.grid?.activeSavedView?.user_id===user?.id?'Save changes':'Save view'}}</button>
           <button type="button" :disabled="!tile" title="Reset this tile’s edits at the current turn" @click="resetLayerTile(tileIndex(tile))">Reset tile</button>

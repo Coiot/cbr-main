@@ -27,10 +27,10 @@
         <div class="preview">
           <img v-if="!$spoilers.warns(next.path) && meta.image && !failed" class="spoiler-preview" :src="$assetUrl(meta.image)" alt="" loading="lazy" @error="failed=true" />
           <div>
-            <div class="eyebrow">Next{{ nextHeading.label ? ' · ' + nextHeading.label : '' }}</div>
+            <div class="eyebrow">Next{{ nextHeading.label ? ' up — ' + nextHeading.label : '' }}</div>
             <h3 v-if="$spoilers.warns(next.path)">Title hidden</h3>
             <h3 v-else class="spoiler-preview">{{ nextHeading.title || next.title }}</h3>
-            <small>{{ [meta.narrated_by, meta.scene_count && meta.scene_count + ' scenes'].filter(Boolean).join(' · ') }}</small>
+            <small>{{ [meta.narrated_by, meta.scene_count && meta.scene_count + ' scenes'].filter(Boolean).join(', ') }}</small>
           </div>
         </div>
         <router-link class="primary" :to="next.path">

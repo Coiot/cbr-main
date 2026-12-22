@@ -58,10 +58,10 @@
               <div>
                 <h2>{{ row.title }}<SpoilerBadge placement="inset" /></h2>
                 <p class="byline">
-                  <template v-if="single">{{ collectionEntryCount(size(row)) }} · </template>
+                  <template v-if="single">{{ collectionEntryCount(size(row)) }}, </template>
                   <template v-if="mine">{{ row.is_hidden ? 'Hidden' : row.published ? 'Public' : 'Private' }}</template>
                   <template v-else>{{ row.display_name || 'CBR reader' }}</template>
-                  <span v-if="mine && row.featured"> · Featured</span>
+                  <span v-if="mine && row.featured">, Featured</span>
                 </p>
               </div>
             </div>

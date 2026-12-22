@@ -16,7 +16,7 @@ const map = inject('historyMap', null);
 const timeline = inject('mapTimeline',null);
 const displayName = computed(() => civilizationName(props.name));
 const path = computed(() => props.published && civilizationHistoryPath(props.ownerId));
-const label = computed(() => displayName.value + ' · View full Season 5 history');
+const label = computed(() => displayName.value + ', View full Season 5 history');
 
 const destination = computed(() => map?.source() ? { path: path.value, query: { fromMap: map.source() } } : path.value);
 

@@ -63,7 +63,7 @@ export function homeReading(pages, episodes, records, userId) {
     const { edition, label, title } = episodeHeading(post);
     return {
       label: resume.label, title, to: resume.to,
-      detail: [edition, post.frontmatter.pr && 'Power Rankings', label].filter(Boolean).join(' · '),
+      detail: [edition, post.frontmatter.pr && 'Power Rankings', label].filter(Boolean).join(', '),
       scene: Number(resume.to.hash.slice('#scene-'.length)),
       scenes,
     };

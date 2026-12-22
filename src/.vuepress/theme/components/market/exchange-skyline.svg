@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 320" width="1040" height="320">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#101b29"/><stop offset=".46" stop-color="#263749"/>
+      <stop offset=".78" stop-color="#866447"/><stop offset="1" stop-color="#ffc35e"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffdf87"/><stop offset=".46" stop-color="#ffb839"/>
+      <stop offset="1" stop-color="#bd5526"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#ffebaa"/><stop offset=".53" stop-color="#fdbb48"/><stop offset="1" stop-color="#ab682a"/>
+    </linearGradient>
+    <linearGradient id="facade" x2="0" y2="1">
+      <stop stop-color="#394655"/><stop offset="1" stop-color="#111924"/>
+    </linearGradient>
+    <pattern id="lights" width="11" height="22" patternUnits="userSpaceOnUse">
+      <path stroke="#fcbb52" stroke-width="3" d="M3 0v7m0 6v5"/>
+    </pattern>
+    <pattern id="flutes" width="12" height="44" patternUnits="userSpaceOnUse">
+      <path stroke="#151e26" stroke-width="6" d="M3 0v44"/>
+      <path stroke="#de9d48" stroke-width="2" d="M6 0v44"/>
+    </pattern>
+    <path id="ray" d="M0 0l-23-620h46Z"/>
+    <g id="fan">
+      <use href="#ray"/><use href="#ray" transform="rotate(10)"/><use href="#ray" transform="rotate(20)"/>
+      <use href="#ray" transform="rotate(30)"/><use href="#ray" transform="rotate(40)"/>
+      <use href="#ray" transform="rotate(50)"/><use href="#ray" transform="rotate(60)"/>
+      <use href="#ray" transform="rotate(70)"/><use href="#ray" transform="rotate(80)"/>
+    </g>
+    <path id="star" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z" fill="#ffe4a2"/>
+    <g id="block">
+      <path d="M0 0v-92h13v-21h21v-26h10v-8h22v8h6v45h12v24h13v-40h40v-20h11v-22h8v-14h15v14h7v45h13V0Z"/>
+      <path d="M9-87h28v83H9zm34-46h21v121H43zm63 32h23v95h-23zm45-44h16v83h-16z" fill="url(#lights)" opacity=".5"/>
+    </g>
+    <g id="spire">
+      <path d="M-2 11 0-41 2 11m-14 8 2-35 2 35m16 0 2-35 2 35" fill="#ffe6a3"/>
+      <path d="M-44 245V83h9V43h9V27h7V12L0 0l19 12v15h7v16h9v40h9v162" fill="#101722" stroke="#eca847" stroke-width="2"/>
+      <path d="M0 3 16 13v18l9 7v9l7 4v36l9 4v150H0" fill="url(#facade)"/>
+      <path d="M-30 51 0 31l30 20v7L0 41l-30 17Zm9-19L0 16l21 16v5L0 25l-21 12Z" fill="url(#metal)"/>
+      <path d="M-22 62v162m10-168v168M0 50v174M12 56v168M22 62v162" stroke="#eab258" stroke-width="3"/>
+      <path d="M-31 72v140m62-140v140" stroke="#0b111b" stroke-width="7"/>
+      <path d="M-42 90h9v146h-9zm75 0h9v146h-9z" fill="url(#lights)"/>
+    </g>
+    <g id="wing">
+      <path d="M0 0v-35h18v-17h19v-12h12v-15h58v27h20v20h21v32" fill="#0c151f" stroke="#87582d" stroke-width="2"/>
+      <path d="M41-52h58V0H41z" fill="url(#flutes)"/>
+      <path d="M27-66h77m-88 16h86m-89 8h89m7 7h21m-21 9h25m-23 9h28" stroke="#bd843a" stroke-width="3"/>
+    </g>
+    <g id="side">
+      <path d="M45 327V173l16-8v-27l10 9v38l10 10v26l8 3v98" fill="#202b35" stroke="#d58c33" stroke-width="3"/>
+      <path d="M60 188v127m12-110v98" stroke="#d69232" stroke-width="4"/>
+      <path d="M38 214 145 187l-10 10-97 27Zm0 16 87-23-9 11-78 22Zm0 16 73-20-9 12-64 18Z" fill="url(#metal)"/>
+      <path d="M49 267 146 240v81H49Z" fill="#101924" stroke="#c18235" stroke-width="3"/>
+      <path d="M64 277 140 256v64H64Z" fill="url(#flutes)"/>
+      <path d="M57 269 150 243" stroke="#f6c061" stroke-width="4"/>
+    </g>
+    <g id="ship">
+      <path fill="#d7a459" d="M-52-6-76-16l6 14-8 10 28-4Zm-10 4h-46v2h46Z"/>
+      <path fill="#ffdb89" d="M-66-2Q-39-17-5-17C28-17 54-9 60 0 49 12 22 16-5 15Q-42 14-66 1Z"/>
+      <path fill="#111b27" d="M-64-1Q-4-15 54-2L59 0Q36 18-31 11ZM-21 11H8l-5 7h-17Z"/>
+      <path fill="#ac7834" d="M-58 1Q-8-6 50-1 8 4-58 1Z"/>
+      <path d="M-15 14H2" stroke="#f7c967" stroke-width="2" stroke-dasharray="3 2"/>
+    </g>
+  </defs>
+
+  <rect width="1040" height="320" fill="url(#sky)"/>
+  <g transform="translate(600 218)" fill="#e5a456">
+    <use href="#fan" opacity=".13"/><use href="#fan" opacity=".13" transform="scale(-1 1)"/>
+    <g fill="none" stroke="#dfab55">
+      <circle r="190" opacity=".47"/><circle r="172" stroke-width="2"/>
+      <circle r="166" stroke-width="6" stroke-dasharray="1 5"/>
+    </g>
+    <circle r="157" fill="url(#sun)"/>
+  </g>
+  <g fill="#fdc05a" opacity=".5">
+    <path d="m212 125 136-7 18-10h67l-8 6h80l-4 6Zm509-35 55-4 14-7h42l-4 4h77l14 7Zm-29 53 110-6 15-8h42l6 5h98l10 10Z"/>
+    <path d="M240 198h230l29-14H321l-6 4h-58Zm-15-23h122l-7 4H208Z"/>
+  </g>
+  <use href="#star" transform="translate(284 49) scale(.54)"/>
+  <use href="#star" transform="translate(452 37) scale(.72)"/>
+  <use href="#star" transform="translate(397 99) scale(.48)"/>
+  <use href="#star" transform="translate(751 49) scale(.45)"/>
+  <use href="#star" transform="translate(849 32) scale(.85)"/>
+  <use href="#star" transform="translate(902 116) scale(.56)"/>
+  <use href="#ship" transform="translate(326 83) rotate(-9) scale(.85)"/>
+
+  <!-- Layers of the city behind the Exchange. -->
+  <g fill="#414044">
+    <use href="#block" transform="translate(50 327) scale(1 .77)"/>
+    <use href="#block" transform="translate(233 330) scale(1 .8)"/>
+    <use href="#block" transform="translate(411 324) scale(.72 .82)"/>
+    <use href="#block" transform="translate(650 320) scale(.91 .94)"/>
+    <use href="#block" transform="translate(814 323) scale(.87 .87)"/>
+  </g>
+  <g fill="#1d2630">
+    <use href="#block" transform="translate(173 322) scale(.98 1)"/>
+    <use href="#block" transform="translate(415 318) scale(.7 .65)"/>
+    <use href="#block" transform="translate(774 333) scale(.94 1.15)"/>
+  </g>
+  <use href="#spire" transform="translate(409 133) scale(.81)"/>
+  <use href="#spire" transform="translate(790 124) scale(.9)"/>
+
+  <!-- Stepped central tower with the three hexes from the CBR emblem. -->
+  <g transform="translate(600 0)">
+    <path d="M-54 326V156h8v-48h8V93h9V78h8V63h10V46H0 11v17h10v15h8v15h9v15h8v48h8v170" fill="#101822" stroke="#f7bf56" stroke-width="3"/>
+    <path d="M0 16 4 54h-8ZM-23 95l4-53 3 53Zm39 0 3-53 4 53Z" fill="url(#metal)"/>
+    <use href="#star" y="20"/>
+    <path d="M-42 124 0 96l42 28v12L0 108l-42 28Zm8-21L0 79l34 24v11L0 91l-34 23Zm8-20L0 62l26 21v9L0 73l-26 19Z" fill="url(#metal)"/>
+    <path d="M-52 139 0 111l52 28v188H-52Z" fill="url(#facade)" stroke="#faba4e" stroke-width="3"/>
+    <path d="M-43 143v170m9-175v175M43 143v170m-9-175v175" stroke="#ffce69" stroke-width="4"/>
+    <path d="M-26 314V183h52v131" fill="url(#flutes)"/>
+    <path d="M-30 140 0 122l30 18v35L0 193l-30-18Z" fill="#101822" stroke="#ffcc61" stroke-width="4"/>
+    <g fill="#ffcb64">
+      <path id="hex" d="m-11 136 10 6v12l-10 6-10-6v-12Z"/>
+      <use href="#hex" x="22"/><use href="#hex" x="11" y="19"/>
+    </g>
+    <use href="#side"/><use href="#side" transform="scale(-1 1)"/>
+    <path d="M-73 321v-23h13v-14h15v-14L0 244l45 26v14h15v14h13v23" fill="#101822" stroke="#ecaa43" stroke-width="4"/>
+    <path d="M-34 317v-39L0 259l34 19v39m-53 0v-32l19-10 19 10v32" fill="none" stroke="url(#metal)" stroke-width="5"/>
+  </g>
+
+  <g fill="#101720">
+    <use href="#wing" transform="translate(251 317) scale(.97 1.34)"/>
+    <use href="#wing" transform="translate(964 320) scale(-1.11 1.47)"/>
+    <use href="#wing" transform="translate(154 320) scale(.97 .8)"/>
+    <path d="M0 314h1040v6H0zM295 294h141l43-20v46H295zm610 0H764l-43-20v46h184z"/>
+    <path d="M150 309h270l52-24m578 24H780l-52-24" fill="none" stroke="#d69739" stroke-width="4"/>
+    <path d="M249 302h162l37-18m501 18H789l-37-18" fill="none" stroke="#e2a03f" stroke-width="2"/>
+  </g>
+</svg>

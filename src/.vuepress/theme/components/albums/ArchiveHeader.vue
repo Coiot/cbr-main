@@ -1,10 +1,10 @@
 <template>
-  <header class="season-header" :class="{complete: finale, legacy: ['s1','s2','s3','s4','mk2','pr'].includes(edition.id)}">
+  <header class="season-header" :class="{ upcoming: edition.upcoming, complete: finale, 'marquee-theme': showMarquee, legacy: ['s1','s2','s3','s4','mk2','pr'].includes(edition.id) }">
     <div class="banner">
       <img v-if="cover && !$spoilers.warns(coverEntry.path)" :key="cover" :src="cover" alt=""
         fetchpriority="high" class="cover spoiler-preview" @error="fallbackCover" />
 
-      <svg v-if="finale" class="marquee" aria-hidden="true" aria-focusable="false">
+      <svg v-if="showMarquee" class="marquee" aria-hidden="true" aria-focusable="false">
         <defs>
           <linearGradient id="scallop" x1="0" y1="0" x2="0" y2="1">
             <stop stop-color="#ffcd81"/><stop offset=".78" stop-color="#fcac5340"/>
@@ -29,10 +29,14 @@
       <div class="kicker">
         <b>{{ edition.id.startsWith('s') ? 'CBRX' : 'CBR' }}</b>
         <span v-if="finale">{{ entries[0].date.replace(/, \d{4}$/, '') }} – {{ latest.date }}</span>
-        <span v-else>{{ shortDate(edition.subtitle) }}</span>
+        <span v-else>{{ edition.upcoming ? 'Upcoming Season' : shortDate(edition.subtitle) }}</span>
       </div>
-      <h1 v-if="finale">Season <span>Five</span></h1>
+      <h1 v-if="finale || showMarquee" class="season-title">Season <span>{{ finale ? 'Five' : 'Six' }}</span></h1>
       <h1 v-else>{{ edition.title }}</h1>
+      <p v-if="edition.upcoming" class="preview-copy">
+        <template v-if="!votingLink">Voting to choose the cast is coming soon. Check back for the schedule and how to vote. </template>
+        Episodes will appear here when the season begins.
+      </p>
       <div v-if="latest" class="actions">
         <router-link v-if="current || opening" class="primary" :to="current ? resume.to : opening.path"
           @click="remember(current || opening, $event)">
@@ -60,7 +64,7 @@
       </template>
       <router-link v-if="hasMap" :to="episodeMapRoute(mapEpisode)" :title="'Open the map at the end of Episode ' + mapEpisode">
         <span class="spoiler-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15"/></svg></span>
-        Season map <small>Ep. {{ mapEpisode }}</small>
+        Season Map <small>Ep. {{ mapEpisode }}</small>
       </router-link>
       <router-link v-if="votingLink" :to="votingLink.to" @click="votingLink.to.path && remember(votingLink.to, $event)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 15v-4m5 4V5m5 10V8"/></svg>
@@ -72,6 +76,7 @@
         Community Awards
       </router-link>
     </nav>
+    <SeasonSixModset v-if="edition.id === 's6'" />
   </header>
 </template>
 
@@ -80,8 +85,9 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { awardsPath } from '../awards/seasonAwards.mjs';
 import { withBase } from 'vuepress/client';
 import { albumImages, randomCover } from './albumImages.mjs';
+import SeasonSixModset from './SeasonSixModset.vue';
 import { episodeMapRoute } from '../../../../shared/episodeMap.mjs';
-import { votingPath, votingSeasons } from '../../../../shared/votingSeasons.mjs';
+import { publicVoting, votingPath } from '../../../../shared/votingSeasons.mjs';
 import mapConfig from '../../../../shared/officialMapConfig.json' with { type: 'json' };
 import { activeEditionId, openingEpisodePath } from '../../../../shared/seasons.mjs';
 import { shortDate } from './archiveModel.mjs';
@@ -97,6 +103,7 @@ const emit = defineEmits(['roster', 'read']);
 const remember = (entry, event) => emit('read', entry, event);
 const latest = computed(() => props.entries.at(-1));
 const finale = computed(() => props.edition.id === 's5' && Number(latest.value?.number) === 42);
+const showMarquee = computed(() => props.edition.id === 's6');
 const opening = computed(() => {
   if (['pr', 'others'].includes(props.edition.id)) return null;
   if (props.edition.id === activeEditionId) {
@@ -136,21 +143,21 @@ const resumeDetail = computed(() => {
   const entry = current.value;
   const scene = props.resume.to.hash.replace('#scene-', '');
   const label = entry.label.replace(/^Episode /, 'Ep. ').replace(/^Season /, 'S');
-  return props.resume.fromStart ? label : label + ' · Scene ' + scene;
+  return props.resume.fromStart ? label : label + ', Scene ' + scene;
 });
 const latestLabel = computed(() => {
-  if (finale.value) return 'Finale · Ep. ' + latest.value.number;
+  if (finale.value) return 'Finale (Ep. ' + latest.value.number + ')';
   if (props.edition.id === 'others') return 'Latest album';
   if (latest.value.number === null) return props.edition.id === 'pr' ? 'Latest ranking' : 'Latest episode';
-  return 'Latest · ' + latest.value.label.replace(/^Episode /, 'Ep. ').replace(/^Season /, 'S');
+  return 'Latest ' + latest.value.label.replace(/^Episode /, 'Ep. ').replace(/^Season /, 'S');
 });
 const hasMap = computed(() => mapConfig.enabled && props.edition.id === 's5');
 const mapEpisode = computed(() => archiveMapEpisode(props.entries, props.records, mapConfig.episodeMarkers));
 const votingLink = computed(() => {
-  const season = votingSeasons.find(s => 's' + s.number === props.edition.id);
-  if (!season || season.adminOnly || season.showAlbumLink === false) return null;
+  const season = publicVoting.find(s => 's' + s.number === props.edition.id);
+  if (!season || season.showAlbumLink === false) return null;
   return season.archive
-    ? { to: { path: votingPath(season.number, 'hub'), query: { view: 'archive' } }, label: 'Voting results' }
+    ? { to: { path: votingPath(season.number, 'hub'), query: { view: 'archive' } }, label: 'Voting Results' }
     : { to: votingPath(season.number), label: 'Vote for civilizations' };
 });
 </script>
@@ -190,9 +197,18 @@ const votingLink = computed(() => {
   background: linear-gradient(90deg, #141716 10%, #141716f5 23%, #141716d1 35%, #14171640 62%, transparent 82%),
     linear-gradient(0deg, #13161437, transparent 70%);
 }
-.kicker { display: flex; align-items: center; gap: .65rem; font-size: .88rem; letter-spacing: .012em; color: #ededed; }
-.kicker b { color: var(--accent-color); letter-spacing: .12em; }
-.kicker b::after { content: "·"; margin-left: .6rem; color: #bbb; }
+.upcoming .banner {
+  background: linear-gradient(115deg, #211b18 12%, #4e3021 72%, #73491f);
+}
+.preview-copy {
+  max-width: 47ch;
+  margin: 0;
+  color: #ffecce;
+  line-height: 1.6;
+}
+.kicker { display: flex; align-items: center; gap: .65rem; font-size: .88rem; letter-spacing: .012em; color: #fff1d6; font-weight: 500; }
+.kicker b { display: inline-flex; align-items: center; gap: .65rem; color: #ffd180; letter-spacing: .12em; }
+.kicker b::after { content: ""; width: .36rem; height: .36rem; transform: rotate(45deg); background: currentColor; }
 h1 {
   margin: .38rem 0 1.35rem;
   padding: 0;
@@ -239,6 +255,7 @@ h1 {
 .resources > * + *::before { content: ""; position: absolute; left: 0; height: 1.3rem; border-left: 1px solid var(--panel-border-color); }
 .resources small { font-size: .9em; color: var(--archive-muted); white-space: nowrap; }
 .resources svg, .resources > *:hover { color: var(--archive-accent); }
+
 @media (max-width: 850px) {
   .season-header { margin-top: .95rem; border-radius: .85rem; }
   .banner { padding: 1.3rem 1rem 1.1rem; }
@@ -246,6 +263,7 @@ h1 {
   .banner::after { background: linear-gradient(90deg,#121514f0,#12151482 55%,#1111),linear-gradient(0deg,#12151488,transparent 66%); }
   h1 { font-size: clamp(2rem, 9.8vw, 2.6rem); }
   .kicker { font-size: .82rem; gap: .45rem; }
+  .kicker b { gap: .45rem; }
   .actions { gap: .55rem; }
   .actions a { gap: .4rem; padding-inline: .4rem; font-size: .9rem; }
   .actions svg, .resources svg { width: 1.05rem; height: 1.05rem; }
@@ -266,26 +284,21 @@ h1 {
   .resources svg { width: .9rem; height: .9rem; }
 }
 
-/* Season Five archive */
-.season-header.complete { border-color:color-mix(in srgb,var(--archive-accent) 42%,var(--panel-bg-color)); border-radius:.82rem; }
-.complete .banner {
-  background:linear-gradient(115deg,#271c1a 5%,#643724 63%,#9c6332);
-  border-bottom:1px solid #ad8040;
-}
-.complete .cover { z-index:-3; opacity:.24; mix-blend-mode:luminosity; }
-.complete .marquee {
+/* Season Six banner background */
+.marquee-theme .banner { background:linear-gradient(115deg,#271c1a 5%,#643724 63%,#9c6332); }
+.marquee-theme .marquee {
   display:block; z-index:-2; position:absolute; inset:0; height:100%; width:100%;
   opacity:.59; pointer-events:none; stroke:none;
 }
-.complete .banner::after {
+.marquee-theme .banner::after {
   background:linear-gradient(90deg,#291b1a 9%,#42261efe 24%,#4f2c21a3 49%,#88471c14 78%),
     linear-gradient(0deg,#2e181991,transparent 73%);
 }
-.complete .kicker { color:#ffebc9; gap:.72rem; font-size:.94rem; }
-.complete .kicker b { display:flex; align-items:center; gap:.69rem; color:#ffda88; font-size:.8rem; }
-.complete .kicker b::after { content:''; width:.39rem; height:.39rem; transform:rotate(45deg); background:currentColor; margin:0; }
-.complete h1 { font-size:clamp(2.4rem,5vw,3.95rem); line-height:1.02; margin:.48rem 0 1.2rem; color:#fffaee; }
-.complete h1 span { color:#ffdb94; }
+/* Season Five finale styling */
+.season-header.complete { border-color:color-mix(in srgb,var(--archive-accent) 42%,var(--panel-bg-color)); border-radius:.82rem; }
+.complete .banner { border-bottom:1px solid #ad8040; }
+h1.season-title { font-size:clamp(2.4rem,5vw,3.95rem); line-height:1.02; margin:.48rem 0 1.2rem; color:#fffaee; }
+h1.season-title span { color:#ffdb94; }
 .complete .actions a { border-radius:.46rem; min-height:2.88rem; }
 .complete .actions a:not(.primary) { background:#2a1c18de; color:#ffdf9e; border-color:#c4985d; }
 .complete .actions a:not(.primary):hover { background:#1d1613; color:white; }
@@ -293,10 +306,9 @@ h1 {
 .complete .resources > * { font-weight:600; }
 .complete .resources small { font-weight:400; }
 @media (max-width:850px) {
- .complete .marquee { width:138%; left:-38%; }
- .complete .banner::after { background:linear-gradient(90deg,#2e1c1a 0%,#3e251de8 34%,#66321c3b 85%),linear-gradient(0deg,#3018199e,transparent 72%); }
- .complete .kicker { gap:.54rem; font-size:.86rem; }
- .complete h1 { font-size:clamp(2.3rem,11vw,3.25rem); margin-bottom:1.08rem; }
+ .marquee-theme .marquee { width:138%; left:-38%; }
+ .marquee-theme .banner::after { background:linear-gradient(90deg,#2e1c1a 0%,#3e251de8 34%,#66321c3b 85%),linear-gradient(0deg,#3018199e,transparent 72%); }
+ h1.season-title { font-size:clamp(2.3rem,11vw,3.25rem); margin-bottom:1.08rem; }
  .complete .resources { padding:.22rem .14rem; }
  .complete .resources > * { gap:.36rem; padding-left:.68rem; }
  .complete .resources > :last-child:nth-child(odd) { justify-content:center; }
@@ -310,12 +322,8 @@ h1 {
   border-color:color-mix(in srgb,#caa35c 57%,var(--panel-border-color));
 }
 .legacy h1 { color:#fff8e8; letter-spacing:-.02em; }
-.legacy .kicker { color:#fff1d6; font-weight:500; }
-.legacy .kicker b { display:inline-flex; align-items:center; gap:.68rem; color:#ffd180; }
-.legacy .kicker b::after { content:""; background:currentColor; width:.36rem; height:.36rem; transform:rotate(45deg); margin:0; }
 .legacy .actions a:not(.primary) { border-color:#c8aa72; color:#ffe4ac; }
 .legacy .actions a:not(.primary):hover { color:white; border-color:white; }
 @media(max-width:680px) {
-  .legacy .kicker { font-size:.8rem; }
 }
 </style>

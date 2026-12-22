@@ -14,7 +14,7 @@
             <label v-else-if="favourites.length" class="recap-choice">Favourite scene
               <select v-model="selection" :disabled="!!busy || disabled">
                 <option value="">Choose a starred or hearted scene</option>
-                <option v-for="item in favourites" :key="item.id" :value="item.id">{{ item.title }} · {{ sceneAlbumLabel(item, true) }} · Scene {{ item.sceneNumber }}</option>
+                <option v-for="item in favourites" :key="item.id" :value="item.id">{{ item.title }}, {{ sceneAlbumLabel(item, true) }}, Scene {{ item.sceneNumber }}</option>
               </select>
             </label>
             <p v-else>Star or heart a scene while reading to add it to your recap.</p>

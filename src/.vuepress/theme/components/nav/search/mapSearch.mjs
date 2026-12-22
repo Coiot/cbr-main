@@ -14,7 +14,7 @@ function directMap(id, title, subtitle, to, { episode, turn }) {
 }
 
 export function latestMapItem() {
-  return directMap('map:latest', 'Latest Map', `Season 5 · Episode ${latest.episode} · Turn ${latest.turn}`, { path }, latest);
+  return directMap('map:latest', 'Latest Map', `Season 5, Episode ${latest.episode}, Turn ${latest.turn}`, { path }, latest);
 }
 
 // Resolve explicit shortcuts locally. The map page validates the release
@@ -35,12 +35,12 @@ function readCommand(value) {
     const turn = Number(match[2]);
     const marker = config.episodeMarkers.find(row => row.turn >= turn);
     if (!marker || turn < 0 || !Number.isInteger(turn)) return { error: `Choose a turn from 0 to ${latest.turn}.` };
-    return directMap(`map:turn:${turn}`, `Turn ${turn}`, 'Season 5 · Official map',
+    return directMap(`map:turn:${turn}`, `Turn ${turn}`, 'Season 5, Official map',
       { path, query: { turn: String(turn) } }, { episode: marker.episode, turn });
   }
   const marker = config.episodeMarkers.find(row => row.episode === String(Number(match[2])));
   if (!marker) return { error: 'No official map is available for this episode.' };
-  return directMap(`map:episode:${marker.episode}`, `Episode ${marker.episode} Map`, `Season 5 · Turn ${marker.turn}`,
+  return directMap(`map:episode:${marker.episode}`, `Episode ${marker.episode} Map`, `Season 5, Turn ${marker.turn}`,
     episodeMapRoute(marker.episode), marker);
 }
 
