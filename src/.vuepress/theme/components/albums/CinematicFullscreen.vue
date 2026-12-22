@@ -30,7 +30,7 @@
           <button type="button" aria-label="Next scene" :disabled="activeSceneIndex === scenes.length - 1" @click="goToAdjacentScene(1)"><ReaderIcon name="right" /></button>
         </div>
         <div class="tools">
-          <template v-if="!activeScene?.supporter_credits">
+          <template v-if="!activeScene?.supporter_credits && !activeScene?.media_placeholder">
             <button class="scale" type="button" aria-label="Zoom out" :disabled="zoomScale <= 1" @click="zoomBy(-0.5)">−</button>
             <button class="scale" type="button" aria-label="Reset slide zoom" @click="resetZoom">{{ Math.round(zoomScale * 100) }}%</button>
             <button class="scale" type="button" aria-label="Zoom in" :disabled="zoomScale >= 4" @click="zoomBy(0.5)">+</button>
@@ -70,7 +70,7 @@
             </div>
           </template>
         </SceneCarousel>
-        <div v-if="!episodeContext && !activeScene?.supporter_credits" class="cinematic-zoom-controls" aria-label="Slide zoom controls">
+        <div v-if="!episodeContext && !activeScene?.supporter_credits && !activeScene?.media_placeholder" class="cinematic-zoom-controls" aria-label="Slide zoom controls">
           <button
             type="button"
             :disabled="zoomScale <= 1"

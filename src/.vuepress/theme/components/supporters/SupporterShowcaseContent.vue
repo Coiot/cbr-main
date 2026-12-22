@@ -24,6 +24,10 @@
         </ul>
       </section>
     </header>
+    <section v-if="recap" class="showcase-section">
+      <h2>Supporter recap</h2>
+      <ShowcaseRecapCard :recap="recap" :name="profile.display_name" :scene="cardScene" :preview="preview" />
+    </section>
     <section v-if="allScenes.length" class="showcase-section">
       <div class="highlight-tools">
         <div>
@@ -46,7 +50,7 @@
       <h2>My scene collections</h2>
       <div class="supporter-grid">
         <article v-for="collection in publicContent.collections" :key="collection.id" class="supporter-panel">
-          <p class="scene-count"><ReaderIcon name="layers" /> {{ collection.scene_count }} scenes</p>
+          <p class="scene-count"><ReaderIcon name="layers" /> {{ collection.scene_count }} {{ collection.scene_count === 1 ? 'entry' : 'entries' }}</p>
           <h3>{{ collection.title }}</h3>
           <p v-if="collection.description">{{ collection.description }}</p>
           <router-link :to="collectionLink(collection.id)">Read collection → <SpoilerBadge placement="text" /></router-link>
@@ -81,16 +85,20 @@ import FavoriteCivIcon from '../account/FavoriteCivIcon.vue';
 import ReaderIcon from '../albums/ReaderIcon.vue';
 import { collectionLink } from '../collections/collectionModel.mjs';
 import { getShowcaseContent } from './showcaseApi.mjs';
+import { getShowcaseRecap } from './showcaseRecapApi.mjs';
+import { recapScene } from './showcaseRecap.mjs';
+import ShowcaseRecapCard from './ShowcaseRecapCard.vue';
 import SpotlightScene from '../spotlight/SpotlightScene.vue';
 import EmailSignInForm from '../account/EmailSignInForm.vue';
 import { sceneCards, civStyle, showcasePinKey, showcaseMapLink, showcaseMapViews } from './showcaseModel.mjs';
 import { setSavedViewFollow } from '../community/map/savedViewsApi.mjs';
 import { savedViewLabel } from '../community/map/savedViewSettings.mjs';
 export default {
-  components: { SpotlightScene, EmailSignInForm, FavoriteCivIcon, ReaderIcon },
+  components: { SpotlightScene, EmailSignInForm, FavoriteCivIcon, ReaderIcon, ShowcaseRecapCard },
   props: { profile: Object, episodes: { type: Array, default: () => [] }, client: Object, user: Object, preview: Boolean },
-  data: () => ({ publicContent: null, contentLoading: false, contentError: false, season: '', through: 'all', following: {}, busy: {}, message: '', signInId: '' }),
+  data: () => ({ publicContent: null, recap: null, contentLoading: false, contentError: false, season: '', through: 'all', following: {}, busy: {}, message: '', signInId: '' }),
   computed: {
+    cardScene() { return recapScene(this.episodes, this.recap); },
     mapViews() { return showcaseMapViews(this.preview ? this.profile : null, this.publicContent); },
     mapPins() { return this.preview ? this.profile.map_pins || [] : this.publicContent?.map_pins || this.profile.map_pins || []; },
     competitors() { return [...new Set([this.profile.favorite_civ, ...(this.profile.competitors || [])].filter(Boolean))]; },
@@ -106,8 +114,11 @@ export default {
     commentAlbumLabel(comment) { return this.episodes.find(episode=>episode.path===comment.page_path)?.title || 'Episode discussion'; },
     async loadContent() {
       const request=this._contentRequest=(this._contentRequest||0)+1;
-      this.publicContent=null; this.contentError=false; this.contentLoading=!!this.profile.id;
+      this.publicContent=null; this.recap=null; this.contentError=false; this.contentLoading=!!this.profile.id;
       if(!this.profile.id) return;
+      getShowcaseRecap(this.client,this.profile.id).then(card=>{
+        if(this._alive && request===this._contentRequest) this.recap=card;
+      }).catch(()=>{});
       try { const content=await getShowcaseContent(this.client,this.profile.id); if(this._alive && request===this._contentRequest) this.publicContent=content; }
       catch { if(this._alive && request===this._contentRequest) this.contentError=true; }
       finally { if(this._alive && request===this._contentRequest) this.contentLoading=false; }

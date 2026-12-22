@@ -1,38 +1,39 @@
 <template>
-  <span class="collection-control" v-if="validScenes">
+  <span class="collection-control" v-if="validEntries">
     <button ref="trigger" type="button" class="collection-icon" :class="{ active: contained, unavailable: !state?.allowed }"
       :aria-describedby="hint && !open && !state?.allowed ? `${popoverId}-hint` : undefined" :aria-label="label" :title="label" :aria-expanded="open" aria-haspopup="dialog"
       @click.stop="open = !open" @keydown.stop @keydown.esc.stop.prevent="open=false;hint=false" @mouseenter="hint=true" @mouseleave="hint=false" @focus="hint=true" @blur="hint=false">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h13M3 6h15M3 9h13v12H3zM20 10v8m-4-4h8" /></svg>
       <span v-if="text">{{ text }}</span>
     </button>
-    <CollectionPopover v-if="hint && !open && !state?.allowed" :anchor="$refs.trigger" :popover-id="`${popoverId}-hint`" title="Scene collections" tooltip @close="hint=false"><p>Scene collections are a supporter feature.</p></CollectionPopover>
+    <CollectionPopover v-if="hint && !open && !state?.allowed" :anchor="$refs.trigger" :popover-id="`${popoverId}-hint`" title="Collections" tooltip @close="hint=false"><p>Creating and editing collections is a supporter feature.</p></CollectionPopover>
     <CollectionPopover v-if="open" :anchor="$refs.trigger" :popover-id="popoverId"
-      :title="state?.allowed ? 'Add to collection' : 'Scene collections'" @close="open = false">
+      :title="state?.allowed ? 'Add to collection' : 'Collections'" @close="open = false">
       <div class="collection-picker">
         <p v-if="!store">The account connection is unavailable. Please try again.</p>
         <p v-else-if="state.loading" role="status">Loading your collections…</p>
         <template v-else-if="state.accessError"><p>Your supporter access could not be checked.</p><button @click="store.refresh()">Check again</button></template>
         <template v-else-if="!state.allowed">
-          <p>{{ state.expired ? 'Your supporter access has ended. Your existing collections are still available.' : 'Scene collections are a supporter feature.' }}</p>
+          <p>{{ state.expired ? 'Your supporter access has ended. Your existing collections are still available.' : 'Creating and editing collections is a supporter feature.' }}</p>
           <router-link to="/support/" class="perks">{{ state.expired ? 'Support CBR again anytime' : 'See supporter perks' }} <ReaderIcon name="next" :size="17" /></router-link>
           <router-link v-if="state.expired" to="/spotlight/?view=collections&library=mine" @click="open=false">My collections</router-link>
-          <template v-if="!state.user"><p>Already a supporter? Sign in with your Ko-fi payment email.</p><EmailSignInForm :scene-number="scenes.length === 1 ? Number(scenes[0].number) : 0" /></template>
+          <template v-if="!state.user"><p>Already a supporter? Sign in with your Ko-fi payment email.</p><EmailSignInForm :scene-number="scenes.length === 1 && !mapTurn ? Number(scenes[0].number) : 0" :return-location="mapTurn ? mapReturnLocation : undefined" /></template>
         </template>
         <template v-else-if="state.error"><p role="status">{{ state.error }}</p><button @click="store.refresh()">Try again</button></template>
         <template v-else>
-          <p class="picker-meta">{{ scenes.length === 1 ? 'Scene ' + scenes[0].number : scenes.length + ' selected scenes' }} · {{ state.rows.length }} / 20 collections</p>
+          <p class="picker-meta">{{ mapTurn ? 'Map turn ' + mapTurn.turn : scenes.length === 1 ? 'Scene ' + scenes[0].number : scenes.length + ' selected scenes' }} · {{ state.rows.length }} / 20 collections</p>
           <p v-if="message" role="status" class="picker-feedback">{{ message }}</p>
+          <router-link v-if="mapTurn && savedId" :to="collectionLink(savedId, true)">Edit collection and add a note <ReaderIcon name="next" :size="16" /></router-link>
           <input v-if="!creating && state.rows.length > 4" v-model="search" type="search" aria-label="Find a collection" placeholder="Find a collection" />
           <div v-if="!creating && choices.length" class="collection-picker-list">
             <button v-for="{row, missing, fits} in choices" :key="row.id" type="button"
               :aria-disabled="busy || !missing || !fits" @click="missing && fits && add(row)">
               <span>
                 <strong>{{ row.title }}</strong>
-                <small>{{ row.is_hidden ? 'Hidden' : row.published ? 'Public' : 'Private' }} · {{ row.scenes.length }} / 100 scenes</small>
+                <small>{{ row.is_hidden ? 'Hidden' : row.published ? 'Public' : 'Private' }} · {{ row.scenes.length }} / 100 entries</small>
               </span>
               <span v-if="!missing" class="saved"><ReaderIcon name="check" :size="16" /> Added</span>
-              <span v-else-if="!fits">{{ row.scenes.length === 100 ? 'Full' : 'Too many scenes' }}</span>
+              <span v-else-if="!fits">{{ row.scenes.length === 100 ? 'Full' : 'Too many entries' }}</span>
               <span v-else><ReaderIcon name="plus" :size="16" /> {{ scenes.length > 1 ? missing : 'Add' }}</span>
             </button>
           </div>
@@ -67,24 +68,27 @@ import { useId } from 'vue';
 import CollectionPopover from './CollectionPopover.vue';
 import EmailSignInForm from '../account/EmailSignInForm.vue';
 import { getCollectionStore } from './collectionStore.js';
-import { sceneKey, validCollectionPath } from './collectionModel.mjs';
+import { collectionEntryKey, collectionLink, collectionMapLink, isMapTurn, validCollectionPath, validMapTurn } from './collectionModel.mjs';
 export default {
   components: { ReaderIcon, CollectionPopover, EmailSignInForm },
   props: { scenes: { type: Array, required: true }, text: { type: String, default: '' } },
+  emits: ['open'],
   setup() { return { popoverId: `collection-${useId()}` }; },
-  data: () => ({ store: null, state: null, open: false, creating: false, search: '', hint: false, busy: false, title: '', message: '' }),
+  data: () => ({ store: null, state: null, open: false, creating: false, search: '', hint: false, busy: false, title: '', message: '', savedId: '' }),
   computed: {
-    validScenes() { return this.scenes.length > 0 && this.scenes.every(s => validCollectionPath(s.path)); },
+    validEntries() { return this.scenes.length > 0 && this.scenes.every(entry => isMapTurn(entry) ? validMapTurn(entry) : validCollectionPath(entry.path)); },
+    mapTurn() { return this.scenes.length === 1 && isMapTurn(this.scenes[0]) ? this.scenes[0] : null; },
     contained() { return this.state?.rows.some(this.includesAll) || false; },
     choices() {
       const query = this.search.trim().toLowerCase();
-      const keys = new Set(this.scenes.map(sceneKey));
+      const keys = new Set(this.scenes.map(collectionEntryKey));
       return this.state.rows.filter(row => row.title.toLowerCase().includes(query)).map(row => {
         const missing = [...keys].filter(key => !this.state.memberships.get(key)?.has(row.id)).length;
         return { row, missing, fits: row.scenes.length + missing <= 100 };
       });
     },
     label() {
+      if (this.mapTurn) return `Save turn ${this.mapTurn.turn} to a collection`;
       if (!this.state?.user) return 'Sign in for scene collections';
       if (!this.state.allowed) return 'Scene collections and supporter perks';
       return this.contained ? 'In a collection · Add to another collection' : 'Add to collection';
@@ -93,17 +97,23 @@ export default {
   watch: {
     open(value) {
       this.hint = false;
-      if (value) { this.message = ''; this.search = ''; this.creating = false; }
+      if (value) { this.message = ''; this.savedId = ''; this.search = ''; this.creating = false; this.$emit('open'); }
     },
-    'state.user.id'() { this.open = false; this.title = ''; this.message = ''; },
+    'state.user.id'() { this.open = false; this.title = ''; this.message = ''; this.savedId = ''; },
     scenes(next, previous) {
-      if (next.length !== previous.length || next.some((scene, i) => sceneKey(scene) !== sceneKey(previous[i]))) this.message = '';
+      if (next.length !== previous.length || next.some((entry, i) => collectionEntryKey(entry) !== collectionEntryKey(previous[i]))) {
+        this.message = '';
+        this.savedId = '';
+        if (this.mapTurn) this.open = false;
+      }
     },
   },
   mounted() { this.store = getCollectionStore(); if(this.store) { this.state = this.store.state; this._release = this.store.retain(); } },
   beforeUnmount() { this._release?.(); },
   methods: {
-    includesAll(row) { return this.scenes.every(s => this.state?.memberships.get(sceneKey(s))?.has(row.id)); },
+    collectionLink,
+    mapReturnLocation() { return new URL(this.$router.resolve(collectionMapLink(this.mapTurn)).href, window.location.origin); },
+    includesAll(row) { return this.scenes.every(entry => this.state?.memberships.get(collectionEntryKey(entry))?.has(row.id)); },
     startCollection() {
       this.message = '';
       this.creating = true;
@@ -116,12 +126,15 @@ export default {
     async add(row) {
       if (this.busy || !this.state.allowed || (!row && !this.title.trim())) return;
       const owner = this.state.user.id;
+      const entries = this.scenes;
       this.busy = true;
       this.message = '';
       try {
-        const saved = await this.store.change('add', row, { title: this.title }, this.scenes);
+        const saved = await this.store.change('add', row, { title: this.title }, entries);
         if (owner !== this.state.user?.id) return;
+        if (this.mapTurn && collectionEntryKey(entries[0]) !== collectionEntryKey(this.mapTurn)) return;
         this.message = 'Added to ' + saved.title + '.';
+        this.savedId = saved.id;
         if (!row) { this.title = ''; this.search = ''; this.finishCreating(); }
       } catch (error) {
         if (owner === this.state.user?.id) this.message = error.message;

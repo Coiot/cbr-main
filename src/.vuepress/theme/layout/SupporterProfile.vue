@@ -72,6 +72,10 @@
             <SceneSelection :key="editorVersion" v-model="draft.scenes" :limit="6" :disabled="!allowed || saving" :episodes="episodes"
               :favourites="favourites" :loading="favouritesLoading" :failed="favouritesError || metadataError"
               @load="loadFavourites" />
+            <ShowcaseRecapEditor :key="user.id" :client="client" :user-id="user.id" :identity="identity"
+              :published="own?.published" :disabled="saving" :editable="allowed" :favourites="favourites"
+              :favourites-loading="favouritesLoading" :favourites-error="favouritesError || metadataError"
+              @account="openAccount" @load-favourites="loadFavourites" @pinned="adoptRecapShowcase" />
             <details class="edit-panel">
               <summary>Shared map pins <span class="edit-count">{{ draft.map_pins.length }} / 100</span></summary>
               <p class="edit-help">Choose which pins to copy from this browser. Unselected pins stay private.</p>
@@ -145,6 +149,7 @@ import { listSavedViews } from '../components/community/map/savedViewsApi.mjs';
 import { getShowcase, loadOwnShowcase, saveShowcase, unpublishShowcase, deleteShowcase, setDirectoryHidden, loadShowcaseAccess } from '../components/supporters/showcaseApi.mjs';
 import { showcaseLink, additionalCompetitors, MAX_SHOWCASE_COMPETITORS, MAX_ADDITIONAL_COMPETITORS, localShowcasePins, showcasePinKey } from '../components/supporters/showcaseModel.mjs';
 import SupporterShowcaseContent from '../components/supporters/SupporterShowcaseContent.vue';
+import ShowcaseRecapEditor from '../components/supporters/ShowcaseRecapEditor.vue';
 import editorGuard from '../components/supporters/editorGuard.js';
 import ReaderIcon from '../components/albums/ReaderIcon.vue';
 import SceneSelection from '../components/supporters/SceneSelection.vue';
@@ -158,7 +163,7 @@ import '../components/supporters/supporterPages.css';
 const blank = () => ({ introduction: '', competitors: [], scenes: [], map_views: [], map_pins: [], published: false });
 export default {
   mixins: [editorGuard],
-  components: { ReaderIcon, SceneSelection, FavoriteCivIcon, FavoriteCivSelect, SupporterShowcaseContent, EmailSignInForm, AlbumsNav },
+  components: { ReaderIcon, SceneSelection, FavoriteCivIcon, FavoriteCivSelect, SupporterShowcaseContent, ShowcaseRecapEditor, EmailSignInForm, AlbumsNav },
   data: () => ({ client: null, user: null, loading: true, error: '', message: '', profile: null, own: null,
     episodes: [], editorVersion: 0, metadataError: false, allowed: false, isShowrunner: false, expired: false, accessError: false, saving: false, directoryHidden: false,
     maxCompetitors: MAX_SHOWCASE_COMPETITORS, maxAdditionalCompetitors: MAX_ADDITIONAL_COMPETITORS, competitorToAdd: '',
@@ -192,6 +197,7 @@ export default {
   },
   beforeUnmount() { this._alive=false; this._request++; this._auth?.unsubscribe(); window.removeEventListener('account-profile-updated',this._identityUpdate); window.removeEventListener('user-settings-synced',this._identityUpdate); document.removeEventListener('visibilitychange',this._visibility); },
   methods: {
+    adoptRecapShowcase(showcase) { if (!this.own) this.own = showcase; },
     togglePreview() {
       this.previewing = !this.previewing;
       this.$nextTick(() => (this.previewing ? this.$refs.back : this.$refs.preview)?.focus());

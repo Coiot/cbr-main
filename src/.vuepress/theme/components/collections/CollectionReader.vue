@@ -15,15 +15,17 @@
       </span>
       <SceneJumpControl :model-value="position + 1" :scene-count="cards.length" :option-labels="jumpLabels" label="Jump to entry" item-label="Entry" select-id="collection-entry-jump" compact @go="jump($event - 1)" />
     </div>
-    <p v-if="metadataLoading" role="status">Loading collection entries…</p>
-    <p v-else-if="!cards.length" role="status">{{ collection.scenes.length ? 'No entries match these filters. Check your season and episode limits.' : 'This collection has no scenes yet.' }}</p>
-    <template v-else>
+    <p v-if="map?.failed" role="status">Saved map turns could not be checked. <button type="button" @click="map.retry()">Try again</button></p>
+    <p v-if="metadataLoading || checkingMap" role="status">Loading collection entries…</p>
+    <p v-else-if="!cards.length && !map?.failed" role="status">{{ collection.scenes.length ? 'No entries match these filters. Check your season and episode limits.' : 'This collection is empty.' }}</p>
+    <template v-else-if="cards.length">
       <div v-if="mode === 'overview'" ref="overview" class="collection-overview">
-        <a v-for="card in cards" :key="card.id" :href="hashFor(card.entryNumber)" class="collection-overview-card" :aria-label="`Read entry ${card.entryNumber}: ${card.title}, ${albumLabel(card)}, Scene ${card.sceneNumber}`" @click.prevent="openEntry(card)">
+        <a v-for="card in cards" :key="card.id" :href="hashFor(card.entryNumber)" class="collection-overview-card" :aria-label="`Read entry ${card.entryNumber}: ${card.title}, ${sourceLabel(card)}`" @click.prevent="openEntry(card)">
           <img v-if="card.previewUrl" :src="$assetUrl(card.previewUrl)" alt="" loading="lazy" decoding="async" />
+          <span v-else-if="isMapTurn(card)" class="collection-map-cover" aria-hidden="true"><ReaderIcon name="map" :size="32" /></span>
           <span class="entry-index" aria-hidden="true">{{ card.entryNumber }}</span>
           <span class="collection-overview-text">
-            <span class="collection-entry-kicker">S{{ card.season.slice(1) }} · {{ albumLabel(card) }} · Scene {{ card.sceneNumber }}</span>
+            <span class="collection-entry-kicker">S{{ card.season.slice(1) }} · {{ sourceLabel(card) }}</span>
             <strong>{{ card.title }}</strong>
           </span>
         </a>
@@ -51,18 +53,27 @@ import CinematicFullscreen from '../albums/CinematicFullscreen.vue';
 import SceneJumpControl from '../albums/SceneJumpControl.vue';
 import CollectionEntry from './CollectionEntry.vue';
 import { sceneAlbumLabel } from '../spotlight/spotlightModel.mjs';
+import { isMapTurn } from './collectionModel.mjs';
 import { safeLocalStorage } from '../../browserStorage.mjs';
 import { collectionEntries, createCollectionSceneLoader, entryHash, entryNumberFromHash, retainedEntryIndex, readingMode } from './collectionReading.mjs';
 const emptyState = Object.freeze({ status: 'idle', content: null });
 export default {
   components: { ReaderIcon, SceneCarousel, CinematicFullscreen, SceneJumpControl, CollectionEntry },
-  props: { collection: Object, episodes: Array, metadataLoading: Boolean },
+  props: { collection: Object, episodes: Array, map: Object, metadataLoading: Boolean },
   data: () => ({ mode: 'vertical', lastReadingMode: 'vertical', position: 0, fullscreen: false, narrationLayout: 'side', sceneStates: {}, views: [{ id: 'vertical', label: 'Scroll', icon: 'scroll' }, { id: 'horizontal', label: 'Slides', icon: 'slides' }, { id: 'overview', label: 'Overview', icon: 'layers' }] }),
   computed: {
-    cards() { return collectionEntries(this.episodes, this.collection.scenes); },
+    checkingMap() { return !this.map?.active && !this.map?.failed && this.collection.scenes.some(isMapTurn); },
+    cards() { return this.checkingMap ? [] : collectionEntries(this.episodes, this.collection.scenes, '', 'all', this.map); },
     active() { return this.cards[this.position]; },
-    jumpLabels() { return this.cards.map(card => `${card.entryNumber}. ${sceneAlbumLabel(card)} — ${card.title}`); },
-    viewerScenes() { return this.cards.map(card => ({ ...this.stateFor(card).content, slide_url: this.stateFor(card).content?.slide_url || card.previewUrl, scene_title: `${card.title} — Season ${card.season.slice(1)}, ${sceneAlbumLabel(card)}`, _entry: card })); },
+    jumpLabels() { return this.cards.map(card => `${card.entryNumber}. ${this.sourceLabel(card)} · ${card.title}`); },
+    viewerScenes() {
+      return this.cards.map(card => {
+        const content = this.stateFor(card).content;
+        return { ...content, slide_url: content?.slide_url || card.previewUrl,
+          scene_title: `${card.title} · Season ${card.season.slice(1)}, ${this.sourceLabel(card)}`,
+          ...(isMapTurn(card) ? { media_placeholder: { icon: 'map', label: `Map turn ${card.turn}` } } : {}), _entry: card };
+      });
+    },
   },
   watch: {
     cards(next, previous) { this.reconcileCards(next, previous); },
@@ -93,7 +104,8 @@ export default {
     window.removeEventListener('user-settings-updated', this.onSettings); document.removeEventListener('keydown', this.onViewerKeydown);
   },
   methods: {
-    albumLabel: sceneAlbumLabel, hashFor: entryHash,
+    isMapTurn, hashFor: entryHash,
+    sourceLabel(card) { return isMapTurn(card) ? `Episode ${card.episode} · Map` : `${sceneAlbumLabel(card)} · Scene ${card.sceneNumber}`; },
     viewerKey(scene) { return scene._entry.id; },
     stateFor(card) { return this.sceneStates[card?.id] || emptyState; },
     albumFor(card) { return this.episodes.find(album => album.path === card?.path); },
@@ -112,7 +124,7 @@ export default {
       });
     },
     async ensureEntry(card, retry = false) {
-      if (!this._alive || !card || !this.cards.some(item => item.id === card.id)) return;
+      if (!this._alive || !card || isMapTurn(card) || !this.cards.some(item => item.id === card.id)) return;
       const existing = this.stateFor(card);
       if (existing.status === 'ready' || existing.status === 'loading' || (existing.status === 'error' && !retry)) return;
       this.sceneStates[card.id] = { status: 'loading', content: null };
@@ -289,6 +301,7 @@ export default {
 .collection-overview-card { display:block; position:relative; overflow:hidden; border:var(--line); border-radius:.95rem; background:var(--panel-bg-color); color:var(--panel-text-color); text-decoration:none; }
 .collection-overview-card:hover { border-color:var(--field-label-color); }
 .collection-overview-card img { display:block; inline-size:100%; aspect-ratio:16/9; object-fit:cover; }
+.collection-map-cover { display:grid; place-items:center; inline-size:100%; aspect-ratio:16/9; background:var(--panel-bg-soft-color); color:var(--field-label-color); }
 .collection-overview-text { display:grid; gap:.5rem; padding:1rem; overflow-wrap:anywhere; }
 .entry-index {
   position:absolute; inset: .65rem auto auto .65rem; display:grid; place-items:center;
@@ -296,7 +309,7 @@ export default {
   font-size:.97rem; font-weight:800; font-variant-numeric:tabular-nums;
   clip-path:polygon(20% 0,80% 0,100% 20%,100% 80%,80% 100%,20% 100%,0 80%,0 20%);
 }
-.collection-overview-card:not(:has(img)) .collection-overview-text { padding-inline-start:3.6rem; }
+.collection-overview-card:not(:has(img, .collection-map-cover)) .collection-overview-text { padding-inline-start:3.6rem; }
 .collection-entry-kicker { font-size:.8rem; color:var(--field-label-color); font-weight:700; letter-spacing:.045em; text-transform:uppercase; }
 .collection-overview-text strong { font-size:1.24rem; line-height:1.18; color:var(--panel-text-color); }
 .collection-vertical-entry { scroll-margin-block-start:6rem; min-block-size:24rem; border-block-end:1px solid var(--panel-border-color); margin-block-end:2rem; }

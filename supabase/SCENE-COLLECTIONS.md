@@ -4,23 +4,24 @@ Supporters curate named collections independently of reactions and bookmarks. An
 
 ## Installation
 
-Apply `sql/scene-collections.sql` after `supporter-access.sql` and `supporter-showcases.sql`, then deploy the website. For an existing installation, also apply `sql/scene-collections-power-rankings.sql` to allow power-ranking scene references. The migration is repeatable and does not rewrite existing reactions, settings, showcases, or payment data. Run `tests/scene-collections.sql` as postgres: its fictional users, grants, and collections are rolled back.
+Apply `sql/scene-collections.sql` after `supporter-access.sql` and `supporter-showcases.sql`. Apply `sql/scene-collections-power-rankings.sql` for power-ranking references, then `sql/scene-collections-map-turns.sql` once `map-official-timeline.sql` is installed. Deploy the website after the database migration. Run `tests/scene-collections.sql` for the existing collection rules and `tests/scene-collections-map-turns.sql` in a disposable database for mixed entries and published-map validation.
 
 ## Behaviour and bounds
 
-- Up to 20 collections per account; 100 distinct scenes per collection.
-- Titles: 80 characters; descriptions: 600; optional scene notes: 400.
+- Up to 20 collections per account and 100 distinct entries per collection. Each entry is a scene or a published turn on the official map.
+- Titles allow 80 characters, descriptions allow 600, and each entry can have a note of up to 400 characters.
 - Private by default; explicit publication. Public titles/descriptions may contain spoilers. Reader season/episode limits remove later scenes and their notes together.
-- Scene ordering supports drag handles and keyboard/touch Move up/Move down buttons. Favourites can be selected in the editor or added in bulk from Spotlight.
+- Use **Save turn** on the official map to add its current turn to an existing or new collection. A map entry stores its game history and turn. Its link opens that exact position as further turns are published.
+- Scenes and map turns share the editor’s notes, drag handles, and Move up and Move down buttons. Favourites can be selected in the editor or added in bulk from Spotlight.
 - All owned public collections appear automatically on a published supporter showcase. Up to three can be highlighted to appear first. Making a collection private or hiding/removing it immediately removes it from public APIs and showcase listings. Apply `showcase-public-content.sql` for the complete public showcase listing.
 - Supporter access is required for creation, additions, edits, publication, and featuring. Existing collections remain readable after expiry; owners can always make them private or delete them.
 - Collections support episode albums and power-ranking albums, including rankings 0. PR previews and read-through identify the original power rankings; the episode spoiler limit applies to the corresponding PR number too. Spotlight discovery remains episode-only.
-- Only scene references and notes are stored. Original images/narration come from existing release data and CDN assets. Episode payloads are fetched on demand during read-through and cached for that reader component.
+- Entries store references and notes. Original images and narration come from existing release data and CDN assets. Episode payloads are fetched on demand and cached for the reader. Map entries use the current public map episode boundaries and hide their notes with the links when those turns fall outside the reader’s filters. When progress filtering is on, a map turn becomes visible after its episode is complete.
 - Unknown, removed, or unreleased scene references are omitted from previews/read-through, retained in the owner editor for cleanup.
 
 ## Data and security
 
-`scene_collections` has owner-only SELECT RLS. Anonymous clients cannot read it. Authenticated clients have no direct INSERT, UPDATE, or DELETE privilege. `change_scene_collection` checks the authenticated owner and verified supporter status, serializes owner changes with a transaction advisory lock, and enforces limits. Whole-editor saves require a matching revision; atomic additions merge new scenes without overwriting current notes/order. Privacy and deletion operations affect only the owner's row and do not require active support.
+`scene_collections` has owner-only SELECT RLS. Anonymous clients cannot read it. Authenticated clients have no direct INSERT, UPDATE, or DELETE privilege. `change_scene_collection` checks the authenticated owner and verified supporter status, serializes owner changes with a transaction advisory lock, and enforces limits. Whole-editor saves require a matching revision. Atomic additions merge entries with their existing notes and order intact, and new map references must fall within a published timeline. Privacy and deletion operations affect only the owner's row and do not require active support.
 
 `get_scene_collection` and `list_scene_collections` expose only published, non-hidden content and safe display names. They never return payment identities, email addresses, account settings, or private favourites. Lists paginate on the server, 24 at a time. Public profile integration uses the published showcase UUID, not an account's payment identity.
 

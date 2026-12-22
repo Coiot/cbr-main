@@ -16,6 +16,7 @@
       <template #map-entry><slot name="map-entry" /></template>
       <template #map-status>
         <span class="map-current">{{ currentEpisode ? 'Episode ' + currentEpisode.episode + ' · ' : '' }}Turn {{turn}}</span>
+        <CollectionButton v-if="collectionTurns" :scenes="collectionTurns" text="Save turn" @open="pause()" />
         <slot name="map-status" />
       </template>
       <template #map-tools><MapFinder /></template>
@@ -67,10 +68,11 @@ import {viewLayerMethods} from './viewLayerSession.mjs';
 import {emptyViewLayer} from '../../../../../shared/mapViewLayers.mjs';
 import exploreSession from './exploreSession.js';
 import MapFinder from './MapFinder.vue';
+import CollectionButton from '../../collections/CollectionButton.vue';
 import './explorer.css';
 export default {
   mixins:[exploreSession],
-  components:{MapFinder,CommunityTileMapGrid,MapTimelineToolbar,TimelineReplayPanel,MapTileNotes},
+  components:{MapFinder,CommunityTileMapGrid,MapTimelineToolbar,TimelineReplayPanel,MapTileNotes,CollectionButton},
   provide() {
     return { mapTimeline:this, historyMap: {
       source: () => this.source?.preview ? null : this.source?.source,
@@ -90,6 +92,10 @@ export default {
     bookmarks(){return timelineBookmarks(this.confirmedMarkers,this.displayEnd);},
     dataReleaseId(){return this.publicReleaseId||this.releaseId;},
     bookmark(){return this.bookmarks.find(b=>b.turn===this.turn);},
+    collectionTurns() {
+      if (this.preview || !this.publicReleaseId || this.frame?.turn !== this.turn || this.turn > this.displayEnd || this.turn > this.publicEndTurn) return null;
+      return [{ type: 'map', history: this.release.history, turn: this.turn }];
+    },
     changedTiles(){return this.comparison&&this.frame?this.frame.owners.reduce((n,o,i)=>n+Number(o!==this.comparison.owners[i]),0):0;}
   },
   watch:{

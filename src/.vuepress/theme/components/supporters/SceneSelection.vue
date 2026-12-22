@@ -1,10 +1,10 @@
 <template>
   <fieldset class="edit-panel scene-selection" :disabled="disabled">
     <legend class="edit-heading">
-      {{ notes ? 'Scenes' : 'Moments worth another look' }}
+      {{ notes ? 'Collection entries' : 'Moments worth another look' }}
       <span class="edit-count">{{ scenes.length }} / {{ limit }}</span>
     </legend>
-    <p class="edit-help">{{ notes ? 'Add scenes while reading or choose from your favourites. Drag to reorder or use the arrows.' : 'Choose up to six starred or hearted scenes. Your other favourites stay private.' }}</p>
+    <p class="edit-help">{{ notes ? 'Add scenes while reading or from your favourites. Use Save turn on the map to add a map turn. Drag entries to reorder them or use the arrows.' : 'Choose up to six starred or hearted scenes. Your other favourites stay private.' }}</p>
 
     <button type="button" class="browse" :aria-expanded="open" @click="togglePicker">
       <ReaderIcon name="star" /> {{ open ? 'Close favourites' : 'Choose from favourites' }}
@@ -31,28 +31,32 @@
         </div>
       </template>
     </div>
-    <p v-if="full" class="edit-help">Limit reached. Remove a scene to add another.</p>
-    <p v-else-if="!scenes.length && !open" class="edit-help">No scenes selected yet.</p>
+    <p v-if="full" class="edit-help">Limit reached. Remove {{ notes ? 'an entry' : 'a scene' }} to add another.</p>
+    <p v-else-if="!scenes.length && !open" class="edit-help">{{ notes ? 'This collection is empty.' : 'No scenes selected yet.' }}</p>
     <p v-if="activity" class="activity" :class="{ undoable: removed }" role="status">{{ activity }}
       <button v-if="removed && !full" type="button" @click="undo">Undo removal</button>
     </p>
     <ol v-if="scenes.length" class="scene-rows">
-      <li v-for="(scene, index) in scenes" :key="sceneKey(scene)" :class="{ target: dragTarget === index }"
+      <li v-for="(scene, index) in scenes" :key="collectionEntryKey(scene)" :class="{ target: dragTarget === index }"
         @dragover.prevent="dragTarget = dragged === null ? null : index" @dragleave="dragTarget = null"
         @drop.prevent="drop(index)">
         <div class="scene-line">
           <span class="position" :draggable="!disabled" title="Drag to reorder"
             @dragstart="dragStart($event, index)" @dragend="endDrag">{{ index + 1 }}</span>
-          <router-link :to="sceneKey(scene)" class="scene-title">
+          <router-link v-if="isMapTurn(scene)" :to="collectionMapLink(scene)" class="scene-title">
+            <strong>Turn {{ scene.turn }}</strong>
+            <small>Official map</small>
+          </router-link>
+          <router-link v-else :to="sceneKey(scene)" class="scene-title">
             <strong>{{ cards.get(sceneKey(scene))?.title || 'Scene ' + scene.number }}</strong>
             <small>{{ cards.has(sceneKey(scene)) ? source(cards.get(sceneKey(scene))) : scene.path }}</small>
           </router-link>
           <div class="row-actions">
-            <button type="button" :aria-disabled="!index" :aria-label="'Move scene ' + (index+1) + ' up'"
+            <button type="button" :aria-disabled="!index" :aria-label="`Move ${itemLabel} ${index + 1} up`"
               title="Move up" @click="move(index,index-1)"><ReaderIcon name="top" /></button>
-            <button type="button" :aria-disabled="index === scenes.length-1" :aria-label="'Move scene ' + (index+1) + ' down'"
+            <button type="button" :aria-disabled="index === scenes.length-1" :aria-label="`Move ${itemLabel} ${index + 1} down`"
               title="Move down" @click="move(index,index+1)"><ReaderIcon name="down" /></button>
-            <button type="button" class="danger" :aria-label="'Remove scene ' + (index+1)"
+            <button type="button" class="danger" :aria-label="`Remove ${itemLabel} ${index + 1}`"
               title="Remove scene" @click="remove(index)"><ReaderIcon name="close" /></button>
           </div>
         </div>
@@ -72,7 +76,7 @@ import { computed, ref, watch, nextTick } from 'vue';
 import ReaderIcon from '../albums/ReaderIcon.vue';
 import { sceneAlbumLabel } from '../spotlight/spotlightModel.mjs';
 import { sceneCards, sceneKey } from './showcaseModel.mjs';
-import { moveScene } from '../collections/collectionModel.mjs';
+import { collectionEntryKey, collectionMapLink, isMapTurn, moveScene } from '../collections/collectionModel.mjs';
 
 const scenes = defineModel({ type: Array, required: true });
 const props = defineProps({
@@ -82,8 +86,9 @@ const props = defineProps({
 const emit = defineEmits(['load']);
 const open = ref(false), query = ref(''), search = ref(null), shown = ref(40);
 const dragged = ref(null), dragTarget = ref(null), removed = ref(null), activity = ref('');
-const selected = computed(() => new Set(scenes.value.map(sceneKey)));
+const selected = computed(() => new Set(scenes.value.map(collectionEntryKey)));
 const full = computed(() => scenes.value.length >= props.limit);
+const itemLabel = computed(() => props.notes ? 'entry' : 'scene');
 const cards = computed(() => new Map(sceneCards(props.episodes, scenes.value).map(c => [c.id, c])));
 const source = card => sceneAlbumLabel(card, true) + ' · Scene ' + card.sceneNumber;
 const matches = computed(() => {
@@ -109,7 +114,7 @@ function add(card) {
 function move(from, to) {
   if (props.disabled || to < 0 || to >= scenes.value.length || from === to) return;
   scenes.value = moveScene(scenes.value, from, to);
-  activity.value = 'Moved scene ' + (from + 1) + ' to position ' + (to + 1) + '.';
+  activity.value = `Moved ${itemLabel.value} ${from + 1} to position ${to + 1}.`;
   removed.value = null;
 }
 function dragStart(event, index) {
@@ -124,14 +129,14 @@ function drop(index) {
 }
 function remove(index) {
   removed.value = { index, scene: scenes.value.splice(index, 1)[0] };
-  activity.value = 'Removed scene ' + (index + 1) + '.';
+  activity.value = `Removed ${itemLabel.value} ${index + 1}.`;
 }
 function undo() {
   if (full.value || !removed.value) return;
   const { index, scene } = removed.value;
   scenes.value.splice(index, 0, scene);
   removed.value = null;
-  activity.value = 'Scene restored.';
+  activity.value = props.notes ? 'Entry restored.' : 'Scene restored.';
 }
 </script>
 

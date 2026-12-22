@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blankCollection, normalizeCollection, collectionScenes, moveScene, sceneKey, collectionLink, buildCollectionAlbums, validCollectionPath } from '../../src/.vuepress/theme/components/collections/collectionModel.mjs';
+import { blankCollection, normalizeCollection, collectionScenes, moveScene, sceneKey, collectionEntryKey, collectionLink, buildCollectionAlbums, validCollectionPath } from '../../src/.vuepress/theme/components/collections/collectionModel.mjs';
 import { changeCollection, getCollection, listCollections } from '../../src/.vuepress/theme/components/collections/collectionApi.mjs';
 const id='00000000-0000-4000-8000-000000000001';
 const first={path:'/albums/s5/Episode1/',number:1,note:'First note'},later={path:'/albums/s5/Episode34/',number:2,note:'Later spoiler'};
+const mapTurn={type:'map',history:'1b2e60b1-2312-4cb1-aab0-0e6a7d965bd2',turn:0,note:'Watch this front'};
 test('collections normalize only intended fields and reject duplicates, unsafe references and oversized drafts',()=>{
  const draft=normalizeCollection({...blankCollection(),title:'  Japan  ',scenes:[first],user_id:'private',published:false,featured:true});
  assert.deepEqual(draft,{title:'Japan',description:'',scenes:[first],published:false,featured:false});
@@ -35,6 +36,23 @@ test('atomic additions do not send an old scene array; saves send revision and r
  await assert.rejects(changeCollection(failed('40001'),'save',{id,revision:1},{title:'Test'}),/changed in another tab/);
  await assert.rejects(changeCollection(failed('42501'),'add',{id},{},[first]),/current supporter access/);
  await assert.rejects(listCollections(failed('XX000')),error=>!error.message.includes('private details'));
+});
+
+test('map turns keep their exact history and turn zero in mixed drafts and atomic adds',async()=>{
+ const entries=[first,mapTurn,later];
+ const reordered=moveScene(entries,1,0);
+ const changed={...mapTurn,history:mapTurn.history.toUpperCase(),note:'  Watch this front  ',url:'https://example.test'};
+ assert.deepEqual(normalizeCollection({title:'Borders',scenes:[changed,...reordered.slice(1)]}).scenes,[mapTurn,first,later]);
+ for(const bad of [{...mapTurn,turn:-1},{...mapTurn,turn:1.5},{...mapTurn,history:'another timeline'},{...mapTurn,note:'x'.repeat(401)}]) {
+   assert.throws(()=>normalizeCollection({title:'Borders',scenes:[bad]}));
+ }
+ assert.throws(()=>normalizeCollection({title:'Borders',scenes:[mapTurn,changed]}),/distinct entries/);
+ const client={rpc:async(name,args)=>{
+   assert.equal(name,'change_scene_collection');
+   assert.deepEqual(args.p_scenes,[mapTurn]);
+   return {data:{id}};
+ }};
+ await changeCollection(client,'add',{id,revision:4},{},[changed]);
 });
 
 import { createCollectionStore } from '../../src/.vuepress/theme/components/collections/collectionStore.js';
@@ -96,6 +114,24 @@ test('Hyksos seed selects all 33 exact titles in ranking order, including openin
 });
 
 import { collectionEntries, createCollectionSceneLoader, entryNumberFromHash, readingMode, retainedEntryIndex } from '../../src/.vuepress/theme/components/collections/collectionReading.mjs';
+test('mixed collection readers preserve their order and hide map notes beyond the published and reading limits',()=>{
+ const albums=[{path:first.path,season:'s5',number:1,title:'First',scenes:[{number:1,title:'Opening'}]}];
+ const laterMap={...mapTurn,turn:40,note:'Next episode spoiler'};
+ const wrongHistory={...mapTurn,history:'09b435fb-2ac9-4a5e-a490-c3a25d68f4fd',note:'Different timeline'};
+ const selections=[mapTurn,first,laterMap,wrongHistory,{...mapTurn,turn:80}];
+ const active={history:mapTurn.history,first_turn:0,last_turn:60,bookmarks:[{episode:'1',turn:30},{episode:'2',turn:60}]};
+ const scope={season:'s5',through:'all',from:'all',episode:'all',completed:null};
+ const all=collectionEntries(albums,selections,'','all',{active,scope});
+ assert.deepEqual(all.map(card=>card.entryNumber),[1,2,3]);
+ assert.deepEqual(all[0].to,{path:'/community-tile-map/',query:{snapshot:collectionEntryKey(mapTurn)}});
+ assert.equal(all[0].note,mapTurn.note);
+ for(const bounds of [{completed:1},{through:'1'},{episode:'1'}]) {
+   const visible=collectionEntries(albums,selections,'','all',{active,scope:{...scope,...bounds}});
+   assert.deepEqual(visible.map(card=>card.entryNumber),[1,2]);
+   assert.ok(!JSON.stringify(visible).includes(laterMap.note));
+ }
+ assert.deepEqual(collectionEntries(albums,selections).map(card=>card.entryNumber),[2]);
+});
 test('collection entry links retain original positions and notes stay behind spoiler filters',()=>{
  const albums=[{path:first.path,season:'s5',number:1,scenes:[{number:1,title:'Opening'}]},{path:later.path,season:'s5',number:34,scenes:[{number:2,title:'Later'}]}];
  const cards=collectionEntries(albums,[later,first],'s5','1');

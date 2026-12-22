@@ -45,7 +45,7 @@
       </div>
     </template>
 
-    <SceneCollections v-if="collectionView" :episodes="eligible" :preview-loading="waiting" :preview-error="error"
+    <SceneCollections v-if="collectionView" :episodes="eligible" :map="collectionMap" :preview-loading="waiting" :preview-error="error"
       @collection="collection = $event" @open-account="openAccount" />
     <div v-else-if="error" class="notice" role="alert">{{ error.message }} <button @click="error.retry()">Try again</button></div>
     <section v-else-if="ready && personal && !userId" class="empty">
@@ -176,7 +176,7 @@ const page = ref(null);
 const seed = ref('');
 const { ready, preferences, collectionView, collection, filters, season, personal, statistics, seasons, numbers, ceilings, civilizations, change,
   account, userId, myReactions, starPending, writeError, toggleStar, community, eligible, results,
-  maxComplete, statsEpisodes, protectedMode, waiting, error } = useSpotlight(seed);
+  maxComplete, statsEpisodes, protectedMode, waiting, error, collectionMap } = useSpotlight(seed);
 const { rows, updatedAt, loading: refreshing, failed: communityFailed, refresh } = community;
 
 const filterPanel = ref(null);

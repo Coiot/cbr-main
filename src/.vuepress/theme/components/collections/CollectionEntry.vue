@@ -5,29 +5,33 @@
       <img :src="$assetUrl(image)" :alt="card.title" loading="lazy" decoding="async" />
     </button>
     <div class="collection-entry-text">
-      <p class="collection-entry-source">Season {{ card.season.slice(1) }} · {{ albumLabel(card) }} · Scene {{ card.sceneNumber }}</p>
+      <p v-if="isMapTurn(card)" class="collection-entry-source">Season {{ card.season.slice(1) }} · Episode {{ card.episode }} · Official map</p>
+      <p v-else class="collection-entry-source">Season {{ card.season.slice(1) }} · {{ albumLabel(card) }} · Scene {{ card.sceneNumber }}</p>
       <h2 tabindex="-1">{{ card.entryNumber }}. {{ card.title }}</h2>
-      <p v-if="narrator" class="collection-entry-narrator">Narrated by {{ narrator }}</p>
-      <p v-if="status !== 'ready' && status !== 'error'" class="collection-entry-status" :role="status === 'loading' ? 'status' : undefined">Loading narration…</p>
-      <div v-else-if="status === 'error'" class="collection-entry-status"><p role="status">This entry could not be loaded.</p><button type="button" @click="$emit('retry')">Try again</button></div>
-      <template v-else>
-        <div class="collection-entry-narration" v-html="content.narration"></div>
-        <div v-if="content.reporter" class="collection-entry-reporter" v-html="content.reporter"></div>
+      <template v-if="!isMapTurn(card)">
+        <p v-if="narrator" class="collection-entry-narrator">Narrated by {{ narrator }}</p>
+        <p v-if="status !== 'ready' && status !== 'error'" class="collection-entry-status" :role="status === 'loading' ? 'status' : undefined">Loading narration…</p>
+        <div v-else-if="status === 'error'" class="collection-entry-status"><p role="status">This entry could not be loaded.</p><button type="button" @click="$emit('retry')">Try again</button></div>
+        <template v-else>
+          <div class="collection-entry-narration" v-html="content.narration"></div>
+          <div v-if="content.reporter" class="collection-entry-reporter" v-html="content.reporter"></div>
+        </template>
       </template>
       <p v-if="card.note" class="collection-entry-note"><strong>Curator’s note</strong><br />{{ card.note }}</p>
-      <router-link class="collection-entry-original" :to="card.to">Open original album</router-link>
+      <router-link class="collection-entry-original" :to="card.to">{{ isMapTurn(card) ? `Open map at turn ${card.turn}` : 'Open original album' }}</router-link>
     </div>
   </article>
 </template>
 <script>
 import SupporterRecognition from '../supporters/SupporterRecognition.vue';
 import { sceneAlbumLabel } from '../spotlight/spotlightModel.mjs';
+import { isMapTurn } from './collectionModel.mjs';
 export default {
   components: { SupporterRecognition },
   props: { card: { type: Object, required: true }, content: Object, status: String, narrator: String, media: { type: Boolean, default: true } },
   emits: ['retry', 'enlarge'],
   computed: { image() { return this.content?.slide_svg || this.content?.slide_url || this.card.previewUrl; } },
-  methods: { albumLabel: sceneAlbumLabel },
+  methods: { albumLabel: sceneAlbumLabel, isMapTurn },
 };
 </script>
 <style scoped>

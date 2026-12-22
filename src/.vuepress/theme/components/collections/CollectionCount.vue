@@ -4,7 +4,7 @@
       <path d="M1 11 12 11 12 6 22 6 22 1H42V6H52V11H63V57L32 71 1 57Z" />
     </svg>
     <strong>{{ count }}</strong>
-    <span>{{ count === 1 ? 'scene' : 'scenes' }}</span>
+    <span>{{ count === 1 ? 'entry' : 'entries' }}</span>
   </span>
 </template>
 

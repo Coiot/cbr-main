@@ -13,6 +13,7 @@ Apply these migrations in order (existing installations already have the first t
 5. `sql/showcase-competitor-limit.sql`.
 6. `sql/showcase-public-content.sql`.
 7. `sql/showcase-showrunner-roster.sql`.
+8. `sql/supporter-showcase-recaps.sql`.
 
 `supporter-showcases.sql` is applied to production project `ndgkvyldchkgyyoaeukt`. The rollback-only `tests/supporter-showcases.sql` suite passed both locally on PostgreSQL 17 and in production. Final verification found zero showcase test accounts/grants or published fixtures, with RLS enabled. Public API verification returned 34 named entries and one anonymous acknowledgement; direct owner-table and private credit RPC reads were rejected. The website UI still requires publication through the normal release process.
 
@@ -31,6 +32,12 @@ New SVG artwork includes a visible directory URL and an SVG anchor. Album narrat
 Run `npm run test:site` and a VuePress production build. Run `tests/supporter-showcases.sql` as an administrator; it manages its own transaction and rolls back all fixtures. The existing credit suite should continue to pass when run in a rollback-only transaction. Browser previews use fictional in-memory accounts for publishing/follow tests and never send sign-in emails or create persistent production profiles.
 
 Verification: 155 site tests and a 573-page production build passed. Safari covered editing, preview, publication, guest sign-in placement, following with an account, and an actual episode credits link. Firefox covered the 320px layout, light/dark themes, and access expiry on tab return. Chromium was unavailable in this environment. No production showcase or follow fixtures were retained.
+
+## Recap cards
+
+**My showcase → Showcase recap card** lets current supporters choose a starred or hearted scene, preview their favourite civ’s colours and crest, download a PNG, and pin the card. The PNG and the pinned card use the same scene and settled score. A published card links to the exact scene. Pinning from a new account creates a private showcase draft, which the owner can publish separately. An owner can remove a pin after supporter access expires.
+
+The Exchange server supplies aggregate counts from reviewed, released Inbox rounds for the signed-in reader. The private score counts correct and answered, settled predictions and reports void picks separately. Pinning snapshots that aggregate and the chosen scene. Future scores are private until the owner updates the pin. While the Exchange runs on loopback, opening the editor there refreshes the record. The static site reads the stored account record without loading the Exchange. Run `tests/supporter-showcase-recaps.sql` in a disposable database to check owner, public, expired and service-role access.
 
 ## Showrunner showcases
 

@@ -27,6 +27,7 @@
         @click="goToSlide(index)"
       >
         <span v-if="index >= visibleThrough" class="concealed"><SpoilerBadge concealed placement="inline" label="Unread scene" /> {{ index + 1 }}</span>
+        <ReaderIcon v-else-if="scene.media_placeholder" :name="scene.media_placeholder.icon" :size="24" />
         <img v-else
           :src="sceneImage(scene)"
           alt=""
@@ -67,6 +68,10 @@
         >
           <SupporterRecognition v-if="activeScene.supporter_credits" v-bind="activeScene.supporter_credits"
             class="scene-credits" />
+          <div v-else-if="activeScene.media_placeholder" class="scene-media-placeholder">
+            <ReaderIcon :name="activeScene.media_placeholder.icon" :size="42" />
+            <span>{{ activeScene.media_placeholder.label }}</span>
+          </div>
           <slot v-else
             name="media"
             :scene="activeScene"
@@ -114,10 +119,11 @@
 import SceneImage from "./SceneImage.vue";
 import SupporterRecognition from "../supporters/SupporterRecognition.vue";
 import { sceneLabel } from "../../../../shared/episode.mjs";
+import ReaderIcon from './ReaderIcon.vue';
 
 export default {
   name: "SceneCarousel",
-  components: { SceneImage, SupporterRecognition },
+  components: { ReaderIcon, SceneImage, SupporterRecognition },
   emits: ["change"],
   props: {
     scenes: {
@@ -383,6 +389,18 @@ export default {
 .scene-carousel-active {
   inline-size: 100%;
   block-size: 100%;
+}
+
+.scene-carousel-thumbnail > svg { color: var(--accent-color); vertical-align: middle; }
+.scene-media-placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .55rem;
+  block-size: 100%;
+  background: var(--panel-bg-soft-color);
+  color: var(--field-label-color);
+  font-weight: 700;
 }
 
 /* Credits replace the image slot, including the fullscreen zoom surface. */

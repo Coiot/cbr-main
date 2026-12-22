@@ -1,20 +1,44 @@
 import { normalizePath, buildEpisodes } from '../spotlight/spotlightModel.mjs';
 import { sceneCards, sceneKey, validPublicId } from '../supporters/showcaseModel.mjs';
+import { timelineSource } from '../community/official/mapReleaseApi.mjs';
 export { sceneKey };
+// The official map currently publishes the Season 5 timeline.
+export const collectionMapSeason = 's5';
 export const validCollectionPath = path => /^\/albums\/(?:s\d+\/[A-Za-z0-9._-]+|pr\/s\d+pr\d+)\/$/.test(path);
 export const collectionLink = (id, edit = false) => validPublicId(id) ? `/collections/?id=${id}${edit ? '&edit=1' : ''}` : '/collections/';
 export const blankCollection = () => ({ title: '', description: '', scenes: [], published: false, featured: false });
+export const isMapTurn = entry => entry?.type === 'map';
+export const validMapTurn = entry => isMapTurn(entry) && typeof entry.history === 'string' && validPublicId(entry.history) &&
+  Number.isInteger(entry.turn) && entry.turn >= 0 && entry.turn <= 100000;
+export const collectionEntryKey = entry => isMapTurn(entry)
+  ? timelineSource(String(entry.history).toLowerCase(), entry.turn) : sceneKey(entry);
+export const collectionMapLink = entry => ({ path: '/community-tile-map/', query: { snapshot: collectionEntryKey(entry) } });
+export const collectionEntryCount = count => `${count} ${count === 1 ? 'entry' : 'entries'}`;
+
+export function normalizeCollectionEntry(entry) {
+  const note = String(entry.note || '').trim();
+  if (isMapTurn(entry)) {
+    if (validMapTurn(entry) && note.length <= 400) return { type: 'map', history: entry.history.toLowerCase(), turn: entry.turn, note };
+  } else {
+    const path = normalizePath(entry.path), number = Number(entry.number);
+    if (validCollectionPath(path) && Number.isInteger(number) && number >= 1 && number <= 99999 && note.length <= 400) {
+      return { path, number, note };
+    }
+  }
+  throw new Error('Choose a valid scene or published map turn and use at most 400 characters for each note.');
+}
+
 export function normalizeCollection(draft) {
   const title = String(draft.title || '').trim(), description = String(draft.description || '').trim();
-  const scenes = (draft.scenes || []).map(s => ({ path: normalizePath(s.path), number: Number(s.number), note: String(s.note || '').trim() }));
+  const scenes = (draft.scenes || []).map(normalizeCollectionEntry);
   if (!title || title.length > 80 || description.length > 600 || scenes.length > 100
-    || new Set(scenes.map(sceneKey)).size !== scenes.length
-    || scenes.some(s => !validCollectionPath(s.path) || !Number.isInteger(s.number) || s.number < 1 || s.number > 99999 || s.note.length > 400)) {
-    throw new Error('Use a title of up to 80 characters, a description of up to 600, and up to 100 different scenes with notes of up to 400 characters.');
+    || new Set(scenes.map(collectionEntryKey)).size !== scenes.length) {
+    throw new Error('Use a title of up to 80 characters, a description of up to 600, and up to 100 distinct entries.');
   }
   return { title, description, scenes, published: draft.published === true, featured: draft.published === true && draft.featured === true };
 }
 export function collectionScenes(episodes, selections, season = '', through = 'all') {
+  selections = selections.filter(entry => !isMapTurn(entry));
   const notes = new Map(selections.map(s => [sceneKey(s), s.note || '']));
   return sceneCards(episodes, selections, through, season).map(s => ({ ...s, note: notes.get(s.id) || '' }));
 }
