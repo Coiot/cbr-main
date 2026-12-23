@@ -305,7 +305,7 @@
                   <ReaderIcon name="compass" /> Start Here
                 </router-link>
                 <router-link to="/archive/what-is-the-civ-battle-royale/" @click="closeMenus">
-                  <ReaderIcon name="info" /> About Civ Battle Royale
+                  About Civ Battle Royale
                 </router-link>
               </div>
               <p>Follow CPU games of Civilization V through narrated episodes, community power rankings, and years of laughs.</p>

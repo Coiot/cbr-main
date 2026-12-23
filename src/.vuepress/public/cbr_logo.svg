@@ -28,24 +28,24 @@
       </g>
     </g>
     <g transform="rotate(0)">
-      <path fill="black" d="M0 -115 10.5 -108.94 4.6 -70.06 0 -67.4 -4.6 -70.06 -10.5 -108.94Z" fill-rule="evenodd"/>
-      <path fill="black" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+      <path fill="black" d="M0 -110.7167 9.9021 -104.9998 4.6 -70.06 0 -67.4 -4.6 -70.06 -9.9021 -104.9998Z" fill-rule="evenodd"/>
+      <path fill="black" d="M18.1383 -100.2446 33.3566 -91.4583 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
       <g transform="scale(-1 1)">
-        <path fill="black" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+        <path fill="black" d="M18.1383 -100.2446 33.3566 -91.4583 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
       </g>
     </g>
     <g transform="rotate(120)">
-      <path fill="black" d="M0 -115 10.5 -108.94 4.6 -70.06 0 -67.4 -4.6 -70.06 -10.5 -108.94Z" fill-rule="evenodd"/>
-      <path fill="black" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+      <path fill="black" d="M0 -110.7167 9.9021 -104.9998 4.6 -70.06 0 -67.4 -4.6 -70.06 -9.9021 -104.9998Z" fill-rule="evenodd"/>
+      <path fill="black" d="M18.1383 -100.2446 33.3566 -91.4583 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
       <g transform="scale(-1 1)">
-        <path fill="black" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+        <path fill="black" d="M18.1383 -100.2446 33.3566 -91.4583 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
       </g>
     </g>
     <g transform="rotate(-120)">
-      <path fill="black" d="M0 -115 10.5 -108.94 4.6 -70.06 0 -67.4 -4.6 -70.06 -10.5 -108.94Z" fill-rule="evenodd"/>
-      <path fill="black" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+      <path fill="black" d="M0 -110.7167 9.9021 -104.9998 4.6 -70.06 0 -67.4 -4.6 -70.06 -9.9021 -104.9998Z" fill-rule="evenodd"/>
+      <path fill="black" d="M18.1383 -100.2446 33.3566 -91.4583 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
       <g transform="scale(-1 1)">
-        <path fill="black" d="M19 -104.03 36 -94.215 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
+        <path fill="black" d="M18.1383 -100.2446 33.3566 -91.4583 17 -74.4 11.8 -72.4Z" fill-rule="evenodd"/>
       </g>
     </g>
   </mask>

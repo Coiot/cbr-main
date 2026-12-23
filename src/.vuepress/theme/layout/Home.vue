@@ -14,7 +14,7 @@
       <router-link to="/start-here/"><ReaderIcon name="compass" :size="21" />New? Start here</router-link>
       <router-link v-if="hasMap" :to="episodeMapRoute(mapEpisode)"
         :title="'Open the map at the end of Episode ' + mapEpisode">
-        <span class="spoiler-icon"><ReaderIcon name="map" :size="21" /></span>Season map <small>Ep. {{ mapEpisode }}</small>
+        <span class="spoiler-icon"><ReaderIcon name="map" :size="21" /></span>Season Map <small>Ep. {{ mapEpisode }}</small>
       </router-link>
       <router-link v-if="edition.competitors.length" :to="'/civilizations/' + activeEditionId + '/'">
         <span class="spoiler-icon"><ReaderIcon name="history" :size="21" /><SpoilerBadge label="Histories cover the entire season" /></span>Civilization Histories

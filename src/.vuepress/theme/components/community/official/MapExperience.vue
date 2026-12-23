@@ -11,7 +11,7 @@
       <p>{{error}}</p>
       <div class="official-controls">
         <button type="button" @click="load()">Retry map</button>
-        <button v-if="!endpointRequested && ($route.query.snapshot || $route.query.compare || $route.query.saved_view)" type="button" @click="showOfficial">Open season map</button>
+        <button v-if="!endpointRequested && ($route.query.snapshot || $route.query.compare || $route.query.saved_view)" type="button" @click="showOfficial">Open Season Map</button>
       </div>
     </section>
     <template v-else-if="release">

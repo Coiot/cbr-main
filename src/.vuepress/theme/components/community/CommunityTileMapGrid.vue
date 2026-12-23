@@ -58,7 +58,7 @@
       @open-view="openSavedMapView" @reset="retrySavedMapView" @close-view="closeSavedMapView" @changed="handleSavedViewChanged" />
     <div v-else-if="!embedded && (activeSavedView || savedViewError)" class="legacy-map-link">
       <span role="status">{{ savedViewError || activeSavedView?.title }}</span>
-      <button type="button" class="tile-edit-button" @click="closeSavedMapView">Return to season map</button>
+      <button type="button" class="tile-edit-button" @click="closeSavedMapView">Return to Season Map</button>
     </div>
     <span class="tile-map-screen-reader" role="status" aria-live="polite" aria-atomic="true">{{ selectedTileAnnouncement }}</span>
     <div
