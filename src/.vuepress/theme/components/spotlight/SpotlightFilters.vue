@@ -10,7 +10,7 @@
 
     <section v-show="expanded" ref="panel" :id="id" class="filter-panel" role="dialog"
       :aria-labelledby="id + '-title'">
-      <PanelHeading close-label="Close filters" @close="close()">
+      <PanelHeading class="plain" close-label="Close filters" @close="close()">
         <h2 :id="id + '-title'">{{ season === 'all' ? 'Spoiler limits' : unit + ' filters' }}</h2>
       </PanelHeading>
       <div v-if="season !== 'all'" class="bounds">

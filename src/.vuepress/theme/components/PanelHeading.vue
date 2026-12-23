@@ -26,6 +26,7 @@ defineEmits(['close']);
     repeating-linear-gradient(55deg, transparent 0 25px, #edc68425 25px 27px),
     repeating-linear-gradient(-55deg, transparent 0 25px, #edc68425 25px 27px), #204857;
 }
+.panel-heading.plain { background: linear-gradient(105deg, #152b36 12%, #193b46e8 56%, transparent), #204857; }
 .caption { flex: 1; min-width: 0; }
 .caption :slotted(*) { color: inherit; margin: 0; padding: 0; font-size: 1.23rem; font-weight: 800; line-height: 1.18; }
 .panel-heading button {

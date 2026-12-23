@@ -1637,12 +1637,7 @@ export default {
   --wash:color-mix(in srgb,var(--field-label-color) 7%,var(--panel-bg-color));
 }
 #account-settings.is-signed-in .nav-panel-header {
-  position:relative; isolation:isolate; background:linear-gradient(112deg,#18263e,#234653 77%,#285963);
-}
-#account-settings.is-signed-in .nav-panel-header::before {
-  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 108' width='92' height='108'%3E%3Cg stroke='%23ffd790' fill='none'%3E%3Cpath d='M0 54h10V40h11V26h11V12h14V0m0 12h14v14h11v14h11v14h10M0 54h10v14h11v14h11v14h14v12m0-12h14V82h11V68h11V54'/%3E%3Cpath fill='%23f7be6c' fill-opacity='.19' d='m46 23 21 31-21 31-21-31z'/%3E%3Cpath fill='%23ffd790' d='m46 36 6 18-6 18-6-18zM0 0h14L0 22ZM92 0H78l14 22zM0 108h14L0 86zM92 108H78L92 86z'/%3E%3C/g%3E%3C/svg%3E") right center / 65px auto;
-  mask-image:linear-gradient(100deg,transparent 34%,black); opacity:.22;
+  background:linear-gradient(112deg,#18263e,#234653 77%,#285963);
 }
 #account-settings.is-signed-in .nav-panel-header h2 { color:#fff8e8; }
 #account-settings.is-signed-in .nav-panel-header :is(.panel-symbol,.nav-panel-close) { color:#ffda90; }

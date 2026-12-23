@@ -52,7 +52,6 @@
   color: #fff9eb;
   background:
     linear-gradient(105deg, var(--ink) var(--fade, 20%), transparent 100%),
-    url('./fan.svg') right center / 90px auto,
     linear-gradient(112deg, var(--ink), var(--tint));
   border: 1px solid #b7965c;
   border-radius: 1rem;
@@ -79,7 +78,7 @@
   text-transform: uppercase; letter-spacing: .09em; font-size: .77rem; font-weight: 800;
 }
 @container voting (max-width: 42rem) {
-  .voting-ui .vote-banner { --fade: 44%; gap: .8rem; background-size: auto, 69px auto, auto; }
+  .voting-ui .vote-banner { --fade: 44%; gap: .8rem; }
   .vote-banner .banner-actions { width: 100%; gap: .45rem; }
   .vote-banner .banner-actions :is(button,a) { flex: 1 0 auto; font-size: .92rem; padding-inline: .45rem; }
 }

@@ -32,17 +32,7 @@
           <div ref="dialog" role="dialog" aria-modal="true" aria-label="Search"
             class="quick-jump-dialog" :class="{ 'history-mode': historyMode }">
             <div class="search-line">
-              <svg v-if="historyMode" class="search-seal" viewBox="0 0 44 44" aria-hidden="true">
-                <path fill="currentColor" stroke="none" d="M12 2h20v4h6v6h4v20h-4v6h-6v4H12v-4H6v-6H2V12h4V6h6Z" />
-                <g stroke="#162338" stroke-width="3.5" stroke-linecap="square">
-                  <circle cx="19.5" cy="19.5" r="7.6" />
-                  <path d="m25 25 6.4 6.4" />
-                </g>
-              </svg>
-              <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
-              </svg>
-              <span v-if="historyMode" class="search-label">Season 5 history</span>
+              <span class="search-label">{{ historyMode ? 'Season 5 History' : 'Search the Archive' }}</span>
               <input ref="searchInput" class="quick-jump-input" type="search" v-model="query"
                 aria-label="Search the archive" :placeholder="searchPlaceholder" autocomplete="off"
                 role="combobox" aria-autocomplete="list" aria-controls="quick-jump-options" aria-expanded="true"

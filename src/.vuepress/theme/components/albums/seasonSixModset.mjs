@@ -13,7 +13,7 @@ export const modGroups = [
         brief: 'Caps new military training by domain and unit class as empires grow. Existing units stay in play, and civilians are exempt.',
       },
       {
-        name: 'Global – Capture Great People',
+        name: 'Capture Great People',
         brief: 'Capturing a Great Person can claim the unit or award a one-time benefit to the captor or capturing unit, depending on the Great Person class.',
       },
     ],
@@ -140,7 +140,7 @@ export const modGroups = [
       },
     ],
     changes: [
-      ['Religion and Conversion', 'Standard through Huge worlds support up to 18 active religions. The preset adjusts religious unit costs and local pressure, gives Settlers a religion, and lets religious buildings affect resistance to conversion.'],
+      ['Religion and Conversion', 'Up to 18 active religions. The preset adjusts religious unit costs and local pressure, gives Settlers a religion, and lets religious buildings affect resistance to conversion.'],
       ['Holy Cities and Holy Wars', 'Piety can transfer founder benefits to a civilization that follows the religion in its capital and owns the Holy City. Holy Wars can draw in nearby followers within 10 tiles, or 15 with Piety.'],
     ],
   },
@@ -150,7 +150,7 @@ export const modGroups = [
     mods: [
       {
         name: 'Really Advanced Setup',
-        brief: 'Sets up the roster, teams, and true starts. The game starts in the Ancient Era on Deity with a Babylon observer, Domination victory, and Complete Kills. There are no city-states or barbarians.',
+        brief: 'Sets up the roster, teams, and true starts. The game starts in the Ancient Era on Deity with a Babylon observer, Domination victory, and Complete Kills. There are no city-states or barbarians (at the start).',
       },
       {
         name: 'Ingame Editor',
@@ -182,7 +182,7 @@ export const modGroups = [
       },
     ],
     changes: [
-      ['Scenario Starts', 'The CBR scenario sets true starts and map edits. It grants six starting techs, a Worker, and two Archers.'],
+      ['Scenario Starts', 'The CBR scenario sets true starts and map edits. It grants six starting techs, an additional Worker, and two Archers.'],
       ['Observer Display', 'Floating damage and healing numbers are hidden.'],
     ],
   },

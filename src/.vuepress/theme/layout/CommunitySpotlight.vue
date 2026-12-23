@@ -1,7 +1,7 @@
 <template>
   <div class="community-spotlight" ref="page">
     <header class="heading">
-      <h1><span class="spark" aria-hidden="true"></span>Spotlight</h1>
+      <h1>Spotlight</h1>
       <template v-if="ready && seasons.length && (!collectionView || readingCollection)">
         <select v-if="!collectionView || seasons.length > 1" class="season" aria-label="Season"
           :value="season" @change="change({season: $event.target.value})">
@@ -333,7 +333,7 @@ watch(waiting, async busy => {
 }
 .community-spotlight, .community-spotlight * { box-sizing: border-box; }
 h1, h2, p { margin: 0; padding: 0; }
-h1 { display: flex; align-items: center; gap: .7rem; color: #fff5e6; margin-right: auto; font-size: clamp(2rem, 3.3vw, 2.65rem); letter-spacing: -.035em; line-height: 1.15; }
+h1 { color: #fff5e6; margin-right: auto; font-size: clamp(2rem, 3.3vw, 2.65rem); letter-spacing: -.035em; line-height: 1.15; }
 h2 { font-size: 1.5rem; line-height: 1.25; }
 svg { height: 1.1rem; width: 1.1rem; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 button, select, .search {
@@ -362,15 +362,7 @@ button:disabled { opacity: .55; cursor: default; }
   border-radius: 1rem;
   background:
     linear-gradient(116deg, #291e3a 0%, #49304de6 36%, #6f3f5711 90%),
-    repeating-linear-gradient(115deg, #f4b58516 0 14px, transparent 14px 43px),
     linear-gradient(126deg, #503854, #9a535f);
-}
-.spark {
-  width: 1.02em;
-  height: 1.02em;
-  flex: none;
-  background: linear-gradient(130deg, #ffebb0 10%, #e9a84c);
-  clip-path: polygon(50% 0,60% 30%,85% 15%,70% 40%,100% 50%,70% 60%,85% 85%,60% 70%,50% 100%,40% 70%,15% 85%,30% 60%,0 50%,30% 40%,15% 15%,40% 30%);
 }
 .season { font-weight: 700; color: #fff8e9; background: #1e1831dc; border-color: #ffd69077; }
 .season option { color: var(--panel-text-color); background: var(--panel-bg-color); }
@@ -479,7 +471,7 @@ nav button:focus-visible { outline-offset: 1px; }
 }
 @media (max-width: 610px) {
   .heading { gap: .6rem .35rem; padding: .75rem; }
-  .heading h1 { font-size: clamp(1.5rem,7.9vw,2rem); gap: .4rem; }
+  .heading h1 { font-size: clamp(1.5rem,7.9vw,2rem); }
   .heading .season { min-height: 40px; }
   .heading .surprise { font-size: .88rem; padding-inline: .66rem; }
   .heading button, select, .search { padding-inline: .6rem; font-size: .91rem; gap: .35rem; }

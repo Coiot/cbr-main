@@ -5,7 +5,6 @@
       <div>
         <VotingSeasonNav />
         <h1>Voting Results</h1>
-        <p v-if="ready && entries.length">{{ entries.length }} {{ entries.length === 1 ? 'region' : 'regions' }}, {{ totalWinners }} elected<template v-if="weeks.length">, {{ weeks.length }} {{ weeks.length === 1 ? 'week' : 'weeks' }}</template></p>
       </div>
       <div v-if="backLink.to.split('?')[0] !== frontmatter.votingBase" class="supporter-actions banner-actions">
         <router-link class="supporter-button" :to="ballotLink">
@@ -90,7 +89,6 @@ const backLink = computed(() => {
 const votingState = computed(() => frontmatter.value.votingArchived ? { cbrVotingOrigin: backLink.value.to } : undefined);
 const entries = shallowRef([]), ready = ref(false), listError = ref(false);
 const art = computed(() => electionArt(frontmatter.value.election));
-const totalWinners = computed(() => entries.value.reduce((n,row) => n + row.elected.length,0));
 const ballotLink = computed(() => ({ path:frontmatter.value.votingBase, query:{ week:route.query.week || (selected.value && String(selected.value.week_number)) } }));
 const last = ref(''), mapZoom = ref(1);
 const recent = computed(() => results.value.find(row => row.id === last.value));
@@ -279,7 +277,7 @@ onBeforeUnmount(() => { active = false; clearInterval(poll); window.removeEventL
     display:grid; grid-template-columns:minmax(0,1fr) auto; row-gap:.25rem; padding-top:.6rem;
   }
   .vote-banner > div:first-child { display:contents; }
-  .vote-banner :is(h1,p) { grid-column:1/-1; }
+  .vote-banner h1 { grid-column:1/-1; }
   .vote-banner .banner-actions { grid-column:2; grid-row:1; }
   .hub-nav { margin-bottom:.4rem; }
   .results-nav { margin-bottom:.8rem; }
